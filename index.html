@@ -6074,6 +6074,157 @@ ctx.beginPath();ctx.moveTo(-r*0.4,-r*0.55);ctx.quadraticCurveTo(0,-r*1.05,r*0.4,
 ctx.fillStyle="#ffe94d";ctx.beginPath();
 ctx.moveTo(r*0.4,-r*0.55);ctx.lineTo(r*0.24,-r*0.58);ctx.lineTo(r*0.34,-r*0.4);
 ctx.closePath();ctx.fill()}
+
+else if(shape==="scroll"||shape==="tile"||shape==="blocks"){
+var sg=ctx.createLinearGradient(-r,-r,r,r);sg.addColorStop(0,chMix(col,"#ffffff",0.55));sg.addColorStop(0.55,col);sg.addColorStop(1,chMix(col,"#140c06",0.32));
+ctx.fillStyle=sg;ctx.beginPath();ctx.roundRect(-r*0.95,-r*0.72,r*1.9,r*1.44,r*0.12);ctx.fill();
+ctx.strokeStyle="rgba(255,255,255,.65)";ctx.lineWidth=2.2;ctx.stroke();
+if(shape==="scroll"){[-1,1].forEach(function(sd){var rg=ctx.createLinearGradient(sd*r*0.95-r*0.16,0,sd*r*0.95+r*0.16,0);
+rg.addColorStop(0,"#6d4a24");rg.addColorStop(0.45,"#d8a860");rg.addColorStop(1,"#5c3a1a");
+ctx.fillStyle=rg;ctx.beginPath();ctx.roundRect(sd*r*0.95-r*0.15,-r*0.88,r*0.3,r*1.76,r*0.14);ctx.fill()});
+ctx.strokeStyle="rgba(90,58,26,.75)";ctx.lineWidth=2.4;
+for(var sl=0;sl<4;sl++){ctx.beginPath();ctx.moveTo(-r*0.68,-r*0.42+sl*r*0.28);
+ctx.lineTo(r*(0.2+((sl*37)%10)/22),-r*0.42+sl*r*0.28);ctx.stroke()}
+ctx.strokeStyle="#b93a2e";ctx.lineWidth=3;ctx.beginPath();
+ctx.moveTo(-r*0.68,r*0.52);ctx.lineTo(r*0.68,r*0.52);ctx.stroke();
+[[-0.68],[0],[0.68]].forEach(function(pt){chSphere(ctx,pt[0]*r,r*0.52,r*0.09,"#b93a2e")})}
+else if(shape==="tile"){ctx.strokeStyle="rgba(255,243,216,.9)";ctx.lineWidth=3;
+for(var ti2=0;ti2<3;ti2++)for(var tj=0;tj<2;tj++){var tx=-r*0.62+ti2*r*0.62,ty=-r*0.34+tj*r*0.68;
+ctx.beginPath();ctx.arc(tx,ty,r*0.24,0,7);ctx.stroke();
+ctx.beginPath();ctx.arc(tx,ty,r*0.11,0,7);ctx.stroke();
+ctx.beginPath();ctx.moveTo(tx-r*0.24,ty);ctx.lineTo(tx+r*0.24,ty);ctx.moveTo(tx,ty-r*0.24);ctx.lineTo(tx,ty+r*0.24);ctx.stroke()}}
+else{var bw=["#e8734a","#2ea88a","#4a7ae8"];bw.forEach(function(bc,bi){
+var bx6=-r*0.82+bi*r*0.58;ctx.fillStyle=bc;ctx.beginPath();
+ctx.roundRect(bx6,-r*0.3,r*0.5,r*0.62,r*0.1);ctx.fill();
+ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=2;ctx.stroke();
+b2txt(ctx,["A","B","C"][bi],bx6+r*0.25,r*0.16,r*0.42,"#ffffff","center",900)})}
+chSpec(ctx,-r*0.45,-r*0.45,r*0.6,r*0.24,-0.5,0.35);hatch(r*0.8)}
+else if(shape==="bone"||shape==="flag"||shape==="palette"){
+if(shape==="bone"){var bog=ctx.createLinearGradient(-r,-r,r,r);
+bog.addColorStop(0,"#f4e3c0");bog.addColorStop(0.6,col);bog.addColorStop(1,"#9a7a48");
+ctx.fillStyle=bog;ctx.beginPath();
+ctx.moveTo(-r*0.55,-r*0.95);ctx.quadraticCurveTo(r*0.75,-r*0.8,r*0.62,-r*0.1);
+ctx.quadraticCurveTo(r*0.95,r*0.55,r*0.35,r*0.95);ctx.quadraticCurveTo(-r*0.55,r*0.85,-r*0.72,r*0.2);
+ctx.quadraticCurveTo(-r*0.95,-r*0.5,-r*0.55,-r*0.95);ctx.fill();
+ctx.strokeStyle="rgba(120,88,44,.8)";ctx.lineWidth=2.4;ctx.stroke();
+ctx.strokeStyle="rgba(90,58,26,.9)";ctx.lineWidth=3;ctx.lineCap="round";
+[[-0.35,-0.5,0.15,-0.5],[ -0.1,-0.68,-0.1,-0.3],[-0.4,0.05,0.3,0.05],[0,0.35,0,0.7],[-0.3,0.55,0.35,0.55]].forEach(function(ln){
+ctx.beginPath();ctx.moveTo(ln[0]*r,ln[1]*r);ctx.lineTo(ln[2]*r,ln[3]*r);ctx.stroke()});
+ctx.strokeStyle="rgba(90,58,26,.45)";ctx.lineWidth=1.6;
+for(var cr=0;cr<5;cr++){ctx.beginPath();ctx.moveTo((chPrand(cr*7+x)-0.5)*r*1.1,(chPrand(cr*11+y)-0.5)*r*1.4);
+ctx.lineTo((chPrand(cr*13+x)-0.5)*r*1.2,(chPrand(cr*17+y)-0.5)*r*1.5);ctx.stroke()}}
+else if(shape==="flag"){ctx.strokeStyle="#8a6a3d";ctx.lineWidth=r*0.11;ctx.lineCap="round";
+ctx.beginPath();ctx.moveTo(-r*0.72,r*0.95);ctx.lineTo(-r*0.72,-r*0.95);ctx.stroke();
+var wv=chRM()?0:Math.sin(t*3.2)*r*0.07;
+var fg=ctx.createLinearGradient(-r*0.72,0,r,0);fg.addColorStop(0,chMix(col,"#ffffff",0.35));fg.addColorStop(1,chMix(col,"#140c06",0.3));
+ctx.fillStyle=fg;ctx.beginPath();ctx.moveTo(-r*0.72,-r*0.92);
+ctx.quadraticCurveTo(0,-r*0.98+wv,r*0.95,-r*0.72+wv);
+ctx.quadraticCurveTo(0,-r*0.42-wv,-r*0.72,-r*0.18);ctx.closePath();ctx.fill();
+ctx.strokeStyle="rgba(255,255,255,.6)";ctx.lineWidth=2;ctx.stroke();
+chSphere(ctx,0,-r*0.55+wv*0.4,r*0.2,"#ffe9a8");chSphere(ctx,-r*0.72,-r*0.98,r*0.11,"#e8c766")}
+else{var pg2=ctx.createRadialGradient(-r*0.3,-r*0.35,r*0.1,0,0,r*1.2);
+pg2.addColorStop(0,"#e8c9a0");pg2.addColorStop(1,"#9a6f3d");ctx.fillStyle=pg2;
+ctx.beginPath();ctx.ellipse(0,0,r*0.98,r*0.78,-0.25,0,7);ctx.fill();
+ctx.strokeStyle="rgba(90,58,26,.7)";ctx.lineWidth=2.4;ctx.stroke();
+["#d64541","#f5a65c","#f5c542","#2ea88a","#3a6fd8","#b78cff"].forEach(function(pc,pi){
+var pa=pi/6*Math.PI*2+0.5;chSphere(ctx,Math.cos(pa)*r*0.62,Math.sin(pa)*r*0.46,r*0.2,pc)});
+ctx.fillStyle="rgba(8,26,51,.35)";ctx.beginPath();ctx.ellipse(r*0.18,r*0.32,r*0.2,r*0.14,-0.25,0,7);ctx.fill();
+ctx.strokeStyle="#6d4a24";ctx.lineWidth=r*0.09;ctx.lineCap="round";
+ctx.beginPath();ctx.moveTo(-r*0.85,r*0.75);ctx.lineTo(r*0.55,-r*0.55);ctx.stroke();
+chSphere(ctx,r*0.62,-r*0.62,r*0.14,col)}
+chSpec(ctx,-r*0.4,-r*0.5,r*0.5,r*0.22,-0.5,0.32);hatch(r*0.75)}
+else if(shape==="ship"||shape==="dam"||shape==="gear"){
+if(shape==="ship"){var wav=chRM()?0:Math.sin(t*2.2)*r*0.04;
+ctx.save();ctx.translate(0,wav);ctx.rotate(chRM()?0:Math.sin(t*1.8)*0.03);
+ctx.strokeStyle="#6d4a24";ctx.lineWidth=r*0.09;ctx.lineCap="round";
+ctx.beginPath();ctx.moveTo(0,r*0.45);ctx.lineTo(0,-r*1.0);ctx.stroke();
+var sailg=ctx.createLinearGradient(0,-r,0,r*0.3);sailg.addColorStop(0,"#fdf6e0");sailg.addColorStop(1,"#e0cda2");
+ctx.fillStyle=sailg;ctx.beginPath();ctx.moveTo(r*0.06,-r*0.95);
+ctx.quadraticCurveTo(r*0.85,-r*0.4,r*0.62,r*0.28);ctx.lineTo(r*0.06,r*0.28);ctx.closePath();ctx.fill();
+ctx.strokeStyle="rgba(140,105,55,.8)";ctx.lineWidth=2;ctx.stroke();
+ctx.fillStyle=chMix(col,"#ffffff",0.25);ctx.beginPath();ctx.moveTo(-r*0.06,-r*0.8);
+ctx.quadraticCurveTo(-r*0.7,-r*0.3,-r*0.5,r*0.28);ctx.lineTo(-r*0.06,r*0.28);ctx.closePath();ctx.fill();ctx.stroke();
+var hullg=ctx.createLinearGradient(0,r*0.35,0,r*0.95);hullg.addColorStop(0,"#a8763e");hullg.addColorStop(1,"#5c3a1a");
+ctx.fillStyle=hullg;ctx.beginPath();ctx.moveTo(-r*0.95,r*0.38);ctx.lineTo(r*0.95,r*0.38);
+ctx.quadraticCurveTo(r*0.7,r*0.92,0,r*0.95);ctx.quadraticCurveTo(-r*0.7,r*0.92,-r*0.95,r*0.38);ctx.fill();
+ctx.strokeStyle="rgba(255,243,216,.55)";ctx.lineWidth=2;ctx.stroke();ctx.restore();
+ctx.strokeStyle="rgba(126,200,242,.9)";ctx.lineWidth=3.4;ctx.beginPath();
+for(var sw=-r;sw<=r;sw+=6){var sy2=r*0.98+Math.sin(sw/r*4-(chRM()?0:t)*3)*r*0.06;
+sw===-r?ctx.moveTo(sw,sy2):ctx.lineTo(sw,sy2)}ctx.stroke()}
+else if(shape==="dam"){var dg=ctx.createLinearGradient(0,-r*0.4,0,r*0.9);
+dg.addColorStop(0,chMix(col,"#ffffff",0.4));dg.addColorStop(1,chMix(col,"#140c06",0.35));
+ctx.fillStyle=dg;ctx.beginPath();ctx.moveTo(-r*0.95,r*0.9);ctx.lineTo(-r*0.45,-r*0.35);
+ctx.lineTo(r*0.45,-r*0.35);ctx.lineTo(r*0.95,r*0.9);ctx.closePath();ctx.fill();
+ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=2.2;ctx.stroke();
+ctx.fillStyle="rgba(58,154,216,.85)";ctx.beginPath();
+ctx.moveTo(-r*1.05,-r*0.35);ctx.lineTo(-r*0.45,-r*0.35);ctx.lineTo(-r*0.7,r*0.25);ctx.lineTo(-r*1.05,r*0.25);ctx.closePath();ctx.fill();
+ctx.strokeStyle="rgba(168,220,242,.95)";ctx.lineWidth=4;ctx.lineCap="round";
+for(var dw=0;dw<3;dw++){ctx.beginPath();ctx.moveTo(r*(0.5+dw*0.18),-r*0.3);
+ctx.quadraticCurveTo(r*(0.85+dw*0.12),r*0.25,r*(0.8+dw*0.15),r*0.9);ctx.stroke()}
+ctx.strokeStyle="rgba(255,243,216,.5)";ctx.lineWidth=2;
+for(var dl=0;dl<3;dl++){ctx.beginPath();ctx.moveTo(-r*(0.62+dl*0.14),r*(-0.02+dl*0.3));
+ctx.lineTo(r*(0.62+dl*0.14),r*(-0.02+dl*0.3));ctx.stroke()}}
+else{var rot6=chRM()?0.3:t*0.55;
+ctx.save();ctx.rotate(rot6);
+var gg=ctx.createRadialGradient(-r*0.3,-r*0.35,r*0.1,0,0,r*1.15);
+gg.addColorStop(0,chMix(col,"#ffffff",0.5));gg.addColorStop(0.6,col);gg.addColorStop(1,chMix(col,"#140c06",0.4));
+ctx.fillStyle=gg;ctx.beginPath();
+for(var gt=0;gt<8;gt++){var ga=gt/8*Math.PI*2;
+ctx.save();ctx.rotate(ga);ctx.roundRect(r*0.68,-r*0.17,r*0.34,r*0.34,r*0.07);ctx.fill();ctx.restore()}
+ctx.beginPath();ctx.arc(0,0,r*0.82,0,7);ctx.fill();
+ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=2.2;ctx.stroke();
+ctx.fillStyle="rgba(8,26,51,.75)";ctx.beginPath();ctx.arc(0,0,r*0.34,0,7);ctx.fill();
+ctx.strokeStyle="#e8c766";ctx.lineWidth=3;ctx.stroke();
+for(var gs=0;gs<4;gs++){ctx.save();ctx.rotate(gs*Math.PI/2+0.4);
+ctx.fillStyle="rgba(8,26,51,.5)";ctx.beginPath();ctx.arc(r*0.57,0,r*0.13,0,7);ctx.fill();ctx.restore()}
+ctx.restore();chSpec(ctx,-r*0.4,-r*0.5,r*0.45,r*0.2,-0.5,0.4)}
+hatch(r*0.7)}
+else if(shape==="clock"||shape==="mouth"||shape==="telescope"){
+if(shape==="clock"){var cg9=ctx.createRadialGradient(-r*0.3,-r*0.35,r*0.1,0,0,r*1.15);
+cg9.addColorStop(0,"#fdf6e0");cg9.addColorStop(1,"#d8c9a2");ctx.fillStyle=cg9;
+ctx.beginPath();ctx.arc(0,0,r*0.92,0,7);ctx.fill();
+ctx.strokeStyle=col;ctx.lineWidth=r*0.14;ctx.stroke();
+for(var ck2=0;ck2<12;ck2++){var ca=ck2/12*Math.PI*2;
+ctx.strokeStyle="#5c4a2a";ctx.lineWidth=ck2%3===0?4:2;ctx.beginPath();
+ctx.moveTo(Math.cos(ca)*r*0.72,Math.sin(ca)*r*0.72);
+ctx.lineTo(Math.cos(ca)*r*0.84,Math.sin(ca)*r*0.84);ctx.stroke()}
+var ha=chRM()?-0.8:t*0.12-1.2,ma=chRM()?0.9:t*1.44;
+ctx.strokeStyle="#33465e";ctx.lineCap="round";ctx.lineWidth=r*0.11;
+ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(ha)*r*0.48,Math.sin(ha)*r*0.48);ctx.stroke();
+ctx.lineWidth=r*0.07;ctx.beginPath();ctx.moveTo(0,0);
+ctx.lineTo(Math.cos(ma)*r*0.7,Math.sin(ma)*r*0.7);ctx.stroke();
+chSphere(ctx,0,0,r*0.12,"#b93a2e")}
+else if(shape==="mouth"){var mg2=ctx.createRadialGradient(0,-r*0.3,r*0.1,0,0,r*1.2);
+mg2.addColorStop(0,chMix(col,"#ffffff",0.45));mg2.addColorStop(1,chMix(col,"#140c06",0.35));
+ctx.fillStyle=mg2;ctx.beginPath();ctx.ellipse(0,0,r*0.95,r*0.82,0,0,7);ctx.fill();
+ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=2.2;ctx.stroke();
+ctx.fillStyle="rgba(70,18,24,.92)";ctx.beginPath();
+ctx.ellipse(r*0.12,r*0.05,r*0.58,r*0.4,0,0,7);ctx.fill();
+ctx.fillStyle="#fdfdfd";ctx.beginPath();ctx.roundRect(-r*0.28,-r*0.34,r*0.8,r*0.2,4);ctx.fill();
+var tg2=ctx.createLinearGradient(0,r*0.1,0,r*0.5);tg2.addColorStop(0,"#f0857a");tg2.addColorStop(1,"#c94a4a");
+ctx.fillStyle=tg2;ctx.beginPath();ctx.ellipse(r*0.05,r*0.34,r*0.5,r*0.2,-0.15,0,7);ctx.fill();
+ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=2.6;ctx.beginPath();
+ctx.arc(r*0.12,r*0.05,r*0.58,Math.PI*1.15,Math.PI*1.75);ctx.stroke();
+chSpec(ctx,-r*0.45,-r*0.55,r*0.4,r*0.18,-0.5,0.4)}
+else{ctx.save();ctx.rotate(-0.5);
+var tg3=ctx.createLinearGradient(0,-r*0.32,0,r*0.32);
+tg3.addColorStop(0,chMix(col,"#ffffff",0.55));tg3.addColorStop(0.5,col);tg3.addColorStop(1,chMix(col,"#140c06",0.42));
+ctx.fillStyle=tg3;ctx.beginPath();ctx.roundRect(-r*0.95,-r*0.3,r*1.55,r*0.6,r*0.12);ctx.fill();
+ctx.strokeStyle="rgba(255,255,255,.6)";ctx.lineWidth=2.2;ctx.stroke();
+ctx.fillStyle="#e8c766";ctx.fillRect(r*0.28,-r*0.34,r*0.16,r*0.68);
+ctx.fillRect(-r*0.55,-r*0.34,r*0.13,r*0.68);
+var lg3=ctx.createRadialGradient(r*0.62,0,2,r*0.62,0,r*0.3);
+lg3.addColorStop(0,"rgba(220,245,255,.98)");lg3.addColorStop(1,"rgba(90,160,230,.85)");
+ctx.fillStyle=lg3;ctx.beginPath();ctx.ellipse(r*0.62,0,r*0.14,r*0.3,0,0,7);ctx.fill();
+ctx.strokeStyle="#8a6a3d";ctx.lineWidth=2.4;ctx.stroke();
+ctx.fillStyle="#33465e";ctx.beginPath();ctx.roundRect(-r*1.18,-r*0.16,r*0.26,r*0.32,4);ctx.fill();
+ctx.restore();
+ctx.strokeStyle="#5c748c";ctx.lineWidth=r*0.09;ctx.lineCap="round";
+[[-0.55,0.95],[0.05,1.0],[0.6,0.95]].forEach(function(leg){
+ctx.beginPath();ctx.moveTo(0,r*0.28);ctx.lineTo(leg[0]*r,leg[1]*r);ctx.stroke()});
+chSphere(ctx,0,r*0.28,r*0.13,"#e8c766")}
+hatch(r*0.7)}
+
 else{chSphere(ctx,0,0,r,col);hatch(r)}
 if(cut&&(shape==="flask"||shape==="beaker"||shape==="tube"||shape==="piston")){
 ctx.fillStyle="rgba(255,243,216,.85)";
@@ -7134,7 +7285,258 @@ apps:[["排行榜","成绩、销量排序无处不在"],["数据库索引","有�
 principle:["<b>第 1 章 · 模型全景：</b>数据柱、比较、交换、基准与有序区。剖切看柱内数值，点结构聚焦。","<b>第 2 章 · 机制：</b>比较加交换是排序的原子动作，算法差别在比较次数。","","<b>第 4 章 · 数据与应用：</b>冒泡 O(n²) 对快排 O(n log n)，数据越大差距越惊人。"]}
 });
 
-/* 章节版实验卡片说明更新（物理 / 化学 / 生物 / 地理 / 数学 / 信息技术） */
+/* 历史 / 英语 / 天文 / 美术 四章版（原创构造，至此 78 个全部章节版；细胞为 8 章专版） */
+Object.assign(CHAPTERED,{
+timeline:{title:"中国历史时间轴",
+comps:[["历史长卷","从春秋到今天，朝代在时间轴上依次展开","scroll",345,245,118,"#e8d5a8"],
+["秦统一","前221年统一六国，书同文、车同轨","flag",130,155,46,"#3a3f4a"],
+["汉唐盛世","丝绸之路与万国来朝，国力疆域达高峰","globe",575,155,50,"#b93a2e"],
+["宋元明清","经济重心南移，版图与制度不断演变","box",140,375,48,"#2e6e8e"],
+["近现代","从鸦片战争到新中国成立再到今天","sun",570,375,46,"#e8a33d"]],
+links:[[1,0,"ray"],[0,2,"ray"],[0,3,"beam"],[0,4,"beam"]],
+micro:{left:"分封割据",center:"大一统王朝",right:"近代转型",shape:"scroll",col:"#e8d5a8",c1:"#a8c8f8",c2:"#ffe94d",c3:"#f0857a",
+particle:"时代与事件",
+stages:[["春秋战国","诸侯争霸、百家争鸣，统一条件逐渐成熟"],["秦汉唐宋","中央集权与文官制度，文明持续积累"],["近现代","列强冲击下求变图强，走向民族复兴"]]},
+chart:{xLabel:"年份",xMin:-250,xMax:2025,xStep:25,xVal:750,xUnit:" 年",yLabel:"疆域面积（约）",yUnit:" 万km²",ymax:1500,kind:"points",pts:[[-221,340],[100,609],[750,1237],[1279,1372],[1600,997],[1820,1316],[2025,960]],note:"疆域随统一与分裂伸缩（示意数据）",yDec:0},
+apps:[["以史为鉴","兴衰治乱的经验供今天借鉴"],["文化认同","共同历史记忆凝聚民族认同"],["考古断代","地层与器物对照时间轴定年代"]],
+principle:["<b>第 1 章 · 模型全景：</b>历史长卷横贯两千多年，关键节点点选聚焦；剖切看长卷内部的朝代分层，拖动旋转、滚轮缩放。","<b>第 2 章 · 机制：</b>分封割据走向大一统，再经近代冲击转型——<b>统一与分裂、传承与变革</b>是主线。","","<b>第 4 章 · 数据与应用：</b>拖动年份看疆域面积变化，唐元清为版图高峰；点应用卡片看读史的用处。"]},
+battle:{title:"战役沙盘与疆域变迁",
+comps:[["沙盘地形","山川关隘决定进军路线与埋伏位置","mountain",350,260,112,"#7a8a5c"],
+["军旗","指挥中枢，旗倒军心散","flag",135,160,48,"#b93a2e"],
+["粮道","后勤补给线，断粮则军自溃","river",575,170,56,"#3a9ad8"],
+["火攻","赤壁东风助火，弱旅胜强敌","flame",145,380,44,"#f5a65c"],
+["关隘城池","一夫当关，扼守交通要道","box",570,380,50,"#8a7a5c"]],
+links:[[1,0,"ray"],[0,2,"pipe"],[3,0,"ray"],[0,4,"beam"]],
+micro:{left:"敌军压境",center:"谋略与地形",right:"胜负分晓",shape:"flag",col:"#b93a2e",c1:"#f0857a",c2:"#ffe94d",c3:"#7ee2a8",
+particle:"兵力与士气",
+stages:[["长平之战","秦军断赵军粮道，四十万赵军被围歼"],["赤壁之战","孙刘联军火攻，曹操水军大败"],["淝水之战","东晋以少胜多，前秦土崩瓦解"]]},
+chart:{xLabel:"我方/敌方兵力比",xMin:0.1,xMax:3,xStep:0.1,xVal:0.5,xUnit:"",yLabel:"胜率（示意）",yUnit:" %",ymax:110,kind:"logistic",a:1,b:0.45,note:"兵力占优胜率升，但谋略地形可逆转",yDec:0},
+apps:[["军事推演","沙盘模拟现代演习与作战计划"],["地缘分析","关隘要道至今影响交通布局"],["决策思维","以少胜多靠信息与时机，非蛮力"]],
+principle:["<b>第 1 章 · 模型全景：</b>沙盘上地形、军旗、粮道、火攻、关隘一应俱全。剖切看地形内部高程，点结构聚焦。","<b>第 2 章 · 机制：</b>长平断粮、赤壁火攻、淝水乱阵——胜负手常在<b>后勤、天气与士气</b>。","","<b>第 4 章 · 数据与应用：</b>兵力比与胜率正相关却非决定因素；拖动滑杆，再对照三大战役的逆转。"]},
+oracle:{title:"甲骨文与汉字演变",
+comps:[["甲骨片","刻在龟甲兽骨上的商代文字","bone",345,250,105,"#d8b878"],
+["青铜鼎","金文铸在青铜器上，笔画渐丰","cylinder",130,165,50,"#8a6a3d"],
+["竹简","小篆写在竹简上，线条规整","scroll",575,165,54,"#c9b078"],
+["毛笔","隶变之后笔画成型，走向楷书","beam",145,380,42,"#3a3f4a"],
+["印章","篆刻保留古文字的艺术生命","box",570,380,46,"#b93a2e"]],
+links:[[0,1,"ray"],[1,2,"beam"],[2,4,"beam"],[3,0,"ray"]],
+micro:{left:"象形图画",center:"线条化规范化",right:"现代汉字",shape:"bone",col:"#d8b878",c1:"#ffe9a8",c2:"#ffb03a",c3:"#7ee2a8",
+particle:"笔画与部件",
+stages:[["甲骨文","日月山水画成图，象形意味最浓"],["金文小篆","秦统一文字，笔画线条化、结构定型"],["隶楷行草","隶变去图画性，楷书成为规范字体"]]},
+chart:{xLabel:"距今时间",xMin:0,xMax:3300,xStep:100,xVal:3200,xUnit:" 年",yLabel:"与现代字形相似度（示意）",yUnit:" %",ymax:110,kind:"points",pts:[[0,100],[500,92],[1500,72],[2200,48],[2800,30],[3300,18]],note:"越古老越象形，越接近今天越规范",yDec:0},
+apps:[["文字溯源","查字源理解本义，如「休」人倚木"],["书法篆刻","古文字是书法创作的源头活水"],["文化自信","汉字是唯一沿用至今的古文字体系"]],
+principle:["<b>第 1 章 · 模型全景：</b>甲骨、青铜鼎、竹简、毛笔、印章串起文字载体变迁。剖切看甲骨内部刻痕，点结构聚焦。","<b>第 2 章 · 机制：</b>从图画到线条、从繁复到简省，汉字演变遵循<b>规范化与便捷化</b>。","","<b>第 4 章 · 数据与应用：</b>拖动时间看字形相似度衰减；认字源能帮记字义。"]},
+silkroad:{title:"丝绸之路",
+comps:[["长安城","起点：丝绸瓷器从这里出发西行","box",125,260,54,"#c9a24d"],
+["驼队","穿越河西走廊与塔克拉玛干沙漠","mountain",320,180,66,"#d8a860"],
+["敦煌驿站","补给换乘，壁画记录往来商旅","flag",330,365,48,"#b93a2e"],
+["撒马尔罕","中亚枢纽，货物在此集散转手","globe",520,180,50,"#2ea88a"],
+["君士坦丁堡","终点：丝绸价比黄金，玻璃香料东来","sun",590,360,48,"#e8a33d"]],
+links:[[0,1,"ray"],[1,3,"ray"],[3,4,"ray"],[0,2,"beam"],[2,3,"beam"]],
+micro:{left:"长安出发",center:"驿站接力转手",right:"抵达欧洲",shape:"scroll",col:"#e8d5a8",c1:"#ffe9a8",c2:"#ffb03a",c3:"#7ee2ff",
+particle:"丝绸、瓷器、香料、玻璃",
+stages:[["货物出发","丝绸瓷器在长安装驼，价廉物美"],["沿途涨价","每经一手加价，运输损耗与风险计入价格"],["抵达终点","丝绸在罗马价比黄金，利润惊人"]]},
+chart:{xLabel:"距长安距离",xMin:0,xMax:8000,xStep:250,xVal:4000,xUnit:" km",yLabel:"丝绸价格倍数（示意）",yUnit:" 倍",ymax:60,kind:"exp",a:1,b:0.00048,note:"路途越远转手越多，价格指数上涨",yDec:1},
+apps:[["文明交流","佛教、造纸术、火药沿路传播"],["一带一路","古丝路精神的现代延续"],["贸易定价","运输与中间环节决定终端价格"]],
+principle:["<b>第 1 章 · 模型全景：</b>长安、驼队、敦煌、撒马尔罕、君士坦丁堡一线排开。剖切看驼队货物，点城市聚焦。","<b>第 2 章 · 机制：</b>货物靠<b>接力转手</b>西行，少有人走完全程；文明也随货物一起流动。","","<b>第 4 章 · 数据与应用：</b>价格随距离指数上涨——这正是张骞凿空西域的经济动力。"]},
+waterworks:{title:"古代水利工程",
+comps:[["鱼嘴分水堤","把岷江分成内江外江，自动分水","dam",345,265,112,"#7a8a5c"],
+["飞沙堰","洪水时溢洪排沙，保护成都平原","river",130,170,56,"#3a9ad8"],
+["宝瓶口","引水入灌区，控制进水量","prism",575,170,50,"#8fa6bd"],
+["大运河","南北漕运大动脉，沟通五大水系","ship",145,385,52,"#2e6e8e"],
+["水车","提水灌溉，农田水利的毛细血管","gear",575,385,48,"#a8763e"]],
+links:[[1,0,"pipe"],[0,2,"pipe"],[0,4,"beam"],[3,0,"ray"]],
+micro:{left:"岷江来水",center:"鱼嘴分流",right:"灌溉与泄洪",shape:"dam",col:"#7a8a5c",c1:"#a8dcf2",c2:"#7ee2ff",c3:"#7ee2a8",
+particle:"江水与泥沙",
+stages:[["枯水期","约六成水入内江，保证灌溉用水"],["洪水期","约六成水走外江，泄洪防灾"],["飞沙排沙","弯道环流把泥沙甩入外江，内江不淤"]]},
+chart:{xLabel:"岷江水位（相对）",xMin:0,xMax:10,xStep:0.5,xVal:3,xUnit:" m",yLabel:"入内江水量比例",yUnit:" %",ymax:75,kind:"points",pts:[[0,60],[3,55],[6,48],[10,40]],note:"水位越高入内江比例越低：自动调节",yDec:0},
+apps:[["都江堰","两千多年仍在灌溉成都平原"],["南水北调","现代跨流域调水工程"],["海绵城市","顺水势而非堵水的古老智慧"]],
+principle:["<b>第 1 章 · 模型全景：</b>鱼嘴、飞沙堰、宝瓶口三大主体加运河水车。剖切看堤坝内部与水流分层，点结构聚焦。","<b>第 2 章 · 机制：</b>李冰父子<b>乘势利导</b>：分水、溢洪、排沙全靠地形与水流自身完成。","","<b>第 4 章 · 数据与应用：</b>水位涨落时分流比自动反向调节——无坝引水的精妙。"]},
+sail:{title:"大航海时代",
+comps:[["帆船","风帆加星盘罗盘，远洋航行的载体","ship",345,255,112,"#2e6e8e"],
+["罗盘","中国发明传到欧洲，指引航向","gauge",130,160,48,"#e8c766"],
+["星盘","测星辰高度定纬度","sphere",580,160,46,"#4a7ae8"],
+["新大陆","哥伦布抵达美洲，物种大交换开始","globe",140,385,52,"#2ea88a"],
+["香料群岛","胡椒丁香价比黄金，航海的原动力","crystal",575,385,46,"#e8734a"]],
+links:[[1,0,"ray"],[2,0,"ray"],[0,3,"beam"],[0,4,"beam"]],
+micro:{left:"欧洲港口",center:"大洋航行",right:"新航路开通",shape:"ship",col:"#2e6e8e",c1:"#a8dcf2",c2:"#ffe94d",c3:"#ffb03a",
+particle:"船员、淡水与货物",
+stages:[["迪亚士达伽马","绕过好望角，抵达印度香料产地"],["哥伦布","西行抵达美洲，误以为是印度"],["麦哲伦","船队环球航行，证明地球是球体"]]},
+chart:{xLabel:"航行天数",xMin:0,xMax:200,xStep:5,xVal:60,xUnit:" 天",yLabel:"淡水剩余（示意）",yUnit:" %",ymax:110,kind:"logisticDown",a:110,b:28,note:"补给耗尽与坏血病是远航最大杀手",yDec:0},
+apps:[["全球贸易","世界市场形成，物产全球流动"],["地理大发现","世界地图被重新绘制"],["郑和下西洋","早于欧洲的东方远航壮举"]],
+principle:["<b>第 1 章 · 模型全景：</b>帆船、罗盘、星盘、新大陆、香料群岛。剖切看船舱补给，点结构聚焦。","<b>第 2 章 · 机制：</b>寻金热与香料贸易驱动航海，<b>罗盘星盘</b>让远洋定位成为可能。","","<b>第 4 章 · 数据与应用：</b>淡水与维生素随天数耗尽——补给决定航程上限。"]},
+industrial:{title:"工业革命机器演进",
+comps:[["蒸汽机","煤炭烧水驱动活塞，动力革命核心","gear",345,255,108,"#5c748c"],
+["珍妮纺纱机","一人摇动多锭，纺纱效率倍增","coil",130,165,52,"#c9a24d"],
+["蒸汽机车","铁路网铺开，时空被压缩","box",580,165,54,"#3a3f4a"],
+["工厂流水线","分工协作，标准化大批量生产","bars",140,385,56,"#0e6e7e"],
+["煤炭矿山","能源基地，黑烟与繁荣并存","mountain",575,385,52,"#4a4a52"]],
+links:[[4,0,"pipe"],[0,1,"beam"],[0,2,"ray"],[0,3,"beam"]],
+micro:{left:"手工劳动",center:"机器动力",right:"规模生产",shape:"gear",col:"#5c748c",c1:"#ffb03a",c2:"#ffe94d",c3:"#7ee2a8",
+particle:"蒸汽与产品",
+stages:[["珍妮机","纺纱效率提升数倍，棉纺业先行"],["瓦特改良","蒸汽机效率大增，工厂摆脱水力束缚"],["铁路时代","运输成本骤降，全国市场连成一体"]]},
+chart:{xLabel:"年份",xMin:1760,xMax:1900,xStep:5,xVal:1850,xUnit:" 年",yLabel:"织布效率倍数（示意）",yUnit:" 倍",ymax:110,kind:"points",pts:[[1760,1],[1780,8],[1800,25],[1850,60],[1900,100]],note:"机器迭代让效率指数级增长",yDec:0},
+apps:[["现代制造","流水线到智能工厂一脉相承"],["城市化","工厂聚集人口，城市迅速膨胀"],["能源转型","煤炭石油到新能源的历史轮回"]],
+principle:["<b>第 1 章 · 模型全景：</b>蒸汽机居中，纺纱机、机车、流水线、煤矿环绕。剖切看气缸活塞，点结构聚焦。","<b>第 2 章 · 机制：</b>动力从人力畜力转向<b>化石能源</b>，生产组织随之革命。","","<b>第 4 章 · 数据与应用：</b>效率百年涨百倍——技术复利的威力。"]},
+wordbuild:{title:"词根词缀拼词",
+comps:[["前缀 pre-","表示「之前」，preview 预习","blocks",150,190,58,"#e8734a"],
+["词根 -spect-","表示「看」，inspect 检查","sphere",360,175,52,"#2ea88a"],
+["后缀 -able","表示「能够」，readable 可读的","blocks",570,190,58,"#4a7ae8"],
+["拼成的单词","unbelievable = un+believe+able","scroll",345,345,88,"#f2e3c0"],
+["词典","查词根义项，验证猜测","box",130,385,46,"#b93a2e"]],
+links:[[0,3,"ray"],[1,3,"ray"],[2,3,"ray"],[4,3,"beam"]],
+micro:{left:"生词出现",center:"拆分零件",right:"猜出词义",shape:"blocks",col:"#f2e3c0",c1:"#ffb03a",c2:"#ffe94d",c3:"#7ee2a8",
+particle:"前缀·词根·后缀",
+stages:[["拆零件","un-happy-ness 三段各表其义"],["拼词义","不+快乐+名词后缀 = 不快乐"],["验语境","放回句子验证猜测是否通顺"]]},
+chart:{xLabel:"掌握词根词缀数",xMin:0,xMax:200,xStep:10,xVal:80,xUnit:" 个",yLabel:"生词可猜比例（示意）",yUnit:" %",ymax:100,kind:"saturate",a:45,note:"高频零件先学，收益递减",yDec:0},
+apps:[["阅读猜词","考试中靠词根猜生词义"],["医学术语","希腊拉丁词根拼专业词"],["品牌命名","词根拼造新词如 Netflix"]],
+principle:["<b>第 1 章 · 模型全景：</b>前缀、词根、后缀三块积木拼成单词。剖切看单词内部结构，点零件聚焦。","<b>第 2 章 · 机制：</b>英语单词是<b>零件拼装</b>的：认零件就能批量认词。","","<b>第 4 章 · 数据与应用：</b>掌握百来个高频词根，多数生词可拆解猜义。"]},
+tense:{title:"英语时态开关",
+comps:[["时间轴","过去—现在—将来三段定位","beam",360,330,10,"#c8d6e6"],
+["时钟","时间开关：动作发生在何时","clock",175,200,66,"#b93a2e"],
+["状态开关","一般/进行/完成/完成进行四种状态","blocks",545,195,62,"#2ea88a"],
+["例句卡","I have been reading. 现在完成进行时","scroll",360,140,72,"#f2e3c0"],
+["动词变形","do-did-done，不规则动词要背","coil",360,415,40,"#e8a33d"]],
+links:[[1,3,"ray"],[2,3,"ray"],[3,0,"beam"],[0,4,"beam"]],
+micro:{left:"动作发生",center:"时间×状态",right:"选对时态",shape:"clock",col:"#b93a2e",c1:"#a8c8f8",c2:"#ffe94d",c3:"#7ee2a8",
+particle:"动词形式",
+stages:[["定时间","过去、现在还是将来"],["定状态","习惯、正在、已完成还是持续到今"],["拼形式","be 动词+分词等公式套用"]]},
+chart:{xLabel:"练习天数",xMin:0,xMax:60,xStep:2,xVal:21,xUnit:" 天",yLabel:"时态题正确率（示意）",yUnit:" %",ymax:105,kind:"logistic",a:18,b:7,note:"两三周系统练习形成语感",yDec:0},
+apps:[["写作表达","时态一致是作文基本功"],["口语叙事","讲故事靠过去时推进"],["阅读理解","时态线索判断事件顺序"]],
+principle:["<b>第 1 章 · 模型全景：</b>时钟管时间、积木管状态、例句卡呈现结果。剖切看例句内部结构，点开关聚焦。","<b>第 2 章 · 机制：</b>12 种时态 = <b>3 个时间 × 4 种状态</b>，一张表全搞定。","","<b>第 4 章 · 数据与应用：</b>正确率随练习天数 S 形上升，坚持过平台期。"]},
+phonetic:{title:"发音舌位图",
+comps:[["口腔剖面","舌头高低前后决定元音音色","mouth",345,250,112,"#d65a6a"],
+["舌位","/i:/ 舌位高而前，/a:/ 低而后","wave",130,165,52,"#f0857a"],
+["嘴唇","圆唇 /u:/ 与展唇 /i:/ 对比","sphere",580,165,44,"#e8734a"],
+["声带","清辅音不振动，浊辅音振动","coil",140,385,48,"#b78cff"],
+["耳机跟读","听示范词，模仿跟读纠音","speaker",575,385,50,"#4a7ae8"]],
+links:[[1,0,"ray"],[2,0,"ray"],[3,0,"beam"],[0,4,"beam"]],
+micro:{left:"气流出发",center:"口腔塑形",right:"声音传出",shape:"mouth",col:"#d65a6a",c1:"#a8dcf2",c2:"#ffe94d",c3:"#ffb03a",
+particle:"气流与声波",
+stages:[["声带振动","元音与浊辅音声带先振动"],["舌位塑形","舌头位置改变共鸣腔形状"],["唇形收尾","圆展唇进一步修饰音色"]]},
+chart:{xLabel:"舌位高度（1低–5高）",xMin:1,xMax:5,xStep:0.5,xVal:5,xUnit:"",yLabel:"第一共振峰 F1（示意）",yUnit:" Hz",ymax:900,kind:"points",pts:[[1,800],[2,650],[3,500],[4,350],[5,270]],note:"舌位越高 F1 越低：/a:/ 高 /i:/ 低",yDec:0},
+apps:[["纠正发音","对照舌位图改中式发音"],["听力分辨","ship/sheep 靠舌位区分"],["语音合成","共振峰参数生成人声"]],
+principle:["<b>第 1 章 · 模型全景：</b>口腔剖面居中，舌位、嘴唇、声带、耳机环绕。剖切看口腔内部，点器官聚焦。","<b>第 2 章 · 机制：</b>发音是<b>气流加口腔塑形</b>：舌位唇形一变，音就变。","","<b>第 4 章 · 数据与应用：</b>共振峰频率量化舌位，语音科学的根基。"]},
+sentence:{title:"句子成分搭建",
+comps:[["主语积木","动作的发出者：The cat","blocks",140,200,56,"#e8734a"],
+["谓语积木","动作本身：chases","blocks",360,175,56,"#b93a2e"],
+["宾语积木","动作的承受者：the mouse","blocks",580,200,56,"#4a7ae8"],
+["完整句子","定状补修饰成分挂在主干上","scroll",345,355,90,"#f2e3c0"],
+["语序规则","英语 SVO，汉语常可省略主语","gauge",130,390,44,"#e8c766"]],
+links:[[0,3,"ray"],[1,3,"ray"],[2,3,"ray"],[4,3,"beam"]],
+micro:{left:"词块散放",center:"按成分排队",right:"成句达意",shape:"blocks",col:"#f2e3c0",c1:"#ffb03a",c2:"#ffe94d",c3:"#7ee2a8",
+particle:"单词与短语",
+stages:[["找主干","先抓主谓宾，句子骨架立起来"],["加修饰","定语状语补语往主干上挂"],["查语序","疑问否定倒装，助动词来帮忙"]]},
+chart:{xLabel:"句子词数",xMin:3,xMax:40,xStep:1,xVal:15,xUnit:" 词",yLabel:"理解难度（示意）",yUnit:" %",ymax:105,kind:"saturate",a:14,note:"长难句拆主干后难度大降",yDec:0},
+apps:[["长难句拆解","考研阅读先抓主谓宾"],["写作造句","成分齐全句子才站得住"],["机器翻译","句法分析是翻译第一步"]],
+principle:["<b>第 1 章 · 模型全景：</b>主谓宾三块积木拼主干，修饰成分挂上去。剖切看句子内部层次，点成分聚焦。","<b>第 2 章 · 机制：</b>英语句子是<b>主干加修饰</b>的树状结构，抓主干解一切长句。","","<b>第 4 章 · 数据与应用：</b>词数越多越难，但拆成分后难度饱和不再涨。"]},
+solar:{title:"太阳系行星轨道",
+comps:[["太阳","占太阳系 99.86% 质量，引力中心","sun",345,250,86,"#f5a65c"],
+["地球","1 天文单位，公转 1 年","globe",540,170,46,"#3a9ad8"],
+["火星","红色行星，公转 1.88 年","sphere",150,165,40,"#d65a3d"],
+["木星","最大行星，公转约 12 年","rings",555,375,58,"#d8a860"],
+["土星","光环由冰粒碎石组成","rings",150,380,54,"#e8d5a8"]],
+links:[[0,1,"ray"],[0,2,"ray"],[0,3,"beam"],[0,4,"beam"]],
+micro:{left:"引力牵引",center:"轨道运行",right:"周期规律",shape:"sun",col:"#f5a65c",c1:"#ffe9a8",c2:"#ffb03a",c3:"#7ee2ff",
+particle:"行星与小行星",
+stages:[["万有引力","太阳引力把行星拽向自己"],["惯性切向","行星切向运动与引力平衡成轨道"],["开普勒定律","周期平方与距离立方成正比"]]},
+chart:{xLabel:"距太阳距离",xMin:0.4,xMax:30,xStep:0.5,xVal:1,xUnit:" AU",yLabel:"公转周期",yUnit:" 年",ymax:175,kind:"points",pts:[[0.39,0.24],[0.72,0.62],[1,1],[1.52,1.88],[5.2,11.86],[9.58,29.45],[19.2,84],[30.1,164.8]],note:"T² ∝ a³：开普勒第三定律",yDec:2},
+apps:[["航天发射","借行星引力弹弓加速探测器"],["系外行星","用周期反推行星轨道"],["历法制定","地球公转定年，月亮定月"]],
+principle:["<b>第 1 章 · 模型全景：</b>太阳居中，地球火星木星土星环绕。剖切看太阳与行星内部，点行星聚焦。","<b>第 2 章 · 机制：</b>轨道是<b>引力与惯性的平衡</b>，行星一直在「掉」却掉不下来。","","<b>第 4 章 · 数据与应用：</b>拖动距离读周期，验证开普勒第三定律。"]},
+constellation:{title:"星座与四季星空",
+comps:[["猎户座","冬季星空王者，三星一线","neural",345,240,110,"#7ee2ff"],
+["北斗七星","勺口两星延长五倍找北极星","sphere",135,160,48,"#ffe9a8"],
+["天蝎座","夏季南方，心宿二红光夺目","spiral",580,165,52,"#f0857a"],
+["仙后座","W 形拱极星座，整年可见","wave",145,385,54,"#b78cff"],
+["望远镜","放大星光，看清星云星团","telescope",575,385,56,"#c9a24d"]],
+links:[[1,0,"ray"],[0,2,"beam"],[3,0,"beam"],[4,0,"ray"]],
+micro:{left:"地球公转",center:"夜空朝向改变",right:"四季星座轮换",shape:"telescope",col:"#c9a24d",c1:"#a8c8f8",c2:"#ffe94d",c3:"#7ee2ff",
+particle:"星光",
+stages:[["春观狮子","春季夜空朝向狮子座方向"],["夏看天蝎","夏季银河横贯，天蝎人马当空"],["秋冬仙后猎户","猎户升起，冬季星空最璀璨"]]},
+chart:{xLabel:"月份",xMin:1,xMax:12,xStep:1,xVal:1,xUnit:" 月",yLabel:"猎户座晚间可见时长（示意）",yUnit:" 小时",ymax:10,kind:"points",pts:[[1,8],[2,7],[3,5],[4,3],[5,1],[6,0],[7,0],[8,0],[9,1],[10,3],[11,5],[12,7]],note:"猎户是冬季星座，夏季躲在太阳方向",yDec:0},
+apps:[["野外定向","北斗找北，猎户腰带指东西"],["航海导航","六分仪测星定位置"],["天文摄影","按季节规划拍摄目标"]],
+principle:["<b>第 1 章 · 模型全景：</b>猎户、北斗、天蝎、仙后与望远镜。剖切看星图分层，点星座聚焦。","<b>第 2 章 · 机制：</b>地球公转使<b>夜空朝向</b>逐月改变，星座四季轮换。","","<b>第 4 章 · 数据与应用：</b>拖动月份看猎户可见时长，规划观星时间。"]},
+moonphase:{title:"月相与日月食",
+comps:[["月球","被太阳照亮的一半朝向不同成月相","moon",345,245,92,"#d8e2ec"],
+["太阳光","平行光照亮月球半面","sun",125,160,50,"#f5a65c"],
+["地球","观察者在地球上看月相盈亏","globe",580,170,52,"#3a9ad8"],
+["地影","月球钻进地影发生月食，呈古铜色","sphere",150,385,48,"#b93a2e"],
+["月影","月影落到地面形成日食带","sphere",575,385,44,"#3a3f4a"]],
+links:[[1,0,"ray"],[0,2,"ray"],[2,3,"beam"],[0,4,"beam"]],
+micro:{left:"朔（新月）",center:"上弦→满月",right:"下弦→朔",shape:"moon",col:"#d8e2ec",c1:"#8fa2bc",c2:"#ffe9a8",c3:"#8fa2bc",
+particle:"阳光与影子",
+stages:[["初一朔","月球在日地之间，亮面背对地球"],["十五望","地球在日月之间，亮面正对地球"],["三球成线","恰好对齐时发生日食或月食"]]},
+chart:{xLabel:"农历日期",xMin:1,xMax:30,xStep:1,xVal:15,xUnit:" 日",yLabel:"月亮亮面比例",yUnit:" %",ymax:110,kind:"points",pts:[[1,0],[4,15],[8,50],[11,80],[15,100],[19,80],[22,50],[26,15],[30,0]],note:"初八上弦、十五满月、廿三下弦",yDec:0},
+apps:[["农历历法","月相周期定月份，闰月调季节"],["潮汐预报","朔望大潮，上下弦小潮"],["食的预测","三球几何算出食带与时刻"]],
+principle:["<b>第 1 章 · 模型全景：</b>月球居中，阳光、地球、地影、月影环绕。剖切看月球内部与影锥，点结构聚焦。","<b>第 2 章 · 机制：</b>月相是<b>亮面朝向</b>问题；日月食是三球成线的影子游戏。","","<b>第 4 章 · 数据与应用：</b>拖动农历日期读亮面比例，对照今晚月亮。"]},
+stellar:{title:"恒星的一生",
+comps:[["主序星","氢聚变稳定燃烧，如太阳","sun",345,245,92,"#f5c542"],
+["星云","气体尘埃云，恒星的摇篮","cloud",130,165,56,"#b78cff"],
+["红巨星","晚年膨胀，吞没内侧行星","sphere",580,170,62,"#d64541"],
+["白矮星","小质量恒星的余烬，密度惊人","sphere",150,390,38,"#e8f0f8"],
+["黑洞","大质量恒星坍缩，引力无逃逸","spiral",575,385,56,"#3a3f6a"]],
+links:[[1,0,"ray"],[0,2,"ray"],[2,3,"beam"],[2,4,"beam"]],
+micro:{left:"星云坍缩",center:"聚变燃烧",right:"余烬或爆发",shape:"sun",col:"#f5c542",c1:"#d8b8ff",c2:"#ffe94d",c3:"#f0857a",
+particle:"氢、氦与重元素",
+stages:[["引力坍缩","星云收缩升温，点燃氢聚变"],["主序阶段","聚变辐射与引力平衡，稳定发光"],["晚年命运","小质量变白矮星，大质量超新星爆发"]]},
+chart:{xLabel:"恒星质量",xMin:1,xMax:20,xStep:1,xVal:1,xUnit:" 太阳质量",yLabel:"主序寿命（约）",yUnit:" 亿年",ymax:115,kind:"points",pts:[[1,100],[2,10],[3,3],[5,1],[10,0.2],[20,0.05]],note:"质量越大烧得越快，寿命越短",yDec:2},
+apps:[["元素起源","碳氧铁在恒星内部与爆发中合成"],["太阳未来","约50亿年后变红巨星"],["引力波","黑洞合并被探测器捕捉"]],
+principle:["<b>第 1 章 · 模型全景：</b>星云、主序星、红巨星、白矮星、黑洞排成一生。剖切看恒星内部层状结构，点阶段聚焦。","<b>第 2 章 · 机制：</b><b>质量决定命运</b>：引力与聚变辐射的拉锯贯穿一生。","","<b>第 4 章 · 数据与应用：</b>拖动质量看寿命陡降——大质量恒星是短命鬼。"]},
+color:{title:"色彩混合与配色",
+comps:[["调色盘","红黄蓝颜料，减法混色","palette",345,255,110,"#d64541"],
+["红光","光的三原色之一，色光加法混合","sphere",135,160,46,"#d64541"],
+["绿光","与红光叠加成黄光","sphere",360,130,46,"#2ea88a"],
+["蓝光","三光叠加成白光","sphere",580,160,46,"#3a6fd8"],
+["色轮","互补色相对，类似色相邻","rings",575,385,54,"#b78cff"]],
+links:[[1,0,"ray"],[2,0,"ray"],[3,0,"ray"],[0,4,"beam"]],
+micro:{left:"色光叠加",center:"眼睛感知",right:"配色方案",shape:"palette",col:"#d64541",c1:"#f0857a",c2:"#ffe94d",c3:"#7ee2ff",
+particle:"光子（不同波长）",
+stages:[["加法混色","红+绿=黄，三原色光叠成白"],["减法混色","颜料吸收光线，越混越暗"],["配色法则","互补对比强烈，类似和谐统一"]]},
+chart:{xLabel:"红光强度",xMin:0,xMax:100,xStep:5,xVal:60,xUnit:" %",yLabel:"混合色明度（示意）",yUnit:" %",ymax:90,kind:"linear",a:0.6,b:12,note:"色光越强明度越高；颜料则相反",yDec:0},
+apps:[["屏幕显示","RGB 像素混出千万色彩"],["印刷四色","CMYK 减法混色印海报"],["服装搭配","互补撞色与同色系穿搭"]],
+principle:["<b>第 1 章 · 模型全景：</b>调色盘居中，三原色光与色轮环绕。剖切看颜料分层，点颜色聚焦。","<b>第 2 章 · 机制：</b>色光<b>加法</b>越混越亮，颜料<b>减法</b>越混越暗，别搞反。","","<b>第 4 章 · 数据与应用：</b>拖动红光强度看明度变化，点配色应用。"]},
+perspective:{title:"美术透视原理",
+comps:[["消失点","平行线在远方汇聚的点","sphere",520,215,34,"#ffe94d"],
+["视平线","与眼睛等高，决定俯仰视角","beam",360,215,10,"#7ee2ff"],
+["立方体","近大远小，棱线奔向消失点","box",200,300,72,"#c9a24d"],
+["街道建筑","两点透视，街角双向延伸","box",565,360,58,"#8fa6bd"],
+["观察者眼睛","视点位置决定透视强弱","sphere",130,150,42,"#f0c8a8"]],
+links:[[4,0,"ray"],[2,0,"ray"],[3,0,"beam"],[1,0,"beam"]],
+micro:{left:"真实空间",center:"视锥投影",right:"画面成像",shape:"box",col:"#c9a24d",c1:"#a8c8f8",c2:"#ffe94d",c3:"#ffb03a",
+particle:"视线（光线）",
+stages:[["近大远小","同一物体越远在视网膜成像越小"],["平行汇聚","铁轨在远方看似相交于消失点"],["视平线定高","眼睛多高，视平线就在画面多高"]]},
+chart:{xLabel:"物体距离",xMin:1,xMax:20,xStep:1,xVal:5,xUnit:" m",yLabel:"表观大小（相对）",yUnit:"",ymax:1.15,kind:"inverse",a:1,note:"表观大小与距离成反比",yDec:2},
+apps:[["绘画构图","一点两点三点透视画空间"],["摄影镜头","广角夸张透视，长焦压缩空间"],["建筑效果图","透视图让客户看懂空间"]],
+principle:["<b>第 1 章 · 模型全景：</b>眼睛、立方体、建筑、视平线、消失点。剖切看建筑内部空间，点要素聚焦。","<b>第 2 章 · 机制：</b>透视是<b>三维到二维的投影</b>规律，消失点是平行线的视觉归宿。","","<b>第 4 章 · 数据与应用：</b>表观大小与距离成反比，近大远小的数学。"]},
+shading:{title:"三大面五大调子",
+comps:[["石膏球体","素描入门：光影层次最完整","sphere",345,250,100,"#e8ecf2"],
+["光源","方向决定三大面位置","sun",130,150,50,"#f5c542"],
+["高光","光源在光滑面上的反射亮点","sphere",300,195,26,"#ffffff"],
+["明暗交界线","亮暗分界，最深的调子在此","wave",455,300,52,"#5c748c"],
+["投影","物体挡光在桌面投下的影","box",360,410,64,"#3a4658"]],
+links:[[1,0,"ray"],[0,4,"beam"],[2,0,"ray"],[3,0,"beam"]],
+micro:{left:"光线照射",center:"曲面受光渐变",right:"五大调子",shape:"sphere",col:"#e8ecf2",c1:"#ffe9a8",c2:"#ffffff",c3:"#8fa2bc",
+particle:"光线",
+stages:[["亮面灰面","正对光最亮，侧面过渡为灰面"],["交界线最暗","明暗交界处反光最少，调子最深"],["反光与投影","桌面反射补亮暗部，投影落地生根"]]},
+chart:{xLabel:"光源角度（0=正对观察者）",xMin:0,xMax:180,xStep:10,xVal:45,xUnit:" °",yLabel:"可见亮面比例",yUnit:" %",ymax:110,kind:"points",pts:[[0,100],[45,85],[90,50],[135,15],[180,0]],note:"侧光 45° 立体感最强，素描常用",yDec:0},
+apps:[["素描造型","三大面塑造体积感"],["摄影布光","主光辅光轮廓光三点布光"],["3D 渲染","光照模型模拟真实明暗"]],
+principle:["<b>第 1 章 · 模型全景：</b>石膏球、光源、高光、交界线、投影。剖切看球体内部与光线路径，点调子聚焦。","<b>第 2 章 · 机制：</b>曲面受光角度渐变，形成<b>高光亮面灰面交界线反光</b>五大调子。","","<b>第 4 章 · 数据与应用：</b>拖动光源角度看亮面比例，45° 侧光最立体。"]},
+pattern:{title:"传统纹样生成",
+comps:[["纹样母题","一个基本单元，如回纹云纹","tile",345,250,108,"#2e5e8e"],
+["青花瓷","蓝白纹样铺满器身","cylinder",135,180,56,"#3a6fd8"],
+["对称轴","左右镜像，庄重稳定","beam",360,140,10,"#e8c766"],
+["连续重复","二方连续四方连续铺满平面","bars",575,185,58,"#2ea88a"],
+["描金织锦","金线织纹，华贵繁复","scroll",360,400,66,"#c9a24d"]],
+links:[[0,1,"beam"],[0,3,"ray"],[2,0,"beam"],[0,4,"beam"]],
+micro:{left:"单个母题",center:"对称与重复",right:"满幅纹样",shape:"tile",col:"#2e5e8e",c1:"#a8c8f8",c2:"#ffe94d",c3:"#ffb03a",
+particle:"纹样单元",
+stages:[["提炼母题","从自然与器物中概括出基本形"],["对称变换","镜像旋转平移生成秩序"],["铺满应用","瓷器织物建筑装饰无处不在"]]},
+chart:{xLabel:"母题重复次数",xMin:1,xMax:100,xStep:1,xVal:24,xUnit:" 次",yLabel:"画面覆盖率（示意）",yUnit:" %",ymax:105,kind:"saturate",a:18,note:"重复渐密趋于满幅，疏密有致最美",yDec:0},
+apps:[["文创设计","传统纹样用在包装服饰上"],["建筑装饰","窗棂砖雕的连续纹样"],["数字生成","算法按对称规则批量生成"]],
+principle:["<b>第 1 章 · 模型全景：</b>母题、青花瓷、对称轴、连续重复、织锦。剖切看纹样分层，点要素聚焦。","<b>第 2 章 · 机制：</b>纹样之美在<b>对称与重复的秩序</b>，一个母题生万象。","","<b>第 4 章 · 数据与应用：</b>重复次数与覆盖率的关系，疏密节奏靠它调。"]}
+});
+
+/* 章节版实验卡片说明更新（全部 78 个：细胞 8 章专版，其余四章版） */
 EXP.forEach(function(x){if(CHAPTERED[x.id]){x.desc=x.desc+" 四章深挖：模型全景剖切、微观机制、实验台调参、数据图表与应用。";x.time="约 12 分钟"}});
 /* ---------- 初始化 ---------- */
 $("#statTotal").textContent=EXP.length;
