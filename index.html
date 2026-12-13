@@ -5320,7 +5320,7 @@ function hatch(rr){if(!cut)return;ctx.save();ctx.beginPath();ctx.arc(0,0,rr,0,7)
 ctx.strokeStyle="rgba(255,243,216,.4)";ctx.lineWidth=2;
 for(var i=-6;i<7;i++){ctx.beginPath();ctx.moveTo(i*rr*0.3-rr,rr);ctx.lineTo(i*rr*0.3+rr,-rr);ctx.stroke()}ctx.restore()}
 if(shape==="sphere"||shape==="ball"){chSphere(ctx,0,0,r,col);hatch(r);
-if(cut){chSphere(ctx,0,0,r*0.42,chMix(col,"#ffffff",0.25))}}
+if(cut){chSphere(ctx,0,0,r*0.42,"#f4f7fa")}}
 else if(shape==="box"||shape==="block"){
 var d=r*0.34;
 ctx.fillStyle=chMix(col,"#ffffff",0.32);ctx.beginPath();
@@ -5550,6 +5550,268 @@ ctx.moveTo(-r*1.5,r*0.5);ctx.lineTo(r*1.5,-r*0.6);ctx.stroke();
 ctx.strokeStyle="rgba(255,255,255,.65)";ctx.lineWidth=2;
 for(var bm=-4;bm<=4;bm++){ctx.beginPath();
 ctx.moveTo(bm*r*0.32,r*0.5-bm*r*0.107-6);ctx.lineTo(bm*r*0.32,r*0.5-bm*r*0.107+6);ctx.stroke()}}
+else if(shape==="leaf"){
+var lg5=ctx.createLinearGradient(-r,-r,r,r);
+lg5.addColorStop(0,chMix(col,"#ffffff",0.45));lg5.addColorStop(0.55,col);lg5.addColorStop(1,chMix(col,"#0c2a12",0.4));
+ctx.fillStyle=lg5;ctx.beginPath();
+ctx.moveTo(-r*0.95,r*0.85);ctx.quadraticCurveTo(-r*0.9,-r*0.75,r*0.95,-r*0.9);
+ctx.quadraticCurveTo(r*0.85,r*0.7,-r*0.95,r*0.85);ctx.fill();
+ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=2.2;ctx.stroke();
+ctx.strokeStyle=chMix(col,"#ffffff",0.55);ctx.lineWidth=r*0.07;ctx.beginPath();
+ctx.moveTo(-r*0.95,r*0.85);ctx.quadraticCurveTo(0,0,r*0.9,-r*0.86);ctx.stroke();
+ctx.lineWidth=2;ctx.strokeStyle="rgba(255,255,255,.4)";
+for(var lv=1;lv<6;lv++){var f5=lv/6,bx5=-r*0.95+f5*r*1.85,by5=r*0.85-f5*r*1.7;
+ctx.beginPath();ctx.moveTo(bx5,by5);ctx.quadraticCurveTo(bx5+r*0.3,by5-r*0.05,bx5+r*0.42,by5-r*0.34*(1-f5*0.5));ctx.stroke();
+ctx.beginPath();ctx.moveTo(bx5,by5);ctx.quadraticCurveTo(bx5-r*0.05,by5+r*0.3,bx5-r*0.3*(1-f5*0.4),by5+r*0.4);ctx.stroke()}
+if(cut){ctx.fillStyle="rgba(255,243,216,.9)";
+for(var cp5=0;cp5<12;cp5++){ctx.beginPath();
+ctx.arc((chPrand(cp5*7+x)-0.5)*r*1.3,(chPrand(cp5*11+y)-0.5)*r*1.2,3,0,7);ctx.fill()}}
+chSpec(ctx,-r*0.3,-r*0.4,r*0.55,r*0.22,-0.6,0.35)}
+else if(shape==="helix"){
+var tt6=chRM()?0:t*1.6;
+for(var hi6=0;hi6<=22;hi6++){var fy=-r+hi6*r*2/22,ph=fy/r*2.6+tt6;
+var x1=Math.cos(ph)*r*0.8,x2=Math.cos(ph+Math.PI)*r*0.8;
+if(hi6%2===0){ctx.strokeStyle=hi6%4===0?"rgba(240,133,122,.9)":"rgba(126,200,242,.9)";
+ctx.lineWidth=r*0.11;ctx.beginPath();ctx.moveTo(x1,fy);ctx.lineTo(0,fy);ctx.stroke();
+ctx.strokeStyle=hi6%4===0?"rgba(126,200,242,.9)":"rgba(240,133,122,.9)";
+ctx.beginPath();ctx.moveTo(0,fy);ctx.lineTo(x2,fy);ctx.stroke()}}
+for(var hj6=0;hj6<=22;hj6++){var fy2=-r+hj6*r*2/22,ph2=fy2/r*2.6+tt6;
+chSphere(ctx,Math.cos(ph2)*r*0.8,fy2,r*0.17,col);
+chSphere(ctx,Math.cos(ph2+Math.PI)*r*0.8,fy2,r*0.17,"#a8c8f8")}}
+else if(shape==="plant"){
+ctx.strokeStyle="#3e7d34";ctx.lineWidth=r*0.13;ctx.beginPath();
+ctx.moveTo(0,r);ctx.quadraticCurveTo(r*0.08,0,0,-r*0.72);ctx.stroke();
+ctx.lineWidth=2.4;ctx.strokeStyle="#6b4a2a";
+for(var rt=0;rt<5;rt++){ctx.beginPath();ctx.moveTo(0,r*0.92);
+ctx.quadraticCurveTo((rt-2)*r*0.3,r*1.05,(rt-2)*r*0.42,r*1.18);ctx.stroke()}
+[[-1,-0.1],[1,-0.42],[-1,-0.68],[1,-0.9]].forEach(function(Lf){
+ctx.save();ctx.translate(0,Lf[1]*r);ctx.scale(Lf[0],1);ctx.rotate(-0.5);
+var pg6=ctx.createLinearGradient(0,0,r*0.95,0);
+pg6.addColorStop(0,chMix(col,"#0c2a12",0.25));pg6.addColorStop(1,chMix(col,"#ffffff",0.4));
+ctx.fillStyle=pg6;ctx.beginPath();ctx.moveTo(0,0);
+ctx.quadraticCurveTo(r*0.5,-r*0.42,r*0.98,-r*0.1);
+ctx.quadraticCurveTo(r*0.5,r*0.24,0,0);ctx.fill();ctx.restore()});
+chSphere(ctx,0,-r*0.88,r*0.2,"#f5c542")}
+else if(shape==="flower"){
+ctx.strokeStyle="#3e7d34";ctx.lineWidth=r*0.11;ctx.beginPath();
+ctx.moveTo(0,r);ctx.quadraticCurveTo(r*0.1,r*0.4,0,r*0.05);ctx.stroke();
+ctx.save();ctx.translate(0,r*0.55);ctx.rotate(-0.6);
+ctx.fillStyle="#4a9e4d";ctx.beginPath();ctx.moveTo(0,0);
+ctx.quadraticCurveTo(r*0.55,-r*0.4,r*0.95,-r*0.05);
+ctx.quadraticCurveTo(r*0.5,r*0.25,0,0);ctx.fill();ctx.restore();
+for(var pt7=0;pt7<6;pt7++){ctx.save();ctx.translate(0,-r*0.32);ctx.rotate(pt7*Math.PI/3+(chRM()?0:Math.sin(t*1.4)*0.04));
+var fg7=ctx.createLinearGradient(0,0,0,-r*0.72);
+fg7.addColorStop(0,chMix(col,"#ffffff",0.25));fg7.addColorStop(1,col);
+ctx.fillStyle=fg7;ctx.beginPath();ctx.ellipse(0,-r*0.44,r*0.26,r*0.46,0,0,7);ctx.fill();
+ctx.strokeStyle="rgba(255,255,255,.5)";ctx.lineWidth=1.8;ctx.stroke();ctx.restore()}
+chSphere(ctx,0,-r*0.32,r*0.27,"#f5c542")}
+else if(shape==="cell"){
+var cg7=ctx.createRadialGradient(-r*0.35,-r*0.4,r*0.1,0,0,r*1.2);
+cg7.addColorStop(0,chRgba(col,0.5));cg7.addColorStop(0.75,chRgba(col,0.78));cg7.addColorStop(1,chMix(col,"#140c06",0.35));
+ctx.fillStyle=cg7;ctx.beginPath();ctx.ellipse(0,0,r,r*0.84,0.25,0,7);ctx.fill();
+ctx.strokeStyle=chMix(col,"#ffffff",0.5);ctx.lineWidth=r*0.07;ctx.stroke();
+chSphere(ctx,-r*0.18,-r*0.05,r*0.36,"#7a4fa3");
+chSphere(ctx,-r*0.26,-r*0.14,r*0.14,"#4a2a73");
+ctx.save();ctx.translate(r*0.48,r*0.34);ctx.rotate(0.6);
+ctx.fillStyle="#e8734a";ctx.beginPath();ctx.ellipse(0,0,r*0.34,r*0.18,0,0,7);ctx.fill();
+ctx.strokeStyle="#ffd9c8";ctx.lineWidth=2.4;ctx.beginPath();
+ctx.moveTo(-r*0.26,0);ctx.lineTo(-r*0.12,-r*0.09);ctx.lineTo(0,r*0.07);ctx.lineTo(r*0.13,-r*0.09);ctx.lineTo(r*0.26,0);ctx.stroke();ctx.restore();
+ctx.strokeStyle="#f5a65c";ctx.lineWidth=r*0.08;
+for(var gi7=0;gi7<3;gi7++){ctx.beginPath();ctx.arc(r*0.42,-r*0.42+gi7*r*0.16,r*0.3,Math.PI*1.05,Math.PI*1.95);ctx.stroke()}
+ctx.fillStyle="rgba(255,255,255,.75)";
+for(var dp7=0;dp7<10;dp7++){ctx.beginPath();
+ctx.arc((chPrand(dp7*7+x)-0.5)*r*1.5,(chPrand(dp7*13+y)-0.5)*r*1.25,2.6,0,7);ctx.fill()}
+chSpec(ctx,-r*0.42,-r*0.48,r*0.5,r*0.24,-0.6,0.5)}
+else if(shape==="neuron"){
+ctx.strokeStyle=col;ctx.lineWidth=r*0.09;ctx.lineCap="round";
+for(var dn=0;dn<7;dn++){var da=dn/7*Math.PI*2+0.4;
+ctx.beginPath();ctx.moveTo(-r*0.55,-r*0.25);
+ctx.quadraticCurveTo(-r*0.55+Math.cos(da)*r*0.5,-r*0.25+Math.sin(da)*r*0.5,
+-r*0.55+Math.cos(da)*r*0.78,-r*0.25+Math.sin(da)*r*0.78);ctx.stroke()}
+chSphere(ctx,-r*0.55,-r*0.25,r*0.34,col);
+chSphere(ctx,-r*0.6,-r*0.3,r*0.15,"#7a4fa3");
+ctx.strokeStyle=chMix(col,"#ffffff",0.3);ctx.lineWidth=r*0.15;ctx.beginPath();
+ctx.moveTo(-r*0.28,-r*0.18);ctx.quadraticCurveTo(r*0.25,r*0.05,r*0.78,r*0.42);ctx.stroke();
+ctx.fillStyle="#e8f0f8";
+for(var my=0;my<4;my++){var mf=0.18+my*0.2;
+ctx.save();ctx.translate(-r*0.28+mf*r*1.06,-r*0.18+mf*mf*r*0.62);ctx.rotate(0.55);
+ctx.beginPath();ctx.ellipse(0,0,r*0.17,r*0.12,0,0,7);ctx.fill();ctx.restore()}
+var sp=chRM()?0.5:(t*0.55)%1;
+ctx.save();ctx.shadowBlur=14;ctx.shadowColor="#ffe94d";ctx.fillStyle="#ffe94d";
+ctx.beginPath();ctx.arc(-r*0.28+sp*r*1.06,-r*0.18+sp*sp*r*0.62,6,0,7);ctx.fill();ctx.restore();
+ctx.strokeStyle=col;ctx.lineWidth=r*0.07;
+for(var ax2=0;ax2<4;ax2++){ctx.beginPath();ctx.moveTo(r*0.78,r*0.42);
+ctx.quadraticCurveTo(r*0.95,r*0.42+(ax2-1.5)*r*0.18,r*1.05,r*0.42+(ax2-1.5)*r*0.34);ctx.stroke();
+chSphere(ctx,r*1.05,r*0.42+(ax2-1.5)*r*0.34,r*0.09,"#ffe94d")}}
+else if(shape==="antibody"){
+ctx.strokeStyle=col;ctx.lineWidth=r*0.2;ctx.lineCap="round";
+ctx.beginPath();ctx.moveTo(0,r*0.95);ctx.lineTo(0,-r*0.05);ctx.stroke();
+ctx.beginPath();ctx.moveTo(0,-r*0.05);ctx.lineTo(-r*0.62,-r*0.85);ctx.stroke();
+ctx.beginPath();ctx.moveTo(0,-r*0.05);ctx.lineTo(r*0.62,-r*0.85);ctx.stroke();
+ctx.strokeStyle=chMix(col,"#ffffff",0.55);ctx.lineWidth=r*0.07;
+ctx.beginPath();ctx.moveTo(-r*0.05,r*0.9);ctx.lineTo(-r*0.05,-r*0.02);ctx.stroke();
+chSphere(ctx,-r*0.66,-r*0.92,r*0.17,"#f0857a");
+chSphere(ctx,r*0.66,-r*0.92,r*0.17,"#f0857a");
+chSphere(ctx,0,-r*0.05,r*0.15,"#fdf3d8")}
+else if(shape==="animal"){
+var ag=ctx.createLinearGradient(0,-r,0,r);
+ag.addColorStop(0,chMix(col,"#ffffff",0.35));ag.addColorStop(1,chMix(col,"#140c06",0.3));
+ctx.fillStyle=ag;ctx.beginPath();ctx.ellipse(-r*0.08,r*0.22,r*0.78,r*0.52,-0.12,0,7);ctx.fill();
+chSphere(ctx,r*0.62,-r*0.28,r*0.4,col);
+[[-0.35],[0.05]].forEach(function(er){
+ctx.save();ctx.translate(r*0.55+er[0]*r,-r*0.62);ctx.rotate(er[0]*1.6);
+ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(0,-r*0.34,r*0.15,r*0.42,0,0,7);ctx.fill();
+ctx.fillStyle="#f2b8c6";ctx.beginPath();ctx.ellipse(0,-r*0.34,r*0.07,r*0.3,0,0,7);ctx.fill();ctx.restore()});
+ctx.fillStyle="#1c2733";ctx.beginPath();ctx.arc(r*0.78,-r*0.36,r*0.07,0,7);ctx.fill();
+ctx.fillStyle="#e8738a";ctx.beginPath();ctx.arc(r*0.99,-r*0.2,r*0.06,0,7);ctx.fill();
+ctx.fillStyle=chMix(col,"#140c06",0.25);
+[[-0.55],[0.42]].forEach(function(lg8){
+ctx.beginPath();ctx.ellipse(lg8[0]*r,r*0.78,r*0.2,r*0.12,0,0,7);ctx.fill()});
+chSphere(ctx,-r*0.86,r*0.02,r*0.2,"#f4f7fa");
+chSpec(ctx,-r*0.35,-r*0.1,r*0.55,r*0.24,-0.4,0.35)}
+else if(shape==="mountain"){
+var mg8=ctx.createLinearGradient(0,-r,0,r);
+mg8.addColorStop(0,chMix(col,"#ffffff",0.3));mg8.addColorStop(1,chMix(col,"#140c06",0.45));
+ctx.fillStyle=chMix(col,"#140c06",0.28);ctx.beginPath();
+ctx.moveTo(-r*1.15,r*0.85);ctx.lineTo(-r*0.25,-r*0.45);ctx.lineTo(r*0.45,r*0.85);ctx.closePath();ctx.fill();
+ctx.fillStyle=mg8;ctx.beginPath();
+ctx.moveTo(-r*0.75,r*0.9);ctx.lineTo(r*0.28,-r*0.95);ctx.lineTo(r*1.2,r*0.9);ctx.closePath();ctx.fill();
+ctx.fillStyle=chMix(col,"#140c06",0.38);ctx.beginPath();
+ctx.moveTo(r*0.28,-r*0.95);ctx.lineTo(r*1.2,r*0.9);ctx.lineTo(r*0.3,r*0.9);ctx.closePath();ctx.fill();
+ctx.fillStyle="#ffffff";ctx.beginPath();
+ctx.moveTo(r*0.28,-r*0.95);ctx.lineTo(r*0.52,-r*0.52);ctx.lineTo(r*0.36,-r*0.62);
+ctx.lineTo(r*0.24,-r*0.45);ctx.lineTo(r*0.1,-r*0.6);ctx.lineTo(r*0.02,-r*0.5);ctx.closePath();ctx.fill();
+ctx.strokeStyle="rgba(255,255,255,.35)";ctx.lineWidth=2;
+for(var ml=0;ml<4;ml++){ctx.beginPath();
+ctx.moveTo(-r*0.4+ml*r*0.16,r*0.55-ml*r*0.3);ctx.lineTo(r*0.15+ml*r*0.1,r*0.68-ml*r*0.3);ctx.stroke()}
+if(cut){ctx.strokeStyle="rgba(255,243,216,.7)";ctx.lineWidth=2.4;ctx.setLineDash([7,6]);
+ctx.beginPath();ctx.moveTo(r*0.28,-r*0.95);ctx.lineTo(r*0.3,r*0.9);ctx.stroke();ctx.setLineDash([])}}
+else if(shape==="globe"){
+var gg=ctx.createRadialGradient(-r*0.38,-r*0.42,r*0.1,0,0,r*1.2);
+gg.addColorStop(0,"#8fd0f5");gg.addColorStop(0.55,"#2e7fc4");gg.addColorStop(1,"#123a66");
+ctx.fillStyle=gg;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();
+ctx.save();ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.clip();
+ctx.fillStyle="#3f9e57";
+[[-0.45,-0.35,0.42,0.3],[0.3,-0.5,0.5,0.34],[0.05,0.28,0.36,0.44],[-0.62,0.42,0.3,0.26],[0.62,0.35,0.3,0.24]].forEach(function(ct){
+ctx.beginPath();ctx.ellipse(ct[0]*r,ct[1]*r,ct[2]*r,ct[3]*r,ct[0],0,7);ctx.fill()});
+ctx.fillStyle="rgba(255,255,255,.92)";
+ctx.beginPath();ctx.ellipse(0,-r*0.94,r*0.55,r*0.2,0,0,7);ctx.fill();
+ctx.beginPath();ctx.ellipse(0,r*0.95,r*0.62,r*0.2,0,0,7);ctx.fill();
+ctx.fillStyle="rgba(10,20,40,.42)";ctx.beginPath();
+ctx.ellipse(r*0.72,0,r*0.55,r*1.05,0,0,7);ctx.fill();
+ctx.strokeStyle="rgba(255,255,255,.4)";ctx.lineWidth=1.8;
+for(var gl2=-2;gl2<3;gl2++){ctx.beginPath();ctx.ellipse(0,0,Math.abs(gl2)*r*0.34+2,r,0,0,7);ctx.stroke();
+ctx.beginPath();ctx.ellipse(0,gl2*r*0.36,r,r*0.14,0,0,7);ctx.stroke()}
+ctx.restore();
+ctx.strokeStyle="rgba(190,228,255,.9)";ctx.lineWidth=2.4;
+ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.stroke();
+chSpec(ctx,-r*0.42,-r*0.5,r*0.42,r*0.24,-0.6,0.65)}
+else if(shape==="moon"){
+var mg9=ctx.createRadialGradient(-r*0.35,-r*0.4,r*0.1,0,0,r*1.2);
+mg9.addColorStop(0,"#fdfbf2");mg9.addColorStop(0.6,"#d9d4c2");mg9.addColorStop(1,"#8d8874");
+ctx.fillStyle=mg9;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();
+ctx.fillStyle="rgba(120,115,95,.4)";
+[[-0.3,-0.25,0.2],[0.35,0.1,0.26],[-0.05,0.48,0.16],[0.5,-0.45,0.14],[-0.55,0.3,0.13]].forEach(function(cr){
+ctx.beginPath();ctx.arc(cr[0]*r,cr[1]*r,cr[2]*r,0,7);ctx.fill();
+ctx.strokeStyle="rgba(255,255,255,.45)";ctx.lineWidth=1.8;ctx.stroke()});
+ctx.fillStyle="rgba(12,20,38,.45)";ctx.beginPath();
+ctx.ellipse(r*0.68,0,r*0.5,r*1.02,0,0,7);ctx.fill();
+ctx.save();ctx.shadowBlur=18;ctx.shadowColor="rgba(253,246,200,.8)";
+ctx.strokeStyle="rgba(253,246,200,.55)";ctx.lineWidth=3;
+ctx.beginPath();ctx.arc(0,0,r+2,Math.PI*0.6,Math.PI*1.45);ctx.stroke();ctx.restore()}
+else if(shape==="sun"){
+var sg9=ctx.createRadialGradient(0,0,r*0.2,0,0,r*2);
+sg9.addColorStop(0,"rgba(255,214,110,.65)");sg9.addColorStop(1,"rgba(255,160,60,0)");
+ctx.fillStyle=sg9;ctx.beginPath();ctx.arc(0,0,r*2,0,7);ctx.fill();
+ctx.strokeStyle="rgba(255,190,80,.9)";ctx.lineWidth=r*0.09;ctx.lineCap="round";
+for(var ry2=0;ry2<12;ry2++){var ra=ry2/12*Math.PI*2+(chRM()?0:t*0.12);
+var rl=r*(1.28+0.14*Math.sin(t*3+ry2*1.7));
+ctx.beginPath();ctx.moveTo(Math.cos(ra)*r*1.06,Math.sin(ra)*r*1.06);
+ctx.lineTo(Math.cos(ra)*rl,Math.sin(ra)*rl);ctx.stroke()}
+chSphere(ctx,0,0,r,"#f5a623");
+ctx.fillStyle="rgba(255,120,40,.35)";
+for(var sp9=0;sp9<6;sp9++){ctx.beginPath();
+ctx.arc((chPrand(sp9*7+x)-0.5)*r*1.2,(chPrand(sp9*13+y)-0.5)*r*1.2,r*0.14,0,7);ctx.fill()}}
+else if(shape==="cloud"){
+var cg9=ctx.createLinearGradient(0,-r,0,r);
+cg9.addColorStop(0,"#ffffff");cg9.addColorStop(0.7,chMix(col,"#ffffff",0.55));cg9.addColorStop(1,chMix(col,"#5a6b80",0.35));
+ctx.fillStyle=cg9;
+[[-0.55,0.18,0.5],[0, -0.22,0.68],[0.58,0.16,0.52],[0.1,0.3,0.62]].forEach(function(pf){
+ctx.beginPath();ctx.arc(pf[0]*r,pf[1]*r,pf[2]*r,0,7);ctx.fill()});
+ctx.beginPath();ctx.roundRect(-r*1.02,-r*0.05,r*2.04,r*0.62,r*0.3);ctx.fill();
+chSpec(ctx,-r*0.3,-r*0.5,r*0.6,r*0.26,-0.3,0.55);
+if(cut){ctx.strokeStyle="rgba(90,180,245,.85)";ctx.lineWidth=3;ctx.lineCap="round";
+for(var rn=0;rn<6;rn++){var rx3=-r*0.8+rn*r*0.32,ry3=r*0.75+((chRM()?0:t*60+rn*17)%(r*0.5));
+ctx.beginPath();ctx.moveTo(rx3,ry3);ctx.lineTo(rx3-r*0.08,ry3+r*0.22);ctx.stroke()}}}
+else if(shape==="spiral"){
+var tt9=chRM()?0:t*1.8;
+for(var arm=0;arm<3;arm++){
+ctx.strokeStyle="rgba(240,248,255,"+(0.95-arm*0.18)+")";
+ctx.lineWidth=r*0.16;ctx.lineCap="round";ctx.beginPath();
+for(var si=0;si<=40;si++){var sf=si/40,sa=arm*2.1+sf*4.6-tt9,sr2=r*(0.18+sf*0.85);
+var sx2=Math.cos(sa)*sr2,sy2=Math.sin(sa)*sr2*0.82;
+si===0?ctx.moveTo(sx2,sy2):ctx.lineTo(sx2,sy2)}ctx.stroke()}
+ctx.fillStyle="#123a66";ctx.beginPath();ctx.ellipse(0,0,r*0.2,r*0.17,0,0,7);ctx.fill();
+ctx.strokeStyle="#ffffff";ctx.lineWidth=2.6;ctx.stroke();
+chSphere(ctx,0,0,r*0.07,"#7ee2ff")}
+else if(shape==="strata"){
+var cols9=[col,"#c98d4d","#8a6b4a","#5f7d8c","#a34a3a","#6b5a7a"];
+for(var st9=0;st9<6;st9++){var sy9=-r*0.85+st9*r*0.3;
+ctx.fillStyle=cols9[st9%6];ctx.beginPath();
+ctx.moveTo(-r*1.05,sy9);
+for(var wx9=0;wx9<=8;wx9++)ctx.lineTo(-r*1.05+wx9*r*0.2625,sy9+Math.sin(wx9*1.3+st9*2)*r*0.05);
+ctx.lineTo(r*1.05,sy9+r*0.32);ctx.lineTo(-r*1.05,sy9+r*0.32);ctx.closePath();ctx.fill();
+ctx.strokeStyle="rgba(255,255,255,.4)";ctx.lineWidth=1.8;ctx.stroke()}
+ctx.fillStyle="rgba(255,255,255,.5)";
+for(var gr9=0;gr9<16;gr9++){ctx.beginPath();
+ctx.arc((chPrand(gr9*7+x)-0.5)*r*1.9,(chPrand(gr9*13+y)-0.5)*r*1.6,2.2,0,7);ctx.fill()}
+if(cut){ctx.strokeStyle="rgba(255,243,216,.8)";ctx.lineWidth=2.4;ctx.setLineDash([7,6]);
+ctx.beginPath();ctx.moveTo(0,-r*0.9);ctx.lineTo(0,r*0.95);ctx.stroke();ctx.setLineDash([])}}
+else if(shape==="river"){
+var rg9=ctx.createLinearGradient(0,-r,0,r);
+rg9.addColorStop(0,"#7ec8f2");rg9.addColorStop(1,"#1e6fb8");
+ctx.strokeStyle=rg9;ctx.lineWidth=r*0.42;ctx.lineCap="round";ctx.beginPath();
+ctx.moveTo(-r*1.05,-r*0.75);
+ctx.bezierCurveTo(-r*0.2,-r*0.85,r*0.75,-r*0.25,r*0.3,r*0.18);
+ctx.bezierCurveTo(-r*0.1,r*0.55,-r*0.55,r*0.6,-r*0.15,r*0.92);ctx.stroke();
+ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=r*0.09;ctx.setLineDash([r*0.22,r*0.3]);
+ctx.lineDashOffset=chRM()?0:-t*r*0.7;ctx.beginPath();
+ctx.moveTo(-r*1.05,-r*0.75);
+ctx.bezierCurveTo(-r*0.2,-r*0.85,r*0.75,-r*0.25,r*0.3,r*0.18);
+ctx.bezierCurveTo(-r*0.1,r*0.55,-r*0.55,r*0.6,-r*0.15,r*0.92);ctx.stroke();ctx.setLineDash([]);
+ctx.fillStyle="#4a9e4d";
+[[-0.85,0.25],[0.85,-0.55],[0.75,0.65]].forEach(function(tr){
+ctx.beginPath();ctx.arc(tr[0]*r,tr[1]*r,r*0.2,0,7);ctx.fill();
+ctx.fillStyle="#6b4a2a";ctx.fillRect(tr[0]*r-2,tr[1]*r+r*0.14,4,r*0.22);ctx.fillStyle="#4a9e4d"})}
+else if(shape==="cave"){
+var kg=ctx.createLinearGradient(0,-r,0,r);
+kg.addColorStop(0,chMix(col,"#ffffff",0.3));kg.addColorStop(1,chMix(col,"#140c06",0.45));
+ctx.fillStyle=kg;ctx.beginPath();ctx.roundRect(-r*1.05,-r*0.9,r*2.1,r*1.8,r*0.16);ctx.fill();
+ctx.strokeStyle="rgba(255,255,255,.4)";ctx.lineWidth=2;ctx.stroke();
+ctx.fillStyle="#101c2c";ctx.beginPath();
+ctx.moveTo(-r*0.72,r*0.9);ctx.lineTo(-r*0.72,-r*0.05);
+ctx.quadraticCurveTo(0,-r*0.78,r*0.72,-r*0.05);ctx.lineTo(r*0.72,r*0.9);ctx.closePath();ctx.fill();
+ctx.fillStyle="#d8cfb8";
+[[-0.45,0.5],[-0.12,0.72],[0.28,0.42],[0.55,0.6]].forEach(function(ic){
+ctx.beginPath();ctx.moveTo(ic[0]*r-r*0.1,-r*0.42);ctx.lineTo(ic[0]*r+r*0.1,-r*0.42);
+ctx.lineTo(ic[0]*r,-r*0.42+ic[1]*r);ctx.closePath();ctx.fill()});
+[[-0.3,0.55],[0.18,0.8],[0.52,0.45]].forEach(function(sm){
+ctx.beginPath();ctx.moveTo(sm[0]*r-r*0.13,r*0.9);ctx.lineTo(sm[0]*r+r*0.13,r*0.9);
+ctx.lineTo(sm[0]*r,r*0.9-sm[1]*r);ctx.closePath();ctx.fill()});
+ctx.fillStyle="rgba(90,180,245,.85)";ctx.beginPath();
+ctx.ellipse(0,r*0.86,r*0.66,r*0.1,0,0,7);ctx.fill();
+ctx.fillStyle="rgba(160,225,255,.95)";
+for(var dr9=0;dr9<3;dr9++){var dy9=-r*0.1+((chRM()?0.4:t*0.5+dr9*0.37)%1)*r*0.85;
+ctx.beginPath();ctx.arc([-0.12,0.28,0.55][dr9]*r,dy9,3.2,0,7);ctx.fill()}}
+else if(shape==="rings"){
+var rg2=ctx.createRadialGradient(-r*0.3,-r*0.35,4,0,0,r*1.2);
+rg2.addColorStop(0,chMix(col,"#ffffff",0.45));rg2.addColorStop(1,chMix(col,"#140c06",0.3));
+ctx.fillStyle=rg2;ctx.beginPath();ctx.ellipse(0,0,r*1.08,r*0.88,0.3,0,7);ctx.fill();
+for(var ri2=5;ri2>=1;ri2--){ctx.strokeStyle=ri2%2?"rgba(255,243,216,.9)":"rgba(90,60,30,.75)";
+ctx.lineWidth=ri2===3?3.4:2.2;ctx.beginPath();
+ctx.ellipse((5-ri2)*r*0.05,-(5-ri2)*r*0.04,r*0.19*ri2,r*0.155*ri2,0.3,0,7);ctx.stroke()}
+chSphere(ctx,r*0.2,-r*0.16,r*0.11,"#d64541");
+b2txt(ctx,"▲",r*0.2,-r*0.34,r*0.3,"#ffffff","center",900)}
 else{chSphere(ctx,0,0,r,col);hatch(r)}
 if(cut&&(shape==="flask"||shape==="beaker"||shape==="tube"||shape==="piston")){
 ctx.fillStyle="rgba(255,243,216,.85)";
@@ -6129,7 +6391,260 @@ apps:[["盖锅盖灭火","隔绝氧气扑灭油锅火"],["森林防火","隔离�
 principle:["<b>第 1 章 · 模型全景：</b>蜡烛、氧气、玻璃罩、水与灭火器。剖切看火焰内部结构，点结构聚焦。","<b>第 2 章 · 微观机制：</b>燃烧是<b>剧烈氧化反应</b>；灭火就是破坏燃烧三要素之一。","","<b>第 4 章 · 数据与应用：</b>氧气浓度越高燃烧越剧烈，纯氧中铁丝能剧烈燃烧。"]}
 });
 
-/* 章节版实验卡片说明更新（物理 / 化学） */
+/* ---------- 生物 / 地理章节版（原创构造）：与物理化学同一四章引擎 ----------
+   1 模型全景剖切点选聚焦旋转缩放 2 微观/过程机制动画阶段
+   3 实验台原有调参模拟完整保留 4 数据公式曲线与应用 */
+Object.assign(CHAPTERED,{
+dna:{title:"DNA 双螺旋与碱基配对",
+comps:[["双螺旋骨架","脱氧核糖与磷酸交替连接成两条反向平行链","helix",300,250,92,"#4a7ae8"],
+["碱基对 A–T","腺嘌呤与胸腺嘧啶以两个氢键配对","molecule",520,150,46,"#f0857a"],
+["碱基对 C–G","胞嘧啶与鸟嘌呤以三个氢键配对，更牢固","molecule",520,345,46,"#7ec8f2"],
+["核苷酸","磷酸＋脱氧核糖＋碱基，是 DNA 的基本单位","sphere",130,140,40,"#f5c542"],
+["解旋酶","复制时解开氢键，打开双螺旋","cell",130,360,48,"#2ea88a"]],
+links:[[3,0,"ray"],[4,0,"ray"],[0,1,"wire"],[0,2,"wire"]],
+micro:{left:"母链模板",center:"复制叉",right:"两条子链",shape:"helix",col:"#4a7ae8",c1:"#f0857a",c2:"#ffe94d",c3:"#7ec8f2",
+particle:"游离核苷酸（A/T/C/G）",
+stages:[["解旋","解旋酶断开氢键，两条母链分开作模板"],["碱基配对","游离核苷酸按 A–T、C–G 对号入座"],["延伸成链","新链延长，每条子 DNA 含一条母链，半保留复制"]]},
+chart:{xLabel:"温度",xMin:20,xMax:100,xStep:2,xVal:65,xUnit:" ℃",yLabel:"DNA 解链比例",yUnit:" %",ymax:105,kind:"logistic",a:65,b:6,note:"熔解温度 Tm：C–G 越多，Tm 越高",yDec:0},
+apps:[["PCR 扩增","反复升降温，DNA 指数级复制"],["亲子鉴定","比对碱基序列的相似程度"],["基因编辑","定位并改写特定碱基序列"]],
+principle:["<b>第 1 章 · 模型全景：</b>两条链反向平行盘绕，碱基在内侧配对。拖动剖切看螺旋内部，<b>点任意结构</b>镜头聚焦。","<b>第 2 章 · 微观机制：</b>复制时先解旋，再按<b>碱基互补配对</b>合成新链——一个碱基换掉就是基因突变。","","<b>第 4 章 · 数据与应用：</b>加热使氢键断开、双链解开；C–G 含量越高，熔解温度 Tm 越高。"]},
+mendel:{title:"孟德尔杂交",
+comps:[["豌豆植株","自花传粉、性状明显，是孟德尔的实验材料","plant",300,255,88,"#4a9e4d"],
+["紫花（显性）","显性性状：杂合子也表现为紫花","flower",520,145,52,"#9a5fc0"],
+["白花（隐性）","隐性性状：只有纯合子才表现为白花","flower",520,345,52,"#eef3f8"],
+["豆荚","一荚多粒，后代数量大，比例更可靠","box",130,150,46,"#7ab648"],
+["棋盘法","把雌雄配子排成棋盘，数出后代基因型","box",130,355,48,"#e8c766"]],
+links:[[3,0,"ray"],[0,1,"wire"],[0,2,"wire"],[4,0,"beam"]],
+micro:{left:"亲本配子",center:"受精组合",right:"子代性状",shape:"flower",col:"#9a5fc0",c1:"#c9a2e8",c2:"#ffe94d",c3:"#a8dc8f",
+particle:"配子中的遗传因子（A / a）",
+stages:[["配子形成","杂合子 Aa 产生 A、a 两种配子，各占一半"],["随机受精","雌雄配子随机结合，组合出 AA、Aa、aa"],["性状显现","AA 与 Aa 显紫花，aa 显白花，比例约 3∶1"]]},
+chart:{xLabel:"子代株数",xMin:10,xMax:400,xStep:10,xVal:200,xUnit:" 株",yLabel:"显性性状比例",yUnit:" %",ymax:90,kind:"points",pts:[[10,62],[50,71],[100,74],[200,75.3],[400,75]],note:"数量越大，实际比例越逼近 3∶1（75%）",yDec:1},
+apps:[["杂交育种","选育高产抗病的新品种"],["遗传咨询","推算后代患遗传病的概率"],["杂交水稻","利用杂种优势大幅增产"]],
+principle:["<b>第 1 章 · 模型全景：</b>豌豆的紫花与白花是一对相对性状。剖切看花与豆荚内部，点结构聚焦。","<b>第 2 章 · 微观机制：</b>遗传因子在配子中<b>分离</b>、受精时<b>自由组合</b>，这就是分离定律。","","<b>第 4 章 · 数据与应用：</b>子代越多，显隐比例越接近 3∶1——统计规律需要大样本。"]},
+immune:{title:"体液免疫",
+comps:[["病原体","表面带抗原，入侵后大量繁殖","sphere",135,200,52,"#d64541"],
+["B 细胞","识别抗原后增殖分化为浆细胞","cell",330,150,56,"#4a7ae8"],
+["抗体","Y 形蛋白，特异性结合并标记病原体","antibody",530,175,54,"#f5c542"],
+["记忆细胞","长期留存，二次入侵时快速应答","cell",330,355,50,"#2ea88a"],
+["吞噬细胞","吞掉被抗体标记的病原体","cell",545,355,52,"#e8734a"]],
+links:[[0,1,"ray"],[1,2,"wire"],[2,0,"ray"],[2,4,"wire"],[1,3,"beam"]],
+micro:{left:"抗原入侵",center:"B 细胞活化",right:"抗体清除",shape:"antibody",col:"#f5c542",c1:"#f0857a",c2:"#ffe94d",c3:"#a8dc8f",
+particle:"抗原与抗体分子",
+stages:[["识别抗原","B 细胞表面的受体特异性识别抗原"],["增殖分化","B 细胞大量增殖，分化出浆细胞与记忆细胞"],["抗体清除","抗体结合病原体，吞噬细胞将其吞掉"]]},
+chart:{xLabel:"感染后天数",xMin:0,xMax:30,xStep:1,xVal:14,xUnit:" 天",yLabel:"抗体浓度（相对）",yUnit:"",ymax:105,kind:"logistic",a:11,b:2.6,note:"初次应答慢；二次应答更快更高（记忆细胞）",yDec:0},
+apps:[["疫苗","提前产生记忆细胞，防患于未然"],["单克隆抗体","精准靶向肿瘤与病毒的药物"],["血清治疗","直接输入现成抗体应急"]],
+principle:["<b>第 1 章 · 模型全景：</b>病原体、B 细胞、抗体、记忆细胞与吞噬细胞协同作战。剖切看细胞内部，点结构聚焦。","<b>第 2 章 · 微观机制：</b>抗体与抗原<b>特异性结合</b>，像钥匙配锁；记忆细胞让二次应答又快又强。","","<b>第 4 章 · 数据与应用：</b>抗体浓度随天数先慢后快上升；疫苗的原理就是预演一次初次应答。"]},
+foodweb:{title:"生态系统食物网",
+comps:[["草（生产者）","光合作用固定太阳能，是食物网的源头","plant",140,300,66,"#4a9e4d"],
+["兔（初级消费者）","吃草，也被狐和鹰捕食","animal",320,180,56,"#c9b8a3"],
+["狐（次级消费者）","捕食兔，控制兔的数量","animal",500,300,58,"#e8734a"],
+["鹰（顶级消费者）","站在食物链顶端，数量最少","animal",590,140,50,"#8a6b4a"],
+["分解者","细菌真菌分解遗体，归还无机盐","sphere",320,380,38,"#7a8ca3"]],
+links:[[0,1,"ray"],[1,2,"ray"],[1,3,"ray"],[2,3,"ray"],[2,4,"wire"],[4,0,"wire"]],
+micro:{left:"太阳能",center:"生产者固定",right:"各级消费者",shape:"plant",col:"#4a9e4d",c1:"#ffe9a8",c2:"#a8dc8f",c3:"#ffb03a",
+particle:"能量与有机物",
+stages:[["固定能量","草把光能变成有机物中的化学能"],["逐级传递","能量沿食物链传递，每级约损失 90%"],["分解归还","分解者把有机物变回无机盐供草吸收"]]},
+chart:{xLabel:"营养级",xMin:1,xMax:4,xStep:1,xVal:2,xUnit:" 级",yLabel:"能量（相对）",yUnit:"",ymax:110,kind:"points",pts:[[1,100],[2,10],[3,1],[4,0.1]],note:"能量传递效率约 10%：越往上能量越少",yDec:1},
+apps:[["生物防治","放养天敌代替农药杀虫"],["保护天敌","鹰狐减少，兔鼠就会泛滥"],["生态农业","桑基鱼塘让能量多级利用"]],
+principle:["<b>第 1 章 · 模型全景：</b>草、兔、狐、鹰与分解者连成食物网。剖切看各营养级，点结构聚焦。","<b>第 2 章 · 微观机制：</b>能量沿食物链<b>单向流动、逐级递减</b>，物质则循环利用。","","<b>第 4 章 · 数据与应用：</b>传递效率约 10%，所以食物链一般不超过 4–5 个营养级。"]},
+microscope:{title:"显微镜观察",
+comps:[["目镜","靠近眼睛，再次放大物镜成的像","tube",200,130,46,"#4a7ae8"],
+["物镜","靠近标本，决定分辨率与放大倍数","cylinder",330,235,52,"#c8d6e6"],
+["载物台","放置玻片标本，可移动找视野","box",330,360,62,"#5c748c"],
+["反光镜","把光线反射进通光孔照亮标本","lens",540,360,48,"#e8c766"],
+["标本（叶片）","洋葱表皮、气孔、血涂片等观察对象","leaf",545,175,54,"#4a9e4d"]],
+links:[[4,1,"ray"],[3,2,"ray"],[2,1,"beam"],[1,0,"beam"]],
+micro:{left:"光线进入",center:"物镜成像",right:"目镜放大",shape:"leaf",col:"#4a9e4d",c1:"#ffe9a8",c2:"#ffffff",c3:"#a8dc8f",
+particle:"光线（光子）",
+stages:[["照亮标本","反光镜聚光，光线穿过标本进入物镜"],["物镜成像","物镜成倒立放大的实像"],["目镜放大","目镜把实像再放大，总倍数＝两者乘积"]]},
+chart:{xLabel:"总放大倍数",xMin:40,xMax:400,xStep:10,xVal:100,xUnit:" ×",yLabel:"视野直径",yUnit:" mm",ymax:5,kind:"inverse",a:180,note:"倍数越大，看到的范围越小、越暗",yDec:2},
+apps:[["医学检验","看血细胞与病原微生物"],["材料分析","观察金属与芯片微观结构"],["微生物培养","数菌落、查污染"]],
+principle:["<b>第 1 章 · 模型全景：</b>目镜、物镜、载物台、反光镜与标本。剖切看镜筒内部光路，点结构聚焦。","<b>第 2 章 · 微观机制：</b>两次放大：物镜成<b>倒立实像</b>，目镜再放大，所以像与实物方向相反。","","<b>第 4 章 · 数据与应用：</b>放大倍数越大视野越小——先用低倍找到目标，再换高倍细看。"]},
+evolution:{title:"植物一生与自然选择",
+comps:[["种子","萌发需要适宜温度、水分和空气","sphere",125,340,42,"#c98d4d"],
+["幼苗","胚根扎土、胚芽出土，开始光合作用","plant",265,255,62,"#7ab648"],
+["成株开花","开花传粉结果，完成一生","flower",430,180,58,"#d65a8a"],
+["桦尺蛾","深浅两型，环境决定谁活下来","animal",575,320,52,"#5a5a66"],
+["树干背景","煤烟染黑树干，深色蛾更难被鸟发现","box",575,150,50,"#6b4a2a"]],
+links:[[0,1,"ray"],[1,2,"ray"],[4,3,"wire"]],
+micro:{left:"变异产生",center:"环境选择",right:"逐代积累",shape:"animal",col:"#5a5a66",c1:"#d8dce2",c2:"#ffe94d",c3:"#3a3a44",
+particle:"种群中的基因（深色基因）",
+stages:[["变异产生","桦尺蛾种群中出现深色变异个体"],["环境选择","树干变黑后深色蛾不易被鸟吃掉"],["逐代积累","深色基因频率逐代升高，种群进化"]]},
+chart:{xLabel:"世代",xMin:0,xMax:20,xStep:1,xVal:10,xUnit:" 代",yLabel:"深色蛾比例",yUnit:" %",ymax:105,kind:"logistic",a:7,b:2.4,note:"工业革命后深色蛾比例迅速上升",yDec:0},
+apps:[["抗生素耐药","滥用抗生素筛选出耐药菌"],["人工育种","人代替环境做选择"],["保护生物学","保护变异就是保护进化潜力"]],
+principle:["<b>第 1 章 · 模型全景：</b>植物从种子到开花的一生，与桦尺蛾的深浅两型。剖切看种子与花内部，点结构聚焦。","<b>第 2 章 · 微观机制：</b>变异<b>不定向</b>，选择<b>定向</b>——适应环境的个体留下更多后代。","","<b>第 4 章 · 数据与应用：</b>深色蛾比例随世代 S 形上升，这是自然选择最经典的证据。"]},
+photosynthesis:{title:"光合作用与呼吸作用",
+comps:[["叶片","光合作用的主要器官，气孔进出气体","leaf",300,250,96,"#3f9e4d"],
+["叶绿体","类囊体上光反应，基质中暗反应","cell",530,150,52,"#2ea86a"],
+["阳光","提供光能，光强决定光反应速率","sun",125,135,46,"#f5a623"],
+["二氧化碳","暗反应的原料，经气孔进入叶片","sphere",530,350,40,"#a8c8f8"],
+["氧气气泡","光反应释放 O₂，金鱼藻冒泡可数速率","droplet",130,360,42,"#7ee2ff"]],
+links:[[2,0,"ray"],[0,1,"wire"],[3,0,"ray"],[0,4,"wire"]],
+micro:{left:"水与 CO₂",center:"叶绿体",right:"糖类与 O₂",shape:"leaf",col:"#3f9e4d",c1:"#7ee2ff",c2:"#ffe94d",c3:"#a8dc8f",
+particle:"水、二氧化碳与葡萄糖",
+stages:[["光反应","光能把水分解，放出 O₂ 并储能"],["暗反应","CO₂ 被固定，合成糖类储存能量"],["呼吸消耗","细胞呼吸分解糖类，释放能量供生命活动"]]},
+chart:{xLabel:"光照强度",xMin:0,xMax:1000,xStep:50,xVal:500,xUnit:" lx",yLabel:"净光合速率",yUnit:" 相对",ymax:32,kind:"saturate",a:280,note:"光饱和点后 CO₂ 成为限制因素",yDec:1},
+apps:[["温室补光","阴天补光提高产量"],["间作套种","高矮搭配充分利用光照"],["碳中和","植树造林固定二氧化碳"]],
+principle:["<b>第 1 章 · 模型全景：</b>叶片、叶绿体、阳光、CO₂ 与氧气气泡。剖切看叶片内部，点结构聚焦。","<b>第 2 章 · 微观机制：</b>光反应<b>储能放氧</b>，暗反应<b>固碳成糖</b>；呼吸作用则反过来释放能量。","","<b>第 4 章 · 数据与应用：</b>光强增大速率先快后慢，达到光饱和点后受 CO₂ 限制。"]},
+reflex:{title:"神经反射弧",
+comps:[["感受器","皮肤中的神经末梢，感受烫的刺激","sphere",120,200,44,"#f0857a"],
+["传入神经","把兴奋传向脊髓神经中枢","neuron",300,150,58,"#f5c542"],
+["脊髓中枢","分析信号，发出缩手指令","cylinder",500,190,54,"#e8a3b8"],
+["传出神经","把指令传到肌肉","neuron",500,360,56,"#7ec8f2"],
+["效应器（肌肉）","收缩带动手臂缩回，避开烫源","box",235,365,56,"#d65a5a"]],
+links:[[0,1,"ray"],[1,2,"ray"],[2,3,"ray"],[3,4,"ray"]],
+micro:{left:"刺激产生",center:"中枢分析",right:"肌肉收缩",shape:"neuron",col:"#f5c542",c1:"#f0857a",c2:"#ffe94d",c3:"#7ec8f2",
+particle:"神经冲动（电信号）",
+stages:[["感受刺激","感受器把烫的刺激变成神经冲动"],["中枢分析","脊髓快速处理，先缩手再上报大脑"],["效应反应","肌肉收缩缩手，之后才感到疼"]]},
+chart:{xLabel:"刺激强度",xMin:0,xMax:10,xStep:0.5,xVal:5,xUnit:" 级",yLabel:"反应时间",yUnit:" ms",ymax:350,kind:"points",pts:[[0,320],[2,260],[5,180],[8,140],[10,120]],note:"刺激越强反应越快，但有生理下限",yDec:0},
+apps:[["膝跳反射检查","医生敲膝盖查神经系统"],["康复训练","测反应时评估恢复程度"],["假肢反馈","传感器模拟感受器信号"]],
+principle:["<b>第 1 章 · 模型全景：</b>感受器、传入神经、中枢、传出神经、效应器五环节。剖切看神经内部，点结构聚焦。","<b>第 2 章 · 微观机制：</b>冲动沿神经纤维<b>电传导</b>、在突触<b>化学传递</b>，反射不经大脑意识。","","<b>第 4 章 · 数据与应用：</b>刺激越强反应时间越短，所以先缩手、后感到疼。"]},
+contour:{title:"等高线地形图",
+comps:[["山峰","等高线闭合，数值内高外低","mountain",300,235,96,"#7a8ca3"],
+["山谷","等高线向高处弯曲，河流在此发育","river",540,330,56,"#3a9ad8"],
+["鞍部","两山峰之间的低洼处，翻山通道","mountain",545,150,54,"#9a8a6b"],
+["陡崖","等高线重叠处，坡度极陡","strata",130,150,52,"#8a6b4a"],
+["等高线","海拔相同点的连线，疏缓密陡","rings",135,360,56,"#c98d4d"]],
+links:[[4,0,"wire"],[0,2,"beam"],[0,1,"ray"]],
+micro:{left:"高程采样",center:"等值连接",right:"读图判读",shape:"rings",col:"#c98d4d",c1:"#a8dc8f",c2:"#ffe94d",c3:"#f0857a",
+particle:"海拔数据点",
+stages:[["高程采样","测出地面各点的海拔高度"],["等值连接","把海拔相同的点连成闭合曲线"],["读图判读","线密坡陡、线疏坡缓，弯曲判山谷山脊"]]},
+chart:{xLabel:"剖面距离",xMin:0,xMax:5,xStep:0.5,xVal:2,xUnit:" km",yLabel:"海拔",yUnit:" m",ymax:1000,kind:"points",pts:[[0,200],[1,450],[2,800],[3,600],[4,900],[5,300]],note:"地形剖面图：起伏一目了然",yDec:0},
+apps:[["登山路线","沿等高线疏处规划缓坡路"],["水库选址","峡谷口袋地形蓄水量大"],["公路选线","避开陡崖与滑坡地段"]],
+principle:["<b>第 1 章 · 模型全景：</b>山峰、山谷、鞍部、陡崖与等高线。剖切看山体内部与剖面，点结构聚焦。","<b>第 2 章 · 过程机制：</b>等高线是<b>等海拔线</b>：闭合判峰盆，弯曲判谷脊，疏密判陡缓。","","<b>第 4 章 · 数据与应用：</b>沿剖面线读海拔画剖面图，工程选线先看它。"]},
+atmo:{title:"大气环流与风带",
+comps:[["赤道低气压带","受热上升，多对流雨","cloud",300,330,66,"#e8f0f8"],
+["副热带高气压带","气流下沉，干燥少雨成沙漠","sun",520,160,50,"#f5a623"],
+["信风带","从副高吹向赤道，方向稳定","wave",140,200,62,"#7ec8f2"],
+["西风带","中纬度盛行西风，多气旋雨","wave",520,345,62,"#4dc3ff"],
+["极地高气压带","冷空气下沉，吹极地东风","sphere",140,380,42,"#cfe4f5"]],
+links:[[0,1,"ray"],[1,2,"ray"],[1,3,"ray"],[4,3,"wire"]],
+micro:{left:"赤道受热",center:"高空分流",right:"下沉成风",shape:"cloud",col:"#a8c8e8",c1:"#ffb03a",c2:"#ffe94d",c3:"#7ee2ff",
+particle:"空气团（热空气上升、冷空气下沉）",
+stages:[["受热上升","赤道空气受热膨胀上升，形成低压"],["高空分流","气流在高空向南北分流，地转偏向"],["下沉成风","副热带下沉成高压，地面风带形成"]]},
+chart:{xLabel:"纬度",xMin:0,xMax:90,xStep:5,xVal:30,xUnit:" °",yLabel:"年降水量（示意）",yUnit:" mm",ymax:2400,kind:"points",pts:[[0,2200],[20,400],[40,900],[60,600],[90,150]],note:"赤道多雨、副高少雨、温带较多",yDec:0},
+apps:[["季风农业","雨热同期种水稻"],["航线借风","帆船与航班顺风省燃料"],["风电选址","西风带与信风带风力稳定"]],
+principle:["<b>第 1 章 · 模型全景：</b>三圈环流形成七个气压带与六个风带。剖切看大气垂直运动，点结构聚焦。","<b>第 2 章 · 过程机制：</b>冷热不均驱动空气升降，<b>地转偏向力</b>让风向偏转成风带。","","<b>第 4 章 · 数据与应用：</b>降水随纬度起伏：赤道与温带多，副高与极地少。"]},
+water:{title:"水循环",
+comps:[["海洋","水循环最大的水源，蒸发量最大","wave",300,350,84,"#2e7fc4"],
+["云","水汽凝结成云，随风输送","cloud",300,150,66,"#e8f0f8"],
+["降水","雨雪落回地面，补给陆地水","droplet",530,200,50,"#4dc3ff"],
+["河流（径流）","地表水汇入江河，终归大海","river",540,360,58,"#3a9ad8"],
+["地下水","下渗储存，旱季补给河流","strata",130,360,54,"#5f7d8c"]],
+links:[[0,1,"ray"],[1,2,"ray"],[2,3,"wire"],[3,0,"wire"],[2,4,"ray"]],
+micro:{left:"蒸发凝结",center:"降水径流",right:"下渗补给",shape:"cloud",col:"#a8c8e8",c1:"#7ee2ff",c2:"#ffffff",c3:"#4dc3ff",
+particle:"水分子（液态 ↔ 气态）",
+stages:[["蒸发凝结","太阳加热海水蒸发，上升凝结成云"],["降水径流","降水落到陆地，汇成径流入海"],["下渗补给","一部分水下渗成地下水，慢慢补给河流"]]},
+chart:{xLabel:"温度",xMin:0,xMax:40,xStep:2,xVal:25,xUnit:" ℃",yLabel:"蒸发量（相对）",yUnit:"",ymax:40,kind:"exp",a:2,b:0.07,note:"温度越高，蒸发越快，循环越活跃",yDec:1},
+apps:[["水库调度","汛期蓄水、旱季放水"],["海绵城市","让雨水下渗补给地下水"],["跨流域调水","南水北调平衡水资源"]],
+principle:["<b>第 1 章 · 模型全景：</b>海洋、云、降水、河流与地下水连成一圈。剖切看地下含水层，点结构聚焦。","<b>第 2 章 · 过程机制：</b>太阳能驱动、重力帮忙，水在<b>海陆空</b>之间不断搬家，总量守恒。","","<b>第 4 章 · 数据与应用：</b>蒸发量随温度指数增长，变暖让水循环加速、极端降水增多。"]},
+earth:{title:"地球运动：昼夜与四季",
+comps:[["太阳","光线平行照射，形成昼夜半球","sun",125,250,58,"#f5a623"],
+["地球","自转产生昼夜，公转产生四季","globe",420,250,92,"#2e7fc4"],
+["地轴","倾斜 23.5°，指向北极星附近","beam",420,120,34,"#c8d6e6"],
+["晨昏线","昼夜半球的分界线，不断移动","sphere",545,150,36,"#ffe9a8"],
+["公转轨道","绕太阳一周约 365 天","coil",420,390,66,"#7a8ca3"]],
+links:[[0,1,"ray"],[1,3,"wire"],[1,4,"beam"]],
+micro:{left:"自转昼夜",center:"倾斜地轴",right:"公转四季",shape:"globe",col:"#2e7fc4",c1:"#ffe9a8",c2:"#ffffff",c3:"#a8dc8f",
+particle:"太阳辐射（阳光）",
+stages:[["自转昼夜","地球自西向东转，昼夜交替约 24 小时"],["倾斜地轴","地轴倾斜使阳光直射点南北移动"],["公转四季","直射点在南北回归线间往返，四季轮换"]]},
+chart:{xLabel:"月份",xMin:1,xMax:12,xStep:1,xVal:6,xUnit:" 月",yLabel:"北半球中纬昼长",yUnit:" h",ymax:16,kind:"points",pts:[[1,9.5],[3,12],[6,14.8],[9,12],[12,9.2]],note:"夏至昼最长，冬至昼最短",yDec:1},
+apps:[["节气历法","二十四节气指导农事"],["太阳能板倾角","随季节调整迎光角度"],["极昼旅游","夏季去北极圈看午夜太阳"]],
+principle:["<b>第 1 章 · 模型全景：</b>太阳、地球、地轴、晨昏线与公转轨道。剖切看地球内部与昼夜半球，点结构聚焦。","<b>第 2 章 · 过程机制：</b>自转管<b>昼夜</b>，地轴倾斜加公转管<b>四季</b>，两者别混淆。","","<b>第 4 章 · 数据与应用：</b>昼长随月份起伏，夏至最长、冬至最短，春秋分昼夜等长。"]},
+tide:{title:"潮汐：月亮牵着海水走",
+comps:[["月球","引潮力的主角，牵着海水隆起","moon",150,150,56,"#d9d4c2"],
+["地球","自转使海岸每天两次穿过隆起区","globe",400,260,88,"#2e7fc4"],
+["海水隆起","向月与背月两侧海水隆起成高潮","wave",590,150,58,"#3a9ad8"],
+["太阳","引潮力约为月球的一半，叠加或抵消","sun",590,360,46,"#f5a623"],
+["验潮站","记录潮高，预报涨落时刻","gauge",150,370,46,"#e8c766"]],
+links:[[0,1,"ray"],[1,2,"wire"],[3,1,"ray"],[2,4,"wire"]],
+micro:{left:"月球引力",center:"海水隆起",right:"海岸涨落",shape:"moon",col:"#d9d4c2",c1:"#7ee2ff",c2:"#ffffff",c3:"#4dc3ff",
+particle:"海水（被引潮力牵引）",
+stages:[["引潮力","月球引力在地球两侧拉出海水隆起"],["自转穿过","地球自转，海岸每天两次进入隆起区"],["大小潮","日月同线叠加大潮，垂直抵消小潮"]]},
+chart:{xLabel:"农历日期",xMin:1,xMax:30,xStep:1,xVal:15,xUnit:" 日",yLabel:"潮差（示意）",yUnit:" m",ymax:6,kind:"points",pts:[[1,4.5],[8,1.8],[15,4.8],[23,1.7],[30,4.4]],note:"初一十五大潮，初八廿三小潮",yDec:1},
+apps:[["潮汐发电","涨落落差推动水轮机"],["赶海时刻","退潮后去滩涂捡贝类"],["港口进出","大船趁高潮进出港"]],
+principle:["<b>第 1 章 · 模型全景：</b>月球、地球、海水隆起、太阳与验潮站。剖切看地球与海水层，点结构聚焦。","<b>第 2 章 · 过程机制：</b>引潮力让海水在<b>向月和背月两侧</b>隆起，所以一天两次涨潮。","","<b>第 4 章 · 数据与应用：</b>潮差随农历日期起伏，朔望大潮、上下弦小潮。"]},
+typhoon:{title:"台风结构与等级",
+comps:[["台风眼","中心下沉气流，风平浪静","spiral",360,245,104,"#e8f0f8"],
+["眼墙","眼外一圈，风雨最猛烈","cloud",140,150,56,"#cfe0ee"],
+["螺旋雨带","一条条雨带绕中心旋转","cloud",575,155,58,"#a8c8e8"],
+["暖洋面","海温 26.5℃ 以上供能助长","wave",150,375,62,"#2e9e8a"],
+["登陆陆地","摩擦加大、水汽断供，逐渐减弱","mountain",575,375,56,"#7a9e6b"]],
+links:[[3,0,"ray"],[0,1,"wire"],[0,2,"wire"],[0,4,"ray"]],
+micro:{left:"暖湿上升",center:"旋转加强",right:"登陆减弱",shape:"spiral",col:"#e8f0f8",c1:"#7ee2ff",c2:"#ffffff",c3:"#a8c8e8",
+particle:"暖湿空气与水汽",
+stages:[["暖湿上升","暖洋面上空气受热上升，水汽凝结放热"],["旋转加强","地转偏向使气流旋转，中心气压骤降"],["登陆减弱","上岸后断了水汽供应，摩擦耗散能量"]]},
+chart:{xLabel:"中心气压",xMin:900,xMax:1010,xStep:5,xVal:950,xUnit:" hPa",yLabel:"最大风速",yUnit:" m/s",ymax:70,kind:"points",pts:[[900,62],[930,50],[960,38],[990,25],[1010,12]],note:"气压越低，风力越强（超强台风）",yDec:0},
+apps:[["路径预警","卫星监测提前数天预报"],["防风加固","渔船回港、门窗加固"],["农业防灾","抢收成熟作物、疏通排水"]],
+principle:["<b>第 1 章 · 模型全景：</b>台风眼、眼墙、螺旋雨带、暖洋面与陆地。剖切看台风垂直结构，点结构聚焦。","<b>第 2 章 · 过程机制：</b>暖洋面供能、<b>地转偏向</b>让它转起来；台风眼反而下沉无风。","","<b>第 4 章 · 数据与应用：</b>中心气压越低风速越大，等级由此划分。"]},
+seismic:{title:"地震波：P 波与 S 波",
+comps:[["震源","地下岩层破裂释放能量处","sphere",150,330,48,"#d64541"],
+["P 波（纵波）","速度快先到，上下颠簸","wave",330,170,66,"#f5a623"],
+["S 波（横波）","速度慢后到，左右摇晃破坏大","coil",520,330,60,"#4dc3ff"],
+["地震台","记录两种波的到时差","gauge",575,150,48,"#e8c766"],
+["地层","波在不同岩层中速度不同","strata",330,385,62,"#8a6b4a"]],
+links:[[0,1,"ray"],[0,2,"ray"],[1,3,"wire"],[2,3,"wire"]],
+micro:{left:"岩层破裂",center:"P 波先行",right:"S 波后到",shape:"wave",col:"#f5a623",c1:"#ffb03a",c2:"#ffe94d",c3:"#7ee2ff",
+particle:"地震波能量",
+stages:[["破裂释放","应力积累到极限，岩层突然破裂"],["P 波先行","纵波约 6 km/s 先到，上下颠簸"],["S 波后到","横波约 3.5 km/s 后到，摇晃更具破坏性"]]},
+chart:{xLabel:"震中距",xMin:0,xMax:500,xStep:25,xVal:200,xUnit:" km",yLabel:"S–P 到时差",yUnit:" s",ymax:65,kind:"linear",a:0.12,note:"到时差越大，震中越远",yDec:0},
+apps:[["地震预警","利用 P 波抢出几秒到几十秒"],["建筑抗震","按设防烈度设计结构"],["资源勘探","人工地震波找油气矿藏"]],
+principle:["<b>第 1 章 · 模型全景：</b>震源、P 波、S 波、地震台与地层。剖切看地下波的传播，点结构聚焦。","<b>第 2 章 · 过程机制：</b>P 波快、S 波慢，<b>到时差</b>能反推震中距离，三台定位震中。","","<b>第 4 章 · 数据与应用：</b>到时差与震中距成正比，预警就是和 S 波赛跑。"]},
+fluvial:{title:"流水地貌：侵蚀与沉积",
+comps:[["上游峡谷","落差大流速快，下切成 V 形谷","mountain",140,210,70,"#7a8ca3"],
+["曲流河","中游侧蚀，河道弯曲摆动","river",350,250,78,"#3a9ad8"],
+["冲积平原","泥沙沉积，土壤肥沃人口密集","leaf",545,160,54,"#7ab648"],
+["三角洲","河口流速骤减，泥沙堆成新陆地","strata",545,360,58,"#c98d4d"],
+["海洋","河流的终点，泥沙在此沉降","wave",150,390,58,"#2e7fc4"]],
+links:[[0,1,"ray"],[1,2,"wire"],[1,3,"ray"],[3,4,"wire"]],
+micro:{left:"侵蚀下切",center:"搬运磨圆",right:"沉积造陆",shape:"river",col:"#3a9ad8",c1:"#c98d4d",c2:"#a8dcf2",c3:"#7ab648",
+particle:"泥沙颗粒",
+stages:[["侵蚀下切","上游水流冲刷河床，峡谷加深"],["搬运磨圆","泥沙被搬运，棱角磨圆、粒径变小"],["沉积造陆","下游流速减慢，泥沙沉积成平原三角洲"]]},
+chart:{xLabel:"河段位置（上游→下游）",xMin:0,xMax:4,xStep:1,xVal:1,xUnit:" 段",yLabel:"流速（示意）",yUnit:" m/s",ymax:4,kind:"points",pts:[[0,3.5],[1,2.6],[2,1.6],[3,0.9],[4,0.4]],note:"流速越慢，沉积越明显",yDec:1},
+apps:[["水坝选址","峡谷口建坝蓄水发电"],["河道整治","裁弯取直防洪排涝"],["湿地保护","三角洲湿地是候鸟驿站"]],
+principle:["<b>第 1 章 · 模型全景：</b>峡谷、曲流、平原、三角洲与海洋。剖切看河谷横剖面，点结构聚焦。","<b>第 2 章 · 过程机制：</b>流水<b>侵蚀—搬运—沉积</b>一路分工，上游挖谷、下游造陆。","","<b>第 4 章 · 数据与应用：</b>流速沿程减小，泥沙由粗到细依次沉积。"]},
+karst:{title:"喀斯特地貌",
+comps:[["石灰岩层","可溶性岩石，喀斯特的物质基础","strata",360,140,78,"#b8a888"],
+["溶洞","地下水溶蚀扩大的空洞","cave",360,320,88,"#8a7a5c"],
+["石钟乳","洞顶滴水沉积，向下生长","crystal",140,200,46,"#d8cfb8"],
+["石笋","洞底滴水沉积，向上生长","crystal",575,375,48,"#c9bfa5"],
+["地下河","溶洞中的暗河，继续溶蚀","river",140,390,56,"#3a9ad8"]],
+links:[[0,1,"ray"],[1,2,"wire"],[1,3,"wire"],[1,4,"ray"]],
+micro:{left:"CO₂ 溶蚀",center:"滴水沉积",right:"洞穴扩大",shape:"cave",col:"#8a7a5c",c1:"#a8dcf2",c2:"#ffffff",c3:"#d8cfb8",
+particle:"含 CO₂ 的水与碳酸钙",
+stages:[["溶蚀作用","水溶 CO₂ 成弱酸，慢慢溶解石灰岩"],["滴水沉积","洞顶滴水失去 CO₂，碳酸钙沉积成钟乳"],["洞穴扩大","地下河持续溶蚀，洞厅越扩越大"]]},
+chart:{xLabel:"时间",xMin:0,xMax:100,xStep:5,xVal:40,xUnit:" 万年",yLabel:"溶洞深度（示意）",yUnit:" m",ymax:200,kind:"sqrt",a:18,note:"溶蚀先快后慢，百万年尺度成型",yDec:0},
+apps:[["溶洞旅游","桂林山水与地下溶洞群"],["地下水保护","喀斯特区污染扩散快"],["工程防塌","修路建房先探溶洞"]],
+principle:["<b>第 1 章 · 模型全景：</b>石灰岩、溶洞、石钟乳、石笋与地下河。剖切看地下洞穴系统，点结构聚焦。","<b>第 2 章 · 过程机制：</b>含 CO₂ 的水<b>溶蚀</b>石灰岩，滴水又把碳酸钙<b>沉积</b>回来。","","<b>第 4 章 · 数据与应用：</b>溶洞深度随时间先快后慢增长，是地质时间尺度的产物。"]},
+rock:{title:"岩石循环",
+comps:[["岩浆","地下熔融岩石，循环的起点","flame",360,375,60,"#e8734a"],
+["火成岩","岩浆冷却凝固，如花岗岩玄武岩","mountain",150,200,64,"#6b5a7a"],
+["沉积岩","沉积物压实胶结，含化石层理","strata",360,140,70,"#c98d4d"],
+["变质岩","高温高压变质，如大理岩板岩","crystal",570,200,56,"#5f7d8c"],
+["沉积物","风化侵蚀产生的碎屑与溶解物","droplet",570,380,44,"#a8c8f8"]],
+links:[[0,1,"ray"],[1,4,"ray"],[4,2,"wire"],[2,3,"wire"],[3,0,"ray"]],
+micro:{left:"冷凝成岩",center:"风化沉积",right:"变质重熔",shape:"mountain",col:"#6b5a7a",c1:"#ffb03a",c2:"#c98d4d",c3:"#7ee2ff",
+particle:"岩石物质（矿物颗粒）",
+stages:[["冷凝成岩","岩浆冷却凝固，形成火成岩"],["风化沉积","岩石风化成碎屑，沉积压实成沉积岩"],["变质重熔","深埋高温高压变质，甚至重熔成岩浆"]]},
+chart:{xLabel:"埋藏深度",xMin:0,xMax:10,xStep:0.5,xVal:4,xUnit:" km",yLabel:"温度",yUnit:" ℃",ymax:280,kind:"linear",a:25,b:15,note:"地温梯度约 25℃/km，越深越热",yDec:0},
+apps:[["石材选用","花岗岩坚硬、大理岩美观"],["找矿勘探","矿产与特定岩石类型相关"],["地热开发","利用地下热岩发电供暖"]],
+principle:["<b>第 1 章 · 模型全景：</b>岩浆、火成岩、沉积岩、变质岩与沉积物。剖切看地层内部，点结构聚焦。","<b>第 2 章 · 过程机制：</b>三大类岩石在<b>内外力</b>作用下互相转化，循环不息。","","<b>第 4 章 · 数据与应用：</b>埋深越大温度越高，高温高压正是变质的推手。"]},
+plate:{title:"板块运动",
+comps:[["大陆板块","较厚较轻，碰撞隆起成山脉","box",210,215,80,"#c98d4d"],
+["大洋板块","较薄较重，俯冲沉入地幔","box",520,300,76,"#3a6b8c"],
+["海沟","俯冲带最深处，马里亚纳海沟","wave",520,150,56,"#1e4a73"],
+["山脉","板块挤压隆起，如喜马拉雅山","mountain",210,385,62,"#7a8ca3"],
+["岩浆上涌","张裂处岩浆涌出，形成新洋壳","flame",400,395,48,"#e8734a"]],
+links:[[1,2,"ray"],[0,3,"wire"],[1,0,"beam"],[4,1,"ray"]],
+micro:{left:"地幔对流",center:"俯冲碰撞",right:"隆升成山",shape:"mountain",col:"#7a8ca3",c1:"#ffb03a",c2:"#ffe94d",c3:"#a8dc8f",
+particle:"地幔物质与板块",
+stages:[["地幔对流","地幔缓慢对流，拖着板块漂移"],["俯冲碰撞","大洋板块俯冲，大陆板块挤压"],["隆升成山","亿万年挤压隆起，山脉与海沟形成"]]},
+chart:{xLabel:"碰撞时间",xMin:0,xMax:100,xStep:5,xVal:50,xUnit:" 百万年",yLabel:"山脉高度（示意）",yUnit:" m",ymax:9500,kind:"saturate",a:22,note:"喜马拉雅仍在以每年数毫米长高",yDec:0},
+apps:[["地震带防范","板块边界是地震火山多发区"],["矿产分布","俯冲带富集金属矿产"],["大陆漂移证据","化石与古地磁证明大陆曾相连"]],
+principle:["<b>第 1 章 · 模型全景：</b>大陆板块、大洋板块、海沟、山脉与岩浆。剖切看俯冲带内部，点结构聚焦。","<b>第 2 章 · 过程机制：</b>地幔对流驱动板块<b>碰撞、俯冲、张裂</b>，塑造海陆格局。","","<b>第 4 章 · 数据与应用：</b>山脉高度随碰撞时间先快后慢增长，至今仍在隆升。"]}
+});
+
+/* 章节版实验卡片说明更新（物理 / 化学 / 生物 / 地理） */
 EXP.forEach(function(x){if(CHAPTERED[x.id]){x.desc=x.desc+" 四章深挖：模型全景剖切、微观机制、实验台调参、数据图表与应用。";x.time="约 12 分钟"}});
 /* ---------- 初始化 ---------- */
 $("#statTotal").textContent=EXP.length;
