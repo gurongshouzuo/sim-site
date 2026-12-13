@@ -154,6 +154,19 @@ footer a{color:var(--gold2);text-decoration:none;font-weight:700;padding:6px 4px
 .toast{position:fixed;left:50%;bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,20px);z-index:99;background:var(--paper);color:var(--ink);border:1.5px solid var(--gold);border-radius:999px;padding:12px 22px;font-weight:800;font-size:14.5px;box-shadow:0 14px 34px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:860px){.benchGrid{grid-template-columns:1fr}.sheet{padding:22px 16px 20px 34px}.notebook{padding:22px 16px 20px 34px}.search{margin-left:0;width:100%}.search input{width:100%;max-width:none}.hero{padding-top:36px}.logo small{display:none}.hbtn{padding:8px 12px}}
+/* 全设备适配：电脑 / iPad / 手机 */
+html,body{overflow-x:clip}
+img,canvas,svg{max-width:100%}
+.stage canvas,.stage svg{max-height:76vh;margin:0 auto}
+.panel,.stage,.sheet,.card{min-width:0}
+#controls input[type=text],#controls input:not([type=range]){max-width:100%;box-sizing:border-box}
+@media(min-width:861px) and (max-width:1180px){.wrap{padding:0 22px}.benchGrid{grid-template-columns:minmax(0,1.35fr) minmax(260px,1fr);gap:16px}.grid{grid-template-columns:repeat(auto-fill,minmax(232px,1fr))}.sheet{padding:26px 22px 24px 42px}}
+@media(max-width:1024px){.chapterBar button,.seg button{min-height:44px}}
+@media(max-width:700px){.grid{grid-template-columns:1fr 1fr;gap:12px}.card{padding:18px 14px 14px 24px}.card h3{font-size:16px}.card p{font-size:13px}}
+@media(max-width:640px){.wrap{padding:0 12px}.sheet{padding:20px 14px 18px 32px}.notebook{padding:20px 14px 18px 32px}.stage{padding:8px}.panel{padding:14px}.chapterBar button{flex:1 1 42%;padding:9px 8px;font-size:13.5px}.seg button{flex:1 1 auto;padding:8px 10px;font-size:13.5px}.ctl label{flex-wrap:wrap}.noteRow input{min-width:0;flex:1 1 100%;font-size:16px}.noteRow button{flex:1 1 auto}.search input{font-size:16px}.readouts{gap:8px}.ro{padding:9px 10px}.ro b{font-size:15px}.stat{min-width:0;flex:1 1 30%}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.readouts{grid-template-columns:1fr 1fr}.hero .orbit{display:none}}
+@media(max-width:380px){.readouts{grid-template-columns:1fr}.chapterBar button{flex-basis:46%;font-size:13px}}
+@media(orientation:landscape) and (max-height:520px){.stage canvas,.stage svg{max-height:68vh;width:auto;max-width:100%}.hero{padding-top:24px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -5812,6 +5825,255 @@ ctx.lineWidth=ri2===3?3.4:2.2;ctx.beginPath();
 ctx.ellipse((5-ri2)*r*0.05,-(5-ri2)*r*0.04,r*0.19*ri2,r*0.155*ri2,0.3,0,7);ctx.stroke()}
 chSphere(ctx,r*0.2,-r*0.16,r*0.11,"#d64541");
 b2txt(ctx,"▲",r*0.2,-r*0.34,r*0.3,"#ffffff","center",900)}
+else if(shape==="parab"){
+var pg5=ctx.createLinearGradient(-r,-r,r,r);
+pg5.addColorStop(0,chMix(col,"#ffffff",0.45));pg5.addColorStop(0.55,col);pg5.addColorStop(1,chMix(col,"#140c06",0.35));
+ctx.strokeStyle=pg5;ctx.lineWidth=r*0.16;ctx.lineCap="round";
+ctx.shadowBlur=12;ctx.shadowColor=col;ctx.beginPath();
+for(var px5=-10;px5<=10;px5++){var xx5=px5/10*r,yy5=r*0.72-(px5*px5/100)*r*1.45;
+px5===-10?ctx.moveTo(xx5,yy5):ctx.lineTo(xx5,yy5)}ctx.stroke();ctx.shadowBlur=0;
+ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=r*0.05;ctx.beginPath();
+for(var px6=-10;px6<=10;px6++){var xx6=px6/10*r,yy6=r*0.66-(px6*px6/100)*r*1.45;
+px6===-10?ctx.moveTo(xx6,yy6):ctx.lineTo(xx6,yy6)}ctx.stroke();
+ctx.strokeStyle="rgba(185,198,218,.55)";ctx.lineWidth=2;ctx.setLineDash([6,6]);
+ctx.beginPath();ctx.moveTo(0,-r*1.05);ctx.lineTo(0,r*0.95);ctx.stroke();ctx.setLineDash([]);
+chSphere(ctx,0,-r*0.08,r*0.15,"#ffe94d");
+if(cut){ctx.strokeStyle="rgba(255,243,216,.8)";ctx.lineWidth=2.4;
+ctx.beginPath();ctx.moveTo(-r,r*0.98);ctx.lineTo(r,r*0.98);ctx.stroke()}}
+else if(shape==="axis"){
+ctx.strokeStyle="rgba(230,240,250,.9)";ctx.lineWidth=3.4;ctx.lineCap="round";
+ctx.beginPath();ctx.moveTo(-r,r*0.72);ctx.lineTo(r,r*0.72);
+ctx.moveTo(-r*0.72,r);ctx.lineTo(-r*0.72,-r);ctx.stroke();
+ctx.fillStyle="#e9f1fc";
+ctx.beginPath();ctx.moveTo(r,r*0.72);ctx.lineTo(r-13,r*0.72-6);ctx.lineTo(r-13,r*0.72+6);ctx.closePath();ctx.fill();
+ctx.beginPath();ctx.moveTo(-r*0.72,-r);ctx.lineTo(-r*0.72-6,-r+13);ctx.lineTo(-r*0.72+6,-r+13);ctx.closePath();ctx.fill();
+ctx.strokeStyle=chRgba(col,0.95);ctx.lineWidth=3.6;ctx.shadowBlur=9;ctx.shadowColor=col;
+ctx.beginPath();
+for(var ax5=0;ax5<=20;ax5++){var axx=-r*0.72+ax5/20*r*1.62;
+var ayy=r*0.72-Math.pow(ax5/20,1.7)*r*1.5;
+ax5===0?ctx.moveTo(axx,ayy):ctx.lineTo(axx,ayy)}ctx.stroke();ctx.shadowBlur=0;
+ctx.fillStyle="rgba(185,198,218,.8)";
+for(var tk=1;tk<5;tk++){ctx.fillRect(-r*0.72+tk*r*0.36-1,r*0.72-5,2,10);
+ctx.fillRect(-r*0.72-5,r*0.72-tk*r*0.36-1,10,2)}}
+else if(shape==="coin"){
+var cg5=ctx.createRadialGradient(-r*0.35,-r*0.4,r*0.1,0,0,r*1.15);
+cg5.addColorStop(0,"#fff3c4");cg5.addColorStop(0.55,col);cg5.addColorStop(1,chMix(col,"#140c06",0.4));
+ctx.fillStyle=cg5;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();
+ctx.strokeStyle=chMix(col,"#140c06",0.35);ctx.lineWidth=2.6;ctx.stroke();
+ctx.strokeStyle="rgba(120,84,10,.75)";ctx.lineWidth=2.2;
+ctx.beginPath();ctx.arc(0,0,r*0.8,0,7);ctx.stroke();
+for(var cn=0;cn<28;cn++){var ca=cn/28*Math.PI*2;
+ctx.strokeStyle="rgba(120,84,10,.55)";ctx.lineWidth=2;
+ctx.beginPath();ctx.moveTo(Math.cos(ca)*r*0.92,Math.sin(ca)*r*0.92);
+ctx.lineTo(Math.cos(ca)*r*0.99,Math.sin(ca)*r*0.99);ctx.stroke()}
+b2txt(ctx,cut?"反":"正",0,r*0.3,r*0.85,"#7c5f14","center",900);
+chSpec(ctx,-r*0.38,-r*0.48,r*0.42,r*0.2,-0.6,0.65)}
+else if(shape==="cone"){
+var cg6=ctx.createLinearGradient(-r,0,r,0);
+cg6.addColorStop(0,chMix(col,"#140c06",0.3));cg6.addColorStop(0.42,chMix(col,"#ffffff",0.42));
+cg6.addColorStop(1,chMix(col,"#140c06",0.42));
+ctx.fillStyle=cg6;ctx.beginPath();
+ctx.moveTo(0,-r);ctx.lineTo(r*0.88,r*0.62);ctx.lineTo(-r*0.88,r*0.62);ctx.closePath();ctx.fill();
+ctx.fillStyle=chMix(col,"#ffffff",0.18);ctx.beginPath();
+ctx.ellipse(0,r*0.62,r*0.88,r*0.3,0,0,7);ctx.fill();
+ctx.strokeStyle="rgba(255,255,255,.65)";ctx.lineWidth=2.2;
+ctx.beginPath();ctx.ellipse(0,r*0.62,r*0.88,r*0.3,0,0,7);ctx.stroke();
+ctx.strokeStyle="rgba(255,233,140,.95)";ctx.lineWidth=3.4;
+ctx.shadowBlur=8;ctx.shadowColor="#ffe94d";ctx.beginPath();
+ctx.ellipse(0,r*0.08,r*0.52,r*0.18,0,0,7);ctx.stroke();ctx.shadowBlur=0;
+if(cut){ctx.strokeStyle="rgba(255,243,216,.75)";ctx.lineWidth=2.2;ctx.setLineDash([6,5]);
+ctx.beginPath();ctx.moveTo(0,-r);ctx.lineTo(0,r*0.62);ctx.stroke();ctx.setLineDash([])}
+chSpec(ctx,-r*0.3,-r*0.42,r*0.3,r*0.55,0.35,0.4)}
+else if(shape==="graph"){
+ctx.fillStyle="rgba(8,26,51,.72)";ctx.beginPath();ctx.roundRect(-r,-r*0.82,r*2,r*1.64,r*0.12);ctx.fill();
+ctx.strokeStyle="rgba(185,198,218,.55)";ctx.lineWidth=2;ctx.stroke();
+ctx.strokeStyle="rgba(185,198,218,.28)";ctx.lineWidth=1.4;
+for(var gg=1;gg<4;gg++){ctx.beginPath();ctx.moveTo(-r+gg*r*0.5,-r*0.82);ctx.lineTo(-r+gg*r*0.5,r*0.82);ctx.stroke();
+ctx.beginPath();ctx.moveTo(-r,-r*0.82+gg*r*0.41);ctx.lineTo(r,-r*0.82+gg*r*0.41);ctx.stroke()}
+ctx.strokeStyle="rgba(230,240,250,.85)";ctx.lineWidth=2.4;
+ctx.beginPath();ctx.moveTo(-r*0.82,r*0.62);ctx.lineTo(r*0.88,r*0.62);
+ctx.moveTo(-r*0.82,r*0.74);ctx.lineTo(-r*0.82,-r*0.66);ctx.stroke();
+ctx.strokeStyle=col;ctx.lineWidth=4;ctx.lineCap="round";
+ctx.shadowBlur=10;ctx.shadowColor=col;ctx.beginPath();
+for(var gx5=0;gx5<=24;gx5++){var gxx=-r*0.82+gx5/24*r*1.62;
+var gyy=r*0.62-(Math.sin(gx5/24*Math.PI*2.2-(chRM()?0:t)*1.6)*0.5+0.5)*r*1.1;
+gx5===0?ctx.moveTo(gxx,gyy):ctx.lineTo(gxx,gyy)}ctx.stroke();ctx.shadowBlur=0}
+else if(shape==="galton"){
+ctx.fillStyle="rgba(20,38,64,.85)";ctx.beginPath();ctx.roundRect(-r*0.92,-r,r*1.84,r*2,r*0.14);ctx.fill();
+ctx.strokeStyle="rgba(232,199,102,.8)";ctx.lineWidth=2.6;ctx.stroke();
+chSphere(ctx,0,-r*0.86,r*0.13,"#f0857a");
+for(var gr=0;gr<5;gr++)for(var gc=0;gc<=gr;gc++){
+var gpx=(gc-gr/2)*r*0.34,gpy=-r*0.52+gr*r*0.27;
+chSphere(ctx,gpx,gpy,r*0.062,"#d8e2ec")}
+var slotH=[0.18,0.42,0.78,1,0.78,0.42,0.18];
+for(var gs=0;gs<7;gs++){var gsx=-r*0.78+gs*r*0.26;
+ctx.strokeStyle="rgba(185,198,218,.6)";ctx.lineWidth=2;
+ctx.beginPath();ctx.moveTo(gsx-r*0.13,r*0.98);ctx.lineTo(gsx-r*0.13,r*0.42);ctx.stroke();
+var bg6=ctx.createLinearGradient(0,r*0.98-slotH[gs]*r*0.5,0,r*0.98);
+bg6.addColorStop(0,chMix(col,"#ffffff",0.4));bg6.addColorStop(1,col);
+ctx.fillStyle=bg6;ctx.fillRect(gsx-r*0.1,r*0.98-slotH[gs]*r*0.5,r*0.2,slotH[gs]*r*0.5)}
+if(cut){ctx.fillStyle="rgba(255,243,216,.85)";
+for(var gb=0;gb<12;gb++){ctx.beginPath();
+ctx.arc((chPrand(gb*7+x)-0.5)*r*1.3,-r*0.3+chPrand(gb*11+y)*r*0.7,2.8,0,7);ctx.fill()}}}
+else if(shape==="triangle"){
+ctx.strokeStyle="rgba(185,198,218,.5)";ctx.lineWidth=2;
+ctx.strokeRect(-r*0.72,r*0.1,r*0.62,r*0.62);
+ctx.strokeRect(-r*0.1,-r*0.72,r*0.82,r*0.82);
+var tg5=ctx.createLinearGradient(-r,-r,r,r);
+tg5.addColorStop(0,chMix(col,"#ffffff",0.4));tg5.addColorStop(1,chMix(col,"#140c06",0.3));
+ctx.fillStyle=tg5;ctx.beginPath();
+ctx.moveTo(-r*0.72,r*0.72);ctx.lineTo(r*0.72,r*0.72);ctx.lineTo(-r*0.72,-r*0.72);
+ctx.closePath();ctx.fill();
+ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=2.6;ctx.stroke();
+ctx.strokeStyle="#ffe94d";ctx.lineWidth=3;
+ctx.beginPath();ctx.moveTo(-r*0.72,r*0.44);ctx.lineTo(-r*0.44,r*0.44);ctx.lineTo(-r*0.44,r*0.72);ctx.stroke();
+b2txt(ctx,"a",-r*0.9,0,r*0.34,"#e9f1fc","center",900);
+b2txt(ctx,"b",0,r*0.95,r*0.34,"#e9f1fc","center",900);
+b2txt(ctx,"c",r*0.18,-r*0.12,r*0.34,"#ffe9a8","center",900)}
+else if(shape==="fractal"){
+ctx.strokeStyle=col;ctx.lineCap="round";ctx.shadowBlur=8;ctx.shadowColor=col;
+function koch(x1,y1,x2,y2,dep){
+if(dep===0){ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();return}
+var dx=(x2-x1)/3,dy=(y2-y1)/3;
+var ax=x1+dx,ay=y1+dy,bx=x1+2*dx,by=y1+2*dy;
+var mx=(ax+bx)/2-Math.sqrt(3)/2*(by-ay),my=(ay+by)/2+Math.sqrt(3)/2*(bx-ax);
+koch(x1,y1,ax,ay,dep-1);koch(ax,ay,mx,my,dep-1);
+koch(mx,my,bx,by,dep-1);koch(bx,by,x2,y2,dep-1)}
+var fp=[[-r*0.85,r*0.55],[r*0.85,r*0.55],[0,-r*0.92]];
+koch(fp[0][0],fp[0][1],fp[1][0],fp[1][1],cut?2:3);
+koch(fp[1][0],fp[1][1],fp[2][0],fp[2][1],cut?2:3);
+koch(fp[2][0],fp[2][1],fp[0][0],fp[0][1],cut?2:3);
+ctx.shadowBlur=0;chSphere(ctx,0,r*0.05,r*0.1,"#ffe94d")}
+else if(shape==="unitcircle"){
+ctx.strokeStyle="rgba(230,240,250,.75)";ctx.lineWidth=2.4;
+ctx.beginPath();ctx.moveTo(-r*1.08,0);ctx.lineTo(r*1.08,0);
+ctx.moveTo(0,-r*1.08);ctx.lineTo(0,r*1.08);ctx.stroke();
+ctx.strokeStyle=col;ctx.lineWidth=4;ctx.shadowBlur=10;ctx.shadowColor=col;
+ctx.beginPath();ctx.arc(0,0,r*0.92,0,7);ctx.stroke();ctx.shadowBlur=0;
+var ua=chRM()?0.7:0.7+Math.sin(t*0.7)*0.55;
+var ux=Math.cos(ua)*r*0.92,uy=-Math.sin(ua)*r*0.92;
+ctx.strokeStyle="rgba(255,233,140,.9)";ctx.lineWidth=2.4;ctx.setLineDash([6,5]);
+ctx.beginPath();ctx.moveTo(ux,uy);ctx.lineTo(ux,0);
+ctx.moveTo(ux,uy);ctx.lineTo(0,uy);ctx.stroke();ctx.setLineDash([]);
+ctx.strokeStyle="#ffe94d";ctx.lineWidth=3.6;ctx.lineCap="round";
+ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(ux,uy);ctx.stroke();
+ctx.strokeStyle="#f0857a";ctx.lineWidth=3;
+ctx.beginPath();ctx.arc(0,0,r*0.34,0,-ua,true);ctx.stroke();
+chSphere(ctx,ux,uy,r*0.13,"#f0857a");chSphere(ctx,0,0,r*0.08,"#e9f1fc")}
+else if(shape==="stairs"){
+for(var st5=0;st5<6;st5++){
+var sh5=r*(0.28+st5*0.24),sx5=-r*0.92+st5*r*0.31;
+var sg5=ctx.createLinearGradient(sx5,r*0.92-sh5,sx5,r*0.92);
+sg5.addColorStop(0,chMix(col,"#ffffff",0.42));sg5.addColorStop(1,chMix(col,"#140c06",0.32));
+ctx.fillStyle=sg5;ctx.beginPath();
+ctx.roundRect(sx5,r*0.92-sh5,r*0.27,sh5,3);ctx.fill();
+ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=1.8;ctx.stroke();
+chSphere(ctx,sx5+r*0.135,r*0.92-sh5-r*0.09,r*0.07,"#ffe94d")}
+ctx.strokeStyle="rgba(255,233,140,.85)";ctx.lineWidth=2.6;ctx.setLineDash([7,6]);
+ctx.beginPath();ctx.moveTo(-r*0.8,r*0.55);ctx.lineTo(r*0.85,-r*0.85);ctx.stroke();ctx.setLineDash([])}
+else if(shape==="vector"){
+var vg5=ctx.createLinearGradient(-r,r*0.7,r,-r*0.7);
+vg5.addColorStop(0,chMix(col,"#140c06",0.25));vg5.addColorStop(0.5,col);
+vg5.addColorStop(1,chMix(col,"#ffffff",0.45));
+ctx.strokeStyle=vg5;ctx.lineWidth=r*0.2;ctx.lineCap="round";
+ctx.shadowBlur=12;ctx.shadowColor=col;
+ctx.beginPath();ctx.moveTo(-r*0.82,r*0.66);ctx.lineTo(r*0.62,-r*0.5);ctx.stroke();ctx.shadowBlur=0;
+ctx.fillStyle=chMix(col,"#ffffff",0.3);ctx.beginPath();
+ctx.moveTo(r*0.95,-r*0.78);ctx.lineTo(r*0.42,-r*0.72);ctx.lineTo(r*0.68,-r*0.24);
+ctx.closePath();ctx.fill();
+ctx.strokeStyle="rgba(185,198,218,.65)";ctx.lineWidth=2.4;ctx.setLineDash([6,6]);
+ctx.beginPath();ctx.moveTo(-r*0.82,r*0.66);ctx.lineTo(r*0.62,r*0.66);
+ctx.lineTo(r*0.62,-r*0.5);ctx.stroke();ctx.setLineDash([]);
+chSphere(ctx,-r*0.82,r*0.66,r*0.11,"#e9f1fc")}
+else if(shape==="chip"){
+ctx.fillStyle="#9db0c4";
+for(var pn=0;pn<5;pn++){var pp=-r*0.68+pn*r*0.34;
+ctx.fillRect(pp-r*0.07,-r*1.02,r*0.14,r*0.3);
+ctx.fillRect(pp-r*0.07,r*0.72,r*0.14,r*0.3);
+ctx.fillRect(-r*1.02,pp-r*0.07,r*0.3,r*0.14);
+ctx.fillRect(r*0.72,pp-r*0.07,r*0.3,r*0.14)}
+var cg7=ctx.createLinearGradient(-r,-r,r,r);
+cg7.addColorStop(0,chMix(col,"#ffffff",0.32));cg7.addColorStop(0.5,col);
+cg7.addColorStop(1,chMix(col,"#140c06",0.42));
+ctx.fillStyle=cg7;ctx.beginPath();ctx.roundRect(-r*0.78,-r*0.78,r*1.56,r*1.56,r*0.14);ctx.fill();
+ctx.strokeStyle="rgba(255,255,255,.6)";ctx.lineWidth=2.2;ctx.stroke();
+ctx.fillStyle="rgba(8,26,51,.55)";ctx.beginPath();
+ctx.roundRect(-r*0.44,-r*0.44,r*0.88,r*0.88,r*0.08);ctx.fill();
+ctx.strokeStyle="rgba(126,226,255,.85)";ctx.lineWidth=2;
+ctx.strokeRect(-r*0.3,-r*0.3,r*0.6,r*0.6);
+ctx.strokeStyle="rgba(126,226,255,.55)";ctx.lineWidth=1.6;
+for(var tr=0;tr<4;tr++){ctx.beginPath();
+ctx.moveTo(-r*0.44,-r*0.3+tr*r*0.2);ctx.lineTo(-r*0.3,-r*0.3+tr*r*0.2);
+ctx.moveTo(r*0.3,-r*0.3+tr*r*0.2);ctx.lineTo(r*0.44,-r*0.3+tr*r*0.2);ctx.stroke()}
+chSphere(ctx,-r*0.6,-r*0.6,r*0.08,"#ffe94d");
+if(cut){ctx.fillStyle="rgba(255,243,216,.9)";
+for(var cp5=0;cp5<10;cp5++){ctx.beginPath();
+ctx.arc((chPrand(cp5*7+x)-0.5)*r*0.7,(chPrand(cp5*11+y)-0.5)*r*0.7,2.4,0,7);ctx.fill()}}}
+else if(shape==="neural"){
+var layers=[[-0.82,4],[0,5],[0.82,3]],nodes=[];
+layers.forEach(function(L,li){var arr=[];
+for(var ni=0;ni<L[1];ni++){arr.push([L[0]*r,(ni-(L[1]-1)/2)*r*0.42])}
+nodes.push(arr)});
+ctx.lineWidth=1.7;
+for(var la=0;la<2;la++)nodes[la].forEach(function(a5,ai){
+nodes[la+1].forEach(function(b5,bi){
+var act=0.25+0.55*Math.abs(Math.sin((chRM()?1:t)*2+ai*1.3+bi*2.1));
+ctx.strokeStyle=chRgba(col,act*0.8);
+ctx.beginPath();ctx.moveTo(a5[0],a5[1]);ctx.lineTo(b5[0],b5[1]);ctx.stroke()})});
+nodes.forEach(function(arr,li){arr.forEach(function(p5,pi){
+var pulse=li===1&&pi===2;
+chSphere(ctx,p5[0],p5[1],r*(pulse?0.17:0.13),
+pulse?"#ffe94d":li===2?"#f0857a":col)})})}
+else if(shape==="cipher"){
+var cg8=ctx.createRadialGradient(-r*0.3,-r*0.35,r*0.1,0,0,r*1.15);
+cg8.addColorStop(0,chMix(col,"#ffffff",0.45));cg8.addColorStop(1,chMix(col,"#140c06",0.38));
+ctx.fillStyle=cg8;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();
+ctx.strokeStyle="rgba(255,255,255,.7)";ctx.lineWidth=2.4;ctx.stroke();
+ctx.fillStyle="rgba(8,26,51,.6)";ctx.beginPath();ctx.arc(0,0,r*0.66,0,7);ctx.fill();
+ctx.strokeStyle="rgba(232,199,102,.9)";ctx.lineWidth=2.2;
+ctx.beginPath();ctx.arc(0,0,r*0.66,0,7);ctx.stroke();
+var rot5=chRM()?0.4:t*0.25;
+for(var lt=0;lt<13;lt++){var la5=lt/13*Math.PI*2;
+b2txt(ctx,String.fromCharCode(65+lt),Math.cos(la5)*r*0.83,Math.sin(la5)*r*0.83+r*0.07,
+r*0.2,"#fdf3d8","center",900);
+b2txt(ctx,String.fromCharCode(97+lt),Math.cos(la5+rot5)*r*0.5,Math.sin(la5+rot5)*r*0.5+r*0.06,
+r*0.17,"#7ee2ff","center",900)}
+chSphere(ctx,0,0,r*0.14,"#ffe94d")}
+else if(shape==="router"){
+ctx.strokeStyle="rgba(126,226,255,.85)";ctx.lineWidth=3;ctx.lineCap="round";
+[-0.55,0.55].forEach(function(off){
+ctx.beginPath();ctx.moveTo(off*r,-r*0.28);ctx.lineTo(off*r*1.25,-r*1.02);ctx.stroke();
+chSphere(ctx,off*r*1.25,-r*1.02,r*0.09,"#7ee2ff")});
+for(var rw=1;rw<=3;rw++){
+ctx.strokeStyle="rgba(126,226,255,"+(0.75-rw*0.18)+")";ctx.lineWidth=3;
+ctx.beginPath();ctx.arc(0,-r*0.72,rw*r*0.3,Math.PI*1.18,Math.PI*1.82);ctx.stroke()}
+var rg5=ctx.createLinearGradient(-r,-r*0.3,r,r*0.8);
+rg5.addColorStop(0,chMix(col,"#ffffff",0.35));rg5.addColorStop(1,chMix(col,"#140c06",0.4));
+ctx.fillStyle=rg5;ctx.beginPath();ctx.roundRect(-r*0.95,-r*0.32,r*1.9,r*1.05,r*0.16);ctx.fill();
+ctx.strokeStyle="rgba(255,255,255,.6)";ctx.lineWidth=2.2;ctx.stroke();
+for(var ld=0;ld<4;ld++){
+var on5=Math.sin((chRM()?2:t)*4+ld*1.7)>-0.2;
+ctx.save();ctx.shadowBlur=on5?10:0;ctx.shadowColor="#7dff9a";
+ctx.fillStyle=on5?"#7dff9a":"#3d5a4a";ctx.beginPath();
+ctx.arc(-r*0.66+ld*r*0.34,r*0.2,r*0.075,0,7);ctx.fill();ctx.restore()}
+ctx.fillStyle="rgba(8,26,51,.55)";
+for(var pt5=0;pt5<3;pt5++)ctx.fillRect(r*0.42+pt5*r*0.2,r*0.44,r*0.14,r*0.18)}
+else if(shape==="bars"){
+var bh=[0.32,0.55,0.42,0.78,0.64,0.95,0.86];
+bh.forEach(function(h5,bi){
+var bx5=-r*0.95+bi*r*0.28;
+var bg7=ctx.createLinearGradient(bx5,r*0.92-h5*r*1.7,bx5,r*0.92);
+bg7.addColorStop(0,chMix(col,"#ffffff",0.45));bg7.addColorStop(1,chMix(col,"#140c06",0.3));
+ctx.fillStyle=bg7;ctx.beginPath();
+ctx.roundRect(bx5,r*0.92-h5*r*1.7,r*0.22,h5*r*1.7,3);ctx.fill();
+ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=1.8;ctx.stroke()});
+ctx.strokeStyle="rgba(230,240,250,.85)";ctx.lineWidth=3;ctx.lineCap="round";
+ctx.beginPath();ctx.moveTo(-r*1.05,r*0.92);ctx.lineTo(r*1.05,r*0.92);ctx.stroke();
+ctx.strokeStyle="#ffe94d";ctx.lineWidth=3;
+ctx.beginPath();ctx.moveTo(-r*0.4,-r*0.55);ctx.quadraticCurveTo(0,-r*1.05,r*0.4,-r*0.55);ctx.stroke();
+ctx.fillStyle="#ffe94d";ctx.beginPath();
+ctx.moveTo(r*0.4,-r*0.55);ctx.lineTo(r*0.24,-r*0.58);ctx.lineTo(r*0.34,-r*0.4);
+ctx.closePath();ctx.fill()}
 else{chSphere(ctx,0,0,r,col);hatch(r)}
 if(cut&&(shape==="flask"||shape==="beaker"||shape==="tube"||shape==="piston")){
 ctx.fillStyle="rgba(255,243,216,.85)";
@@ -6644,7 +6906,235 @@ apps:[["地震带防范","板块边界是地震火山多发区"],["矿产分布"
 principle:["<b>第 1 章 · 模型全景：</b>大陆板块、大洋板块、海沟、山脉与岩浆。剖切看俯冲带内部，点结构聚焦。","<b>第 2 章 · 过程机制：</b>地幔对流驱动板块<b>碰撞、俯冲、张裂</b>，塑造海陆格局。","","<b>第 4 章 · 数据与应用：</b>山脉高度随碰撞时间先快后慢增长，至今仍在隆升。"]}
 });
 
-/* 章节版实验卡片说明更新（物理 / 化学 / 生物 / 地理） */
+/* ---------- 数学 / 信息技术章节版（原创构造）：同一四章引擎 ----------
+   1 模型全景剖切点选聚焦旋转缩放 2 机制动画阶段
+   3 实验台原有调参模拟完整保留 4 数据公式曲线与应用 */
+Object.assign(CHAPTERED,{
+parabola:{title:"抛物线函数图像",
+comps:[["抛物线","二次函数 y=ax²+bx+c 的图像，开口由 a 的符号决定","parab",300,250,95,"#e8734a"],
+["顶点","抛物线最高或最低点，坐标 (−b/2a, (4ac−b²)/4a)","sphere",300,330,30,"#ffe94d"],
+["对称轴","直线 x=−b/2，抛物线关于它左右对称","axis",120,250,58,"#4dc3ff"],
+["焦点","抛物线上点到焦点与到准线距离相等","sun",470,190,40,"#f5c542"],
+["准线","与焦点配对的定直线，反射性质由此而来","wave",470,345,62,"#7ee2ff"],
+["与 x 轴交点","方程 ax²+bx+c=0 的根，判别式决定个数","graph",600,250,52,"#a8dc8f"]],
+links:[[0,1,"ray"],[0,3,"ray"],[3,4,"beam"],[2,0,"wire"]],
+micro:{left:"参数 a、b、c",center:"配方变形",right:"顶点与根",shape:"parab",col:"#e8734a",c1:"#ffb03a",c2:"#ffe94d",c3:"#a8dc8f",
+particle:"图像上的点 (x, y)",
+stages:[["参数决定形状","a 管开口方向与宽窄，c 管与 y 轴交点"],["配方找顶点","化为 y=a(x−h)²+k，顶点 (h,k) 一眼读出"],["判别式定根","Δ=b²−4ac 大于、等于、小于 0 对应两个、一个、零个根"]]},
+chart:{xLabel:"抛射初速度 v₀",xMin:0,xMax:20,xStep:1,xVal:14,xUnit:" m/s",yLabel:"最大高度 h=v₀²/(2g)",yUnit:" m",ymax:22,kind:"square",a:0.051,note:"竖直上抛：h = v₀²/(2g)，g≈9.8",yDec:1},
+apps:[["喷泉与投篮","水柱、篮球轨迹都是抛物线，顶点即最高点"],["抛物面天线","平行波反射后汇聚到焦点，信号最强"],["拱桥设计","拱形受力均匀，跨度与矢高由方程定"]],
+principle:["<b>第 1 章 · 模型全景：</b>抛物线、顶点、对称轴、焦点、准线与交点同框。拖动剖切看焦点与准线关系，<b>点任意结构</b>镜头聚焦。","<b>第 2 章 · 机制：</b>参数先决定形状，配方读出顶点，判别式决定与 x 轴交点个数——三步看懂二次函数。","","<b>第 4 章 · 数据与应用：</b>竖直上抛最大高度 h=v₀²/(2g)，速度翻倍高度变四倍，这是平方关系的力量。"]},
+prob:{title:"概率：大数定律",
+comps:[["硬币","正反两面等可能，单次结果完全随机","coin",180,220,62,"#e8c766"],
+["抛掷装置","重复独立试验，次数越多越能说明问题","box",360,150,48,"#7a8ca3"],
+["计数器","记录正面次数，频率＝正面次数÷总次数","gauge",540,180,50,"#4dc3ff"],
+["频率曲线","频率随次数增加在 0.5 附近越晃越小","graph",400,340,66,"#a8dc8f"],
+["期望值 1/2","理论概率，频率长期逼近的目标","sphere",150,360,36,"#f0857a"]],
+links:[[0,1,"ray"],[1,2,"wire"],[2,3,"ray"],[3,4,"beam"]],
+micro:{left:"单次抛掷",center:"累积计数",right:"频率逼近 1/2",shape:"coin",col:"#e8c766",c1:"#ffb03a",c2:"#ffe94d",c3:"#a8dc8f",
+particle:"每一次抛掷结果",
+stages:[["单次随机","抛一次正反各半，谁也预测不了"],["累积计数","次数累加，正面频率开始显形"],["逼近二分之一","抛得越多频率越贴近 0.5，这就是大数定律"]]},
+chart:{xLabel:"抛掷次数 n",xMin:10,xMax:1000,xStep:10,xVal:400,xUnit:" 次",yLabel:"频率典型偏离 |f−0.5|",yUnit:"",ymax:0.2,kind:"points",pts:[[10,0.16],[50,0.07],[100,0.05],[400,0.025],[1000,0.016]],note:"偏离约按 1/√n 缩小：次数越多越稳",yDec:3},
+apps:[["保险定价","个体难测、群体可算，保费由此而来"],["质量抽检","抽样频率估计整批合格率"],["民意调查","样本越大，估计误差越小"]],
+principle:["<b>第 1 章 · 模型全景：</b>硬币、抛掷、计数、频率曲线与期望值。剖切看硬币反面，点结构聚焦。","<b>第 2 章 · 机制：</b>单次随机不可测，累积之后频率却稳定逼近概率——随机中藏着必然。","","<b>第 4 章 · 数据与应用：</b>频率偏离约按 1/√n 缩小，想把误差减半，样本要变四倍。"]},
+conic:{title:"圆锥曲线：椭圆、双曲线、抛物线",
+comps:[["圆锥","平面以不同角度截圆锥，得到三种曲线","cone",220,250,88,"#c97b3d"],
+["截面（椭圆）","斜截圆锥的闭合截面，两焦点距离和恒定","rings",450,175,56,"#e8734a"],
+["焦点","椭圆上点到两焦点距离之和等于 2a","sphere",545,300,30,"#ffe94d"],
+["渐近线","双曲线无限接近却永不相交的直线","axis",140,385,50,"#4dc3ff"],
+["离心率 e","e=c/a 决定扁圆程度并给曲线分类","gauge",600,140,44,"#a8dc8f"]],
+links:[[0,1,"ray"],[1,2,"ray"],[0,3,"beam"],[1,4,"wire"]],
+micro:{left:"平面截圆锥",center:"焦点性质",right:"离心率分类",shape:"cone",col:"#c97b3d",c1:"#ffb03a",c2:"#ffe94d",c3:"#7ee2ff",
+particle:"曲线上的动点",
+stages:[["平面截圆锥","截面角度不同，椭圆、抛物线、双曲线依次出现"],["焦点性质","到焦点距离的和、差或等距，定义三种曲线"],["离心率分类","e<1 椭圆，e=1 抛物线，e>1 双曲线"]]},
+chart:{xLabel:"离心率 e（椭圆）",xMin:0,xMax:0.99,xStep:0.01,xVal:0.6,xUnit:"",yLabel:"短长轴比 b/a=√(1−e²)",yUnit:"",ymax:1.1,kind:"points",pts:[[0,1],[0.3,0.95],[0.6,0.8],[0.8,0.6],[0.99,0.14]],note:"e 越接近 1，椭圆越扁；e=0 是圆",yDec:2},
+apps:[["行星轨道","行星绕太阳走椭圆，太阳在一个焦点上"],["卫星天线","抛物面把信号汇聚到焦点"],["冷却塔","双曲线外形强度高、省材料"]],
+principle:["<b>第 1 章 · 模型全景：</b>圆锥、截面、焦点、渐近线与离心率。剖切看圆锥内部截面，点结构聚焦。","<b>第 2 章 · 机制：</b>三种曲线本是一家人——同一圆锥的不同截面，离心率一锤定音分类。","","<b>第 4 章 · 数据与应用：</b>b/a=√(1−e²)：地球轨道 e≈0.017，几乎是圆，所以四季不是距离造成的。"]},
+functions:{title:"函数图像变换",
+comps:[["坐标系","自变量 x 横轴、函数值 y 纵轴的舞台","axis",170,260,72,"#4dc3ff"],
+["正弦曲线","周期波动，振幅与频率可调","wave",380,170,66,"#e8734a"],
+["指数曲线","增长越来越快，爆炸式上升","graph",520,320,62,"#a8dc8f"],
+["平移变换","图像整体左右上下搬家，形状不变","box",180,390,42,"#c9a24d"],
+["伸缩变换","振幅、频率改变，图像被拉长压扁","coil",600,150,46,"#f0857a"]],
+links:[[0,1,"ray"],[0,2,"ray"],[3,1,"wire"],[4,2,"beam"]],
+micro:{left:"输入 x",center:"变换规则",right:"输出图像",shape:"graph",col:"#a8dc8f",c1:"#7ee2ff",c2:"#ffe94d",c3:"#ffb03a",
+particle:"自变量取值",
+stages:[["输入 x","每个 x 只能对应一个 y，这是函数的定义"],["变换规则","平移加减在括号内外，伸缩乘系数"],["输出图像","规则作用后，整条曲线随之搬家变形"]]},
+chart:{xLabel:"时间 t",xMin:0,xMax:10,xStep:0.5,xVal:5,xUnit:"",yLabel:"指数增长 y=e^0.35t（示意）",yUnit:"",ymax:36,kind:"exp",a:1,b:0.35,note:"指数增长：后期陡峭，远超线性",yDec:1},
+apps:[["声波与交流电","正弦函数描述一切周期振动"],["复利与种群","指数函数描述利滚利式增长"],["衰减与冷却","对数、指数描述半衰期过程"]],
+principle:["<b>第 1 章 · 模型全景：</b>坐标系、正弦、指数、平移与伸缩。剖切看曲线内部构成，点结构聚焦。","<b>第 2 章 · 机制：</b>函数是输入到输出的规则；平移伸缩都是对规则动小手术，图像随之变形。","","<b>第 4 章 · 数据与应用：</b>指数增长前期不起眼、后期陡峭，复利和种群增长都服从它。"]},
+galton:{title:"高尔顿板与正态分布",
+comps:[["高尔顿板","钉阵让小球每次随机左右偏转","galton",300,255,105,"#e8a33d"],
+["小球","每颗球独立下落，路径完全随机","sphere",300,105,30,"#f0857a"],
+["钉子","每次碰撞左右各半，像抛一次硬币","sphere",470,200,26,"#d8e2ec"],
+["收集槽","落点计数，中间多、两边少","bars",540,350,58,"#4dc3ff"],
+["钟形曲线","球足够多时堆出正态分布轮廓","graph",130,360,56,"#a8dc8f"]],
+links:[[1,0,"ray"],[0,3,"ray"],[3,4,"beam"]],
+micro:{left:"撞钉偏转",center:"路径组合",right:"堆成钟形",shape:"galton",col:"#e8a33d",c1:"#f0857a",c2:"#ffe94d",c3:"#a8dc8f",
+particle:"下落的小球",
+stages:[["撞钉偏转","每次碰钉左右各半，单球路径不可预测"],["路径组合","到中间的路径最多，到边缘的路径最少"],["堆成钟形","大量小球落点自然堆出正态分布"]]},
+chart:{xLabel:"落点位置（标准差倍数）",xMin:-4,xMax:4,xStep:0.5,xVal:0,xUnit:" σ",yLabel:"正态密度",yUnit:"",ymax:0.45,kind:"bell",a:0,b:1,note:"约 68% 落在 ±1σ 内，95% 在 ±2σ 内",yDec:2},
+apps:[["身高与成绩","大量独立小因素叠加，近似正态"],["测量误差","随机误差分布服从钟形曲线"],["质量控制","±3σ 之外视为异常信号"]],
+principle:["<b>第 1 章 · 模型全景：</b>钉板、小球、收集槽与钟形曲线。剖切看板内小球分布，点结构聚焦。","<b>第 2 章 · 机制：</b>每颗球随机乱撞，整体却堆出精确的钟形——组合数决定落点概率。","","<b>第 4 章 · 数据与应用：</b>正态分布 68-95-99.7 法则，是统计推断的地基。"]},
+solid:{title:"立体几何：旋转与三视图",
+comps:[["正方体","六个全等正方形面，棱长 a 体积 a³","box",170,200,58,"#c97b3d"],
+["圆柱","矩形绕一边旋转生成，体积 πr²h","cylinder",360,190,56,"#4dc3ff"],
+["圆锥","直角三角形绕直角边旋转，体积是同底等高圆柱的 1/3","cone",540,200,56,"#e8734a"],
+["球","半圆绕直径旋转，体积 4/3πr³","sphere",250,360,52,"#a8dc8f"],
+["三视图","主、左、俯视图投影，立体变平面","graph",480,365,58,"#c9a24d"]],
+links:[[0,4,"ray"],[1,4,"ray"],[2,4,"beam"],[3,4,"wire"]],
+micro:{left:"平面图形",center:"旋转生成",right:"投影三视图",shape:"cone",col:"#e8734a",c1:"#ffb03a",c2:"#ffe94d",c3:"#7ee2ff",
+particle:"旋转的母线",
+stages:[["平面图形","矩形、直角三角形、半圆是旋转的母体"],["旋转生成","绕轴转一周，扫出圆柱、圆锥、球"],["投影三视图","从三个方向投影，读懂立体结构"]]},
+chart:{xLabel:"球半径 r",xMin:0,xMax:3,xStep:0.1,xVal:2,xUnit:"",yLabel:"球体积 V=4/3πr³",yUnit:"",ymax:120,kind:"points",pts:[[0,0],[1,4.19],[2,33.51],[3,113.1]],note:"半径翻倍，体积变八倍（立方关系）",yDec:1},
+apps:[["容器容积","水塔、油罐按圆柱球体算容量"],["建筑制图","三视图把立体建筑画到图纸上"],["包装设计","展开图决定纸盒用料"]],
+principle:["<b>第 1 章 · 模型全景：</b>正方体、圆柱、圆锥、球与三视图。剖切看几何体内部，点结构聚焦。","<b>第 2 章 · 机制：</b>旋转体由平面图形绕轴扫出；三视图是反向操作——把立体压回平面。","","<b>第 4 章 · 数据与应用：</b>体积随半径立方增长，尺寸翻倍用料与容积都翻八倍。"]},
+pythagoras:{title:"勾股定理与尺规作图",
+comps:[["直角三角形","两直角边 a、b，斜边 c 对着直角","triangle",300,260,95,"#e8734a"],
+["a² 正方形","以直角边 a 为边的正方形面积","box",120,150,44,"#4dc3ff"],
+["b² 正方形","以直角边 b 为边的正方形面积","box",520,150,52,"#a8dc8f"],
+["c² 正方形","斜边上的正方形，面积等于 a²+b²","box",540,360,60,"#ffe94d"],
+["圆规","尺规作图工具，只用无刻度直尺与圆规","coil",140,375,44,"#c9a24d"]],
+links:[[1,0,"ray"],[2,0,"ray"],[0,3,"beam"],[4,0,"wire"]],
+micro:{left:"三边正方形",center:"面积拼补",right:"a²+b²=c²",shape:"triangle",col:"#e8734a",c1:"#7ee2ff",c2:"#ffe94d",c3:"#a8dc8f",
+particle:"面积碎片",
+stages:[["三边正方形","在三条边上各作一个正方形"],["面积拼补","两个小正方形剪拼后恰好填满大正方形"],["a²+b²=c²","勾股定理成立；反过来也能判定直角"]]},
+chart:{xLabel:"直角边 a（b=4 固定）",xMin:0,xMax:8,xStep:0.5,xVal:3,xUnit:"",yLabel:"斜边 c=√(a²+16)",yUnit:"",ymax:9.5,kind:"points",pts:[[0,4],[3,5],[6,7.21],[8,8.94]],note:"a=3、b=4 时 c=5——最经典的勾股数",yDec:2},
+apps:[["测距定位","GPS 三边测量靠距离方程"],["建筑放线","3-4-5 拉绳定直角，工地老办法"],["屏幕尺寸","对角线英寸就是斜边长"]],
+principle:["<b>第 1 章 · 模型全景：</b>直角三角形与三边正方形。剖切看面积构成，点结构聚焦。","<b>第 2 章 · 机制：</b>面积拼补证明 a²+b²=c²；逆定理还能反过来判定直角。","","<b>第 4 章 · 数据与应用：</b>c=√(a²+b²)，一切平面距离计算的源头。"]},
+fractal:{title:"分形几何",
+comps:[["科赫雪花","每边三等分凸起迭代，周长无限变长","fractal",280,250,95,"#7ee2ff"],
+["谢尔宾斯基三角","挖去中间倒三角，面积趋近于零","triangle",520,180,58,"#e8734a"],
+["分形树","枝干分叉自相似，像真实的树与血管","plant",540,360,56,"#4a7c2f"],
+["迭代","同一规则重复作用，细节层层涌现","coil",130,150,44,"#c9a24d"],
+["自相似","局部放大后与整体长得一样","rings",140,375,48,"#f0857a"]],
+links:[[3,0,"ray"],[0,1,"ray"],[0,2,"beam"],[4,0,"wire"]],
+micro:{left:"母题图形",center:"迭代替换",right:"无限细节",shape:"fractal",col:"#7ee2ff",c1:"#a8dcf2",c2:"#ffe94d",c3:"#a8dc8f",
+particle:"迭代生成的边",
+stages:[["母题图形","先有一个简单图形和一条替换规则"],["迭代替换","每条边按规则变形，重复再重复"],["无限细节","有限面积里藏着无限周长与细节"]]},
+chart:{xLabel:"迭代次数 n",xMin:0,xMax:10,xStep:1,xVal:5,xUnit:" 次",yLabel:"科赫周长倍数 (4/3)ⁿ",yUnit:" 倍",ymax:18,kind:"exp",a:1,b:0.288,note:"每次迭代周长 ×4/3，面积却收敛有限",yDec:1},
+apps:[["海岸线测量","尺子越短量得越长，分形维数描述它"],["天线设计","分形天线小体积多频段"],["自然模拟","山脉、云朵、闪电用分形生成"]],
+principle:["<b>第 1 章 · 模型全景：</b>雪花、三角、分形树与自相似。剖切看迭代层级，点结构聚焦。","<b>第 2 章 · 机制：</b>一条简单规则反复迭代，涌现无限细节——自然界偏爱这种构造。","","<b>第 4 章 · 数据与应用：</b>周长按 (4/3)ⁿ 增长无上限，面积却有限，这是分形的奇妙。"]},
+trig:{title:"三角函数与单位圆",
+comps:[["单位圆","半径为 1 的圆，角的终边交点坐标即 (cosθ, sinθ)","unitcircle",280,250,95,"#4dc3ff"],
+["正弦曲线","交点纵坐标随角度展开成的波浪","wave",530,170,62,"#e8734a"],
+["余弦曲线","交点横坐标的轨迹，与正弦差四分之一周期","wave",530,345,62,"#a8dc8f"],
+["切线","tanθ 是过 (1,0) 切线上的截距","axis",120,140,48,"#c9a24d"],
+["特殊角","30°、45°、60° 有精确的三角函数值","gauge",130,380,44,"#f0857a"]],
+links:[[0,1,"ray"],[0,2,"ray"],[3,0,"beam"],[4,0,"wire"]],
+micro:{left:"角在圆上转",center:"坐标投影",right:"曲线描出",shape:"unitcircle",col:"#4dc3ff",c1:"#7ee2ff",c2:"#ffe94d",c3:"#f0857a",
+particle:"圆上动点",
+stages:[["角在圆上转","终边绕原点旋转，交点在单位圆上跑"],["坐标投影","交点横坐标是 cosθ，纵坐标是 sinθ"],["曲线描出","把纵坐标按角度展开，就是正弦曲线"]]},
+chart:{xLabel:"摩天轮转角 θ",xMin:0,xMax:360,xStep:10,xVal:90,xUnit:" °",yLabel:"座舱高度（中心10m半径8m）",yUnit:" m",ymax:20,kind:"points",pts:[[0,10],[30,14],[60,16.9],[90,18],[120,16.9],[150,14],[180,10],[210,6],[240,3.1],[270,2],[300,3.1],[330,6],[360,10]],note:"高度 = 10 + 8sinθ，周期 360°",yDec:1},
+apps:[["摩天轮与潮汐","周期运动用正弦建模"],["交流电","电压随时间正弦变化"],["测高测距","仰角加距离算建筑高度"]],
+principle:["<b>第 1 章 · 模型全景：</b>单位圆、正弦余弦曲线与切线。剖切看投影构成，点结构聚焦。","<b>第 2 章 · 机制：</b>三角函数本质是圆上动点的坐标，曲线只是把坐标展开。","","<b>第 4 章 · 数据与应用：</b>摩天轮高度 10+8sinθ，一切周期现象的模板。"]},
+sequence:{title:"数列与递推",
+comps:[["等差阶梯","每项加同一个公差，匀速生长","stairs",230,260,88,"#e8a33d"],
+["等比螺旋","每项乘同一个公比，指数式膨胀","spiral",500,180,58,"#e8734a"],
+["斐波那契兔子","每项等于前两项之和，繁殖模型","animal",530,360,54,"#a8dc8f"],
+["递推公式","由前项算后项的规则，数列的 DNA","graph",130,140,50,"#4dc3ff"],
+["前 n 项和","把前 n 项加起来，公式快速求和","box",150,390,44,"#c9a24d"]],
+links:[[3,0,"ray"],[0,4,"ray"],[1,2,"beam"],[3,1,"wire"]],
+micro:{left:"初始项",center:"递推规则",right:"逐项生成",shape:"stairs",col:"#e8a33d",c1:"#ffb03a",c2:"#ffe94d",c3:"#a8dc8f",
+particle:"数列的项",
+stages:[["初始项","先给第一项或前几项作为种子"],["递推规则","等差加公差、等比乘公比、斐波那契加前两项"],["逐项生成","规则反复作用，长出整个数列"]]},
+chart:{xLabel:"项数 n",xMin:0,xMax:15,xStep:1,xVal:10,xUnit:"",yLabel:"斐波那契数 F(n)",yUnit:"",ymax:650,kind:"points",pts:[[0,0],[5,5],[10,55],[12,144],[15,610]],note:"后期每项约是前项的 1.618 倍（黄金比）",yDec:0},
+apps:[["贷款分期","等额本息是等比数列求和"],["细胞分裂","一代变两代，指数增长"],["向日葵种子","螺旋数目常是斐波那契数"]],
+principle:["<b>第 1 章 · 模型全景：</b>等差阶梯、等比螺旋、兔子繁殖与求和。剖切看递推构成，点结构聚焦。","<b>第 2 章 · 机制：</b>递推是数列的生成规则，通项公式则是直达任意项的捷径。","","<b>第 4 章 · 数据与应用：</b>斐波那契后期逼近黄金比增长，贷款与分裂都靠数列建模。"]},
+vector:{title:"向量与坐标",
+comps:[["向量 a","既有大小又有方向的量，箭头表示","vector",260,250,88,"#e8734a"],
+["向量 b","与 a 做加减，平行四边形法则","vector",500,180,66,"#4dc3ff"],
+["合向量","a+b 是平行四边形的对角线","vector",520,370,72,"#a8dc8f"],
+["坐标分解","向量拆成 x、y 两个分量好计算","axis",130,150,52,"#c9a24d"],
+["数量积","a·b=|a||b|cosθ，投影的乘积","gauge",140,385,46,"#f0857a"]],
+links:[[0,2,"ray"],[1,2,"ray"],[3,0,"beam"],[4,0,"wire"]],
+micro:{left:"分解坐标",center:"平行四边形",right:"合力与投影",shape:"vector",col:"#e8734a",c1:"#ffb03a",c2:"#ffe94d",c3:"#a8dc8f",
+particle:"力与位移分量",
+stages:[["分解坐标","把向量拆成水平、竖直分量"],["平行四边形","两向量首尾相接或共起点作平行四边形"],["合力与投影","对角线是和，数量积量投影大小"]]},
+chart:{xLabel:"两向量夹角 θ（|a|=|b|=5）",xMin:0,xMax:180,xStep:10,xVal:60,xUnit:" °",yLabel:"合向量大小 |a+b|",yUnit:"",ymax:11,kind:"points",pts:[[0,10],[60,8.66],[90,7.07],[120,5],[180,0]],note:"同向最大、反向抵消，垂直时 √50",yDec:2},
+apps:[["力的合成","拔河、吊装都先分解再合成"],["导航航向","风速加机速得到实际航迹"],["游戏物理","速度、加速度全是向量"]],
+principle:["<b>第 1 章 · 模型全景：</b>向量 a、b、合向量、坐标分解与数量积。剖切看分量构成，点结构聚焦。","<b>第 2 章 · 机制：</b>分解让向量可算，平行四边形让加法可见，数量积量出投影。","","<b>第 4 章 · 数据与应用：</b>|a+b| 随夹角增大而减小，力的合成全靠这条曲线。"]},
+logic:{title:"逻辑门电路",
+comps:[["逻辑门芯片","与、或、非、异或等门电路集成在芯片里","chip",320,250,82,"#0e6e7e"],
+["输入开关","高电平记 1、低电平记 0","box",130,170,46,"#c9a24d"],
+["输出灯","运算结果 1 亮 0 灭","bulb",545,175,46,"#f5c542"],
+["真值表","列出所有输入组合对应的输出","graph",545,365,56,"#4dc3ff"],
+["导线","电平信号沿导线传递","coil",140,375,46,"#c97b3d"]],
+links:[[1,0,"wire"],[0,2,"wire"],[0,3,"ray"],[4,0,"beam"]],
+micro:{left:"输入电平 0/1",center:"门运算",right:"输出电平",shape:"chip",col:"#0e6e7e",c1:"#7ee2ff",c2:"#ffe94d",c3:"#7dff9a",
+particle:"电平信号",
+stages:[["输入电平","开关给出 0 或 1 两种电平"],["门运算","与门全 1 出 1，或门有 1 出 1，异或不同出 1"],["输出电平","结果驱动下一级，门连门拼出加法器"]]},
+chart:{xLabel:"输入组合编号（00→11）",xMin:0,xMax:3,xStep:1,xVal:3,xUnit:"",yLabel:"与门输出",yUnit:"",ymax:1.2,kind:"points",pts:[[0,0],[1,0],[2,0],[3,1]],note:"与门：两个输入全为 1，输出才是 1",yDec:0},
+apps:[["加法器","异或算和、与门算进位"],["报警电路","条件组合触发警报"],["数字系统","一切计算都由门电路搭成"]],
+principle:["<b>第 1 章 · 模型全景：</b>门芯片、开关、输出灯与真值表。剖切看芯片内部电路，点结构聚焦。","<b>第 2 章 · 机制：</b>电平只有 0/1，门按真值表运算，亿万个门拼成计算机。","","<b>第 4 章 · 数据与应用：</b>真值表是门电路的说明书，设计电路先列它。"]},
+neural:{title:"神经网络识数字",
+comps:[["神经网络","输入层、隐藏层、输出层节点全连接","neural",330,250,100,"#7a4fa3"],
+["输入画板","手写数字变成像素数值喂给网络","box",120,150,46,"#c9a24d"],
+["权重","连接强度，训练中不断被调整","coil",540,150,46,"#e8734a"],
+["输出概率","0–9 十个分数，最高者是猜测","gauge",550,365,50,"#4dc3ff"],
+["隐藏层","提取笔画、拐角等中间特征","chip",135,385,46,"#0e6e7e"]],
+links:[[1,0,"ray"],[0,3,"ray"],[2,0,"wire"],[4,0,"beam"]],
+micro:{left:"输入像素",center:"隐藏层特征",right:"输出概率",shape:"neural",col:"#7a4fa3",c1:"#c9a0ff",c2:"#ffe94d",c3:"#7dff9a",
+particle:"信号与梯度",
+stages:[["前向传播","像素信号逐层加权求和再激活"],["计算误差","猜测与正确答案的差距量化成损失"],["反向传播","误差反向传回，微调每个权重"]]},
+chart:{xLabel:"训练轮次",xMin:0,xMax:50,xStep:5,xVal:20,xUnit:" 轮",yLabel:"识别准确率（示意）",yUnit:" %",ymax:98,kind:"saturate",a:8,note:"先快后慢：越接近上限越难提升",yDec:0},
+apps:[["手写输入","手机手写识别靠同类网络"],["人脸解锁","深层网络提取面部特征"],["语音助手","声音波形到文字的映射"]],
+principle:["<b>第 1 章 · 模型全景：</b>网络、画板、权重、隐藏层与输出。剖切看节点连接，点结构聚焦。","<b>第 2 章 · 机制：</b>前向猜测、反向纠错，权重在千万次微调中学会认字。","","<b>第 4 章 · 数据与应用：</b>准确率随训练先快后慢饱和，数据与算力决定上限。"]},
+crypto:{title:"密码学：凯撒与哈希",
+comps:[["密码轮","字母表错位平移，凯撒密码的工具","cipher",300,250,88,"#b93a2e"],
+["明文","原始信息，任何人都能读懂","box",120,150,46,"#c9a24d"],
+["密文","加密后的乱码，没有密钥读不懂","box",530,165,46,"#7a4fa3"],
+["密钥","平移量就是密钥，决定错位多少","sphere",545,365,36,"#ffe94d"],
+["哈希指纹","任意数据压成定长指纹，改一字全变","rings",135,385,48,"#4dc3ff"]],
+links:[[1,0,"ray"],[0,2,"ray"],[3,0,"wire"],[4,0,"beam"]],
+micro:{left:"明文",center:"平移替换",right:"密文",shape:"cipher",col:"#b93a2e",c1:"#ffb03a",c2:"#ffe94d",c3:"#c9a0ff",
+particle:"字母字符",
+stages:[["明文","原始字母排队等待加密"],["平移替换","每个字母按密钥平移固定位数"],["频率破解","密文字母频率泄露规律，可被统计破解"]]},
+chart:{xLabel:"改动比特数",xMin:0,xMax:10,xStep:1,xVal:1,xUnit:" bit",yLabel:"哈希输出变化比例",yUnit:" %",ymax:52,kind:"saturate",a:0.4,note:"雪崩效应：改 1 bit，约一半输出翻转",yDec:0},
+apps:[["文件校验","下载后比对哈希防篡改"],["密码存储","只存哈希不存明文密码"],["区块链","哈希链让记录难以伪造"]],
+principle:["<b>第 1 章 · 模型全景：</b>密码轮、明文、密文、密钥与哈希指纹。剖切看轮盘错位，点结构聚焦。","<b>第 2 章 · 机制：</b>平移替换简单却怕频率分析；哈希则用雪崩效应防篡改。","","<b>第 4 章 · 数据与应用：</b>改 1 bit 约一半哈希翻转，这是完整性校验的根基。"]},
+cpu:{title:"从开关到 CPU",
+comps:[["CPU 芯片","运算器、控制器、寄存器集成在一块硅片上","chip",340,250,88,"#12305c"],
+["开关阵列","开关通断拼出二进制数","box",125,165,48,"#c9a24d"],
+["加法器","逻辑门拼成的二进制加法电路","chip",545,160,50,"#0e6e7e"],
+["寄存器","CPU 内部最快的临时存储","box",550,370,46,"#e8734a"],
+["时钟","节拍器，决定每秒执行多少步","gauge",135,385,46,"#4dc3ff"]],
+links:[[1,0,"wire"],[0,2,"ray"],[0,3,"beam"],[4,0,"wire"]],
+micro:{left:"取指",center:"译码",right:"执行",shape:"chip",col:"#12305c",c1:"#7ee2ff",c2:"#ffe94d",c3:"#7dff9a",
+particle:"指令与数据",
+stages:[["取指","从内存取出下一条指令"],["译码","控制器解析指令要做什么"],["执行","运算器计算，结果写回寄存器"]]},
+chart:{xLabel:"时钟频率",xMin:0,xMax:5,xStep:0.5,xVal:3,xUnit:" GHz",yLabel:"每秒指令（IPC≈3 示意）",yUnit:" 十亿条",ymax:16,kind:"linear",a:3,note:"性能 ≈ 频率 × 每周期指令数",yDec:1},
+apps:[["手机芯片","低功耗与性能的平衡艺术"],["超算","千万核心并行计算"],["嵌入式","洗衣机汽车里都有小 CPU"]],
+principle:["<b>第 1 章 · 模型全景：</b>CPU、开关、加法器、寄存器与时钟。剖切看芯片内部，点结构聚焦。","<b>第 2 章 · 机制：</b>取指—译码—执行循环往复，每秒几十亿次，这就是计算。","","<b>第 4 章 · 数据与应用：</b>性能≈频率×IPC，堆频率不如提效率。"]},
+packet:{title:"数据包的旅程",
+comps:[["路由器","按地址转发数据包的交通枢纽","router",360,240,72,"#0e6e7e"],
+["源文件","被切成许多小包分别上路","box",125,170,48,"#c9a24d"],
+["数据包","带序号与地址的小块数据","sphere",200,370,36,"#f0857a"],
+["链路","光纤与无线信道，包的道路","coil",545,155,46,"#4dc3ff"],
+["接收端","收齐后按序号组装还原文件","box",555,365,48,"#a8dc8f"]],
+links:[[1,0,"pipe"],[2,0,"ray"],[0,4,"pipe"],[3,0,"wire"]],
+micro:{left:"文件切包",center:"路由转发",right:"重传组装",shape:"router",col:"#0e6e7e",c1:"#ffb03a",c2:"#7ee2ff",c3:"#7dff9a",
+particle:"数据包",
+stages:[["文件切包","大文件切成小包，编号并写上地址"],["路由转发","路由器逐跳转发，各包可走不同路"],["重传组装","TCP 丢包重传，收齐按序号拼回文件"]]},
+chart:{xLabel:"丢包率",xMin:0,xMax:50,xStep:5,xVal:10,xUnit:" %",yLabel:"TCP 有效吞吐（示意）",yUnit:" %",ymax:110,kind:"points",pts:[[0,100],[10,72],[20,48],[30,30],[50,12]],note:"丢包触发重传与降速，吞吐陡降",yDec:0},
+apps:[["视频通话","UDP 宁可花屏也不等重传"],["文件下载","TCP 保证一字不差"],["网络诊断","ping 测往返时延与丢包"]],
+principle:["<b>第 1 章 · 模型全景：</b>路由器、文件、数据包、链路与接收端。剖切看路由器内部，点结构聚焦。","<b>第 2 章 · 机制：</b>切包、转发、重传组装——互联网靠分包与重传变得可靠。","","<b>第 4 章 · 数据与应用：</b>丢包率升高 TCP 吞吐陡降，实时应用因此选 UDP。"]},
+sorting:{title:"排序算法可视化",
+comps:[["数据柱","待排序的数，高度代表大小","bars",300,260,92,"#0e6e7e"],
+["比较","两两比大小，决定是否交换","gauge",545,165,46,"#e8734a"],
+["交换","位置互换，让大数往后冒","coil",550,365,46,"#c9a24d"],
+["基准元素","快速排序选一个数作分界","sphere",125,155,34,"#ffe94d"],
+["有序区","已排好部分逐步扩大","box",135,385,46,"#a8dc8f"]],
+links:[[3,0,"ray"],[0,1,"ray"],[1,2,"beam"],[0,4,"wire"]],
+micro:{left:"两两比较",center:"交换位置",right:"有序区扩大",shape:"bars",col:"#0e6e7e",c1:"#ffb03a",c2:"#ffe94d",c3:"#7dff9a",
+particle:"被比较的元素",
+stages:[["两两比较","相邻元素比大小，逆序就标记"],["交换位置","冒泡把大数一步步送到末尾"],["有序区扩大","每轮定一个位置，直到全部有序"]]},
+chart:{xLabel:"数据个数 n",xMin:10,xMax:200,xStep:10,xVal:100,xUnit:" 个",yLabel:"冒泡比较次数≈n²/2",yUnit:" 次",ymax:21000,kind:"square",a:0.5,note:"n 翻倍次数变四倍；快排约 n·log₂n",yDec:0},
+apps:[["排行榜","成绩、销量排序无处不在"],["数据库索引","有序数据查找快得多"],["算法选择","数据量大必须换快排"]],
+principle:["<b>第 1 章 · 模型全景：</b>数据柱、比较、交换、基准与有序区。剖切看柱内数值，点结构聚焦。","<b>第 2 章 · 机制：</b>比较加交换是排序的原子动作，算法差别在比较次数。","","<b>第 4 章 · 数据与应用：</b>冒泡 O(n²) 对快排 O(n log n)，数据越大差距越惊人。"]}
+});
+
+/* 章节版实验卡片说明更新（物理 / 化学 / 生物 / 地理 / 数学 / 信息技术） */
 EXP.forEach(function(x){if(CHAPTERED[x.id]){x.desc=x.desc+" 四章深挖：模型全景剖切、微观机制、实验台调参、数据图表与应用。";x.time="约 12 分钟"}});
 /* ---------- 初始化 ---------- */
 $("#statTotal").textContent=EXP.length;
