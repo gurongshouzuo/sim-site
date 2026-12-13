@@ -189,6 +189,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 /* ---- 真 3D 舞台 ---- */
 .glWrap{position:relative;width:100%;height:clamp(360px,58vw,540px);border-radius:12px;overflow:hidden;background:radial-gradient(120% 90% at 50% 18%,#173a6e 0%,#0d2a52 46%,#071a36 100%);touch-action:none}
 .glWrap canvas{display:block;width:100%;height:100%;cursor:grab}
+.glWrap:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(115% 100% at 50% 42%,transparent 55%,rgba(3,10,24,.42) 100%),linear-gradient(180deg,rgba(255,244,214,.05),transparent 22%,transparent 78%,rgba(3,10,24,.28))}
 .glWrap canvas:active{cursor:grabbing}
 .glHud{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:8px;align-items:flex-start;pointer-events:none;z-index:3}
 .glTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52%;background:rgba(8,26,51,.72);border:1px solid rgba(232,199,102,.45);color:#ffe9a8;font-weight:900;font-size:14px;padding:7px 13px;border-radius:999px;backdrop-filter:blur(6px)}
@@ -197,9 +198,30 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .glBtns button:active{transform:scale(.94)}
 .glBtns button.on{background:var(--gold2);color:#241a04}
 .glHint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);white-space:nowrap;background:rgba(8,26,51,.66);color:#c8d4e6;font-size:12.5px;font-weight:700;padding:6px 14px;border-radius:999px;pointer-events:none;z-index:3;backdrop-filter:blur(6px);max-width:94%;overflow:hidden;text-overflow:ellipsis}
-.glLabel{position:absolute;transform:translate(-50%,-130%);background:rgba(8,26,51,.74);border:1px solid rgba(185,198,218,.5);color:#e9f1fc;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;pointer-events:none;white-space:nowrap;z-index:2;transition:background-color .15s ease,color .15s ease}
+.glLabel{position:absolute;left:0;top:0;transform:translate(-50%,-130%);background:rgba(8,26,51,.78);border:1px solid rgba(185,198,218,.55);color:#e9f1fc;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;pointer-events:none;white-space:nowrap;z-index:2;will-change:transform;transition:background-color .15s ease,color .15s ease}
+.glLabel.hover{background:rgba(199,154,46,.92);border-color:#ffe9a8;color:#241a04}
+.glLines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.glTip{position:absolute;left:0;top:0;z-index:5;pointer-events:none;background:rgba(8,26,51,.94);border:1px solid rgba(232,199,102,.75);color:#ffe9a8;font-size:13px;font-weight:900;padding:6px 11px;border-radius:9px;white-space:nowrap;opacity:0;transition:opacity .12s ease;will-change:transform;box-shadow:0 8px 22px rgba(0,0,0,.4)}
+.glTip small{display:block;color:#d8e4f2;font-size:11.5px;font-weight:700;margin-top:2px;white-space:normal;max-width:230px;line-height:1.45}
+.glInfo{position:absolute;left:10px;bottom:42px;z-index:4;max-width:min(340px,calc(100% - 20px));background:rgba(8,26,51,.9);border:1px solid rgba(232,199,102,.6);border-radius:13px;padding:11px 34px 11px 14px;color:#e9f1fc;backdrop-filter:blur(7px);box-shadow:0 12px 30px rgba(0,0,0,.42);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .18s ease,transform .18s ease}
+.glInfo.show{opacity:1;transform:none;pointer-events:auto}
+.glInfo b{display:block;color:#ffe9a8;font-size:15.5px;margin-bottom:3px}
+.glInfo span{display:block;font-size:12.5px;line-height:1.6;color:#d8e4f2}
+.glInfo button{position:absolute;top:5px;right:7px;width:26px;height:26px;border:0;border-radius:50%;background:rgba(255,247,224,.12);color:#fdf3d8;font-size:15px;line-height:1;cursor:pointer}
 .glLabel.on{background:var(--red);border-color:#ffd9d2;color:#fff;font-size:12.5px}
-@media(max-width:640px){.glLabel{display:none}.glLabel.on{display:block}.glWrap{height:clamp(340px,96vw,470px)}.glTitle{font-size:12.5px;padding:6px 10px}.glBtns button{min-height:36px;padding:6px 10px;font-size:12.5px}.glHint{font-size:11.5px}}
+.glGuide{position:absolute;left:50%;bottom:46px;transform:translateX(-50%);z-index:6;background:rgba(10,22,40,.9);color:#fff;border:1px solid rgba(255,214,120,.6);padding:10px 17px;border-radius:999px;font-size:13.5px;font-weight:800;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;box-shadow:0 10px 26px rgba(0,0,0,.42);pointer-events:none;transition:opacity .5s ease,transform .5s ease;animation:glPulse 1.8s ease-in-out infinite}
+.glGuide.hide{opacity:0;transform:translateX(-50%) translateY(8px)}
+@keyframes glPulse{0%,100%{box-shadow:0 10px 26px rgba(0,0,0,.42)}50%{box-shadow:0 10px 26px rgba(0,0,0,.42),0 0 0 7px rgba(255,214,120,.16)}}
+.glLoading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:340px;color:#dce9f7;font-weight:800;font-size:15px;text-align:center;padding:24px}
+.glLoading .spin{width:44px;height:44px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#ffd678;animation:glSpin .8s linear infinite}
+@keyframes glSpin{to{transform:rotate(360deg)}}
+.glBtns button{min-height:42px}
+.seg button{min-height:42px;padding:10px 15px;font-size:13.5px}
+input[type=range]{height:36px;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{width:27px;height:27px}
+input[type=range]::-moz-range-thumb{width:27px;height:27px}
+.glInfo button{width:32px;height:32px}
+@media(max-width:640px){.glLabel{font-size:10.5px;padding:2px 7px}.glInfo{bottom:40px;max-width:calc(100% - 20px)}.glWrap{height:clamp(340px,96vw,470px)}.glTitle{font-size:12.5px;padding:6px 10px}.glBtns button{min-height:36px;padding:6px 10px;font-size:12.5px}.glHint{font-size:11.5px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -218,7 +240,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 <div class="hero"><div class="orbit"></div><div class="dot"></div>
 <span class="kicker">✦ 动手调参数 · 立刻看变化</span>
 <h1>把课本里的实验<br><span class="g">搬到屏幕上做</span></h1>
-<p class="lede">十大学科、78 个实验目录：电路接一接、元素点一点、DNA 转一转、逻辑门拨一拨、台风转起来——78 个实验已全部上线。78 个实验已全部升级为真 3D 模型：细胞、地球、太阳系、分子、立体几何、台风、DNA、电路、月相、电子云 10 个旗舰，第二批杠杆、单摆、浮力、凸透镜、电场、滴定、晶体、光谱、光合、免疫、食物网、山体、河流、溶洞、板块、圆锥曲线、分形、逻辑门、CPU、数据包 20 个，再加第三批溶液、抛物线、概率、大气环流、水循环、声、元素周期表、潮汐、地震波、函数变换、高尔顿板、神经网络、历史时间轴、词根词缀、色彩、振动与波、理想气体、光电效应、电化学、合成氨、岩石循环、孟德尔、勾股定理、密码学 24 个，第四批收尾战役沙盘、甲骨文、英语时态、发音舌位、星座、美术透视、三大面五大调子、显微镜、自然选择、压强、密度、燃烧、反射弧、三角函数、数列、向量、排序算法、丝绸之路、古代水利、大航海、工业革命、句子成分、恒星一生、传统纹样 24 个——全部真三维原创模型，拖动旋转带惯性、滚轮双指缩放、点结构镜头聚焦、标签与光影统一。精修第一批：细胞 8 章全部真 3D 精细模型，每个细胞器独立建模（双层膜、嵴、类囊体、核孔、三联微管、膜蛋白通道载体），剖切、展开、点选聚焦放大细节。做完把结论记进下面的实验记录本。</p>
+<p class="lede">十大学科、78 个实验，全部真 3D：<b>点任意结构看名称</b>，拖动旋转、双指缩放，调参数立刻看变化。选下面的学科，挑一个实验开始做。</p>
 <div class="stats">
 <div class="stat"><b id="statTotal">78</b><span>实验目录</span></div>
 <div class="stat"><b>10</b><span>学科分类</span></div>
@@ -7660,10 +7682,16 @@ function open3D(opts){
   stopAnim();
   var stage=$("#stage");
   stage.innerHTML='<div class="glWrap" id="glWrap">'
+    +'<svg class="glLines" id="glLines" aria-hidden="true"></svg>'
     +'<div class="glHud"><span class="glTitle">'+opts.title+' · 真 3D</span>'
-    +'<span class="glBtns"><button type="button" id="glAuto" class="on">自动旋转</button>'
+    +'<span class="glBtns"><button type="button" id="glLabels" class="on" aria-pressed="true">标注</button>'
+    +'<button type="button" id="glAuto" class="on">自动旋转</button>'
     +'<button type="button" id="glHome">全景</button></span></div>'
-    +'<div class="glHint">拖动旋转 · 滚轮 / 双指缩放 · 点结构聚焦</div></div>';
+    +'<div class="glTip" id="glTip"></div>'
+    +'<div class="glInfo" id="glInfo"><button type="button" id="glInfoX" aria-label="关闭说明">×</button>'
+    +'<b id="glInfoName"></b><span id="glInfoDesc"></span></div>'
+    +'<div class="glGuide" id="glGuide">点任意结构看名称 · 拖动旋转 · 双指缩放</div>'
+    +'<div class="glHint">拖动旋转 · 滚轮 / 双指缩放 · 悬停或点结构看名称</div></div>';
   stageAnim();
   var wrap=$("#glWrap");
   var renderer;
@@ -7672,18 +7700,19 @@ function open3D(opts){
   }catch(e){return false}
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
   renderer.shadowMap.enabled=true;
-  renderer.shadowMap.type=THREE.PCFShadowMap;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.localClippingEnabled=true;
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure=1.12;
+  renderer.toneMappingExposure=1.06;
   wrap.insertBefore(renderer.domElement,wrap.firstChild);
 
   var scene=new THREE.Scene();
-  scene.fog=new THREE.Fog(0x0a2144,26,60);
+  scene.fog=new THREE.Fog(0x0a2144,21,50);
   try{
     var pm=new THREE.PMREMGenerator(renderer);
     scene.environment=pm.fromScene(new THREE.RoomEnvironment(),0.04).texture;
+    if("environmentIntensity" in scene)scene.environmentIntensity=0.5;
   }catch(e){}
   var camera=new THREE.PerspectiveCamera(42,1.5,0.1,200);
   var camHome=(opts.camPos||new THREE.Vector3(6.4,3.6,8.6)).clone();
@@ -7691,21 +7720,34 @@ function open3D(opts){
   camera.position.copy(camHome);
 
   /* 光照：半球 + 主光（阴影）+ 轮廓光 + 补光 */
-  scene.add(new THREE.HemisphereLight(0xcfe4ff,0x1a2c4a,0.75));
-  var key=new THREE.DirectionalLight(0xfff1d6,2.4);
+  scene.add(new THREE.HemisphereLight(0xd8e8f8,0x24344a,0.52));
+  var key=new THREE.DirectionalLight(0xfff0da,2.65);
   key.position.set(7,11,6);key.castShadow=true;
-  key.shadow.mapSize.set(1024,1024);
+  key.shadow.mapSize.set(1536,1536);
   key.shadow.camera.left=-9;key.shadow.camera.right=9;
   key.shadow.camera.top=9;key.shadow.camera.bottom=-9;
-  key.shadow.camera.far=40;key.shadow.bias=-0.0004;
+  key.shadow.camera.far=40;key.shadow.bias=-0.00035;
+  key.shadow.normalBias=0.025;key.shadow.radius=5;
   scene.add(key);
-  var rim=new THREE.DirectionalLight(0x7ab8ff,1.1);rim.position.set(-8,4,-7);scene.add(rim);
-  var fill=new THREE.PointLight(0xffe2ae,18,40,1.8);fill.position.set(-5,-2,7);scene.add(fill);
+  var rim=new THREE.DirectionalLight(0x9ac4e8,0.85);rim.position.set(-8,4,-7);scene.add(rim);
+  var fill=new THREE.PointLight(0xffe2ae,11,40,1.9);fill.position.set(-5,-2,7);scene.add(fill);
+  var bounce=new THREE.PointLight(0xb8d4c8,5,30,2);bounce.position.set(4,-3,5);scene.add(bounce);
 
   /* 地面：阴影承接 + 实验台圆盘 + 刻度环 */
   var ground=new THREE.Group();
+  var discC=document.createElement("canvas");discC.width=discC.height=256;
+  var dg2=discC.getContext("2d");
+  var dgr=dg2.createRadialGradient(128,128,10,128,128,128);
+  dgr.addColorStop(0,"#1d4066");dgr.addColorStop(0.62,"#122f52");dgr.addColorStop(1,"#0a2142");
+  dg2.fillStyle=dgr;dg2.fillRect(0,0,256,256);
+  for(var dn=0;dn<2600;dn++){
+    dg2.fillStyle="rgba(255,255,255,"+(0.015+prand(dn+7)*0.04)+")";
+    dg2.fillRect(prand(dn*3+1)*256,prand(dn*3+2)*256,1.3,1.3);
+  }
+  var discTex=new THREE.CanvasTexture(discC);
+  discTex.colorSpace=THREE.SRGBColorSpace;
   var disc=new THREE.Mesh(new THREE.CircleGeometry(6.4,72),
-    new THREE.MeshStandardMaterial({color:0x0e2a4f,roughness:0.95,metalness:0.02,envMapIntensity:0.25}));
+    new THREE.MeshStandardMaterial({map:discTex,roughness:0.92,metalness:0.02,envMapIntensity:0.3}));
   disc.rotation.x=-Math.PI/2;disc.receiveShadow=true;ground.add(disc);
   var shadowCatcher=new THREE.Mesh(new THREE.CircleGeometry(6.4,72),
     new THREE.ShadowMaterial({opacity:0.34}));
@@ -7732,6 +7774,7 @@ function open3D(opts){
   var clipPlane=new THREE.Plane(new THREE.Vector3(-1,0,-0.35).normalize(),99);
 
   var pickables=[],labels=[],sel=-1,tween=null,followPrev=null;
+  var labelsOn=true,hoverIdx=-1,infoPinned=false;
   var hl=new THREE.Mesh(new THREE.SphereGeometry(1,28,18),
     new THREE.MeshBasicMaterial({color:0xf0857a,wireframe:true,transparent:true,opacity:0.26,depthWrite:false}));
   hl.visible=false;scene.add(hl);
@@ -7741,14 +7784,14 @@ function open3D(opts){
     ground:ground,clipPlane:clipPlane,sprite:SPRITE,prand:prand,clamp:clamp,
     mat:function(color,rough,metal,extra){
       var m=new THREE.MeshStandardMaterial(Object.assign(
-        {color:color,roughness:rough==null?0.5:rough,metalness:metal==null?0.05:metal,
-         envMapIntensity:0.55},extra||{}));
+        {color:color,roughness:rough==null?0.55:rough,metalness:metal==null?0.04:metal,
+         envMapIntensity:0.62},extra||{}));
       return m;
     },
     phys:function(color,extra){
       return new THREE.MeshPhysicalMaterial(Object.assign(
-        {color:color,roughness:0.22,metalness:0,clearcoat:0.65,clearcoatRoughness:0.3,
-         envMapIntensity:0.8},extra||{}));
+        {color:color,roughness:0.34,metalness:0,clearcoat:0.38,clearcoatRoughness:0.46,
+         sheen:0.32,sheenRoughness:0.62,envMapIntensity:0.72},extra||{}));
     },
     mesh:function(geo,material,x,y,z){
       var m=new THREE.Mesh(geo,material);
@@ -7785,9 +7828,9 @@ function open3D(opts){
         transparent:true,opacity:0.85,depthWrite:false,sizeAttenuation:true}));
       scene.add(p);return p;
     },
-    setPickables:function(list){pickables=list||[];renderPickBtns();renderLabels();
+    setPickables:function(list){restoreDim();pickables=list||[];renderPickBtns();renderLabels();
       if(sel>=pickables.length)sel=-1;},
-    select:function(i,fly){select(i,fly!==false)},
+    select:function(i,fly){select(i,fly!==false,false)},
     getSel:function(){return sel},
     setReadouts:function(extra){
       var p=pickables[sel];
@@ -7801,6 +7844,65 @@ function open3D(opts){
 
   var built=opts.builder(api)||{};
   if(built.pickables&&built.pickables.length)pickables=built.pickables;
+
+  /* 写实渲染（教材插图/科学图鉴标准，全模型统一）：
+     程序化微颗粒纹理作凹凸、次表面 sheen、降饱和去塑料感、
+     自发光收敛、环境反射强度按材质区分。原创程序纹理，不用教材素材。 */
+  var grainC=document.createElement("canvas");grainC.width=grainC.height=256;
+  var gg=grainC.getContext("2d");
+  gg.fillStyle="#808080";gg.fillRect(0,0,256,256);
+  for(var gn=0;gn<15000;gn++){
+    var gv=104+Math.floor(prand(gn*3+11)*52);
+    gg.fillStyle="rgb("+gv+","+gv+","+gv+")";
+    gg.fillRect(prand(gn*3+1)*256,prand(gn*3+2)*256,1.6,1.6);
+  }
+  for(var gb=0;gb<260;gb++){
+    var bx=prand(gb*3+21)*256,by=prand(gb*3+22)*256,br=3+prand(gb+5)*11;
+    var bgr=gg.createRadialGradient(bx,by,0,bx,by,br);
+    bgr.addColorStop(0,"rgba(150,150,150,.20)");bgr.addColorStop(1,"rgba(128,128,128,0)");
+    gg.fillStyle=bgr;gg.beginPath();gg.arc(bx,by,br,0,7);gg.fill();
+  }
+  var grainTex=new THREE.CanvasTexture(grainC);
+  grainTex.wrapS=grainTex.wrapT=THREE.RepeatWrapping;
+  grainTex.repeat.set(3,3);
+  function realismPass(){
+    scene.traverse(function(ob){
+      if(!ob.isMesh||!ob.material)return;
+      (Array.isArray(ob.material)?ob.material:[ob.material]).forEach(function(m){
+        if(!m||m.userData.realDone)return;
+        if(!m.isMeshStandardMaterial&&!m.isMeshPhysicalMaterial)return;
+        m.userData.realDone=true;
+        var metal=m.metalness||0;
+        if(m.color){
+          var hsl={};m.color.getHSL(hsl);
+          if(hsl.s>0.28)m.color.setHSL(hsl.h,hsl.s*0.86,clamp(hsl.l*0.99,0.03,0.94));
+        }
+        if(m.emissiveIntensity!=null&&m.emissiveIntensity>1.15)
+          m.emissiveIntensity=1.15;
+        m.envMapIntensity=metal>0.45?0.95:(m.transparent?0.85:0.62);
+        if(!m.bumpMap&&!m.transparent&&metal<0.55){
+          m.bumpMap=grainTex;
+          m.bumpScale=0.012+(m.roughness||0.5)*0.028;
+        }
+        if(m.isMeshPhysicalMaterial){
+          if(m.clearcoat>0.55)m.clearcoat=0.42;
+          if(metal<0.2&&!m.transparent){
+            m.sheen=Math.max(m.sheen||0,0.34);
+            m.sheenRoughness=0.62;
+            if(m.sheenColor&&m.color)
+              m.sheenColor.copy(m.color).lerp(new THREE.Color(0xffffff),0.55);
+          }
+          if(m.transparent&&m.opacity>0.25&&m.opacity<0.92){
+            m.thickness=0.65;
+            if(m.attenuationColor&&m.color)m.attenuationColor.copy(m.color);
+            m.attenuationDistance=2.6;
+          }
+        }
+        m.needsUpdate=true;
+      });
+    });
+  }
+  realismPass();
 
   /* ---------- 控制面板 ---------- */
   var sliderDef=built.slider||null;
@@ -7832,17 +7934,54 @@ function open3D(opts){
       return '<button type="button" data-v="'+i+'" class="'+(i===sel?"on":"")+'">'+p.name+'</button>';
     }).join("");
     $$("button",box).forEach(function(b){
-      b.addEventListener("click",function(){select(+b.dataset.v,true)});
+      b.addEventListener("click",function(){select(+b.dataset.v,true,true)});
     });
   }
+  var linesSvg=$("#glLines"),tipEl=$("#glTip"),infoEl=$("#glInfo");
+  var SVGNS="http://www.w3.org/2000/svg";
   function renderLabels(){
-    labels.forEach(function(l){l.el.remove()});labels=[];
+    labels.forEach(function(l){l.el.remove();if(l.line)l.line.remove();if(l.dot)l.dot.remove()});
+    labels=[];
     pickables.forEach(function(p,i){
       var el=document.createElement("div");
-      el.className="glLabel"+(i===sel?" on":"");el.textContent=p.name;
-      wrap.appendChild(el);labels.push({el:el,p:p});
+      el.className="glLabel"+(i===sel?" on":"")+(i===hoverIdx?" hover":"");
+      el.textContent=p.name;
+      wrap.appendChild(el);
+      var line=document.createElementNS(SVGNS,"line");
+      line.setAttribute("stroke",i===sel?"rgba(240,133,122,.95)":"rgba(185,198,218,.62)");
+      line.setAttribute("stroke-width",i===sel?"1.8":"1.2");
+      line.setAttribute("stroke-dasharray","3 3");
+      linesSvg.appendChild(line);
+      var dot=document.createElementNS(SVGNS,"circle");
+      dot.setAttribute("r",i===sel?"3.6":"2.6");
+      dot.setAttribute("fill",i===sel?"#f0857a":"#cfe0f2");
+      dot.setAttribute("stroke","rgba(8,26,51,.85)");
+      linesSvg.appendChild(dot);
+      labels.push({el:el,p:p,line:line,dot:dot,
+        w:el.offsetWidth||80,h:el.offsetHeight||24});
     });
   }
+  function showInfo(p){
+    if(!p){infoEl.classList.remove("show");return}
+    $("#glInfoName").textContent=p.name;
+    $("#glInfoDesc").textContent=p.desc||"";
+    infoEl.classList.add("show");
+  }
+  $("#glInfoX").addEventListener("click",function(){
+    infoPinned=false;infoEl.classList.remove("show");
+  });
+  var labelsBtn=$("#glLabels");
+  labelsBtn.addEventListener("click",function(){
+    labelsOn=!labelsOn;
+    labelsBtn.classList.toggle("on",labelsOn);
+    labelsBtn.setAttribute("aria-pressed",labelsOn?"true":"false");
+    if(!labelsOn){
+      labels.forEach(function(l){
+        l.el.style.display="none";l.line.style.display="none";l.dot.style.display="none";
+      });
+      tipEl.style.opacity="0";
+    }
+  });
   renderPickBtns();renderLabels();
 
   /* ---------- 选中 / 聚焦动画 ---------- */
@@ -7879,10 +8018,72 @@ function open3D(opts){
       fromC:camera.position.clone(),toC:target.clone().addScaledVector(dir,dist)};
     controls.enabled=false;
   }
-  function select(i,fly){
+  /* 点选聚焦对比：选中颜色加重高亮，其余淡化透明；点空白恢复 */
+  var dimmedMats=[],dimmedClones=[],deepenedMats=[],dimActive=false;
+  function restoreDim(){
+    dimmedClones.forEach(function(c){
+      if(c.mesh.material&&c.mesh.material!==c.orig)c.mesh.material.dispose();
+      c.mesh.material=c.orig;
+    });
+    dimmedClones=[];
+    dimmedMats.forEach(function(d){
+      d.m.opacity=d.opacity;d.m.transparent=d.transparent;
+      d.m.depthWrite=d.depthWrite;
+    });
+    dimmedMats=[];
+    deepenedMats.forEach(function(d){
+      if(d.m.color&&d.hex!=null)d.m.color.setHex(d.hex);
+    });
+    deepenedMats=[];
+    dimActive=false;
+  }
+  function applyDim(selectedObj){
+    restoreDim();
+    var selectedMeshes=new Set();
+    selectedObj.traverse(function(o){if(o.isMesh||o.isPoints||o.isSprite)selectedMeshes.add(o)});
+    var selectedMats=new Set();
+    selectedMeshes.forEach(function(o){
+      (Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){
+        if(m)selectedMats.add(m);
+      });
+    });
+    /* 选中：颜色加重（饱和度提升、明度微降） */
+    selectedMats.forEach(function(m){
+      if(m.color&&m.isMeshStandardMaterial){
+        deepenedMats.push({m:m,hex:m.color.getHex()});
+        var hsl={};m.color.getHSL(hsl);
+        m.color.setHSL(hsl.h,clamp(hsl.s*1.3+0.06,0,1),clamp(hsl.l*0.94,0.04,0.92));
+      }
+    });
+    var groundSet=new Set(),dimSeen=new Set();
+    ground.traverse(function(o){groundSet.add(o)});
+    scene.traverse(function(ob){
+      if(!(ob.isMesh||ob.isPoints||ob.isSprite)||!ob.material)return;
+      if(selectedMeshes.has(ob)||groundSet.has(ob)||ob===hl||ob===hoverBox)return;
+      var mats=Array.isArray(ob.material)?ob.material:[ob.material];
+      var needsClone=mats.some(function(m){return selectedMats.has(m)});
+      if(needsClone){
+        var orig=ob.material;
+        ob.material=Array.isArray(orig)?orig.map(function(m){return m.clone()}):orig.clone();
+        dimmedClones.push({mesh:ob,orig:orig});
+        mats=Array.isArray(ob.material)?ob.material:[ob.material];
+      }
+      mats.forEach(function(m){
+        if(!m||dimSeen.has(m))return;dimSeen.add(m);
+        var base=m.opacity==null?1:m.opacity;
+        var d={m:m,opacity:base,transparent:!!m.transparent,
+          depthWrite:m.depthWrite,applied:base*0.26};
+        dimmedMats.push(d);
+        m.transparent=true;m.opacity=d.applied;m.depthWrite=false;
+      });
+    });
+    dimActive=true;
+  }
+  function select(i,fly,dim){
     if(!pickables[i])return;
     sel=i;renderPickBtns();renderLabels();
     var p=pickables[i];
+    if(dim)applyDim(p.obj);else restoreDim();
     boostEmissive(p.obj);
     var c=pickCenter(p);
     var box=new THREE.Box3().setFromObject(p.obj);
@@ -7891,10 +8092,12 @@ function open3D(opts){
     hl.userData.r=p.hlR||Math.max(0.32,sphere.radius*1.05);
     followPrev=(p.follow&&fly)?c.clone():null;
     if(fly)flyTo(c,p.dist||Math.max(3.4,sphere.radius*3.4));
+    infoPinned=true;showInfo(p);
     api.setReadouts(sliderDef&&sliderDef.readout?sliderDef.readout(sliderDef.val):null);
   }
   function goHome(){
     sel=-1;clearEmissive();hl.visible=false;followPrev=null;
+    infoPinned=false;showInfo(null);hoverIdx=-1;hoverBox.visible=false;restoreDim();
     renderPickBtns();renderLabels();
     tween={t:0,fromT:controls.target.clone(),toT:tgtHome.clone(),
       fromC:camera.position.clone(),toC:camHome.clone()};
@@ -7918,19 +8121,16 @@ function open3D(opts){
     idleTimer=setTimeout(function(){if(autoWanted)controls.autoRotate=true;syncAuto()},2600);
   });
 
-  /* ---------- 射线点选 ---------- */
+  /* ---------- 射线点选 / 悬停高亮 ---------- */
   var ray=new THREE.Raycaster(),downPos=null,downT=0;
-  renderer.domElement.addEventListener("pointerdown",function(e){
-    downPos={x:e.clientX,y:e.clientY};downT=performance.now();
-  });
-  renderer.domElement.addEventListener("pointerup",function(e){
-    if(!downPos)return;
-    var moved=Math.hypot(e.clientX-downPos.x,e.clientY-downPos.y);
-    downPos=null;
-    if(moved>7||performance.now()-downT>650)return;
+  var hoverBox=new THREE.BoxHelper(new THREE.Object3D(),0xe8c766);
+  hoverBox.material.transparent=true;hoverBox.material.opacity=0.9;
+  hoverBox.material.depthTest=false;hoverBox.renderOrder=20;
+  hoverBox.visible=false;scene.add(hoverBox);
+  function pickAt(clientX,clientY){
     var rect=renderer.domElement.getBoundingClientRect();
-    var ndc=new THREE.Vector2(((e.clientX-rect.left)/rect.width)*2-1,
-      -((e.clientY-rect.top)/rect.height)*2+1);
+    var ndc=new THREE.Vector2(((clientX-rect.left)/rect.width)*2-1,
+      -((clientY-rect.top)/rect.height)*2+1);
     ray.setFromCamera(ndc,camera);
     var objs=pickables.map(function(p){return p.obj});
     var hits=ray.intersectObjects(objs,true);
@@ -7938,9 +8138,77 @@ function open3D(opts){
       var o=hits[i].object;
       while(o){
         var idx=objs.indexOf(o);
-        if(idx>-1){select(idx,true);return}
+        if(idx>-1)return idx;
         o=o.parent;
       }
+    }
+    return -1;
+  }
+  var hoverPending=null,hoverRaf=false;
+  renderer.domElement.addEventListener("pointermove",function(e){
+    if(e.pointerType==="touch")return;
+    hoverPending={x:e.clientX,y:e.clientY};
+    if(hoverRaf)return;hoverRaf=true;
+    requestAnimationFrame(function(){
+      hoverRaf=false;
+      if(!hoverPending||!alive)return;
+      var idx=pickAt(hoverPending.x,hoverPending.y);
+      var rect=wrap.getBoundingClientRect();
+      var tx=hoverPending.x-rect.left,ty=hoverPending.y-rect.top;
+      if(idx>-1){
+        if(idx!==hoverIdx){
+          hoverIdx=idx;renderLabels();
+          hoverBox.setFromObject(pickables[idx].obj);
+          hoverBox.visible=true;
+          tipEl.innerHTML="";
+          var tn=document.createElement("span");
+          tn.textContent=pickables[idx].name;
+          var td=document.createElement("small");
+          td.textContent=pickables[idx].desc||"";
+          tipEl.appendChild(tn);tipEl.appendChild(td);
+        }
+        tipEl.style.opacity=labelsOn?"1":"0";
+        var tw=tipEl.offsetWidth||160;
+        var px=clamp(tx+16,8,Math.max(8,rect.width-tw-8));
+        var py=clamp(ty+18,44,Math.max(44,rect.height-96));
+        tipEl.style.transform="translate("+px+"px,"+py+"px)";
+        renderer.domElement.style.cursor="pointer";
+      }else if(hoverIdx>-1){
+        hoverIdx=-1;hoverBox.visible=false;
+        tipEl.style.opacity="0";renderLabels();
+        renderer.domElement.style.cursor="grab";
+      }
+    });
+  });
+  renderer.domElement.addEventListener("pointerleave",function(){
+    hoverIdx=-1;hoverBox.visible=false;tipEl.style.opacity="0";renderLabels();
+  });
+  var guideEl=stage.querySelector("#glGuide"),guideDone=false;
+  function dismissGuide(){
+    if(guideDone||!guideEl)return;guideDone=true;
+    guideEl.classList.add("hide");
+    setTimeout(function(){if(guideEl.parentNode)guideEl.parentNode.removeChild(guideEl)},600);
+  }
+  setTimeout(dismissGuide,9000);
+  renderer.domElement.addEventListener("pointerdown",function(e){
+    downPos={x:e.clientX,y:e.clientY};downT=performance.now();dismissGuide();
+    var idx=pickAt(e.clientX,e.clientY);
+    if(idx>-1&&pickables[idx]&&!pickables[idx].noHl){
+      hoverBox.setFromObject(pickables[idx].obj);hoverBox.visible=true;
+    }
+  });
+  renderer.domElement.addEventListener("pointerup",function(e){
+    if(!downPos)return;
+    var moved=Math.hypot(e.clientX-downPos.x,e.clientY-downPos.y);
+    downPos=null;
+    if(moved>7||performance.now()-downT>650)return;
+    var idx=pickAt(e.clientX,e.clientY);
+    if(idx>-1)select(idx,true,true);
+    else if(sel>-1){
+      sel=-1;clearEmissive();hl.visible=false;followPrev=null;
+      infoPinned=false;showInfo(null);restoreDim();
+      renderPickBtns();renderLabels();
+      api.setReadouts(sliderDef&&sliderDef.readout?sliderDef.readout(sliderDef.val):null);
     }
   });
 
@@ -7954,7 +8222,7 @@ function open3D(opts){
   resize();
   var ro=new ResizeObserver(resize);ro.observe(wrap);
 
-  var clock=new THREE.Clock(),elapsed=0,alive=true;
+  var clock=new THREE.Clock(),elapsed=0,alive=true,frameCount=0;
   var v3=new THREE.Vector3();
   function frame(){
     if(!alive)return;
@@ -7969,6 +8237,8 @@ function open3D(opts){
       if(tween.t>=1){tween=null;controls.enabled=true}
     }
     if(built.tick)built.tick(elapsed,dt,api);
+    frameCount++;
+    if(frameCount%150===0)realismPass();
     /* 跟随移动目标（如行星） */
     if(sel>-1&&pickables[sel]&&pickables[sel].follow&&!tween){
       var c=pickCenter(pickables[sel]);
@@ -7985,26 +8255,35 @@ function open3D(opts){
     }
     controls.update();
     renderer.render(scene,camera);
-    /* 标签投影：钳制在画布内防裁切 + 互相避让防重叠（选中标签优先占位） */
+    /* 标签投影：钳制防裁切 + 互相避让防重叠 + 引线指向结构锚点 */
     var w=wrap.clientWidth,h=wrap.clientHeight;
+    if(linesSvg.getAttribute("viewBox")!=="0 0 "+w+" "+h)
+      linesSvg.setAttribute("viewBox","0 0 "+w+" "+h);
     var placed=[];
-    labels.forEach(function(l,i){
-      var c=pickCenter(l.p);
+    if(labelsOn)labels.forEach(function(l,i){
+      var anchor=pickCenter(l.p);
+      v3.copy(anchor).project(camera);
+      var ax=(v3.x*0.5+0.5)*w,ay=(-v3.y*0.5+0.5)*h;
+      var c=anchor.clone();
       c.y+=(l.p.labelDy!=null?l.p.labelDy:0.55);
       v3.copy(c).project(camera);
       var behind=v3.z>1||v3.z<-1;
       var dist=camera.position.distanceTo(c);
-      var show=!behind&&Math.abs(v3.x)<1.12&&Math.abs(v3.y)<1.12&&(i===sel||dist<26);
+      var show=!behind&&Math.abs(v3.x)<1.12&&Math.abs(v3.y)<1.12&&(i===sel||i===hoverIdx||dist<26);
       l.el.style.display=show?"":"none";
+      l.line.style.display=show?"":"none";
+      l.dot.style.display=show?"":"none";
       if(show){
-        var lw=l.el.offsetWidth||70,lh=l.el.offsetHeight||24;
+        var lw=l.w,lh=l.h;
         var lx=clamp((v3.x*0.5+0.5)*w,lw/2+6,Math.max(lw/2+6,w-lw/2-6));
-        var ly=clamp((-v3.y*0.5+0.5)*h,lh*1.3+34,Math.max(lh*1.3+34,h-40));
-        placed.push({el:l.el,x:lx,y:ly,w:lw,h:lh,sel:i===sel,
-          op:i===sel?"1":String(clamp(1.35-dist/24,0.25,0.92))});
+        var ly=clamp((-v3.y*0.5+0.5)*h,lh*1.3+40,Math.max(lh*1.3+40,h-48));
+        placed.push({el:l.el,line:l.line,dot:l.dot,x:lx,y:ly,ax:ax,ay:ay,w:lw,h:lh,
+          sel:i===sel,hover:i===hoverIdx,
+          op:(i===sel||i===hoverIdx)?"1":
+            String(clamp(1.35-dist/24,0.3,0.94)*(dimActive?0.38:1))});
       }
     });
-    placed.sort(function(a,b){return (b.sel-a.sel)||(a.y-b.y)});
+    placed.sort(function(a,b){return ((b.sel||b.hover)-(a.sel||a.hover))||(a.y-b.y)});
     for(var pass=0;pass<3;pass++){
       for(var pi=0;pi<placed.length;pi++){
         for(var pj=0;pj<pi;pj++){
@@ -8021,7 +8300,20 @@ function open3D(opts){
       }
     }
     placed.forEach(function(A){
-      A.el.style.left=A.x+"px";A.el.style.top=A.y+"px";A.el.style.opacity=A.op;
+      A.el.style.transform="translate("+A.x+"px,"+A.y+"px) translate(-50%,-130%)";
+      A.el.style.opacity=A.op;
+      A.line.setAttribute("x1",A.x);A.line.setAttribute("y1",A.y-A.h*0.55);
+      A.line.setAttribute("x2",A.ax);A.line.setAttribute("y2",A.ay);
+      A.line.setAttribute("opacity",A.op);
+      A.dot.setAttribute("cx",A.ax);A.dot.setAttribute("cy",A.ay);
+      A.dot.setAttribute("opacity",A.op);
+    });
+    if(hoverBox.visible&&hoverIdx>-1)hoverBox.update();
+    if(dimActive)dimmedMats.forEach(function(d){
+      if(Math.abs(d.m.opacity-d.applied)>0.012){
+        d.opacity=d.m.opacity;d.applied=d.opacity*0.26;
+        d.m.opacity=d.applied;d.m.transparent=true;d.m.depthWrite=false;
+      }
     });
   }
   frame();
@@ -17068,6 +17360,13 @@ x:D.chart.xVal,app:0,roCache:""};
 }
 chState.ch=1;chState.roCache="";
 renderChapterBar(id);markBench3D(id);
+var stageEl=$("#stage");
+if(stageEl)stageEl.innerHTML='<div class="glWrap"><div class="glLoading">'
++'<div class="spin"></div><div>正在搭建 3D 模型…</div>'
++'<div style="font-size:12.5px;color:#9db8d4;font-weight:600">结构、材质与粒子动画准备中</div></div></div>';
+var buildToken=(window.__bioBuildToken=(window.__bioBuildToken||0)+1);
+setTimeout(function(){
+if(window.__bioBuildToken!==buildToken)return;
 var ok=false;
 try{
 ok=open3D({
@@ -17079,9 +17378,11 @@ return "读数：第1章真3D模型全景「"+D.title+"」"
 }
 });
 }catch(e){ok=false}
-if(ok)return;
+if(ok){stageAnim();return}
 /* WebGL 不可用时回退原 2D 全景 */
-_openChapter(id,1);return;
+_openChapter(id,1);stageAnim();
+},40);
+return;
 }
 _openChapter(id,ch);
 stageAnim();
@@ -17132,7 +17433,7 @@ var ok=false;
 try{
 ok=open3D({
 title:"细胞结构探索 · 第 "+ch+" 章 "+CELL_CH[ch-1],
-builder:function(api){api.renderer.setPixelRatio(1);api.scene.environment=null;var built=cfg.builder(api);api.scene.traverse(function(ob){ob.castShadow=false;ob.receiveShadow=false});return built},camPos:cfg.camPos,minD:cfg.minD,maxD:cfg.maxD,
+builder:function(api){api.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.3));return cfg.builder(api)},camPos:cfg.camPos,minD:cfg.minD,maxD:cfg.maxD,
 principle:cfg.principle,
 controlsPrefix:prefix,
 bindPrefix:function(){
@@ -17175,6 +17476,2700 @@ stageAnim();
 $("#backBtn").addEventListener("click",function(){
 if(glDispose){try{glDispose()}catch(e){}glDispose=null}
 });
+
+
+/* ============================================================
+   精修第二批：生物其余 8 个实验（DNA / 孟德尔遗传 / 体液免疫 /
+   生态系统 / 显微镜 / 进化 / 光合与呼吸 / 神经反射弧）
+   第 1 章模型全景 + 第 2 章微观机制全部真 3D 精细建模：
+   每个结构独立建模（子结构细节 + 材质光影 + 粒子流 +
+   剖切平面 + 展开 + 点选聚焦放大 + 参数联动读数）。
+   第 3 章实验台与第 4 章数据曲线保留原有模拟。原创构造。
+   ============================================================ */
+function bioV(x,y,z){return new THREE.Vector3(x,y,z)}
+function bioMat(api,c,extra){return api.mat(c,0.42,0.06,extra||{})}
+function bioPhys(api,c,extra){return api.phys(c,Object.assign({roughness:0.3,clearcoat:0.55},extra||{}))}
+function bioClip(api,c,extra){
+  var m=bioPhys(api,c,extra);m.clippingPlanes=[api.clipPlane];return m;
+}
+function bioSph(api,r,c,x,y,z,extra,parent){
+  var m=api.mesh(new THREE.SphereGeometry(r,30,22),bioMat(api,c,extra),x||0,y||0,z||0);
+  if(parent)parent.add(m);return m;
+}
+function bioBox(api,w,h,d,c,x,y,z,extra,parent){
+  var m=api.mesh(new THREE.BoxGeometry(w,h,d),bioMat(api,c,extra),x||0,y||0,z||0);
+  if(parent)parent.add(m);return m;
+}
+function bioCyl(api,rt,rb,h,c,x,y,z,extra,parent){
+  var m=api.mesh(new THREE.CylinderGeometry(rt,rb,h,30),bioMat(api,c,extra),x||0,y||0,z||0);
+  if(parent)parent.add(m);return m;
+}
+function bioTube(api,pts,r,c,extra,parent){
+  var m=api.tube(pts.map(function(p){return bioV(p[0],p[1],p[2])}),r,bioMat(api,c,extra));
+  if(parent)parent.add(m);return m;
+}
+function bioLink(api,a,b,r,c,extra,parent){
+  var m=api.cylBetween(bioV(a[0],a[1],a[2]),bioV(b[0],b[1],b[2]),r,bioMat(api,c,extra));
+  if(parent)parent.add(m);return m;
+}
+function bioArrow(api,a,b,c,r,parent){
+  var g=b2arrow(api,bioV(a[0],a[1],a[2]),bioV(b[0],b[1],b[2]),c,r||0.05);
+  if(parent)parent.add(g);return g;
+}
+function bioPick(name,desc,obj,dist,center,labelDy,hlR,noHl){
+  var p={name:name,desc:desc,obj:obj,dist:dist||7,labelDy:labelDy==null?0.85:labelDy,
+    hlR:hlR||1.15};
+  if(center)p.center=center;if(noHl)p.noHl=true;return p;
+}
+function bioFlow(api,pts,n,color,size,parent){
+  var curve=new THREE.CatmullRomCurve3(pts.map(function(p){return bioV(p[0],p[1],p[2])}));
+  var inst=new THREE.InstancedMesh(new THREE.SphereGeometry(size||0.075,12,9),
+    bioMat(api,color,{emissive:color,emissiveIntensity:0.9,roughness:0.3}),n);
+  inst.castShadow=false;inst.frustumCulled=false;
+  if(parent)parent.add(inst);
+  var dummy=new THREE.Object3D(),tmp=new THREE.Vector3();
+  return {obj:inst,curve:curve,update:function(t,rate,spread){
+    for(var i=0;i<n;i++){
+      var f=((i/n+t*(rate||0.12))%1+1)%1;
+      curve.getPoint(f,tmp);
+      if(spread){
+        tmp.x+=Math.sin(i*12.9+t*2.1)*spread;
+        tmp.y+=Math.cos(i*7.7+t*1.7)*spread;
+        tmp.z+=Math.sin(i*5.3+t*2.6)*spread;
+      }
+      dummy.position.copy(tmp);
+      var s=0.75+0.45*Math.sin(f*Math.PI);
+      dummy.scale.setScalar(s);dummy.rotation.set(0,0,0);
+      dummy.updateMatrix();inst.setMatrixAt(i,dummy.matrix);
+    }
+    inst.instanceMatrix.needsUpdate=true;
+  }};
+}
+function bioDrift(api,n,box,color,size,parent,seed){
+  var pos=new Float32Array(n*3),base=[];
+  for(var i=0;i<n;i++){
+    var x=box[0]+prand(seed+i*3+1)*box[3],y=box[1]+prand(seed+i*3+2)*box[4],
+        z=box[2]+prand(seed+i*3+3)*box[5];
+    base.push([x,y,z]);pos[i*3]=x;pos[i*3+1]=y;pos[i*3+2]=z;
+  }
+  var g=new THREE.BufferGeometry();
+  g.setAttribute("position",new THREE.BufferAttribute(pos,3));
+  var p=new THREE.Points(g,new THREE.PointsMaterial({size:size||0.09,map:api.sprite,
+    color:color,transparent:true,opacity:0.8,depthWrite:false,sizeAttenuation:true}));
+  p.frustumCulled=false;if(parent)parent.add(p);
+  return {obj:p,update:function(t,amp){
+    var a=g.attributes.position.array;
+    for(var i=0;i<n;i++){
+      a[i*3]=base[i][0]+Math.sin(t*0.7+i*1.7)*(amp||0.12);
+      a[i*3+1]=base[i][1]+Math.sin(t*0.9+i*2.3)*(amp||0.12);
+      a[i*3+2]=base[i][2]+Math.cos(t*0.6+i*1.3)*(amp||0.12);
+    }
+    g.attributes.position.needsUpdate=true;
+  }};
+}
+function bioStageHTML(id,stages,init){
+  var opts=[["0","全景"]].concat(stages.map(function(s,i){return [String(i+1),s]}));
+  return '<div class="ctl"><label>机制阶段（第 2 章同步）</label><div class="seg" id="'+id+'">'
+    +opts.map(function(o){return '<button type="button" data-v="'+o[0]+'" class="'
+      +(+o[0]===init?"on":"")+'">'+o[1]+'</button>'}).join("")+"</div></div>";
+}
+function bioBindStage(id,fn){
+  var box=document.getElementById(id);if(!box)return;
+  box.addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;
+    $$("button",box).forEach(function(x){x.classList.toggle("on",x===b)});
+    fn(+b.dataset.v);
+  });
+}
+function bioCutHTML(id,val){
+  return rangeRow(id,"剖切位置（切开外层看内部）",0,100,1,val==null?18:val," %");
+}
+function bioApplyCut(api,v){api.clipPlane.constant=4.4-(v/100)*7.2}
+function bioExplodeHTML(id){
+  return rangeRow(id,"展开程度（拆开看子结构）",0,100,1,0," %");
+}
+/* 叶子：叶形挤出 + 主脉侧脉 */
+function bioLeaf(api,len,wid,color,veinColor){
+  var g=new THREE.Group();
+  var shape=new THREE.Shape();
+  shape.moveTo(0,-len/2);
+  shape.bezierCurveTo(wid*0.62,-len*0.28,wid*0.58,len*0.22,0,len/2);
+  shape.bezierCurveTo(-wid*0.58,len*0.22,-wid*0.62,-len*0.28,0,-len/2);
+  var geo=new THREE.ExtrudeGeometry(shape,{depth:0.055,bevelEnabled:true,
+    bevelThickness:0.03,bevelSize:0.045,bevelSegments:2,curveSegments:26});
+  geo.translate(0,0,-0.028);
+  var blade=api.mesh(geo,bioPhys(api,color,{roughness:0.42,clearcoat:0.4,
+    emissive:0x0a3d16,emissiveIntensity:0.28,side:THREE.DoubleSide}));
+  g.add(blade);
+  var veinMat=bioMat(api,veinColor||0xb8e6a8,{roughness:0.5});
+  var mid=api.cylBetween(bioV(0,-len/2-0.28,0),bioV(0,len/2-0.08,0.045),0.035,veinMat);
+  g.add(mid);
+  for(var i=0;i<7;i++){
+    var y=-len*0.36+i*len*0.115,w=wid*(0.44-Math.abs(i-3)*0.045);
+    [1,-1].forEach(function(s){
+      g.add(api.cylBetween(bioV(0,y,0.05),bioV(s*w,y+len*0.1,0.05),0.016,veinMat));
+    });
+  }
+  return g;
+}
+/* 花：花瓣 + 花蕊 + 萼片 */
+function bioFlower(api,petalColor,scale){
+  var g=new THREE.Group();g.scale.setScalar(scale||1);
+  for(var i=0;i<6;i++){
+    var a=i/6*Math.PI*2;
+    var petal=bioSph(api,0.3,petalColor,Math.cos(a)*0.34,0,Math.sin(a)*0.34,
+      {emissive:petalColor,emissiveIntensity:0.22,roughness:0.5},g);
+    petal.scale.set(1.15,0.32,0.72);petal.rotation.y=-a;petal.rotation.z=Math.cos(a)*0.35;
+    var sepal=bioSph(api,0.2,0x2e7a3a,Math.cos(a+0.5)*0.3,-0.13,Math.sin(a+0.5)*0.3,
+      {roughness:0.6},g);
+    sepal.scale.set(1.2,0.3,0.55);sepal.rotation.y=-a;
+  }
+  bioSph(api,0.17,0xffd98a,0,0.08,0,{emissive:0x8a6a00,emissiveIntensity:0.55},g);
+  for(var s=0;s<8;s++){
+    var sa=s/8*Math.PI*2;
+    bioLink(api,[0,0.08,0],[Math.cos(sa)*0.2,0.3,Math.sin(sa)*0.2],0.018,0xfff2c8,{},g);
+    bioSph(api,0.045,0xf5a83a,Math.cos(sa)*0.2,0.32,Math.sin(sa)*0.2,
+      {emissive:0x8a4a00,emissiveIntensity:0.6},g);
+  }
+  bioCyl(api,0.05,0.075,0.42,0x7ab648,0,0.16,0,{},g);
+  bioSph(api,0.075,0xa8dc8f,0,0.4,0,{},g);
+  return g;
+}
+/* 细胞：膜表面突起 + 核 + 细胞器颗粒 */
+function bioCell(api,r,memColor,nucColor,opts){
+  opts=opts||{};var seed=opts.seed||7;var g=new THREE.Group();
+  var mem=api.mesh(new THREE.SphereGeometry(r,42,30),
+    bioPhys(api,memColor,{transparent:true,opacity:opts.opacity==null?0.72:opts.opacity,
+      roughness:0.28,depthWrite:false,side:THREE.DoubleSide}));
+  mem.renderOrder=4;g.add(mem);
+  var bumps=[];
+  var nb=opts.bumps==null?90:opts.bumps;
+  for(var i=0;i<nb;i++){
+    var th=prand(i*3+seed)*Math.PI*2,ph=Math.acos(2*prand(i*3+2+seed)-1);
+    bumps.push({p:bioV(r*Math.sin(ph)*Math.cos(th),r*Math.cos(ph),r*Math.sin(ph)*Math.sin(th)),
+      s:0.6+prand(i+3)*0.9});
+  }
+  var bumpMesh=cInst(new THREE.SphereGeometry(r*0.075,10,8),
+    bioMat(api,memColor,{roughness:0.5}),bumps);
+  g.add(bumpMesh);
+  var nuc=bioSph(api,r*0.46,nucColor,r*0.12,r*0.05,r*0.1,
+    {emissive:nucColor,emissiveIntensity:0.25},g);
+  nuc.scale.set(1,0.92,0.95);
+  bioSph(api,r*0.16,0x5a2a6a,r*0.2,r*0.12,r*0.32,{},g);
+  var gran=cInst(new THREE.IcosahedronGeometry(r*0.045,0),
+    bioMat(api,0xffe9a8,{roughness:0.4,emissive:0x8a6a1a,emissiveIntensity:0.35}),
+    cScatter(opts.granules||70,r*0.82,r*0.82,r*0.82,seed+50)
+      .map(function(p){return{p:p,s:0.7+prand(p.x*9)*0.8}}));
+  g.add(gran);
+  g.userData.mem=mem;g.userData.nuc=nuc;
+  return g;
+}
+/* 抗体 Y 形：重链 + 轻链 + 可变区 */
+function bioAntibody(api,color,scale){
+  var g=new THREE.Group();g.scale.setScalar(scale||1);
+  var heavy=bioMat(api,color,{emissive:color,emissiveIntensity:0.35,roughness:0.35});
+  var light=bioMat(api,0xf4f7fa,{roughness:0.4});
+  [-0.07,0.07].forEach(function(x){
+    g.add(api.cylBetween(bioV(x,-0.5,0),bioV(x,0.02,0),0.065,heavy));
+  });
+  [1,-1].forEach(function(s){
+    g.add(api.cylBetween(bioV(s*0.05,0.02,0),bioV(s*0.34,0.44,0),0.062,heavy));
+    g.add(api.cylBetween(bioV(s*0.13,0.1,0.07),bioV(s*0.4,0.46,0.07),0.045,light));
+    bioSph(api,0.11,0xffd98a,s*0.37,0.5,0.03,
+      {emissive:0xcc8a00,emissiveIntensity:0.8},g);
+  });
+  bioSph(api,0.09,color,0,0.02,0,{emissive:color,emissiveIntensity:0.4},g);
+  return g;
+}
+/* 神经元：胞体 + 树突分支 + 轴突髓鞘郎飞结 + 突触小体 */
+function bioNeuron(api,scale,myelinColor){
+  var g=new THREE.Group();g.scale.setScalar(scale||1);
+  var soma=bioSph(api,0.52,0xf5c46a,0,0,0,{emissive:0x8a5a00,emissiveIntensity:0.35},g);
+  soma.scale.set(1.1,0.95,0.95);
+  bioSph(api,0.24,0x8a4a7a,0.05,0.03,0.28,{emissive:0x4a1a3a,emissiveIntensity:0.5},g);
+  bioSph(api,0.09,0x3a1a3a,0.1,0.06,0.48,{},g);
+  var nissl=cInst(new THREE.IcosahedronGeometry(0.05,0),
+    bioMat(api,0xb86a2a,{roughness:0.5}),
+    cScatter(36,0.4,0.36,0.36,913).map(function(p){return{p:p,s:1}}));
+  g.add(nissl);
+  var dendMat=bioMat(api,0xe8a33d,{roughness:0.45,emissive:0x7a4a00,emissiveIntensity:0.3});
+  for(var d=0;d<7;d++){
+    var a=d/7*Math.PI*2+0.4;
+    var dir=[Math.cos(a),Math.sin(a)*0.85,(prand(d+4)-0.5)*0.8];
+    var mid=[dir[0]*0.85,dir[1]*0.85,dir[2]*0.85];
+    g.add(api.tube([bioV(dir[0]*0.35,dir[1]*0.35,dir[2]*0.35),bioV(mid[0],mid[1],mid[2]),
+      bioV(dir[0]*1.45,dir[1]*1.45+0.15,dir[2]*1.45)],0.055,dendMat));
+    [0.5,-0.5].forEach(function(off){
+      g.add(api.tube([bioV(mid[0],mid[1],mid[2]),
+        bioV(dir[0]*1.5+off*0.4,dir[1]*1.5+off,dir[2]*1.5+off*0.3)],0.032,dendMat));
+    });
+    bioSph(api,0.06,0xffd98a,dir[0]*1.45,dir[1]*1.45+0.15,dir[2]*1.45,
+      {emissive:0xcc8a00,emissiveIntensity:0.7},g);
+  }
+  var axon=new THREE.Group();g.add(axon);
+  var axonMat=bioMat(api,0xf0857a,{roughness:0.4,emissive:0x7a2a1a,emissiveIntensity:0.35});
+  axon.add(api.cylBetween(bioV(0.45,0,0),bioV(4.1,0,0),0.085,axonMat));
+  var myelinMat=bioPhys(api,myelinColor||0xf4ead0,{roughness:0.35,clearcoat:0.5});
+  var sheaths=[];
+  for(var m=0;m<5;m++){
+    var sh=api.mesh(new THREE.CapsuleGeometry(0.21,0.42,6,18),myelinMat,1.05+m*0.68,0,0);
+    sh.rotation.z=Math.PI/2;axon.add(sh);sheaths.push(sh);
+    var ring=api.mesh(new THREE.TorusGeometry(0.21,0.028,8,24),
+      bioMat(api,0xc9b88a,{roughness:0.5}),0.78+m*0.68,0,0);
+    ring.rotation.y=Math.PI/2;axon.add(ring);
+  }
+  var terminals=new THREE.Group();terminals.position.set(4.1,0,0);axon.add(terminals);
+  [-0.35,0,0.35].forEach(function(off,i){
+    terminals.add(api.tube([bioV(0,0,0),bioV(0.4,off,off*0.6),bioV(0.75,off*1.5,off)],
+      0.045,axonMat));
+    var bulb=bioSph(api,0.16,0xf5a83a,0.82,off*1.55,off,
+      {emissive:0x8a4a00,emissiveIntensity:0.55},terminals);
+    bulb.scale.set(1.25,0.9,0.9);
+    for(var v=0;v<6;v++){
+      bioSph(api,0.035,0xffe94d,0.78+(prand(v+i*9)-0.5)*0.18,
+        off*1.55+(prand(v+i*9+3)-0.5)*0.16,off+(prand(v+i*9+6)-0.5)*0.16,
+        {emissive:0xccaa00,emissiveIntensity:0.9},terminals);
+    }
+  });
+  g.userData.sheaths=sheaths;g.userData.axon=axon;g.userData.terminals=terminals;
+  return g;
+}
+
+/* ---------- 精修第二批 1：DNA 双螺旋 ---------- */
+function buildBioDNA(api,ch){
+  api.ground.position.y=-3.55;
+  var root=new THREE.Group();api.scene.add(root);
+  var stage=ch===2?1:0,gc=50,temp=37,cut=18,explodeT=0,explode=0,mutated=-1;
+  var PAIRS=18,R=1.28,H=6.4;
+  var BASEC={A:0x4d9e57,T:0xd64541,C:0x2b7fd9,G:0xe8a33d};
+  var helix=new THREE.Group();helix.position.set(-0.7,0.1,0);root.add(helix);
+  var backboneG=new THREE.Group(),rungG=new THREE.Group(),forkG=new THREE.Group();
+  helix.add(backboneG,rungG,forkG);
+  var pairObjs=[],seq=[];
+  function makeSeq(){
+    seq=[];var nGC=Math.round(PAIRS*gc/100);
+    for(var i=0;i<PAIRS;i++){
+      var isGC=(i*7%PAIRS)<nGC;
+      var flip=prand(i*13+5)>0.5;
+      seq.push(isGC?(flip?["C","G"]:["G","C"]):(flip?["A","T"]:["T","A"]));
+    }
+  }
+  function basePlate(letter,dir,y,side){
+    var g=new THREE.Group();
+    var purine=letter==="A"||letter==="G";
+    var mat=bioPhys(api,BASEC[letter],{roughness:0.32,clearcoat:0.6,
+      emissive:BASEC[letter],emissiveIntensity:0.16});
+    var len=purine?0.78:0.62;
+    var center=dir.clone().multiplyScalar(side*(R-len/2-0.08));center.y=y;
+    var plate=api.mesh(new THREE.CylinderGeometry(purine?0.3:0.26,purine?0.3:0.26,0.13,6),mat);
+    plate.position.copy(center);plate.scale.set(1.35,1,0.95);
+    plate.rotation.y=-Math.atan2(dir.z,dir.x);
+    g.add(plate);
+    if(purine){
+      var ring2=api.mesh(new THREE.CylinderGeometry(0.19,0.19,0.14,5),mat);
+      var c2=dir.clone().multiplyScalar(side*(R-len-0.02));c2.y=y;
+      ring2.position.copy(c2);g.add(ring2);
+    }
+    var label=b3text(letter,0.34,0.34,"rgba(10,30,60,0)","#ffffff",150);
+    label.material.transparent=true;
+    label.position.copy(center).y=y+0.1;
+    label.rotation.x=-Math.PI/2;label.rotation.z=Math.atan2(dir.z,dir.x);
+    g.add(label);
+    return g;
+  }
+  function rebuild(){
+    makeSeq();
+    [backboneG,rungG].forEach(function(g){
+      while(g.children.length){var o=g.children[0];g.remove(o);
+        o.traverse(function(n){if(n.geometry)n.geometry.dispose()});}
+    });
+    pairObjs=[];
+    var turns=PAIRS/10.5;
+    [0,Math.PI].forEach(function(phase,side){
+      var pts=[];
+      for(var i=0;i<=PAIRS*7;i++){
+        var f=i/(PAIRS*7),ang=phase+f*turns*Math.PI*2;
+        pts.push(bioV(Math.cos(ang)*R,-H/2+f*H,Math.sin(ang)*R));
+      }
+      var tube=api.tube(pts,0.105,bioPhys(api,side?0x2ea88a:0x8a6fd6,
+        {roughness:0.3,clearcoat:0.65,emissive:side?0x0a4a3a:0x2a1a6a,emissiveIntensity:0.35}));
+      tube.material.clippingPlanes=[api.clipPlane];
+      backboneG.add(tube);
+    });
+    var sugarMat=bioPhys(api,0xf4dd96,{roughness:0.4,clearcoat:0.4});
+    var phosMat=bioPhys(api,0xff8a5a,{roughness:0.3,clearcoat:0.6,
+      emissive:0x7a2a00,emissiveIntensity:0.4});
+    for(var i=0;i<PAIRS;i++){
+      var f=i/(PAIRS-1),ang=f*turns*Math.PI*2,y=-H/2+f*H;
+      var dir=bioV(Math.cos(ang),0,Math.sin(ang));
+      [1,-1].forEach(function(side){
+        var p=dir.clone().multiplyScalar(side*R);p.y=y;
+        var sugar=api.mesh(new THREE.CylinderGeometry(0.21,0.21,0.16,5),sugarMat,p.x,p.y,p.z);
+        sugar.rotation.y=ang;backboneG.add(sugar);
+        var phos=bioSph(api,0.13,0xff8a5a,p.x,p.y+0.19,p.z,{},backboneG);
+        phos.material=phosMat;
+        for(var o=0;o<3;o++){
+          var oa=o/3*Math.PI*2+ang;
+          bioSph(api,0.055,0xffe9d8,p.x+Math.cos(oa)*0.15,p.y+0.19+Math.sin(oa)*0.1,
+            p.z+Math.sin(oa)*0.15,{},backboneG);
+        }
+      });
+      var pair=seq[i],isAT=pair[0]==="A"||pair[0]==="T";
+      var pg=new THREE.Group();rungG.add(pg);
+      pg.add(basePlate(pair[0],dir,y,1));
+      pg.add(basePlate(pair[1],dir,y,-1));
+      var hMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.9});
+      var hCount=isAT?2:3;
+      for(var hi=0;hi<hCount;hi++){
+        var off=(hi-(hCount-1)/2)*0.16;
+        var a=dir.clone().multiplyScalar(0.34);a.y=y+off;
+        var b=dir.clone().multiplyScalar(-0.34);b.y=y+off;
+        var h=api.cylBetween(a,b,0.026,hMat);h.castShadow=false;pg.add(h);
+      }
+      pairObjs.push({group:pg,pair:pair,isAT:isAT,y:y});
+    }
+    if(mutated>-1&&pairObjs[mutated]){
+      pairObjs[mutated].group.traverse(function(o){
+        if(o.isMesh&&o.material&&o.material.emissive){
+          o.material=o.material.clone();o.material.emissive.setHex(0xa30f52);
+          o.material.emissiveIntensity=1.1;
+        }
+      });
+      pairObjs[mutated].group.scale.setScalar(1.35);
+    }
+  }
+  rebuild();
+  /* 复制叉：解旋酶环 + 分开的母链 + 新链 */
+  var helicase=new THREE.Group();forkG.add(helicase);
+  var helRing=api.mesh(new THREE.TorusGeometry(0.62,0.24,16,36),
+    bioPhys(api,0x2ea88a,{roughness:0.3,clearcoat:0.6,emissive:0x0a5a44,emissiveIntensity:0.5}));
+  helRing.rotation.x=Math.PI/2;helicase.add(helRing);
+  for(var hs=0;hs<6;hs++){
+    var ha=hs/6*Math.PI*2;
+    bioSph(api,0.2,0x57e6b8,Math.cos(ha)*0.62,0,Math.sin(ha)*0.62,
+      {emissive:0x1a7a5a,emissiveIntensity:0.55},helicase);
+  }
+  var forkStrands=new THREE.Group();forkG.add(forkStrands);
+  [1,-1].forEach(function(side){
+    var pts=[];
+    for(var i=0;i<=20;i++){
+      var f=i/20;
+      pts.push([side*(0.35+f*1.15),f*1.9,Math.sin(f*5+side)*0.22]);
+    }
+    bioTube(api,pts,0.09,side>0?0x8a6fd6:0x2ea88a,
+      {emissive:side>0?0x2a1a6a:0x0a4a3a,emissiveIntensity:0.4},forkStrands);
+    var pts2=[];
+    for(var j=0;j<=16;j++){
+      var f2=j/16;
+      pts2.push([side*(0.35+f2*1.15)-side*0.42,0.25+f2*1.65,Math.sin(f2*5+side)*0.22+0.18]);
+    }
+    bioTube(api,pts2,0.07,0xffd98a,{emissive:0x8a6a00,emissiveIntensity:0.5},forkStrands);
+    for(var b=0;b<7;b++){
+      var bf=b/7;
+      bioSph(api,0.11,[0x4d9e57,0xd64541,0x2b7fd9,0xe8a33d][b%4],
+        side*(0.35+bf*1.15)-side*0.21,0.2+bf*1.7,Math.sin(bf*5+side)*0.22+0.09,
+        {emissive:0x333333,emissiveIntensity:0.4},forkStrands);
+    }
+  });
+  helicase.position.y=1.55;forkStrands.position.y=1.6;
+  /* 核苷酸放大模型 */
+  var nucleotide=new THREE.Group();nucleotide.position.set(3.35,1.85,0.55);nucleotide.scale.setScalar(0.82);root.add(nucleotide);
+  var phosG=new THREE.Group();nucleotide.add(phosG);
+  bioSph(api,0.34,0xff8a5a,0,0,0,{emissive:0x7a2a00,emissiveIntensity:0.45},phosG);
+  for(var po=0;po<4;po++){
+    var pa=po/4*Math.PI*2+0.5;
+    bioSph(api,0.17,0xd64541,Math.cos(pa)*0.48,Math.sin(pa)*0.42,Math.sin(pa*2)*0.25,
+      {emissive:0x6a0f0f,emissiveIntensity:0.4},phosG);
+    bioLink(api,[0,0,0],[Math.cos(pa)*0.48,Math.sin(pa)*0.42,Math.sin(pa*2)*0.25],
+      0.055,0xf4f7fa,{},phosG);
+  }
+  var sugarG=new THREE.Group();sugarG.position.set(0.95,-0.55,0);nucleotide.add(sugarG);
+  var sugarRing=api.mesh(new THREE.CylinderGeometry(0.52,0.52,0.2,5),
+    bioPhys(api,0xf4dd96,{roughness:0.4,clearcoat:0.4}));
+  sugarG.add(sugarRing);
+  bioSph(api,0.16,0xd64541,0.42,0.18,0.2,{},sugarG);
+  var baseG=new THREE.Group();baseG.position.set(0.55,-1.35,0);nucleotide.add(baseG);
+  var basePlateBig=api.mesh(new THREE.CylinderGeometry(0.55,0.55,0.16,6),
+    bioPhys(api,0x4d9e57,{roughness:0.32,clearcoat:0.6,emissive:0x1a5a2a,emissiveIntensity:0.4}));
+  basePlateBig.scale.set(1.3,1,0.95);baseG.add(basePlateBig);
+  var baseRing2=api.mesh(new THREE.CylinderGeometry(0.36,0.36,0.17,5),
+    bioPhys(api,0x57c46a,{roughness:0.32,clearcoat:0.6}));
+  baseRing2.position.set(0.62,0,0);baseG.add(baseRing2);
+  bioLink(api,[0.2,0.1,0],[0.75,-0.75,0],0.06,0xf4f7fa,{},nucleotide);
+  bioLink(api,[0.55,-0.55,0],[0.55,-1.2,0],0.06,0xf4f7fa,{},nucleotide);
+  var ntLabel=b3text("核苷酸",1.05,0.38,"#16345e","#fdf3d8",76);
+  ntLabel.position.set(0.5,-2.3,0.3);nucleotide.add(ntLabel);
+  /* 核小体：DNA 缠绕组蛋白八聚体 */
+  var nucleosome=new THREE.Group();nucleosome.position.set(3.15,-1.95,-0.85);nucleosome.scale.setScalar(0.9);root.add(nucleosome);
+  var histoneColors=[0xe8a33d,0xd65a8a,0x4a7ae8,0x57c46a];
+  for(var hi2=0;hi2<8;hi2++){
+    var hAng=hi2/8*Math.PI*2;
+    bioSph(api,0.3,histoneColors[hi2%4],Math.cos(hAng)*0.42,(hi2%2?0.22:-0.22),
+      Math.sin(hAng)*0.42,{emissive:histoneColors[hi2%4],emissiveIntensity:0.22},nucleosome);
+  }
+  var wrapPts=[];
+  for(var wi=0;wi<=90;wi++){
+    var wf=wi/90,wAng=wf*Math.PI*2*1.7;
+    wrapPts.push([Math.cos(wAng)*0.82,-0.42+wf*0.84,Math.sin(wAng)*0.82]);
+  }
+  bioTube(api,wrapPts,0.085,0x8a6fd6,{emissive:0x2a1a6a,emissiveIntensity:0.45},nucleosome);
+  bioTube(api,[[-1.7,-0.5,0.3],[-0.85,-0.45,0.15]],0.07,0x8a6fd6,{},nucleosome);
+  bioTube(api,[[0.85,0.45,-0.15],[1.7,0.55,-0.3]],0.07,0x2ea88a,{},nucleosome);
+  var nucLabel=b3text("核小体",1.25,0.42,"#16345e","#fdf3d8",76);
+  nucLabel.position.set(0,-1.05,0.4);nucleosome.add(nucLabel);
+  /* 游离核苷酸粒子流向复制叉 */
+  var flow1=bioFlow(api,[[4.6,3.4,1.6],[2.6,3.2,1.0],[0.6,2.9,0.4],[-0.7,2.2,0]],
+    22,0xffe94d,0.08,root);
+  var flow2=bioFlow(api,[[-4.4,-2.8,1.8],[-2.8,-1.2,1.2],[-1.6,0.6,0.6],[-0.9,1.8,0.1]],
+    18,0x7ee2ff,0.07,root);
+  var drift=bioDrift(api,150,[-4.6,-3.2,-2.2,9.2,6.6,4.4],0xb8c8ff,0.07,root,31);
+  function tm(){return 69.3+0.41*gc}
+  function meltFrac(){return 1/(1+Math.exp(-(temp-tm())/4))}
+  function hBonds(){
+    var n=0;seq.forEach(function(p){n+=(p[0]==="A"||p[0]==="T")?2:3});return n;
+  }
+  function applyTemp(){
+    var mf=meltFrac();
+    pairObjs.forEach(function(p,i){
+      var local=clamp(mf*PAIRS-(PAIRS-1-i),0,1);
+      p.group.scale.setScalar((mutated===i?1.35:1)*(1+local*0.55));
+      p.group.position.y=local*0.35;
+    });
+    backboneG.scale.x=backboneG.scale.z=1+mf*0.35;
+  }
+  applyTemp();bioApplyCut(api,cut);
+  function ro(){
+    return [["碱基对",PAIRS+" 对 · 氢键共 "+hBonds()+" 条"],
+      ["GC 含量",gc+" % · 熔解温度 Tm ≈ "+fmt(tm(),1)+" ℃"],
+      ["当前温度",temp+" ℃ · 解链约 "+Math.round(meltFrac()*100)+" %"],
+      ["阶段",["全景","解旋","碱基配对","延伸成链"][stage]]];
+  }
+  var atSample=pairObjs.filter(function(p){return p.isAT})[4];
+  var cgSample=pairObjs.filter(function(p){return !p.isAT})[4];
+  return {
+    pickables:[
+      bioPick("磷酸—脱氧核糖骨架","两条链反向平行盘绕，每圈约 10.5 个碱基对；磷酸（橙）与脱氧核糖五边形（黄）交替连接，大沟小沟交替出现",
+        backboneG,11.5,bioV(-0.7,1.6,0),1.35,1.7,true),
+      bioPick("A—T 碱基对","腺嘌呤（绿，双环）配胸腺嘧啶（红，单环），2 条氢键相连",
+        atSample?atSample.group:rungG,5.6,bioV(-0.7,atSample?atSample.y+0.1:0,0),0.7,0.95),
+      bioPick("C—G 碱基对","胞嘧啶（蓝）配鸟嘌呤（橙），3 条氢键，C-G 越多 DNA 越耐热、Tm 越高",
+        cgSample?cgSample.group:rungG,5.6,bioV(-0.7,cgSample?cgSample.y+0.1:0,0),0.7,0.95),
+      bioPick("核苷酸","磷酸＋脱氧核糖＋碱基，是 DNA 的基本单位；拖「展开程度」拆开三部分",
+        nucleotide,6.2,bioV(3.75,1.25,0.55),1.35,1.15),
+      bioPick("解旋酶与复制叉","解旋酶环套在 DNA 上断开氢键，两条母链分开作模板，游离核苷酸按互补原则配对延伸——半保留复制",
+        forkG,7.5,bioV(-0.7,2.6,0),1.3,1.5),
+      bioPick("核小体","DNA 缠绕组蛋白八聚体约 1.7 圈形成核小体，串珠再螺旋折叠成染色质",
+        nucleosome,6.2,bioV(3.15,-1.95,-0.85),1.05,1.05)
+    ],
+    initialSel:0,
+    slider:{label:"温度（加热解链）",min:20,max:100,step:1,val:37,unit:" ℃",
+      apply:function(v){temp=v;applyTemp()},
+      readout:function(){return ro()}},
+    extra:{
+      html:bioStageHTML("bioDnaStage",["解旋","碱基配对","延伸成链"],stage)
+        +rangeRow("bioDnaGC","GC 含量（C-G 越多越稳定）",20,80,5,50," %")
+        +bioCutHTML("bioDnaCut",cut)+bioExplodeHTML("bioDnaExp")
+        +'<div class="seg" style="margin:2px 0 12px"><button type="button" id="bioDnaMut">随机突变一次</button>'
+        +'<button type="button" id="bioDnaReset">恢复原序列</button></div>',
+      bind:function(){
+        bioBindStage("bioDnaStage",function(v){stage=v;api.setReadouts(ro())});
+        bindRange("bioDnaGC"," %",function(v){gc=v;rebuild();applyTemp();api.setReadouts(ro())});
+        bindRange("bioDnaCut"," %",function(v){cut=v;bioApplyCut(api,v)});
+        bindRange("bioDnaExp"," %",function(v){explodeT=v/100});
+        $("#bioDnaMut").addEventListener("click",function(){
+          mutated=Math.floor(Math.random()*PAIRS);rebuild();applyTemp();
+          toast("第 "+(mutated+1)+" 对碱基发生突变（粉色放大）——一个碱基换掉，蛋白质可能就变了");
+          api.setReadouts(ro());
+        });
+        $("#bioDnaReset").addEventListener("click",function(){
+          mutated=-1;rebuild();applyTemp();toast("已恢复原序列");api.setReadouts(ro());
+        });
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      phosG.position.set(-explode*0.85,explode*0.4,0);
+      baseG.position.set(0.55+explode*0.5,-1.35-explode*0.65,0);
+      sugarG.position.set(0.95+explode*0.25,-0.55,explode*0.4);
+      helix.rotation.y=RM?0.35:t*(stage===0?0.22:0.07);
+      helicase.rotation.y=RM?0:t*(stage===1?2.2:0.7);
+      helicase.position.y=1.55+(RM?0:Math.sin(t*1.6)*0.1);
+      forkStrands.position.y=1.6+(RM?0:Math.sin(t*1.6)*0.1);
+      forkG.visible=stage!==0||true;
+      flow1.update(t,RM?0:(stage===2?0.3:stage===3?0.18:0.08),0.08);
+      flow2.update(t,RM?0:(stage===3?0.26:0.07),0.08);
+      drift.update(t,0.1);
+      nucleotide.rotation.y=RM?0.3:Math.sin(t*0.5)*0.22;
+      nucleosome.rotation.y=RM?0.3:t*0.25;
+    }
+  };
+}
+
+/* ---------- 精修第二批 2：孟德尔杂交（遗传） ---------- */
+function bioPeaPlant(api,flowerColor,height){
+  var g=new THREE.Group();
+  var pot=bioCyl(api,0.62,0.46,0.8,0xb86a3a,0,0.4,0,{roughness:0.65},g);
+  bioCyl(api,0.66,0.66,0.16,0x9a4a30,0,0.82,0,{roughness:0.65},g);
+  bioCyl(api,0.56,0.56,0.12,0x4a3421,0,0.92,0,{roughness:0.9},g);
+  for(var peb=0;peb<14;peb++){
+    bioSph(api,0.05,0x8a7a6a,(prand(peb*3+1)-0.5)*0.85,0.99,(prand(peb*3+2)-0.5)*0.85,
+      {roughness:0.9},g);
+  }
+  var stemPts=[[0,0.9,0],[0.12,0.9+height*0.4,0.05],[-0.08,0.9+height*0.75,-0.04],
+    [0.05,0.9+height,0]];
+  bioTube(api,stemPts,0.055,0x2e7a3a,{roughness:0.55},g);
+  for(var i=0;i<7;i++){
+    var y=1.25+i*height/7.5,side=i%2?1:-1;
+    bioLink(api,[0,y,0],[side*0.42,y+0.14,0.08],0.028,0x3a8a4a,{},g);
+    for(var lf=0;lf<4;lf++){
+      var leaf=bioLeaf(api,0.62,0.34,lf%2?0x3aa85a:0x2e9a4a);
+      leaf.position.set(side*(0.5+lf*0.16),y+0.18+lf*0.07,0.1+(lf-1.5)*0.13);
+      leaf.rotation.set(-0.7,side*0.7,side*(0.9-lf*0.18));
+      g.add(leaf);
+    }
+    var tendrilPts=[];
+    for(var tp=0;tp<=22;tp++){
+      var tf=tp/22,ta=tf*Math.PI*5;
+      tendrilPts.push([side*0.35+Math.cos(ta)*0.11*(1-tf*0.6),
+        y+0.32+tf*0.42,0.22+Math.sin(ta)*0.11*(1-tf*0.6)]);
+    }
+    bioTube(api,tendrilPts,0.016,0x7ab648,{roughness:0.5},g);
+  }
+  var flowers=new THREE.Group();g.add(flowers);
+  [[0.05,0.95+height,0.18,1],[-0.5,0.72+height,0.3,0.82],[0.55,0.6+height,-0.15,0.75]]
+    .forEach(function(p){
+      var fl=bioFlower(api,flowerColor,p[3]);
+      fl.position.set(p[0],p[1],p[2]);fl.rotation.x=-0.5;
+      flowers.add(fl);
+    });
+  var pods=new THREE.Group();g.add(pods);
+  [[-0.62,1.75,0.42,0.5],[0.68,2.15,0.3,-0.45]].forEach(function(p,pi){
+    var pod=new THREE.Group();pod.position.set(p[0],p[1],p[2]);pod.rotation.z=p[3];
+    var shell=api.mesh(new THREE.CapsuleGeometry(0.21,0.95,8,20),
+      bioPhys(api,0x57a83a,{roughness:0.45,clearcoat:0.35,transparent:true,
+        opacity:pi?0.92:0.55,depthWrite:pi?true:false}));
+    shell.scale.set(1,1,0.72);pod.add(shell);
+    for(var pea=0;pea<6;pea++){
+      bioSph(api,0.145,pea%2?0xa8dc6a:0x8ac84a,0,-0.48+pea*0.2,0.02,
+        {emissive:0x2a5a0a,emissiveIntensity:0.35},pod);
+    }
+    bioTube(api,[[0,0.72,0],[0.1,0.95,0]],0.03,0x2e7a3a,{},pod);
+    pods.add(pod);
+  });
+  g.userData.flowers=flowers;g.userData.pods=pods;
+  return g;
+}
+function buildBioMendel(api,ch){
+  api.ground.position.y=-3.1;
+  var root=new THREE.Group();api.scene.add(root);
+  var stage=ch===2?1:0,mode="AaAa",offspring=100,cut=14,explodeT=0,explode=0;
+  var parentA=bioPeaPlant(api,0x9a5ae8,2.45);
+  parentA.position.set(-3.85,-2.85,0.55);root.add(parentA);
+  var parentB=bioPeaPlant(api,0x9a5ae8,2.45);
+  parentB.position.set(3.85,-2.85,0.55);root.add(parentB);
+  var labelA=b3text("亲本 Aa 紫花",1.9,0.48,"#123a2a","#e2d8f5",56);
+  labelA.position.set(-3.85,-3.25,1.35);root.add(labelA);
+  var labelB=b3text("亲本 Aa 紫花",1.9,0.48,"#123a2a","#e2d8f5",56);
+  labelB.position.set(3.85,-3.25,1.35);root.add(labelB);
+  /* 棋盘格 */
+  var squareG=new THREE.Group();squareG.position.set(0,0.55,-0.75);root.add(squareG);
+  var board=bioBox(api,4.35,4.35,0.2,0x16345e,0,0,-0.22,{roughness:0.5},squareG);
+  board.material=bioClip(api,0x16345e,{roughness:0.5});
+  var frameMat=bioMat(api,0xc79a2e,{metalness:0.65,roughness:0.32});
+  [[0,2.22,4.5,0.12],[0,-2.22,4.5,0.12]].forEach(function(p){
+    var bar=api.mesh(new THREE.BoxGeometry(p[2],p[3],0.26),frameMat,p[0],p[1],-0.1);
+    squareG.add(bar);
+  });
+  [[-2.22,0],[2.22,0]].forEach(function(p){
+    var bar=api.mesh(new THREE.BoxGeometry(0.12,4.5,0.26),frameMat,p[0],p[1],-0.1);
+    squareG.add(bar);
+  });
+  var tilesG=new THREE.Group();squareG.add(tilesG);
+  var gameteG=new THREE.Group();squareG.add(gameteG);
+  function combos(){
+    if(mode==="AaAa")return [["AA",1],["Aa",1],["Aa",1],["aa",0]];
+    if(mode==="Aaaa")return [["Aa",1],["Aa",1],["aa",0],["aa",0]];
+    return [["AA",1],["AA",1],["Aa",1],["Aa",1]];
+  }
+  function gametes(){
+    if(mode==="AAaa")return {top:["A","A"],side:["a","a"]};
+    if(mode==="Aaaa")return {top:["A","a"],side:["a","a"]};
+    return {top:["A","a"],side:["A","a"]};
+  }
+  function alleleBall(letter,x,y,z,parent,scale){
+    var g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(scale||1);
+    var col=letter==="A"?0x9a5ae8:0xe8e2f2;
+    bioSph(api,0.3,col,0,0,0,{emissive:col,emissiveIntensity:letter==="A"?0.55:0.2},g);
+    var tx=b3text(letter,0.36,0.36,"rgba(10,20,40,0)",letter==="A"?"#ffffff":"#5a4a7a",170);
+    tx.material.transparent=true;tx.position.z=0.31;g.add(tx);
+    if(parent)parent.add(g);return g;
+  }
+  function rebuildBoard(){
+    b3clear(tilesG);b3clear(gameteG);
+    combos().forEach(function(c,i){
+      var x=i%2?1.04:-1.04,y=i<2?1.04:-1.04;
+      var tile=new THREE.Group();tile.position.set(x,y,0);tilesG.add(tile);
+      var tileMesh=bioBox(api,1.9,1.9,0.3,c[1]?0x6a3ab8:0xd8d2e8,0,0,0,
+        {emissive:c[1]?0x2a0f5a:0x444055,emissiveIntensity:0.45},tile);
+      tileMesh.material=bioClip(api,c[1]?0x6a3ab8:0xd8d2e8,
+        {emissive:c[1]?0x2a0f5a:0x444055,emissiveIntensity:0.45});
+      var tx=b3text(c[0],1.15,0.72,c[1]?"#4a2a8a":"#c9c2d8",c[1]?"#ffffff":"#4a4458",104);
+      tx.position.set(-0.18,0.28,0.18);tile.add(tx);
+      var fl=bioFlower(api,c[1]?0x9a5ae8:0xf4f7fa,0.62);
+      fl.position.set(0.52,-0.52,0.32);fl.rotation.x=-0.9;tile.add(fl);
+      alleleBall(c[0][0],-0.58,-0.58,0.3,tile,0.72);
+      alleleBall(c[0][1],-0.05,-0.58,0.3,tile,0.72);
+    });
+    var gm=gametes();
+    gm.top.forEach(function(L,i){alleleBall(L,i?1.04:-1.04,2.62,0.1,gameteG,1)});
+    gm.side.forEach(function(L,i){alleleBall(L,-2.62,i?-1.04:1.04,0.1,gameteG,1)});
+    var cap=b3text("棋盘法 Punnett",2.1,0.44,"#16345e","#ffe9a8",58);
+    cap.position.set(0,-2.72,0.15);gameteG.add(cap);
+  }
+  rebuildBoard();
+  /* 同源染色体与等位基因 */
+  var chromoG=new THREE.Group();chromoG.position.set(0,-2.35,1.55);root.add(chromoG);
+  function chromosome(color,letter){
+    var g=new THREE.Group();
+    [0.42,-0.42].forEach(function(rz){
+      var arm=api.mesh(new THREE.CapsuleGeometry(0.16,1.05,8,18),
+        bioPhys(api,color,{roughness:0.35,clearcoat:0.5,emissive:color,emissiveIntensity:0.25}));
+      arm.rotation.z=rz;g.add(arm);
+      for(var band=0;band<4;band++){
+        var bd=bioSph(api,0.17,0xffffff,Math.sin(rz)*(0.45-band*0.28),
+          Math.cos(rz)*(0.45-band*0.28),0.1,{roughness:0.5},g);
+        bd.scale.set(1,0.42,0.6);
+      }
+    });
+    bioSph(api,0.2,0xffe9a8,0,0,0.08,{emissive:0x8a6a00,emissiveIntensity:0.6},g);
+    var locus=alleleBall(letter,0.34,0.52,0.28,g,0.85);
+    g.userData.locus=locus;
+    return g;
+  }
+  var chromoA=chromosome(0x7a4ac8,"A");chromoA.position.x=-0.75;chromoG.add(chromoA);
+  var chromoB=chromosome(0xb8a8d8,"a");chromoB.position.x=0.75;chromoG.add(chromoB);
+  var chromoLabel=b3text("同源染色体 · 等位基因 A/a",2.7,0.44,"#2a1a4a","#e2d8f5",50);
+  chromoLabel.position.set(0,-1.05,0.3);chromoG.add(chromoLabel);
+  /* 子代群体（20 株样本） */
+  var offspringG=new THREE.Group();offspringG.position.set(0,-3.0,-2.15);root.add(offspringG);
+  var seedlings=[];
+  for(var si=0;si<20;si++){
+    var seedling=new THREE.Group();
+    var sx=-4.3+(si%10)*0.95,sz=si<10?0:0.85;
+    seedling.position.set(sx,0,sz);
+    bioCyl(api,0.2,0.15,0.3,0x8a5a3a,0,0.15,0,{roughness:0.7},seedling);
+    bioTube(api,[[0,0.28,0],[0.05,0.85,0]],0.032,0x2e7a3a,{},seedling);
+    [-1,1].forEach(function(s){
+      var lf=bioLeaf(api,0.5,0.28,0x3aa85a);
+      lf.position.set(s*0.2,0.62,0);lf.rotation.set(-0.8,s*0.6,s*1.0);
+      seedling.add(lf);
+    });
+    var sfl=bioFlower(api,0x9a5ae8,0.5);
+    sfl.position.set(0.05,1.0,0.12);sfl.rotation.x=-0.6;seedling.add(sfl);
+    seedling.userData.flower=sfl;
+    offspringG.add(seedling);seedlings.push(seedling);
+  }
+  var flowA=bioFlow(api,[[-3.6,0.6,0.9],[-2.2,1.4,0.2],[-1.0,1.6,-0.4]],
+    14,0xc9a2e8,0.09,root);
+  var flowB=bioFlow(api,[[3.6,0.6,0.9],[2.2,1.4,0.2],[1.0,1.6,-0.4]],
+    14,0xffe9a8,0.09,root);
+  var drift=bioDrift(api,110,[-5,-2.8,-2,10,6,4],0xd8f5c8,0.07,root,77);
+  function purpleFrac(){return mode==="AaAa"?0.75:mode==="Aaaa"?0.5:1}
+  function sampleCount(){
+    var n=0;
+    for(var i=0;i<offspring;i++)if(prand(i*17+offspring*3+mode.length*101)<purpleFrac())n++;
+    return n;
+  }
+  function applyMode(){
+    var flowerColB=mode==="AaAa"?0x9a5ae8:0xf4f7fa;
+    parentB.userData.flowers.children.forEach(function(fl){
+      fl.children.forEach(function(part){
+        if(part.material&&part.material.emissive&&part.geometry&&part.geometry.type==="SphereGeometry"){
+          /* 花瓣为球体缩放件：按位置半径判断外圈花瓣 */
+          if(Math.hypot(part.position.x,part.position.z)>0.25&&part.position.y>-0.05){
+            part.material=part.material.clone();
+            part.material.color.setHex(flowerColB);
+            part.material.emissive.setHex(flowerColB);
+          }
+        }
+      });
+    });
+    function setLabel(old,text){
+      var pos=old.position.clone();root.remove(old);
+      old.geometry.dispose();old.material.map.dispose();old.material.dispose();
+      var tx=b3text(text,1.9,0.48,"#123a2a","#e2d8f5",56);
+      tx.position.copy(pos);root.add(tx);return tx;
+    }
+    labelA=setLabel(labelA,mode==="AAaa"?"亲本 AA 紫花":"亲本 Aa 紫花");
+    labelB=setLabel(labelB,mode==="AaAa"?"亲本 Aa 紫花":"亲本 aa 白花");
+    rebuildBoard();
+    var pf=purpleFrac(),purpleN=Math.round(pf*20);
+    seedlings.forEach(function(sd,i){
+      var purple=i<purpleN;
+      sd.userData.flower.children.forEach(function(part){
+        if(part.material&&part.material.emissive&&part.geometry&&part.geometry.type==="SphereGeometry"
+          &&Math.hypot(part.position.x,part.position.z)>0.25&&part.position.y>-0.05){
+          part.material=part.material.clone();
+          part.material.color.setHex(purple?0x9a5ae8:0xf4f7fa);
+          part.material.emissive.setHex(purple?0x9a5ae8:0xcccccc);
+        }
+      });
+    });
+  }
+  applyMode();bioApplyCut(api,cut);
+  function ro(){
+    var pf=purpleFrac(),actual=sampleCount();
+    return [["杂交组合",mode==="AaAa"?"Aa × Aa":mode==="Aaaa"?"Aa × aa（测交）":"AA × aa"],
+      ["子代 "+offspring+" 株","紫花约 "+actual+" · 白花约 "+(offspring-actual)],
+      ["表现型比",mode==="AaAa"?"紫∶白 ≈ 3∶1":mode==="Aaaa"?"紫∶白 ≈ 1∶1":"全部紫花"],
+      ["阶段",["全景","配子形成","随机受精","性状显现"][stage]]];
+  }
+  return {
+    pickables:[
+      bioPick("亲本一（紫花豌豆）","复叶、卷须、蝶形花与豆荚俱全；紫花是显性性状，杂合子 Aa 也开紫花",
+        parentA,8.5,bioV(-3.85,-0.7,0.55),2.6,1.7),
+      bioPick("亲本二","产生配子时等位基因分离：Aa 产生 A、a 两种配子各占一半",
+        parentB,8.5,bioV(3.85,-0.7,0.55),2.6,1.7),
+      bioPick("豆荚与种子","半透明豆荚里一排豌豆种子：一荚多粒，后代数量大，统计比例才可靠",
+        parentA.userData.pods,6,bioV(-4.4,-1.0,1.0),0.9,1.0),
+      bioPick("棋盘法","雌雄配子排在棋盘边上，格子里是子代基因型；AA∶Aa∶aa＝1∶2∶1",
+        squareG,10.5,bioV(0,0.55,-0.75),2.9,2.5),
+      bioPick("同源染色体","等位基因 A/a 位于同源染色体相同位置，减数分裂时随同源染色体分离进入不同配子",
+        chromoG,7,bioV(0,-2.35,1.55),1.15,1.35),
+      bioPick("子代群体","20 株样本按预期比例开花；子代越多，实际比例越逼近理论值",
+        offspringG,10.5,bioV(0,-2.3,-1.7),1.25,2.4)
+    ],
+    slider:{label:"子代数量（统计样本）",min:20,max:400,step:20,val:100,unit:" 株",
+      apply:function(v){offspring=v},
+      readout:function(){return ro()}},
+    extra:{
+      html:bioStageHTML("bioMenStage",["配子形成","随机受精","性状显现"],stage)
+        +segRow("bioMenMode","杂交组合",[["AaAa","Aa × Aa"],["Aaaa","Aa × aa"],["AAaa","AA × aa"]])
+        +bioCutHTML("bioMenCut",cut)+bioExplodeHTML("bioMenExp"),
+      bind:function(){
+        bioBindStage("bioMenStage",function(v){stage=v;api.setReadouts(ro())});
+        bindSeg("bioMenMode",function(v){mode=v;applyMode();api.setReadouts(ro())});
+        bindRange("bioMenCut"," %",function(v){cut=v;bioApplyCut(api,v)});
+        bindRange("bioMenExp"," %",function(v){explodeT=v/100});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      tilesG.children.forEach(function(tile,i){
+        tile.position.z=explode*(0.5+(i%2)*0.45);
+        tile.position.x=(i%2?1.04:-1.04)*(1+explode*0.22);
+        tile.position.y=(i<2?1.04:-1.04)*(1+explode*0.22);
+      });
+      parentA.rotation.z=RM?0:Math.sin(t*1.1)*0.025;
+      parentB.rotation.z=RM?0:Math.sin(t*1.1+1.6)*0.025;
+      var sep=stage===1?(RM?0.55:0.55+Math.sin(t*1.4)*0.4):0.15;
+      chromoA.position.x=-0.75-sep*0.55;chromoB.position.x=0.75+sep*0.55;
+      chromoA.rotation.z=sep*0.22;chromoB.rotation.z=-sep*0.22;
+      flowA.update(t,RM?0:(stage===2?0.3:0.07),0.06);
+      flowB.update(t,RM?0:(stage===2?0.3:0.07),0.06);
+      seedlings.forEach(function(sd,i){
+        var grow=stage===3?0.75+0.35*Math.abs(Math.sin(t*0.9+i*0.6)):1;
+        sd.scale.setScalar(RM?1:grow);
+      });
+      drift.update(t,0.09);
+    }
+  };
+}
+
+/* ---------- 精修第二批 3：体液免疫（人体器官/免疫细胞） ---------- */
+function buildBioImmune(api,ch){
+  api.ground.position.y=-3.2;
+  var root=new THREE.Group();api.scene.add(root);
+  var stage=ch===2?1:0,day=12,second=false,cut=16,explodeT=0,explode=0;
+  /* 病原体：包膜 + 刺突三聚体 + 内部 RNA */
+  var pathogen=new THREE.Group();pathogen.position.set(-2.35,0.75,-0.3);root.add(pathogen);
+  var envelope=api.mesh(new THREE.SphereGeometry(1.08,44,32),
+    bioClip(api,0x8a4ab5,{transparent:true,opacity:0.78,roughness:0.28,depthWrite:false,
+      emissive:0x3a1a6a,emissiveIntensity:0.4}));
+  envelope.renderOrder=4;pathogen.add(envelope);
+  var spikeG=new THREE.Group();pathogen.add(spikeG);
+  for(var i=0;i<40;i++){
+    var th=prand(i*3+1)*Math.PI*2,ph=Math.acos(2*prand(i*3+2)-1);
+    var dir=bioV(Math.sin(ph)*Math.cos(th),Math.cos(ph),Math.sin(ph)*Math.sin(th));
+    var spike=new THREE.Group();
+    spike.position.copy(dir).multiplyScalar(1.05);
+    spike.quaternion.setFromUnitVectors(bioV(0,1,0),dir);
+    bioCyl(api,0.045,0.07,0.42,0xd95f8a,0,0.2,0,
+      {emissive:0x7a1a3a,emissiveIntensity:0.5},spike);
+    for(var tr=0;tr<3;tr++){
+      var ta=tr/3*Math.PI*2;
+      bioSph(api,0.11,0xf5a8c4,Math.cos(ta)*0.09,0.48,Math.sin(ta)*0.09,
+        {emissive:0x8a2a4a,emissiveIntensity:0.55},spike);
+    }
+    spikeG.add(spike);
+  }
+  var rnaPts=[];
+  for(var ri=0;ri<=60;ri++){
+    var rf=ri/60,ra=rf*Math.PI*7;
+    rnaPts.push([Math.cos(ra)*0.55*(1-rf*0.35),-0.62+rf*1.24,Math.sin(ra)*0.55*(1-rf*0.35)]);
+  }
+  var rna=bioTube(api,rnaPts,0.055,0xffd98a,
+    {emissive:0x8a6a00,emissiveIntensity:0.7},pathogen);
+  for(var np=0;np<16;np++){
+    bioSph(api,0.09,0x57c46a,(prand(np*3+1)-0.5)*1.3,(prand(np*3+2)-0.5)*1.3,
+      (prand(np*3+3)-0.5)*1.3,{emissive:0x1a5a2a,emissiveIntensity:0.45},pathogen);
+  }
+  /* B 细胞：受体 + 核 + 内质网 */
+  var bcell=new THREE.Group();bcell.position.set(2.75,1.75,-0.85);root.add(bcell);
+  var bBody=bioCell(api,0.95,0x57a8e6,0x2b5fd9,{seed:21,bumps:70,granules:55,opacity:0.66});
+  bcell.add(bBody);
+  var receptors=new THREE.Group();bcell.add(receptors);
+  for(var rc=0;rc<22;rc++){
+    var rth=prand(rc*3+4)*Math.PI*2,rph=Math.acos(2*prand(rc*3+5)-1);
+    var rdir=bioV(Math.sin(rph)*Math.cos(rth),Math.cos(rph),Math.sin(rph)*Math.sin(rth));
+    var rec=bioAntibody(api,0x3aa8d5,0.62);
+    rec.position.copy(rdir).multiplyScalar(1.0);
+    rec.quaternion.setFromUnitVectors(bioV(0,1,0),rdir);
+    receptors.add(rec);
+  }
+  /* 浆细胞：发达内质网 + 抗体分泌 */
+  var plasma=new THREE.Group();plasma.position.set(3.15,-1.35,0.75);root.add(plasma);
+  var pBody=bioCell(api,0.88,0xe68ab8,0x8a2a5a,{seed:33,bumps:55,granules:40,opacity:0.6});
+  plasma.add(pBody);
+  var erG=new THREE.Group();plasma.add(erG);
+  for(var er=0;er<5;er++){
+    var erRing=api.mesh(new THREE.TorusGeometry(0.34+er*0.11,0.055,10,36),
+      bioPhys(api,0xf5a8c4,{roughness:0.4,clearcoat:0.4,emissive:0x7a2a4a,emissiveIntensity:0.4}),
+      -0.18,0,0.18);
+    erRing.rotation.set(0.5+er*0.14,er*0.35,0.3);
+    erRing.scale.set(1,0.82,1);erG.add(erRing);
+  }
+  /* 记忆细胞 */
+  var memory=new THREE.Group();memory.position.set(0.55,2.55,-1.15);root.add(memory);
+  var mBody=bioCell(api,0.62,0x2ea88a,0x0a6a4a,{seed:47,bumps:60,granules:36,opacity:0.7});
+  memory.add(mBody);
+  for(var mr=0;mr<14;mr++){
+    var mth=prand(mr*3+8)*Math.PI*2,mph=Math.acos(2*prand(mr*3+9)-1);
+    var mdir=bioV(Math.sin(mph)*Math.cos(mth),Math.cos(mph),Math.sin(mph)*Math.sin(mth));
+    var mrec=bioAntibody(api,0x57e6b8,0.5);
+    mrec.position.copy(mdir).multiplyScalar(0.66);
+    mrec.quaternion.setFromUnitVectors(bioV(0,1,0),mdir);
+    memory.add(mrec);
+  }
+  /* 巨噬细胞：伪足 + 吞噬体 + 溶酶体 */
+  var macro=new THREE.Group();macro.position.set(-0.55,-1.75,0.95);root.add(macro);
+  var macroBody=api.mesh(new THREE.SphereGeometry(1.12,42,30),
+    bioClip(api,0xf0b46a,{transparent:true,opacity:0.58,roughness:0.32,depthWrite:false,
+      emissive:0x6a3a0a,emissiveIntensity:0.3}));
+  macroBody.scale.set(1.18,0.88,1);macroBody.renderOrder=4;macro.add(macroBody);
+  var pseudopods=new THREE.Group();macro.add(pseudopods);
+  for(var pp=0;pp<10;pp++){
+    var pa=pp/10*Math.PI*2;
+    var foot=bioSph(api,0.34,0xf0b46a,Math.cos(pa)*1.28,Math.sin(pa)*0.82,
+      Math.sin(pa*2)*0.45,{transparent:true,opacity:0.8,roughness:0.45},pseudopods);
+    foot.scale.set(1.35,0.72,0.85);foot.rotation.z=pa;
+  }
+  bioSph(api,0.46,0x8a4a7a,-0.35,0.12,0.3,{emissive:0x3a1a3a,emissiveIntensity:0.45},macro);
+  var phagosome=new THREE.Group();phagosome.position.set(0.45,-0.08,0.42);macro.add(phagosome);
+  var phagMem=api.mesh(new THREE.SphereGeometry(0.44,30,22),
+    bioPhys(api,0xffd98a,{transparent:true,opacity:0.5,roughness:0.3,depthWrite:false}));
+  phagMem.renderOrder=5;phagosome.add(phagMem);
+  bioSph(api,0.3,0x8a4ab5,0,0,0,{emissive:0x3a1a6a,emissiveIntensity:0.55},phagosome);
+  for(var ps=0;ps<10;ps++){
+    var pth=prand(ps*3+2)*Math.PI*2,pph=Math.acos(2*prand(ps*3+3)-1);
+    bioSph(api,0.07,0xf5a8c4,Math.sin(pph)*Math.cos(pth)*0.36,Math.cos(pph)*0.36,
+      Math.sin(pph)*Math.sin(pth)*0.36,{},phagosome);
+  }
+  for(var ly=0;ly<7;ly++){
+    bioSph(api,0.13,0xd65a5a,(prand(ly*3+1)-0.5)*1.5,(prand(ly*3+2)-0.5)*1.1,
+      0.55+prand(ly*3+3)*0.3,{emissive:0x6a0f0f,emissiveIntensity:0.55},macro);
+  }
+  /* 抗体群：游离 + 结合病原体 */
+  var antibodies=new THREE.Group();root.add(antibodies);
+  var abList=[];
+  for(var k=0;k<22;k++){
+    var ab=bioAntibody(api,k%3?0x3aa8d5:0x57e6b8,0.95);
+    ab.userData={a:k/22*Math.PI*2,r:1.85+(k%4)*0.34,h:Math.sin(k*2.3)*1.15,
+      s:0.45+prand(k)*0.55,rank:k};
+    antibodies.add(ab);abList.push(ab);
+  }
+  /* 红细胞背景流 */
+  var rbcs=new THREE.Group();root.add(rbcs);
+  var rbcList=[];
+  for(var rb=0;rb<16;rb++){
+    var cell=new THREE.Group();
+    var disc=bioSph(api,0.34,0xd64541,0,0,0,{emissive:0x6a0f0f,emissiveIntensity:0.35},cell);
+    disc.scale.set(1,1,0.42);
+    var dent=bioSph(api,0.17,0xf0a89a,0,0,0.1,{},cell);dent.scale.z=0.4;
+    var dent2=bioSph(api,0.17,0xf0a89a,0,0,-0.1,{},cell);dent2.scale.z=0.4;
+    cell.userData={off:rb/16,y:-2.6+prand(rb*3+1)*5.2,z:-2.3+prand(rb*3+2)*1.1,
+      rot:prand(rb*3+3)*3};
+    rbcs.add(cell);rbcList.push(cell);
+  }
+  var flowAb=bioFlow(api,[[3.1,-1.1,0.9],[1.6,-0.2,0.4],[-0.4,0.5,0.1],[-1.7,0.75,-0.2]],
+    20,0x7ee2ff,0.075,root);
+  var drift=bioDrift(api,170,[-5,-3,-2.4,10,6.4,4.8],0xf5c8d8,0.07,root,55);
+  function antibodyLevel(){
+    var a=second?4.5:11,b=second?1.6:2.6,peak=second?100:72;
+    return peak/(1+Math.exp(-(day-a)/b));
+  }
+  function pathogenLoad(){
+    var ab=antibodyLevel();
+    return clamp(100-ab*1.25+(day<5?day*4:20),2,100);
+  }
+  function apply(){
+    var level=antibodyLevel(),n=Math.round(2+level/100*20);
+    abList.forEach(function(ab,i){ab.visible=i<n});
+    var shrink=0.55+pathogenLoad()/100*0.55;
+    pathogen.scale.setScalar(shrink);
+    memory.scale.setScalar(second?1.25:0.85+clamp(day/30,0,1)*0.35);
+    plasma.scale.setScalar(0.8+level/100*0.45);
+    return n;
+  }
+  apply();bioApplyCut(api,cut);
+  function ro(){
+    return [["感染后",day+" 天 · "+(second?"二次免疫":"初次免疫")],
+      ["抗体浓度（相对）",Math.round(antibodyLevel())+" / 100"],
+      ["病原体载量",Math.round(pathogenLoad())+" % · "+
+        (pathogenLoad()>65?"大量增殖":pathogenLoad()>28?"被抗体包围":"基本清除")],
+      ["阶段",["全景","识别抗原","增殖分化","抗体清除"][stage]]];
+  }
+  return {
+    pickables:[
+      bioPick("病原体","包膜上刺突蛋白就是抗原——免疫系统识别的「身份证」；剖切可见内部 RNA 与核蛋白",
+        pathogen,7.5,bioV(-2.35,0.75,-0.3),1.65,1.55),
+      bioPick("B 细胞","表面受体特异性识别抗原，活化后增殖分化为浆细胞与记忆细胞",
+        bcell,6.8,bioV(2.75,1.75,-0.85),1.35,1.3),
+      bioPick("浆细胞","内质网极发达（粉色同心环），专职大量分泌抗体，本身不能识别抗原",
+        plasma,6.8,bioV(3.15,-1.35,0.75),1.3,1.25),
+      bioPick("记忆细胞","长期留存；同一病原体再入侵时迅速增殖，二次应答更快更强——疫苗的原理",
+        memory,6,bioV(0.55,2.55,-1.15),1.0,0.95),
+      bioPick("巨噬细胞","伸出伪足吞噬被抗体标记的病原体，吞噬体与溶酶体融合将其消化，并呈递抗原",
+        macro,7.5,bioV(-0.55,-1.75,0.95),1.45,1.55),
+      bioPick("抗体（Y 形）","重链＋轻链组成，可变区（金色尖端）特异性结合抗原，使病原体失活并被标记",
+        antibodies,9,bioV(-2.35,2.1,-0.3),0.8,1.6)
+    ],
+    slider:{label:"感染后天数",min:0,max:30,step:1,val:12,unit:" 天",
+      apply:function(v){day=v;apply()},
+      readout:function(){return ro()}},
+    extra:{
+      html:bioStageHTML("bioImmStage",["识别抗原","增殖分化","抗体清除"],stage)
+        +segRow("bioImmMode","免疫类型",[["first","初次免疫"],["second","二次免疫（有记忆）"]])
+        +bioCutHTML("bioImmCut",cut)+bioExplodeHTML("bioImmExp"),
+      bind:function(){
+        bioBindStage("bioImmStage",function(v){stage=v;api.setReadouts(ro())});
+        bindSeg("bioImmMode",function(v){second=v==="second";apply();api.setReadouts(ro())});
+        bindRange("bioImmCut"," %",function(v){cut=v;bioApplyCut(api,v)});
+        bindRange("bioImmExp"," %",function(v){explodeT=v/100});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      spikeG.scale.setScalar(1+explode*0.35);
+      rna.scale.setScalar(1-explode*0.25);
+      receptors.scale.setScalar(1+explode*0.3);
+      erG.scale.setScalar(1+explode*0.4);
+      pseudopods.scale.setScalar(1+explode*0.28);
+      pathogen.rotation.y=RM?0.4:t*0.28;
+      pathogen.position.y=0.75+(RM?0:Math.sin(t*1.25)*0.11);
+      bcell.rotation.y=RM?0.3:t*0.35;
+      bcell.position.y=1.75+(RM?0:Math.sin(t*1.1+1)*0.09);
+      plasma.rotation.y=RM?0.2:-t*0.3;
+      memory.rotation.y=RM?0.4:t*0.45;
+      macro.position.y=-1.75+(RM?0:Math.sin(t*1.05+2)*0.09);
+      macro.position.x=-0.55+(stage===3&&!RM?Math.sin(t*0.8)*0.35:0);
+      phagosome.scale.setScalar(stage===3&&!RM?0.85+Math.abs(Math.sin(t*1.6))*0.35:1);
+      abList.forEach(function(ab){
+        if(!ab.visible)return;
+        var u=ab.userData,a=u.a+(RM?0:t*0.24*u.s);
+        var bindR=stage===3?1.45:u.r;
+        ab.position.set(-2.35+Math.cos(a)*bindR,
+          0.75+u.h*0.75+(RM?0:Math.sin(t*1.6+u.a*3)*0.11),
+          -0.3+Math.sin(a)*bindR*0.72);
+        ab.rotation.set(RM?0.4:t*0.65*u.s,a,RM?0.2:t*0.45*u.s);
+      });
+      rbcList.forEach(function(cell){
+        var u=cell.userData;
+        var f=RM?u.off:((u.off+t*0.028)%1+1)%1;
+        cell.position.set(-5.2+f*10.4,u.y+Math.sin(t+u.rot)*0.08,u.z);
+        cell.rotation.set(u.rot+t*0.25,u.rot*2,0);
+      });
+      flowAb.update(t,RM?0:(stage===2?0.3:0.1),0.07);
+      drift.update(t,0.1);
+    }
+  };
+}
+
+/* ---------- 精修第二批 4：生态系统食物网 ---------- */
+function bioTree(api,s){
+  var g=new THREE.Group();g.scale.setScalar(s||1);
+  var trunk=bioCyl(api,0.17,0.3,2.1,0x6a4a2a,0,1.05,0,{roughness:0.85},g);
+  for(var bk=0;bk<6;bk++){
+    var ba=bk/6*Math.PI*2;
+    var ridge=bioBox(api,0.09,1.9,0.07,0x4a3421,Math.cos(ba)*0.24,1.05,Math.sin(ba)*0.24,
+      {roughness:0.95},g);
+    ridge.rotation.y=-ba;
+  }
+  [[0.75,2.55,0.2],[-0.8,2.7,-0.15],[0.15,3.0,0.55],[-0.2,2.9,-0.6]].forEach(function(p){
+    bioTube(api,[[0,1.9,0],[p[0]*0.55,2.3,p[2]*0.55],[p[0],p[1],p[2]]],0.09,0x5a3d24,
+      {roughness:0.85},g);
+  });
+  var canopy=new THREE.Group();g.add(canopy);
+  [[0,3.35,0,1.25],[0.95,2.85,0.3,0.88],[-0.95,2.95,-0.25,0.92],
+   [0.25,2.75,0.85,0.8],[-0.3,2.8,-0.85,0.78],[0.55,3.75,-0.4,0.75]].forEach(function(p,i){
+    var blob=bioSph(api,p[3],[0x2e7a3a,0x3aa84a,0x257a34,0x57b85a][i%4],p[0],p[1],p[2],
+      {roughness:0.75,emissive:0x0a3312,emissiveIntensity:0.3},canopy);
+    blob.scale.y=0.85;
+  });
+  var leafInst=cInst(new THREE.SphereGeometry(0.09,8,6),
+    bioMat(api,0x6ac86a,{roughness:0.65,emissive:0x1a4a1a,emissiveIntensity:0.35}),
+    cScatter(130,1.65,1.05,1.65,1201).map(function(p){
+      p.y+=3.15;return{p:p,s:0.7+prand(p.x*7)*0.9}}));
+  canopy.add(leafInst);
+  for(var fr=0;fr<9;fr++){
+    bioSph(api,0.09,0xd65a3a,(prand(fr*3+1)-0.5)*2.6,2.7+prand(fr*3+2)*1.3,
+      (prand(fr*3+3)-0.5)*2.6,{emissive:0x6a1a0a,emissiveIntensity:0.45},canopy);
+  }
+  g.userData.canopy=canopy;
+  return g;
+}
+function bioRabbit(api){
+  var g=new THREE.Group();
+  var fur=bioMat(api,0xe8e2d5,{roughness:0.85});
+  var body=api.mesh(new THREE.SphereGeometry(0.55,32,24),fur,0,0.52,0);
+  body.scale.set(1.28,0.92,0.86);g.add(body);
+  var head=bioSph(api,0.34,0xe8e2d5,0.64,0.82,0,{roughness:0.85},g);
+  bioSph(api,0.13,0xf5d8e2,0.92,0.74,0,{roughness:0.7},g);
+  bioSph(api,0.045,0xd65a8a,1.02,0.78,0,{},g);
+  [-0.14,0.14].forEach(function(z){
+    var ear=bioSph(api,0.16,0xe8e2d5,0.5,1.42,z,{roughness:0.85},g);
+    ear.scale.set(0.55,2.1,0.42);ear.rotation.z=0.16;
+    var inner=bioSph(api,0.1,0xf5a8c4,0.56,1.42,z,{roughness:0.7},g);
+    inner.scale.set(0.35,1.9,0.25);inner.rotation.z=0.16;
+    bioSph(api,0.06,0x222222,0.84,0.92,z*1.55,{},g);
+    for(var wh=0;wh<3;wh++){
+      bioLink(api,[0.95,0.74,z*0.6],[1.35,0.68+wh*0.07,z*2.4],0.008,0xffffff,{},g);
+    }
+  });
+  bioSph(api,0.21,0xffffff,-0.7,0.66,0,{roughness:0.9},g);
+  [[0.42,0.28],[0.42,-0.28],[-0.42,0.3],[-0.42,-0.3]].forEach(function(p,i){
+    var leg=bioCyl(api,0.1,0.13,i<2?0.5:0.42,0xd8d2c5,p[0],0.24,p[1],{roughness:0.85},g);
+    var foot=bioSph(api,0.14,0xe8e2d5,p[0]+0.14,0.07,p[1],{roughness:0.85},g);
+    foot.scale.set(1.5,0.45,0.8);
+  });
+  return g;
+}
+function bioFox(api){
+  var g=new THREE.Group();
+  var fur=bioMat(api,0xd97a2e,{roughness:0.8});
+  var body=api.mesh(new THREE.SphereGeometry(0.62,34,24),fur,0,0.72,0);
+  body.scale.set(1.5,0.86,0.8);g.add(body);
+  var chest=bioSph(api,0.42,0xfdf3e0,0.72,0.62,0,{roughness:0.85},g);
+  chest.scale.set(0.9,0.95,0.85);
+  var head=bioSph(api,0.38,0xd97a2e,1.02,1.02,0,{roughness:0.8},g);
+  var snout=api.mesh(new THREE.ConeGeometry(0.22,0.62,20),fur,1.42,0.92,0);
+  snout.rotation.z=-Math.PI/2+0.12;g.add(snout);
+  bioSph(api,0.07,0x222222,1.72,0.96,0,{},g);
+  [-0.21,0.21].forEach(function(z){
+    var ear=api.mesh(new THREE.ConeGeometry(0.17,0.48,16),
+      bioMat(api,0xb85a1e,{roughness:0.8}),0.88,1.48,z);
+    ear.rotation.x=z>0?-0.18:0.18;g.add(ear);
+    var innerEar=api.mesh(new THREE.ConeGeometry(0.09,0.3,12),
+      bioMat(api,0xf5d8c8,{roughness:0.8}),0.92,1.46,z*0.92);
+    g.add(innerEar);
+    bioSph(api,0.055,0x222222,1.28,1.12,z*1.25,{},g);
+  });
+  var tail=new THREE.Group();tail.position.set(-0.85,0.85,0);g.add(tail);
+  var tailMesh=api.mesh(new THREE.CapsuleGeometry(0.3,0.95,8,20),fur,-0.45,0.18,0);
+  tailMesh.rotation.z=1.05;tailMesh.scale.set(1,1,0.85);tail.add(tailMesh);
+  bioSph(api,0.27,0xffffff,-0.98,0.52,0,{roughness:0.85},tail);
+  [[0.58,0.3],[0.58,-0.3],[-0.58,0.32],[-0.58,-0.32]].forEach(function(p){
+    bioCyl(api,0.09,0.11,0.72,0x8a4a1e,p[0],0.36,p[1],{roughness:0.8},g);
+    bioSph(api,0.12,0x3a2a1a,p[0]+0.08,0.06,p[1],{roughness:0.85},g);
+  });
+  g.userData.tail=tail;
+  return g;
+}
+function bioEagle(api){
+  var g=new THREE.Group();
+  var body=bioSph(api,0.44,0x5a4632,0,0,0,{roughness:0.75},g);
+  body.scale.set(1.55,0.82,0.82);
+  bioSph(api,0.31,0xffffff,0.64,0.16,0,{roughness:0.7},g);
+  var beak=api.mesh(new THREE.ConeGeometry(0.14,0.46,16),
+    bioMat(api,0xf5a83a,{roughness:0.45,emissive:0x6a3a00,emissiveIntensity:0.35}),1.02,0.1,0);
+  beak.rotation.z=-Math.PI/2-0.25;g.add(beak);
+  [-0.16,0.16].forEach(function(z){
+    bioSph(api,0.05,0x222222,0.82,0.28,z,{},g);
+  });
+  var wings=[];
+  [1,-1].forEach(function(s){
+    var wing=new THREE.Group();wing.position.set(-0.05,0.16,s*0.3);g.add(wing);
+    for(var f=0;f<7;f++){
+      var feather=bioBox(api,0.85-f*0.05,0.045,0.34-f*0.015,
+        f%2?0x6a5540:0x4a3828,-0.08-f*0.09,0,s*(0.35+f*0.3),
+        {roughness:0.8},wing);
+      feather.rotation.y=s*(0.12+f*0.1);
+      feather.rotation.x=s*0.08;
+    }
+    wings.push(wing);
+  });
+  for(var tf=0;tf<5;tf++){
+    var tailF=bioBox(api,0.62,0.04,0.17,0xffffff,-0.82,0.02,(tf-2)*0.16,
+      {roughness:0.7},g);
+    tailF.rotation.y=(tf-2)*0.16;
+  }
+  [-0.18,0.18].forEach(function(z){
+    bioCyl(api,0.05,0.05,0.34,0xf5a83a,0.25,-0.42,z,{},g);
+    for(var tal=0;tal<3;tal++){
+      var claw=api.mesh(new THREE.ConeGeometry(0.035,0.2,10),
+        bioMat(api,0x333333,{roughness:0.5}),0.38,-0.58,z+(tal-1)*0.09);
+      claw.rotation.z=1.9;g.add(claw);
+    }
+  });
+  g.userData.wings=wings;
+  return g;
+}
+function buildBioFoodweb(api,ch){
+  api.ground.position.y=-3.25;
+  var root=new THREE.Group();api.scene.add(root);
+  var stage=ch===2?1:0,mode="full",years=5,cut=12,explodeT=0,explode=0;
+  /* 地形岛 + 土壤剖面层 */
+  var island=new THREE.Group();root.add(island);
+  var soilLayers=[
+    [5.55,0.34,0x3a8a4a,-2.42],[5.35,0.4,0x5a4632,-2.78],
+    [5.05,0.42,0x8a6a48,-3.18],[4.65,0.5,0x6a6a72,-3.62]];
+  var soilMeshes=[];
+  soilLayers.forEach(function(L){
+    var m=api.mesh(new THREE.CylinderGeometry(L[0],L[0]*0.94,L[1],56),
+      bioClip(api,L[2],{roughness:0.9}),0,L[3],0);
+    island.add(m);soilMeshes.push(m);
+  });
+  var pond=api.mesh(new THREE.CircleGeometry(1.25,40),
+    bioPhys(api,0x3a9ad8,{transparent:true,opacity:0.82,roughness:0.12,clearcoat:0.9,
+      emissive:0x0a3a6a,emissiveIntensity:0.4}),-2.9,-2.22,2.15);
+  pond.rotation.x=-Math.PI/2;island.add(pond);
+  for(var rock=0;rock<12;rock++){
+    var ra=prand(rock*3+1)*Math.PI*2,rr=1.3+prand(rock*3+2)*3.9;
+    var rk=bioSph(api,0.14+prand(rock+5)*0.2,0x8a8a92,Math.cos(ra)*rr,-2.18,Math.sin(ra)*rr,
+      {roughness:0.95},island);
+    rk.scale.y=0.62;
+  }
+  /* 草：instanced 草叶 + 野花 */
+  var grassG=new THREE.Group();root.add(grassG);
+  var bladeGeo=new THREE.ConeGeometry(0.075,0.85,6);
+  bladeGeo.translate(0,0.42,0);
+  var blades=new THREE.InstancedMesh(bladeGeo,
+    bioMat(api,0x57c46a,{roughness:0.65,emissive:0x1a5a2a,emissiveIntensity:0.3}),520);
+  var dummy=new THREE.Object3D();
+  for(var i=0;i<520;i++){
+    var a=prand(i*3+1)*Math.PI*2,rr2=Math.sqrt(prand(i*3+2))*5.1;
+    dummy.position.set(Math.cos(a)*rr2,-2.28,Math.sin(a)*rr2);
+    dummy.rotation.set(prand(i+4)*0.45-0.22,prand(i+6)*3,prand(i+8)*0.45-0.22);
+    dummy.scale.set(1,0.65+prand(i+12)*1.15,1);
+    dummy.updateMatrix();blades.setMatrixAt(i,dummy.matrix);
+  }
+  blades.castShadow=false;grassG.add(blades);
+  for(var fl=0;fl<42;fl++){
+    var fa=prand(fl*3+21)*Math.PI*2,fr=Math.sqrt(prand(fl*3+22))*4.7;
+    var fx=Math.cos(fa)*fr,fz=Math.sin(fa)*fr;
+    bioLink(api,[fx,-2.28,fz],[fx,-1.78,fz],0.018,0x2e7a3a,{},grassG);
+    bioSph(api,0.075,[0xf5a8c4,0xffe94d,0xffffff,0xc9a2e8][fl%4],fx,-1.74,fz,
+      {emissive:0x555555,emissiveIntensity:0.35},grassG);
+  }
+  var trees=new THREE.Group();root.add(trees);
+  [[-3.9,-2.3,-1.9,0.92],[4.15,-2.3,-2.2,1.02],[-1.1,-2.3,-3.7,0.78],
+   [3.4,-2.3,2.9,0.66]].forEach(function(p){
+    var tr=bioTree(api,p[3]);tr.position.set(p[0],p[1],p[2]);trees.add(tr);
+  });
+  /* 动物群 */
+  var rabbits=new THREE.Group();root.add(rabbits);
+  var rabbitList=[];
+  [[-1.9,1.15,0.7],[0.55,2.15,-0.8],[-3.0,-0.35,2.3],[1.7,0.55,2.8],
+   [-0.7,-1.55,1.2],[2.9,-1.2,-2.6]].forEach(function(p,i){
+    var rb=bioRabbit(api);
+    rb.position.set(p[0],-2.28,p[1]);rb.rotation.y=p[2];
+    rb.scale.setScalar(0.82+(i%3)*0.14);
+    rb.userData.baseY=-2.28;rb.userData.phase=i*1.7;
+    rabbits.add(rb);rabbitList.push(rb);
+  });
+  var fox=bioFox(api);fox.position.set(2.65,-2.28,1.35);fox.rotation.y=-2.25;root.add(fox);
+  var fox2=bioFox(api);fox2.position.set(-3.3,-2.28,-2.9);fox2.rotation.y=0.9;
+  fox2.scale.setScalar(0.78);root.add(fox2);
+  var eagle=bioEagle(api);root.add(eagle);
+  /* 分解者：蘑菇 + 蚯蚓 + 细菌 */
+  var decomposers=new THREE.Group();root.add(decomposers);
+  [[-4.15,0.9],[4.35,0.35],[-2.2,3.35],[1.15,3.55]].forEach(function(p,mi){
+    for(var ms=0;ms<4;ms++){
+      var mx=p[0]+(prand(ms*3+mi)-0.5)*0.7,mz=p[1]+(prand(ms*3+mi+2)-0.5)*0.7;
+      var mh=0.32+prand(ms+mi*7)*0.3;
+      bioCyl(api,0.07,0.1,mh,0xfdf3e0,mx,-2.28+mh/2,mz,{roughness:0.7},decomposers);
+      var cap=api.mesh(new THREE.SphereGeometry(0.24,24,14,0,Math.PI*2,0,Math.PI/2),
+        bioPhys(api,ms%2?0xd65a3a:0xe8a33d,{roughness:0.45,clearcoat:0.4,
+          emissive:0x5a1a0a,emissiveIntensity:0.3}),mx,-2.28+mh,mz);
+      cap.scale.y=0.72;decomposers.add(cap);
+      for(var spot=0;spot<5;spot++){
+        bioSph(api,0.035,0xffffff,mx+(prand(spot+ms*9)-0.5)*0.3,
+          -2.28+mh+0.1+prand(spot+ms*9+3)*0.08,mz+(prand(spot+ms*9+6)-0.5)*0.3,
+          {},decomposers);
+      }
+    }
+  });
+  var wormPts=[];
+  for(var wp=0;wp<=26;wp++){
+    var wf=wp/26;
+    wormPts.push([-1.6+wf*2.4,-2.62+Math.sin(wf*Math.PI*4)*0.07,3.15+Math.sin(wf*Math.PI*2)*0.35]);
+  }
+  bioTube(api,wormPts,0.085,0xc97a6a,{roughness:0.55,emissive:0x4a1a12,emissiveIntensity:0.3},
+    decomposers);
+  var bacteria=cInst(new THREE.CapsuleGeometry(0.055,0.14,4,10),
+    bioMat(api,0xa8dc8f,{emissive:0x2a6a1a,emissiveIntensity:0.55,roughness:0.4}),
+    cScatter(90,4.6,0.32,4.6,1701).map(function(p){
+      p.y-=2.85;return{p:p,s:0.8+prand(p.x*5)*0.7,
+        e:[prand(p.x*3)*3,prand(p.z*3)*3,0]}}));
+  decomposers.add(bacteria);
+  /* 太阳与能量流 */
+  var sun=new THREE.Group();sun.position.set(-4.5,3.15,-2.4);root.add(sun);
+  bioSph(api,0.62,0xffc93a,0,0,0,{emissive:0xcc8a00,emissiveIntensity:1.25},sun);
+  sun.add(api.glowSprite(0xffd98a,3.6,0.8));
+  for(var sr=0;sr<10;sr++){
+    var sa=sr/10*Math.PI*2;
+    bioArrow(api,[Math.cos(sa)*0.82,Math.sin(sa)*0.82,0],
+      [Math.cos(sa)*1.28,Math.sin(sa)*1.28,0],0xffc93a,0.04,sun);
+  }
+  var flowSun=bioFlow(api,[[-4.2,2.9,-2.2],[-2.8,1.2,-1.2],[-1.4,-0.8,-0.2],[-0.6,-2.0,0.4]],
+    24,0xffe94d,0.085,root);
+  var flowGrass=bioFlow(api,[[-0.8,-1.9,0.8],[-1.5,-1.55,1.05],[-1.9,-1.5,1.15]],
+    14,0x8ae68a,0.08,root);
+  var flowFox=bioFlow(api,[[0.6,-1.45,2.0],[1.6,-1.4,1.7],[2.45,-1.35,1.4]],
+    14,0xf5c46a,0.08,root);
+  var flowEagle=bioFlow(api,[[2.8,-1.1,1.2],[2.5,0.6,0.6],[2.2,1.9,0.2]],
+    12,0xf0857a,0.075,root);
+  var flowNutrient=bioFlow(api,[[1.2,-2.8,3.3],[0.4,-2.45,2.2],[-0.3,-2.0,1.2]],
+    16,0xa8dc8f,0.07,root);
+  var drift=bioDrift(api,120,[-5.4,-1.8,-3.4,10.8,5.4,6.8],0xfff2c8,0.065,root,91);
+  function populations(){
+    var grass=100,rabbit=60,foxN=24,eagleN=10;
+    if(mode==="noGrass"){grass=8;rabbit=clamp(60-years*7,4,60);
+      foxN=clamp(24-years*2.6,3,24);eagleN=clamp(10-years*1.1,1,10)}
+    if(mode==="noRabbit"){rabbit=3;grass=clamp(100+years*5,100,145);
+      foxN=clamp(24-years*2.8,3,24);eagleN=clamp(10-years*0.9,2,10)}
+    if(mode==="noFox"){foxN=2;rabbit=clamp(60+years*11,60,165);
+      grass=clamp(100-years*8.5,18,100);eagleN=clamp(10+years*0.5,10,15)}
+    if(mode==="noEagle"){eagleN=1;foxN=clamp(24+years*1.8,24,42);
+      rabbit=clamp(60-years*4.5,22,60);grass=clamp(100+years*2.5,100,125)}
+    return {grass:Math.round(grass),rabbit:Math.round(rabbit),
+      fox:Math.round(foxN),eagle:Math.round(eagleN)};
+  }
+  function apply(){
+    var pop=populations();
+    grassG.scale.y=clamp(pop.grass/100,0.25,1.45);
+    trees.children.forEach(function(tr){tr.userData.canopy.scale.setScalar(
+      mode==="noGrass"?clamp(1-years*0.05,0.55,1):1)});
+    var rabbitVisible=mode==="noRabbit"?0:clamp(Math.round(pop.rabbit/24),1,6);
+    rabbitList.forEach(function(rb,i){rb.visible=i<rabbitVisible});
+    fox.visible=mode!=="noFox";
+    fox2.visible=mode!=="noFox"&&pop.fox>18;
+    fox.scale.setScalar(clamp(0.65+pop.fox/55,0.65,1.25));
+    eagle.visible=mode!=="noEagle";
+    decomposers.visible=true;
+    return pop;
+  }
+  apply();bioApplyCut(api,cut);
+  var modeNames={full:"食物网完整",noGrass:"移除草（生产者）",noRabbit:"移除兔",
+    noFox:"移除狐",noEagle:"移除鹰"};
+  function ro(){
+    var pop=populations();
+    return [["情景",modeNames[mode]+" · 推演 "+years+" 年"],
+      ["种群指数","草 "+pop.grass+" · 兔 "+pop.rabbit+" · 狐 "+pop.fox+" · 鹰 "+pop.eagle],
+      ["能量（相对）","草 100 → 兔 10 → 狐 1 → 鹰 0.1"],
+      ["阶段",["全景","固定能量","逐级传递","分解归还"][stage]]];
+  }
+  return {
+    pickables:[
+      bioPick("草与树（生产者）","光合作用把太阳能固定为化学能，是整个食物网的能量源头；野花为传粉者提供食物",
+        grassG,11,bioV(0,-1.7,0.6),1.15,2.6),
+      bioPick("兔（初级消费者）","吃草，也被狐和鹰捕食；数量牵动上下两个营养级",
+        rabbits,9,bioV(-0.6,-1.6,1.0),1.2,1.7),
+      bioPick("狐（次级消费者）","捕食兔，控制兔的数量，间接保护草原不被啃光",
+        fox,7.5,bioV(2.65,-1.55,1.35),1.25,1.45),
+      bioPick("鹰（顶级消费者）","站在食物链顶端，数量最少，对环境变化最敏感",
+        eagle,8.5,null,0.95,1.55),
+      bioPick("分解者","蘑菇、蚯蚓与土壤细菌分解遗体粪便，把有机物变回无机盐供植物吸收——物质循环",
+        decomposers,9.5,bioV(0.4,-2.35,2.4),0.95,2.1),
+      bioPick("土壤剖面","表土层—心土层—母质层：剖切滑杆切开岛体，根系与分解者就生活在这里",
+        island,11,bioV(0,-2.9,0),0.75,2.8)
+    ],
+    slider:{label:"推演时间",min:0,max:10,step:1,val:5,unit:" 年",
+      apply:function(v){years=v;apply()},
+      readout:function(){return ro()}},
+    extra:{
+      html:bioStageHTML("bioWebStage",["固定能量","逐级传递","分解归还"],stage)
+        +segRow("bioWebMode","移除一个物种",[["full","完整食物网"],["noGrass","移除草"],
+          ["noRabbit","移除兔"],["noFox","移除狐"],["noEagle","移除鹰"]])
+        +bioCutHTML("bioWebCut",cut)+bioExplodeHTML("bioWebExp"),
+      bind:function(){
+        bioBindStage("bioWebStage",function(v){stage=v;api.setReadouts(ro())});
+        bindSeg("bioWebMode",function(v){mode=v;apply();api.setReadouts(ro())});
+        bindRange("bioWebCut"," %",function(v){cut=v;bioApplyCut(api,v)});
+        bindRange("bioWebExp"," %",function(v){explodeT=v/100});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      soilMeshes.forEach(function(m,i){m.position.y=soilLayers[i][3]-explode*i*0.34});
+      var a=RM?0.8:t*0.3;
+      eagle.position.set(Math.cos(a)*3.15,2.15+(RM?0:Math.sin(t*0.9)*0.24),Math.sin(a)*3.15);
+      eagle.rotation.y=-a-Math.PI/2+Math.PI;
+      eagle.userData.wings.forEach(function(w,i){
+        w.rotation.x=(i? -1:1)*(RM?0.12:Math.sin(t*3.4)*0.34);
+      });
+      rabbitList.forEach(function(rb){
+        if(!rb.visible)return;
+        rb.position.y=rb.userData.baseY+(RM?0:Math.abs(Math.sin(t*2.5+rb.userData.phase))*0.17);
+        rb.rotation.z=RM?0:Math.sin(t*2.5+rb.userData.phase)*0.07;
+      });
+      fox.rotation.y=-2.25+(RM?0:Math.sin(t*0.65)*0.16);
+      fox.userData.tail.rotation.y=RM?0:Math.sin(t*2.1)*0.3;
+      fox2.userData.tail.rotation.y=RM?0:Math.sin(t*2.1+2)*0.3;
+      trees.children.forEach(function(tr,i){
+        tr.userData.canopy.rotation.z=RM?0:Math.sin(t*0.9+i*1.4)*0.022;
+      });
+      flowSun.update(t,RM?0:(stage===1?0.3:0.1),0.07);
+      flowGrass.update(t,RM?0:(stage===2?0.34:0.09),0.05);
+      flowFox.update(t,RM?0:(stage===2?0.3:0.08),0.05);
+      flowEagle.update(t,RM?0:(stage===2?0.26:0.07),0.05);
+      flowNutrient.update(t,RM?0:(stage===3?0.32:0.08),0.06);
+      drift.update(t,0.1);
+    }
+  };
+}
+
+/* ---------- 精修第二批 5：显微镜观察 ---------- */
+function bioLens(api,r,color){
+  var pts=[];
+  for(var i=0;i<=14;i++){
+    var f=i/14,ang=-Math.PI/2+f*Math.PI;
+    pts.push(new THREE.Vector2(Math.max(0.02,Math.cos(ang)*r),Math.sin(ang)*r*0.42));
+  }
+  var geo=new THREE.LatheGeometry(pts,36);
+  var m=api.mesh(geo,bioPhys(api,color||0x9adcf5,{transparent:true,opacity:0.62,
+    roughness:0.06,clearcoat:1,depthWrite:false,emissive:0x1a5a7a,emissiveIntensity:0.35}));
+  m.renderOrder=6;return m;
+}
+function buildBioMicroscope(api,ch){
+  api.ground.position.y=-3.15;
+  var root=new THREE.Group();api.scene.add(root);
+  var stage=ch===2?1:0,mag=100,specimen="onion",focus=50,lightI=70,cut=15,explodeT=0,explode=0;
+  var bench=bioBox(api,9.4,0.26,4.6,0x33455e,0,-2.72,0,{roughness:0.55},root);
+  bench.material=bioClip(api,0x33455e,{roughness:0.55});
+  var micro=new THREE.Group();micro.position.set(-1.85,0,0);root.add(micro);
+  var metal=bioMat(api,0xc9d2dd,{metalness:0.82,roughness:0.28});
+  var darkMetal=bioMat(api,0x2a3a52,{metalness:0.55,roughness:0.42});
+  var brass=bioMat(api,0xc9a24d,{metalness:0.78,roughness:0.3});
+  /* 底座与镜臂 */
+  var baseG=new THREE.Group();micro.add(baseG);
+  var base=api.mesh(new THREE.BoxGeometry(2.9,0.42,2.05),darkMetal,0,-2.38,0);
+  baseG.add(base);
+  var baseTrim=api.mesh(new THREE.BoxGeometry(3.0,0.1,2.15),brass,0,-2.56,0);
+  baseG.add(baseTrim);
+  [[-1.25,0.85],[1.25,0.85],[-1.25,-0.85],[1.25,-0.85]].forEach(function(p){
+    bioCyl(api,0.14,0.17,0.16,0x1a2432,p[0],-2.66,p[1],{},baseG);
+  });
+  var arm=bioTube(api,[[1.05,-2.2,0],[1.35,-0.9,0],[1.15,0.65,0],[0.55,1.55,0]],
+    0.24,0x3a4f6e,{metalness:0.5,roughness:0.42},baseG);
+  bioSph(api,0.34,0xc9a24d,1.05,-2.15,0,{metalness:0.75,roughness:0.3},baseG);
+  /* 调焦旋钮（粗准焦 + 细准焦，滚花齿） */
+  var knobs=new THREE.Group();micro.add(knobs);
+  [0.62,-0.62].forEach(function(z){
+    var knob=new THREE.Group();knob.position.set(1.22,-0.85,z);knobs.add(knob);
+    var wheel=api.mesh(new THREE.CylinderGeometry(0.42,0.42,0.2,36),darkMetal);
+    wheel.rotation.x=Math.PI/2;knob.add(wheel);
+    for(var tooth=0;tooth<24;tooth++){
+      var ta=tooth/24*Math.PI*2;
+      bioBox(api,0.07,0.1,0.22,0xc9a24d,Math.cos(ta)*0.43,Math.sin(ta)*0.43,0,
+        {metalness:0.7,roughness:0.35},knob);
+    }
+    var fine=api.mesh(new THREE.CylinderGeometry(0.24,0.24,0.16,30),brass,0,0,z>0?0.17:-0.17);
+    fine.rotation.x=Math.PI/2;knob.add(fine);
+    knob.userData.z=z;
+  });
+  /* 镜筒剖切：外筒 + 内部透镜组 + 目镜 */
+  var tubeG=new THREE.Group();tubeG.position.set(0.28,1.5,0);tubeG.rotation.z=0.4;micro.add(tubeG);
+  var outerTube=api.mesh(new THREE.CylinderGeometry(0.4,0.44,2.65,40,1,true),
+    bioClip(api,0xd8dee8,{metalness:0.6,roughness:0.26,side:THREE.DoubleSide}));
+  outerTube.position.y=0.55;tubeG.add(outerTube);
+  var innerTube=api.mesh(new THREE.CylinderGeometry(0.33,0.36,2.5,36,1,true),
+    bioMat(api,0x2a3444,{metalness:0.4,roughness:0.5,side:THREE.DoubleSide}),0,0.52,0);
+  tubeG.add(innerTube);
+  var lensGroup=new THREE.Group();tubeG.add(lensGroup);
+  [[1.62,0.3],[1.28,0.26],[-0.55,0.3]].forEach(function(p){
+    var lens=bioLens(api,p[1]);lens.position.y=p[0];lensGroup.add(lens);
+    var rim=api.mesh(new THREE.TorusGeometry(p[1]+0.03,0.035,10,36),brass,0,p[0],0);
+    rim.rotation.x=Math.PI/2;lensGroup.add(rim);
+  });
+  var eyepiece=new THREE.Group();eyepiece.position.y=2.05;tubeG.add(eyepiece);
+  var eyeBarrel=api.mesh(new THREE.CylinderGeometry(0.3,0.34,0.66,36),
+    bioClip(api,0x2a2a3a,{metalness:0.5,roughness:0.38}));
+  eyepiece.add(eyeBarrel);
+  var eyeCup=api.mesh(new THREE.CylinderGeometry(0.42,0.3,0.28,36,1,true),
+    bioMat(api,0x1a1a26,{roughness:0.65,side:THREE.DoubleSide}),0,0.44,0);
+  eyepiece.add(eyeCup);
+  var eyeLens=bioLens(api,0.24,0x7fe2ff);eyeLens.position.y=0.36;eyepiece.add(eyeLens);
+  var eyeGlow=api.glowSprite(0x9adcf5,1.15,0.55);eyeGlow.position.y=0.5;eyepiece.add(eyeGlow);
+  /* 物镜转换器 */
+  var turret=new THREE.Group();turret.position.set(-0.78,-0.42,0);micro.add(turret);
+  var turretDisc=api.mesh(new THREE.CylinderGeometry(0.72,0.78,0.32,40),brass,0,0.32,0);
+  turret.add(turretDisc);
+  var objectives=[];
+  [[0xd95f4b,"4×"],[0xe8a33d,"10×"],[0x2e7fb8,"40×"]].forEach(function(cfg,i){
+    var a=i/3*Math.PI*2;
+    var ob=new THREE.Group();
+    ob.position.set(Math.cos(a)*0.47,0,Math.sin(a)*0.47);
+    var barrel=api.mesh(new THREE.CylinderGeometry(0.17,0.21,0.62,30),
+      bioClip(api,cfg[0],{metalness:0.55,roughness:0.32}),0,-0.08,0);
+    ob.add(barrel);
+    [0.12,-0.05,-0.22].forEach(function(y){
+      var ring=api.mesh(new THREE.TorusGeometry(0.19,0.028,8,30),metal,0,y,0);
+      ring.rotation.x=Math.PI/2;ob.add(ring);
+    });
+    var cone=api.mesh(new THREE.ConeGeometry(0.16,0.34,30),metal,0,-0.55,0);
+    cone.rotation.x=Math.PI;ob.add(cone);
+    var objLens=bioLens(api,0.1,0x7fe2ff);objLens.position.y=-0.72;ob.add(objLens);
+    var tag=b3text(cfg[1],0.42,0.3,"#16345e","#ffe9a8",92);
+    tag.position.set(0,-0.08,0.23);ob.add(tag);
+    turret.add(ob);objectives.push(ob);
+  });
+  /* 载物台 + 玻片 + 压片夹 + 移动尺 */
+  var stageG=new THREE.Group();stageG.position.set(-0.78,-1.52,0);micro.add(stageG);
+  var stagePlate=api.mesh(new THREE.BoxGeometry(2.7,0.17,2.0),darkMetal,0,0,0);
+  stageG.add(stagePlate);
+  var hole=api.mesh(new THREE.CylinderGeometry(0.3,0.3,0.2,32),
+    bioMat(api,0x0a1424,{roughness:0.8}),0,0.01,0);
+  stageG.add(hole);
+  for(var tick=0;tick<11;tick++){
+    bioBox(api,0.035,0.03,0.2,0xe8c766,-1.1+tick*0.22,0.1,0.88,
+      {metalness:0.6,roughness:0.4},stageG);
+  }
+  var slideG=new THREE.Group();slideG.position.y=0.15;stageG.add(slideG);
+  var slide=api.mesh(new THREE.BoxGeometry(1.85,0.055,0.78),b2glass(api,0xbfe6f5,0.42));
+  slide.renderOrder=5;slideG.add(slide);
+  var cover=api.mesh(new THREE.BoxGeometry(0.62,0.03,0.62),b2glass(api,0xffffff,0.3),0,0.06,0);
+  cover.renderOrder=6;slideG.add(cover);
+  var specOnSlide=bioSph(api,0.21,0x7fe6a8,0,0.07,0,
+    {emissive:0x1a7a3a,emissiveIntensity:0.75},slideG);
+  specOnSlide.scale.set(1.45,0.32,1.05);
+  [-0.72,0.72].forEach(function(dx){
+    var clipArm=bioBox(api,0.42,0.06,0.2,0xc9a24d,dx,0.1,0.34,
+      {metalness:0.75,roughness:0.3},stageG);
+    clipArm.rotation.y=dx>0?-0.35:0.35;
+    bioCyl(api,0.07,0.07,0.16,0x8a6a2a,dx*1.25,0.12,0.42,{metalness:0.7},stageG);
+  });
+  /* 聚光器 + 光阑 + 光源 */
+  var condenser=new THREE.Group();condenser.position.set(-0.78,-1.95,0);micro.add(condenser);
+  var condLens=bioLens(api,0.3,0xffe9a8);condenser.add(condLens);
+  var iris=new THREE.Group();iris.position.y=-0.3;condenser.add(iris);
+  for(var blade=0;blade<8;blade++){
+    var ba=blade/8*Math.PI*2;
+    var bl=bioBox(api,0.42,0.03,0.2,0x3a4658,Math.cos(ba)*0.3,0,Math.sin(ba)*0.3,
+      {metalness:0.6,roughness:0.4},iris);
+    bl.rotation.y=-ba+0.65;
+  }
+  var lamp=new THREE.Group();lamp.position.set(-0.78,-2.32,0);micro.add(lamp);
+  bioCyl(api,0.42,0.5,0.34,0x2a3a52,0,0,0,{metalness:0.5,roughness:0.42},lamp);
+  var lampBulb=bioSph(api,0.24,0xffe9a8,0,0.22,0,
+    {emissive:0xffb03a,emissiveIntensity:1.5},lamp);
+  var lampGlow=api.glowSprite(0xffe9a8,1.9,0.75);lampGlow.position.y=0.3;lamp.add(lampGlow);
+  var mirror=api.mesh(new THREE.CylinderGeometry(0.52,0.52,0.08,40),
+    bioMat(api,0xd8f2ff,{metalness:0.9,roughness:0.12,emissive:0x4a7a9a,emissiveIntensity:0.45}),
+    0.85,-2.05,0.75);
+  mirror.rotation.set(0.7,0,0.5);micro.add(mirror);
+  var beamMat=new THREE.MeshBasicMaterial({color:0xffe9a8,transparent:true,opacity:0.26,
+    side:THREE.DoubleSide,depthWrite:false});
+  var beam=api.mesh(new THREE.CylinderGeometry(0.13,0.4,1.15,26,1,true),beamMat,-0.78,-1.72,0);
+  beam.renderOrder=3;micro.add(beam);
+  var beam2=api.mesh(new THREE.CylinderGeometry(0.3,0.11,1.7,26,1,true),beamMat.clone(),
+    -0.62,-0.55,0);
+  beam2.rotation.z=0.18;beam2.renderOrder=3;micro.add(beam2);
+  /* 右侧放大视野 */
+  var view=new THREE.Group();view.position.set(2.95,0.45,0.25);root.add(view);
+  var viewDisc=api.mesh(new THREE.CylinderGeometry(1.78,1.78,0.15,56),
+    bioClip(api,0xfdf6e0,{roughness:0.55}));
+  viewDisc.rotation.x=Math.PI/2;view.add(viewDisc);
+  var viewRim=api.mesh(new THREE.TorusGeometry(1.78,0.1,14,64),darkMetal,0,0,0.09);
+  view.add(viewRim);
+  var reticle=new THREE.Group();reticle.position.z=0.14;view.add(reticle);
+  bioBox(api,3.3,0.025,0.02,0x8a9ab8,0,0,0,{transparent:true,opacity:0.55},reticle);
+  bioBox(api,0.025,3.3,0.02,0x8a9ab8,0,0,0,{transparent:true,opacity:0.55},reticle);
+  var cellsG=new THREE.Group();cellsG.position.z=0.13;view.add(cellsG);
+  var viewLabel=b3text("目镜视野",1.35,0.46,"#16345e","#fdf3d8",68);
+  viewLabel.position.set(0,-2.18,0.15);view.add(viewLabel);
+  var specInfo={
+    onion:["洋葱表皮细胞","砖墙状排列：细胞壁、液泡、细胞核贴在壁边"],
+    stomata:["叶片气孔","两个保卫细胞围成气孔，内含叶绿体，控制气体进出"],
+    blood:["血涂片","红细胞双凹圆盘无细胞核，白细胞大而有分叶核，血小板碎片"],
+    paramecium:["草履虫","单细胞生物：纤毛摆动游动，口沟进食，伸缩泡排水"]};
+  function buildCells(){
+    b3clear(cellsG);
+    if(specimen==="onion"){
+      for(var r=0;r<4;r++)for(var c=0;c<4;c++){
+        var cx=-1.18+c*0.79+(r%2)*0.32,cy=0.88-r*0.58;
+        if(cx*cx+cy*cy>2.45)continue;
+        var cell=bioBox(api,0.74,0.52,0.09,0xb8e6c8,cx,cy,0,
+          {emissive:0x2a7a4a,emissiveIntensity:0.28,roughness:0.5},cellsG);
+        var vac=bioBox(api,0.56,0.36,0.11,0xe8f7ee,cx-0.04,cy,0.02,
+          {transparent:true,opacity:0.85,roughness:0.35},cellsG);
+        bioSph(api,0.115,0x8a5ac9,cx+0.24,cy+0.1,0.09,
+          {emissive:0x4a2a8a,emissiveIntensity:0.75},cellsG);
+        for(var gr=0;gr<5;gr++){
+          bioSph(api,0.032,0x57c46a,cx-0.28+prand(gr+r*9+c)*0.55,
+            cy-0.18+prand(gr+r*9+c+3)*0.36,0.08,{},cellsG);
+        }
+      }
+    }else if(specimen==="stomata"){
+      for(var bg=0;bg<26;bg++){
+        var bx=(prand(bg*3+1)-0.5)*3.0,by=(prand(bg*3+2)-0.5)*3.0;
+        if(bx*bx+by*by>2.5)continue;
+        var epid=bioSph(api,0.3,0xa8dcb8,bx,by,-0.03,{roughness:0.55},cellsG);
+        epid.scale.set(1.25,0.85,0.28);
+      }
+      for(var i=0;i<5;i++){
+        var a=i/5*Math.PI*2+0.4,x=Math.cos(a)*0.98,y=Math.sin(a)*0.98;
+        [-1,1].forEach(function(s){
+          var guard=bioSph(api,0.32,0x2e9a6a,x+s*0.2,y,0.04,
+            {emissive:0x1a6a3a,emissiveIntensity:0.45},cellsG);
+          guard.scale.set(0.6,1.3,0.42);guard.rotation.z=a+Math.PI/2;
+          for(var ch=0;ch<6;ch++){
+            bioSph(api,0.055,0x57e68a,x+s*0.2+(prand(ch+i*7)-0.5)*0.22,
+              y+(prand(ch+i*7+3)-0.5)*0.55,0.16,
+              {emissive:0x1a7a3a,emissiveIntensity:0.7},cellsG);
+          }
+        });
+        var pore=bioSph(api,0.14,0x123a2a,x,y,0.1,{},cellsG);
+        pore.scale.set(0.65,1.5,0.4);pore.rotation.z=a+Math.PI/2;
+      }
+    }else if(specimen==="blood"){
+      for(var j=0;j<30;j++){
+        var rx=(prand(j*3+1)-0.5)*3.0,ry=(prand(j*3+2)-0.5)*3.0;
+        if(rx*rx+ry*ry>2.45)continue;
+        var rbc=bioSph(api,0.25,0xd95f4b,rx,ry,0.02,
+          {emissive:0x7a1a0a,emissiveIntensity:0.38},cellsG);
+        rbc.scale.z=0.42;
+        var dent=bioSph(api,0.11,0xf0a89a,rx,ry,0.1,{},cellsG);dent.scale.z=0.4;
+      }
+      var wbc=bioSph(api,0.46,0xf0e8f8,0.58,-0.42,0.08,
+        {emissive:0x8a7ab8,emissiveIntensity:0.4,transparent:true,opacity:0.94},cellsG);
+      wbc.scale.z=0.58;
+      [[0.42,-0.3],[0.68,-0.52],[0.55,-0.62]].forEach(function(p){
+        bioSph(api,0.17,0x6a3ab8,p[0],p[1],0.24,
+          {emissive:0x3a1a7a,emissiveIntensity:0.7},cellsG);
+      });
+      for(var pl=0;pl<14;pl++){
+        bioSph(api,0.055,0xf5c46a,(prand(pl*3+7)-0.5)*2.9,(prand(pl*3+8)-0.5)*2.9,0.1,
+          {emissive:0x8a6a00,emissiveIntensity:0.5},cellsG);
+      }
+    }else{
+      var body=bioSph(api,0.88,0x7fe2c8,0,0,0.02,
+        {emissive:0x1a7a6a,emissiveIntensity:0.42,transparent:true,opacity:0.92},cellsG);
+      body.scale.set(1.68,0.8,0.5);
+      var groove=bioSph(api,0.3,0x3a9a8a,-0.55,-0.28,0.3,{},cellsG);
+      groove.scale.set(1.5,0.55,0.4);groove.rotation.z=0.5;
+      bioSph(api,0.3,0x8a5ac9,-0.2,0.08,0.34,{emissive:0x4a2a8a,emissiveIntensity:0.75},cellsG);
+      bioSph(api,0.12,0xc9a2e8,0.28,0.22,0.36,{emissive:0x5a2a8a,emissiveIntensity:0.7},cellsG);
+      [[-0.95,0.32],[0.95,-0.3]].forEach(function(p){
+        var vac2=bioSph(api,0.2,0xd8f7ff,p[0],p[1],0.3,
+          {transparent:true,opacity:0.85,emissive:0x4a9ab8,emissiveIntensity:0.5},cellsG);
+        vac2.userData.pulse=true;
+        for(var canal=0;canal<6;canal++){
+          var ca=canal/6*Math.PI*2;
+          bioLink(api,[p[0],p[1],0.28],[p[0]+Math.cos(ca)*0.42,p[1]+Math.sin(ca)*0.42,0.24],
+            0.018,0xb8ecff,{},cellsG);
+        }
+      });
+      for(var fv=0;fv<7;fv++){
+        bioSph(api,0.11,0xa8dc6a,(prand(fv*3+1)-0.5)*2.0,(prand(fv*3+2)-0.5)*0.85,0.3,
+          {emissive:0x3a6a0a,emissiveIntensity:0.45},cellsG);
+      }
+      var cilia=new THREE.Group();cellsG.add(cilia);
+      for(var ci=0;ci<56;ci++){
+        var ang=ci/56*Math.PI*2;
+        var cil=bioLink(api,[Math.cos(ang)*1.42,Math.sin(ang)*0.68,0.05],
+          [Math.cos(ang)*1.68,Math.sin(ang)*0.86,0.05],0.02,0xb8f5e2,
+          {emissive:0x2a9a7a,emissiveIntensity:0.75},cilia);
+        cil.userData.ang=ang;
+      }
+      cellsG.userData.cilia=cilia;
+    }
+  }
+  buildCells();
+  var flowLight=bioFlow(api,[[-2.63,-2.05,0],[-2.63,-1.35,0],[-2.5,-0.4,0],[-1.9,0.9,0],
+    [-1.15,2.35,0]],20,0xffe9a8,0.065,root);
+  var drift=bioDrift(api,90,[-5,-2.6,-2,10,6,4],0xcfe2ff,0.06,root,113);
+  function objIndex(){return mag<80?0:mag<220?1:2}
+  function fieldMM(){return 180/mag}
+  function apply(){
+    var idx=objIndex();
+    turret.rotation.y=-idx/3*Math.PI*2+Math.PI/2;
+    var s=(0.6+mag/400*0.95)*(0.92+focus/100*0.16);
+    cellsG.scale.set(s,s,1);
+    cellsG.position.x=(focus-50)/100*0.14;
+    viewDisc.material.color.setHSL(0.12,0.55,0.62+lightI/100*0.3-mag/400*0.13);
+    lampBulb.material.emissiveIntensity=0.4+lightI/100*1.7;
+    lampGlow.material.opacity=0.2+lightI/100*0.7;
+    beam.material.opacity=0.06+lightI/100*0.3;
+    beam2.material.opacity=0.04+lightI/100*0.24;
+    iris.rotation.y=lightI/100*0.9;
+    specOnSlide.material.color.setHex(
+      specimen==="blood"?0xd95f4b:specimen==="paramecium"?0x7fe2c8:0x7fe6a8);
+    knobs.children.forEach(function(k){k.rotation.z=(focus-50)/100*2.4});
+    return idx;
+  }
+  apply();bioApplyCut(api,cut);
+  function ro(){
+    var idx=apply();
+    return [["标本",specInfo[specimen][0]+" · "+specInfo[specimen][1]],
+      ["总放大倍数",mag+"×（目镜 10× × 物镜 "+["4×","10×","40×"][idx]+"）"],
+      ["视野直径","约 "+fmt(fieldMM(),2)+" mm · 倍数越大视野越小越暗"],
+      ["阶段",["全景","照亮标本","物镜成像","目镜放大"][stage]]];
+  }
+  return {
+    pickables:[
+      bioPick("目镜","靠近眼睛，10× 再次放大物镜成的实像；剖切可见内部两片透镜",
+        eyepiece,6.5,bioV(-0.62,3.55,0),0.85,0.8),
+      bioPick("镜筒与透镜组","剖切滑杆切开镜筒：内部透镜组把物镜的像传到目镜",
+        tubeG,8,bioV(-1.35,2.35,0),1.15,1.35),
+      bioPick("物镜转换器","转动换物镜 4×/10×/40×，决定分辨率与放大倍数；拖倍数滑杆看它转动",
+        turret,6.8,bioV(-2.63,-0.42,0),1.0,1.1),
+      bioPick("载物台与玻片","玻片标本放中央对准通光孔，压片夹固定；调焦旋钮升降镜筒找清晰像",
+        stageG,7.5,bioV(-2.63,-1.52,0),0.95,1.35),
+      bioPick("聚光器与光源","光源经光阑、聚光器汇聚照亮标本；光圈大小控制进光量与对比度",
+        condenser,6.5,bioV(-2.63,-2.05,0),0.85,0.95),
+      bioPick("调焦旋钮","粗准焦螺旋快速升降，细准焦螺旋微调；高倍镜下只能用细准焦",
+        knobs,6.5,bioV(-0.63,-0.85,0),0.95,0.95),
+      bioPick("放大视野","目镜里看到的倒立放大像：先低倍找目标，再换高倍细看",
+        view,9,bioV(2.95,0.45,0.25),2.15,1.95)
+    ],
+    slider:{label:"总放大倍数",min:40,max:400,step:10,val:100,unit:" ×",
+      apply:function(v){mag=v;apply()},
+      readout:function(){return ro()}},
+    extra:{
+      html:bioStageHTML("bioMicStage",["照亮标本","物镜成像","目镜放大"],stage)
+        +segRow("bioMicSpec","选择标本",[["onion","洋葱表皮"],["stomata","气孔"],
+          ["blood","血涂片"],["paramecium","草履虫"]])
+        +rangeRow("bioMicFocus","调焦（找最清晰的像）",0,100,1,50," %")
+        +rangeRow("bioMicLight","光源亮度 / 光圈",0,100,1,70," %")
+        +bioCutHTML("bioMicCut",cut)+bioExplodeHTML("bioMicExp"),
+      bind:function(){
+        bioBindStage("bioMicStage",function(v){stage=v;api.setReadouts(ro())});
+        bindSeg("bioMicSpec",function(v){specimen=v;buildCells();apply();api.setReadouts(ro())});
+        bindRange("bioMicFocus"," %",function(v){focus=v;apply();api.setReadouts(ro())});
+        bindRange("bioMicLight"," %",function(v){lightI=v;apply()});
+        bindRange("bioMicCut"," %",function(v){cut=v;bioApplyCut(api,v)});
+        bindRange("bioMicExp"," %",function(v){explodeT=v/100});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      eyepiece.position.y=2.05+explode*0.85;
+      lensGroup.children.forEach(function(l,i){l.position.y=
+        [1.62,1.62,1.28,1.28,-0.55,-0.55][i]+explode*(i<2?0.45:i<4?0.15:-0.4)});
+      objectives.forEach(function(ob,i){
+        var a=i/3*Math.PI*2;
+        ob.position.set(Math.cos(a)*(0.47+explode*0.4),-explode*0.35,
+          Math.sin(a)*(0.47+explode*0.4));
+      });
+      slideG.position.y=0.15+explode*0.55;
+      condenser.position.y=-1.95-explode*0.4;
+      beam.material.opacity=(0.06+lightI/100*0.3)*(RM?1:0.85+Math.sin(t*3.1)*0.15)
+        *(stage===1?1.5:1);
+      eyeGlow.material.opacity=stage===3?0.9:0.5;
+      if(specimen==="paramecium"&&!RM){
+        cellsG.rotation.z=Math.sin(t*1.3)*0.1;
+        cellsG.position.x=Math.sin(t*0.9)*0.16+(focus-50)/100*0.14;
+        if(cellsG.userData.cilia)cellsG.userData.cilia.rotation.z=Math.sin(t*6)*0.03;
+      }
+      view.position.y=0.45+(RM?0:Math.sin(t*1.4)*0.045);
+      flowLight.update(t,RM?0:(stage===0?0.1:0.28),0.035);
+      drift.update(t,0.08);
+    }
+  };
+}
+
+/* ---------- 精修第二批 6：植物一生与自然选择（进化） ---------- */
+function bioMoth(api,dark){
+  var g=new THREE.Group();
+  var wc=dark?0x2a2a32:0xe8e2d2;
+  [1,-1].forEach(function(s){
+    var fore=bioSph(api,0.3,wc,s*0.3,0.08,0.05,{roughness:0.8},g);
+    fore.scale.set(1.35,0.78,0.2);fore.rotation.z=s*0.55;
+    var hind=bioSph(api,0.24,wc,s*0.26,-0.22,0.03,{roughness:0.8},g);
+    hind.scale.set(1.2,0.75,0.18);hind.rotation.z=s*0.95;
+    for(var spot=0;spot<7;spot++){
+      bioSph(api,0.035,dark?0x8a8a96:0x6a5a48,
+        s*(0.16+prand(spot+s*9)*0.42),0.22-prand(spot+s*9+3)*0.5,0.14,
+        {roughness:0.85},g);
+    }
+    bioTube(api,[[s*0.05,0.28,0.08],[s*0.28,0.58,0.12],[s*0.48,0.72,0.1]],
+      0.016,dark?0x1a1a22:0xc9bfa8,{},g);
+    for(var barb=0;barb<5;barb++){
+      bioLink(api,[s*(0.14+barb*0.08),0.4+barb*0.07,0.1],
+        [s*(0.3+barb*0.08),0.48+barb*0.07,0.16],0.008,dark?0x1a1a22:0xc9bfa8,{},g);
+    }
+  });
+  var abdomen=api.mesh(new THREE.CapsuleGeometry(0.11,0.52,6,14),
+    bioMat(api,dark?0x1f1f28:0xd8cdb4,{roughness:0.85}),0,-0.12,0.08);
+  g.add(abdomen);
+  for(var seg=0;seg<4;seg++){
+    var ring=api.mesh(new THREE.TorusGeometry(0.11,0.018,8,18),
+      bioMat(api,dark?0x55555f:0xa89878,{roughness:0.85}),0,-0.32+seg*0.15,0.08);
+    ring.rotation.x=Math.PI/2;g.add(ring);
+  }
+  bioSph(api,0.13,dark?0x1a1a22:0xc9bfa8,0,0.3,0.09,{roughness:0.85},g);
+  [-0.07,0.07].forEach(function(x){
+    bioSph(api,0.045,0x111111,x,0.34,0.18,{},g);
+  });
+  return g;
+}
+function bioBee(api){
+  var g=new THREE.Group();
+  var abdomen=bioSph(api,0.3,0xf5c43a,-0.32,0,0,{roughness:0.6},g);
+  abdomen.scale.set(1.35,0.95,0.9);
+  [-0.52,-0.34,-0.16].forEach(function(x){
+    var stripe=api.mesh(new THREE.TorusGeometry(0.27,0.055,10,26),
+      bioMat(api,0x2a2a2a,{roughness:0.65}),x,0,0);
+    stripe.rotation.y=Math.PI/2;stripe.scale.set(1,1,0.92);g.add(stripe);
+  });
+  bioSph(api,0.27,0x3a3428,0.18,0.05,0,{roughness:0.85},g);
+  bioSph(api,0.2,0x2a2a2a,0.52,0.12,0,{roughness:0.7},g);
+  [-0.11,0.11].forEach(function(z){
+    bioSph(api,0.085,0x111111,0.62,0.2,z,{},g);
+    bioTube(api,[[0.58,0.28,z],[0.78,0.5,z*1.8]],0.018,0x2a2a2a,{},g);
+    bioSph(api,0.04,0x2a2a2a,0.8,0.52,z*1.85,{},g);
+  });
+  var wings=[];
+  [1,-1].forEach(function(s){
+    var wing=bioSph(api,0.34,0xd8f2ff,0.05,0.34,s*0.3,
+      {transparent:true,opacity:0.55,roughness:0.15,depthWrite:false},g);
+    wing.scale.set(1.45,0.12,0.72);wing.rotation.y=s*0.5;
+    wings.push(wing);
+    var wing2=bioSph(api,0.24,0xd8f2ff,-0.14,0.3,s*0.26,
+      {transparent:true,opacity:0.45,roughness:0.15,depthWrite:false},g);
+    wing2.scale.set(1.3,0.1,0.65);wing2.rotation.y=s*0.75;
+    wings.push(wing2);
+  });
+  [[0.3,0.18],[0.3,-0.18],[0.05,0.22],[0.05,-0.22],[-0.2,0.2],[-0.2,-0.2]]
+    .forEach(function(p){
+      bioTube(api,[[p[0],-0.18,p[1]],[p[0]-0.08,-0.48,p[1]*1.7]],0.028,0x2a2a2a,{},g);
+    });
+  bioSph(api,0.11,0xf5a83a,-0.05,-0.42,0.3,{emissive:0x8a4a00,emissiveIntensity:0.45},g);
+  bioSph(api,0.11,0xf5a83a,-0.05,-0.42,-0.3,{emissive:0x8a4a00,emissiveIntensity:0.45},g);
+  g.userData.wings=wings;
+  return g;
+}
+function buildBioEvolution(api,ch){
+  api.ground.position.y=-3.2;
+  var root=new THREE.Group();api.scene.add(root);
+  var stage=ch===2?1:0,gen=10,env="pollution",cut=14,explodeT=0,explode=0;
+  var soil=bioBox(api,10.2,0.55,5.0,0x5a4632,0,-2.85,0,{roughness:0.9},root);
+  soil.material=bioClip(api,0x5a4632,{roughness:0.9});
+  var grassTop=bioBox(api,10.2,0.16,5.0,0x3a7a4a,0,-2.5,0,{roughness:0.85},root);
+  grassTop.material=bioClip(api,0x3a7a4a,{roughness:0.85});
+  for(var peb=0;peb<36;peb++){
+    bioSph(api,0.06+prand(peb+3)*0.07,0x8a7a6a,(prand(peb*3+1)-0.5)*9.6,-2.4,
+      (prand(peb*3+2)-0.5)*4.6,{roughness:0.95},root);
+  }
+  /* 种子剖切：种皮 / 子叶 / 胚根胚芽 */
+  var seedG=new THREE.Group();seedG.position.set(-4.15,-1.95,1.15);root.add(seedG);
+  var seedCoat=api.mesh(new THREE.SphereGeometry(0.52,36,26),
+    bioClip(api,0xc98d4d,{transparent:true,opacity:0.72,roughness:0.5,depthWrite:false}));
+  seedCoat.scale.set(1,1.18,0.86);seedCoat.renderOrder=4;seedG.add(seedCoat);
+  var cotyL=bioSph(api,0.4,0xf0e2b8,-0.16,0.02,0,{roughness:0.6},seedG);
+  cotyL.scale.set(0.72,1.1,0.82);
+  var cotyR=bioSph(api,0.4,0xe8d8a8,0.18,0.02,0,{roughness:0.6},seedG);
+  cotyR.scale.set(0.72,1.1,0.82);
+  var embryo=new THREE.Group();seedG.add(embryo);
+  bioTube(api,[[0,0.28,0.18],[0.06,-0.25,0.22],[0.14,-0.72,0.26]],0.075,0xa8dc8f,
+    {emissive:0x2a6a1a,emissiveIntensity:0.45},embryo);
+  for(var rh=0;rh<10;rh++){
+    bioLink(api,[0.14,-0.68,0.26],
+      [0.14+(prand(rh*3+1)-0.5)*0.55,-0.95-prand(rh*3+2)*0.22,0.26+(prand(rh*3+3)-0.5)*0.5],
+      0.014,0xfdf3e0,{},embryo);
+  }
+  [-1,1].forEach(function(s){
+    var plumule=bioLeaf(api,0.52,0.3,0x7ab648);
+    plumule.position.set(s*0.16,0.52,0.2);
+    plumule.rotation.set(-0.5,s*0.5,s*0.85);
+    embryo.add(plumule);
+  });
+  var seedLabel=b3text("种子（剖切）",1.55,0.44,"#4a3421","#ffe9c8",62);
+  seedLabel.position.set(-4.15,-3.25,1.9);root.add(seedLabel);
+  /* 幼苗 */
+  var sproutG=new THREE.Group();sproutG.position.set(-2.55,-2.42,1.15);root.add(sproutG);
+  bioTube(api,[[0,0,0],[0.05,-0.55,0.05],[0.16,-1.0,0.1]],0.045,0xfdf3e0,{roughness:0.6},sproutG);
+  for(var sr=0;sr<8;sr++){
+    bioTube(api,[[0.1,-0.75,0.08],
+      [0.1+(prand(sr*3+1)-0.5)*0.8,-1.15-prand(sr*3+2)*0.3,0.08+(prand(sr*3+3)-0.5)*0.7]],
+      0.018,0xfdf3e0,{},sproutG);
+  }
+  bioTube(api,[[0,0,0],[-0.04,0.75,0],[0.03,1.3,0]],0.06,0x3a9a4a,{roughness:0.55},sproutG);
+  [-1,1].forEach(function(s){
+    var coty=bioSph(api,0.3,0xa8dc6a,s*0.34,0.92,0.05,{roughness:0.6},sproutG);
+    coty.scale.set(1.25,0.42,0.8);coty.rotation.z=s*0.5;
+    var trueLeaf=bioLeaf(api,0.95,0.52,0x2e9a4a);
+    trueLeaf.position.set(s*0.5,1.5,0.1);
+    trueLeaf.rotation.set(-0.75,s*0.55,s*1.0);
+    sproutG.add(trueLeaf);
+  });
+  bioSph(api,0.24,0xc98d4d,0,0.12,0.12,{roughness:0.6},sproutG);
+  var sproutLabel=b3text("幼苗",1.05,0.42,"#123a2a","#b8f5d2",76);
+  sproutLabel.position.set(-2.55,-3.25,1.9);root.add(sproutLabel);
+  /* 成株开花结果 + 蜜蜂 */
+  var flowerG=new THREE.Group();flowerG.position.set(-0.7,-2.42,0.95);root.add(flowerG);
+  bioTube(api,[[0,0,0],[0.12,1.5,0.05],[-0.05,2.7,0],[0.05,3.55,0]],0.075,0x257a3e,
+    {roughness:0.55},flowerG);
+  for(var lf=0;lf<6;lf++){
+    var side=lf%2?1:-1;
+    bioLink(api,[0,0.65+lf*0.48,0],[side*0.55,0.85+lf*0.48,0.14],0.03,0x2e7a3a,{},flowerG);
+    var leaf=bioLeaf(api,1.05,0.58,lf%2?0x3aa85a:0x2e9a4a);
+    leaf.position.set(side*0.85,1.05+lf*0.48,0.18);
+    leaf.rotation.set(-0.8,side*0.6,side*1.05);
+    flowerG.add(leaf);
+  }
+  var mainFlower=bioFlower(api,0xf085b8,1.35);
+  mainFlower.position.set(0.05,3.85,0.25);mainFlower.rotation.x=-0.65;
+  flowerG.add(mainFlower);
+  [[0.85,2.55,0.42],[-0.8,3.0,0.3]].forEach(function(p){
+    var fl2=bioFlower(api,0xf5a8c4,0.9);
+    fl2.position.set(p[0],p[1],p[2]);fl2.rotation.x=-0.7;flowerG.add(fl2);
+  });
+  var fruitG=new THREE.Group();fruitG.position.set(0.72,1.95,0.5);flowerG.add(fruitG);
+  var fruit=bioSph(api,0.42,0xd65a3a,0,0,0,{emissive:0x6a1a0a,emissiveIntensity:0.4},fruitG);
+  fruit.scale.set(0.92,1.12,0.92);
+  bioTube(api,[[0,0.42,0],[0.08,0.72,0]],0.04,0x2e7a3a,{},fruitG);
+  for(var fs=0;fs<6;fs++){
+    bioSph(api,0.07,0xfdf3e0,(prand(fs*3+1)-0.5)*0.5,(prand(fs*3+2)-0.5)*0.65,0.34,
+      {},fruitG);
+  }
+  var flowerLabel=b3text("开花结果",1.45,0.44,"#4a1a2e","#f5c8da",68);
+  flowerLabel.position.set(-0.7,-3.25,1.9);root.add(flowerLabel);
+  var bee=bioBee(api);root.add(bee);
+  /* 桦尺蛾树干 + 地衣 + 工厂烟囱 */
+  var trunkG=new THREE.Group();trunkG.position.set(3.15,-2.42,-0.75);root.add(trunkG);
+  var trunkMat=bioClip(api,0x9a8a7a,{roughness:0.92});
+  var trunk=api.mesh(new THREE.CylinderGeometry(1.02,1.32,5.6,40),trunkMat,0,2.8,0);
+  trunkG.add(trunk);
+  for(var bk=0;bk<14;bk++){
+    var ba=bk/14*Math.PI*2;
+    var ridge=bioBox(api,0.15,5.1,0.1,0x6a5a48,Math.sin(ba)*1.13,2.8,Math.cos(ba)*1.13,
+      {roughness:0.95},trunkG);
+    ridge.rotation.y=ba;
+    ridge.material=bioClip(api,0x6a5a48,{roughness:0.95});
+  }
+  var lichen=new THREE.Group();trunkG.add(lichen);
+  for(var lc=0;lc<46;lc++){
+    var la=prand(lc*3+1)*Math.PI*1.7-0.85,ly=0.45+prand(lc*3+2)*4.7;
+    var patch=bioSph(api,0.13+prand(lc+7)*0.16,lc%3?0xb8c8a8:0x9ab88a,
+      Math.sin(la)*1.16,ly,Math.cos(la)*1.16,{roughness:0.95},lichen);
+    patch.scale.set(1,0.75,0.32);patch.rotation.y=la;
+  }
+  var canopy=bioTree(api,1.05);canopy.position.set(0,4.35,0);trunkG.add(canopy);
+  canopy.children.forEach(function(c){if(c.geometry&&c.geometry.type==="CylinderGeometry")c.visible=false});
+  var moths=[];
+  for(var mi=0;mi<24;mi++){
+    var dark=mi%2===0;
+    var moth=bioMoth(api,dark);
+    var ma=prand(mi*3+11)*Math.PI*1.55-0.78,my=0.65+prand(mi*3+12)*4.3;
+    moth.position.set(Math.sin(ma)*1.24,my,Math.cos(ma)*1.24);
+    moth.rotation.y=ma;moth.rotation.x=-0.12;
+    moth.scale.setScalar(0.78+prand(mi+4)*0.3);
+    moth.userData={dark:dark,rank:mi};
+    trunkG.add(moth);moths.push(moth);
+  }
+  var factory=new THREE.Group();factory.position.set(4.85,-2.42,-2.75);root.add(factory);
+  bioBox(api,1.7,1.5,1.4,0x8a5a48,0,0.75,0,{roughness:0.8},factory);
+  bioBox(api,1.85,0.18,1.55,0x5a4632,0,1.58,0,{roughness:0.85},factory);
+  [-0.45,0.45].forEach(function(x){
+    bioCyl(api,0.2,0.27,2.6,0xb85a3a,x,2.7,0,{roughness:0.75},factory);
+    bioCyl(api,0.24,0.24,0.22,0x8a8a92,x,4.05,0,{roughness:0.7},factory);
+  });
+  [[-0.45,0.75],[0.1,0.95],[0.55,0.7]].forEach(function(p){
+    bioBox(api,0.34,0.44,0.06,0xffe9a8,p[0],p[1],0.72,
+      {emissive:0xcc8a00,emissiveIntensity:0.8},factory);
+  });
+  var smoke=bioDrift(api,70,[-0.8,4.1,-0.5,1.6,2.2,1.0],0x9aa4b4,0.34,factory,201);
+  smoke.obj.material.opacity=0.4;
+  /* 捕食鸟 */
+  var bird=new THREE.Group();root.add(bird);
+  var birdBody=bioSph(api,0.44,0x2e7fb8,0,0,0,{roughness:0.7},bird);
+  birdBody.scale.set(1.4,0.85,0.82);
+  bioSph(api,0.34,0xfdf3e0,0.28,-0.14,0,{roughness:0.75},bird);
+  bioSph(api,0.29,0x4dc3ff,0.58,0.3,0,{roughness:0.65},bird);
+  var beak=api.mesh(new THREE.ConeGeometry(0.13,0.44,16),
+    bioMat(api,0xe8a33d,{roughness:0.45}),0.95,0.26,0);
+  beak.rotation.z=-Math.PI/2;bird.add(beak);
+  [-0.15,0.15].forEach(function(z){bioSph(api,0.05,0x111111,0.74,0.4,z,{},bird)});
+  var birdWings=[];
+  [1,-1].forEach(function(s){
+    var wing=new THREE.Group();wing.position.set(-0.05,0.22,s*0.3);bird.add(wing);
+    for(var bf=0;bf<6;bf++){
+      var feather=bioBox(api,0.72-bf*0.04,0.04,0.26,bf%2?0x1a5a9a:0x2e7fb8,
+        -0.06-bf*0.07,0,s*(0.28+bf*0.24),{roughness:0.75},wing);
+      feather.rotation.y=s*(0.1+bf*0.09);
+    }
+    birdWings.push(wing);
+  });
+  for(var bt=0;bt<4;bt++){
+    var tailF=bioBox(api,0.58,0.035,0.16,0x1a5a9a,-0.78,0.02,(bt-1.5)*0.15,
+      {roughness:0.75},bird);
+    tailF.rotation.y=(bt-1.5)*0.14;
+  }
+  var pollen=bioFlow(api,[[-0.65,1.55,1.3],[0.4,2.2,0.9],[1.6,1.9,0.2],[2.6,1.4,-0.3]],
+    18,0xffe94d,0.065,root);
+  var drift=bioDrift(api,110,[-5.4,-1.9,-3,10.8,6,6],0xd8f5c8,0.065,root,131);
+  function darkFrac(){
+    if(env==="pollution")return 1/(1+Math.exp(-(gen-8)*0.55));
+    return 1/(1+Math.exp((gen-8)*0.55));
+  }
+  function apply(){
+    var f=darkFrac(),darkN=Math.round(f*24);
+    var di=0,li=0;
+    moths.forEach(function(m){
+      if(m.userData.dark){m.visible=di<darkN;di++}
+      else{m.visible=li<24-darkN;li++}
+    });
+    var pollution=env==="pollution"?f:1-f;
+    trunkMat.color.setHSL(0.08,0.2,0.62-pollution*0.36);
+    lichen.visible=pollution<0.72;
+    lichen.scale.setScalar(clamp(1.15-pollution*1.15,0.15,1.15));
+    smoke.obj.material.opacity=env==="pollution"?0.12+f*0.42:0.05;
+    factory.visible=true;
+    var grow=0.78+gen/20*0.42;
+    flowerG.scale.setScalar(grow);
+    sproutG.scale.setScalar(0.82+gen/20*0.36);
+    return f;
+  }
+  apply();bioApplyCut(api,cut);
+  function ro(){
+    var f=darkFrac();
+    return [["世代","第 "+gen+" 代 · "+(env==="pollution"?"工业污染加重":"空气治理恢复")],
+      ["深色蛾占比",Math.round(f*100)+" %（浅色 "+Math.round((1-f)*100)+" %）"],
+      ["树干背景",env==="pollution"
+        ?(gen<5?"浅色，地衣覆盖":gen<14?"逐渐被煤烟染黑":"深黑，浅色蛾显眼")
+        :(gen<5?"深黑（污染遗留）":gen<14?"地衣重新生长":"浅色，深色蛾显眼")],
+      ["阶段",["全景","变异产生","环境选择","逐代积累"][stage]]];
+  }
+  return {
+    pickables:[
+      bioPick("种子（剖切）","种皮保护，子叶贮藏营养，胚根先突破种皮、胚芽发育成茎叶；萌发需要适宜温度、水分和空气",
+        seedG,6,bioV(-4.15,-1.95,1.15),0.95,0.85),
+      bioPick("幼苗","胚根扎土吸收水分，子叶展开，幼叶开始光合作用制造有机物",
+        sproutG,6.5,bioV(-2.55,-1.55,1.15),1.25,1.1),
+      bioPick("成株开花结果","开花传粉受精结果，果实里的种子是下一代——植物完成一生",
+        flowerG,8.5,bioV(-0.7,-0.35,0.95),2.5,1.7),
+      bioPick("传粉蜜蜂","采集花蜜时沾上花粉，帮植物传粉；后腿花粉篮装满花粉团",
+        bee,6,null,0.75,0.85),
+      bioPick("桦尺蛾（深浅两型）","翅面斑点、羽状触角俱全；深浅两型是种群中不定向的变异，拖世代滑杆看比例变化",
+        trunkG,10,bioV(3.15,0.35,-0.75),2.6,2.0),
+      bioPick("捕食的鸟","显眼的蛾先被鸟吃掉——环境在做选择，适者留下更多后代",
+        bird,6.5,null,0.85,1.0),
+      bioPick("工厂与煤烟","工业革命煤烟染黑树干、地衣死亡；切到「空气治理」看选择方向反转",
+        factory,8,bioV(4.85,-0.4,-2.75),2.5,1.6)
+    ],
+    slider:{label:"世代",min:0,max:20,step:1,val:10,unit:" 代",
+      apply:function(v){gen=v;apply()},
+      readout:function(){return ro()}},
+    extra:{
+      html:bioStageHTML("bioEvoStage",["变异产生","环境选择","逐代积累"],stage)
+        +segRow("bioEvoEnv","环境变化",[["pollution","工业污染加重"],["clean","空气治理恢复"]])
+        +bioCutHTML("bioEvoCut",cut)+bioExplodeHTML("bioEvoExp"),
+      bind:function(){
+        bioBindStage("bioEvoStage",function(v){stage=v;api.setReadouts(ro())});
+        bindSeg("bioEvoEnv",function(v){env=v;apply();api.setReadouts(ro())});
+        bindRange("bioEvoCut"," %",function(v){cut=v;bioApplyCut(api,v)});
+        bindRange("bioEvoExp"," %",function(v){explodeT=v/100});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      cotyL.position.x=-0.16-explode*0.5;cotyR.position.x=0.18+explode*0.5;
+      embryo.position.y=explode*0.35;
+      seedCoat.scale.set(1+explode*0.25,1.18+explode*0.25,0.86+explode*0.25);
+      var beeA=RM?0.6:t*0.85;
+      bee.position.set(-0.65+Math.cos(beeA)*1.05,1.65+(RM?0:Math.sin(t*2.6)*0.22),
+        1.35+Math.sin(beeA)*0.85);
+      bee.rotation.y=-beeA;
+      bee.userData.wings.forEach(function(w,i){
+        w.rotation.x=(i%2? -1:1)*(RM?0.25:Math.sin(t*38+i)*0.75);
+      });
+      var birdA=RM?1.1:t*0.42;
+      var dive=stage===2&&!RM?Math.max(0,Math.sin(t*0.9))*0.85:0;
+      bird.position.set(1.55+Math.cos(birdA)*1.15,2.35-dive+(RM?0:Math.sin(t*2.1)*0.16),
+        0.75+Math.sin(birdA)*1.0-dive*0.5);
+      bird.rotation.y=-birdA+Math.PI;
+      bird.rotation.z=dive*0.35;
+      birdWings.forEach(function(w,i){
+        w.rotation.x=(i?-1:1)*(RM?0.2:Math.sin(t*9.5)*0.62);
+      });
+      flowerG.rotation.z=RM?0:Math.sin(t*1.25)*0.028;
+      sproutG.rotation.z=RM?0:Math.sin(t*1.4+1)*0.035;
+      moths.forEach(function(m,i){
+        if(m.visible&&stage===1&&!RM)
+          m.scale.setScalar((0.78+prand(i+4)*0.3)*(1+Math.sin(t*3+i)*0.08));
+      });
+      smoke.update(t,0.22);
+      pollen.update(t,RM?0:0.14,0.06);
+      drift.update(t,0.09);
+    }
+  };
+}
+
+/* ---------- 精修第二批 7：光合作用与呼吸作用 ---------- */
+function buildBioPhotosynthesis(api,ch){
+  api.ground.position.y=-3.25;
+  var root=new THREE.Group();api.scene.add(root);
+  var stage=ch===2?1:0,lightI=60,co2=400,temp=25,cut=16,explodeT=0,explode=0;
+  /* 大叶片 + 叶脉 + 叶柄 */
+  var leafG=new THREE.Group();leafG.position.set(-1.55,0.55,0.35);
+  leafG.rotation.set(-0.42,0.25,0.62);root.add(leafG);
+  var bigLeaf=bioLeaf(api,5.6,3.1,0x2e9a4a,0xb8e6a8);
+  bigLeaf.children[0].material=bioClip(api,0x2e9a4a,{roughness:0.42,clearcoat:0.4,
+    emissive:0x0a3d16,emissiveIntensity:0.3,side:THREE.DoubleSide});
+  leafG.add(bigLeaf);
+  var chloroplastDots=cInst(new THREE.SphereGeometry(0.055,10,8),
+    bioMat(api,0x57e68a,{emissive:0x1a7a3a,emissiveIntensity:0.65,roughness:0.4}),
+    (function(){
+      var list=[];
+      for(var i=0;i<180;i++){
+        var x=(prand(i*3+1)-0.5)*2.5,y=(prand(i*3+2)-0.5)*4.9;
+        if(Math.abs(x)>1.45*(1-Math.pow(Math.abs(y)/2.8,2)))continue;
+        list.push({p:bioV(x,y,0.1),s:0.7+prand(i+5)*0.8});
+      }
+      return list;
+    })());
+  leafG.add(chloroplastDots);
+  /* 叶片横切面楔块：表皮 / 栅栏组织 / 海绵组织 / 叶脉 / 气孔 */
+  var section=new THREE.Group();section.position.set(1.15,-2.05,1.55);
+  section.rotation.y=-0.35;root.add(section);
+  var secW=3.1;
+  var upperEpi=bioBox(api,secW,0.2,1.15,0xa8dcb8,0,0.78,0,{roughness:0.5},section);
+  upperEpi.material=bioClip(api,0xa8dcb8,{roughness:0.5});
+  var cuticle=bioBox(api,secW,0.07,1.18,0xd8f5e2,0,0.92,0,
+    {transparent:true,opacity:0.75,roughness:0.25},section);
+  var palisade=new THREE.Group();section.add(palisade);
+  for(var pc=0;pc<13;pc++){
+    var px=-1.38+pc*0.23;
+    var cell=bioCyl(api,0.1,0.1,0.72,0x2e9a4a,px,0.32,(pc%2?0.24:-0.2),
+      {roughness:0.5,emissive:0x0a4a1a,emissiveIntensity:0.35},palisade);
+    for(var cp=0;cp<5;cp++){
+      bioSph(api,0.052,0x57e68a,px+(prand(cp+pc*7)-0.5)*0.11,
+        0.08+cp*0.14,(pc%2?0.24:-0.2)+0.1,
+        {emissive:0x1a7a3a,emissiveIntensity:0.75},palisade);
+    }
+  }
+  var spongy=new THREE.Group();section.add(spongy);
+  for(var sc=0;sc<22;sc++){
+    var sx=(prand(sc*3+1)-0.5)*2.85,sy=-0.32+(prand(sc*3+2)-0.5)*0.42,
+        sz=(prand(sc*3+3)-0.5)*0.85;
+    var scell=bioSph(api,0.17,0x57b85a,sx,sy,sz,
+      {roughness:0.55,emissive:0x0a4a1a,emissiveIntensity:0.28},spongy);
+    scell.scale.set(1.25,0.8,0.9);
+    bioSph(api,0.05,0x8ae68a,sx+0.08,sy+0.05,sz+0.13,
+      {emissive:0x1a7a3a,emissiveIntensity:0.6},spongy);
+  }
+  var veinG=new THREE.Group();section.add(veinG);
+  for(var vx=0;vx<5;vx++){
+    bioCyl(api,0.09,0.09,1.12,0x7ab648,-0.22+vx*0.11,-0.05,0,
+      {roughness:0.5},veinG).rotation.x=Math.PI/2;
+    bioCyl(api,0.055,0.055,1.14,0xd8f5e2,-0.22+vx*0.11,-0.05,0,
+      {roughness:0.4},veinG).rotation.x=Math.PI/2;
+  }
+  bioBox(api,0.72,0.16,1.14,0xc98d6a,0,-0.32,0,{roughness:0.6},veinG);
+  var lowerEpi=bioBox(api,secW,0.18,1.15,0xa8dcb8,0,-0.72,0,{roughness:0.5},section);
+  lowerEpi.material=bioClip(api,0xa8dcb8,{roughness:0.5});
+  var stomataG=new THREE.Group();section.add(stomataG);
+  [-1.05,0.05,1.1].forEach(function(sx2){
+    [-1,1].forEach(function(s){
+      var guard=bioSph(api,0.17,0x2e9a6a,sx2+s*0.14,-0.78,0.34,
+        {emissive:0x1a6a3a,emissiveIntensity:0.45},stomataG);
+      guard.scale.set(0.62,1.25,0.7);
+      for(var gc=0;gc<4;gc++){
+        bioSph(api,0.04,0x57e68a,sx2+s*0.14+(prand(gc+sx2*9)-0.5)*0.1,
+          -0.9+gc*0.09,0.47,{emissive:0x1a7a3a,emissiveIntensity:0.8},stomataG);
+      }
+    });
+    var pore=bioSph(api,0.08,0x123a2a,sx2,-0.8,0.36,{},stomataG);
+    pore.scale.set(0.55,1.5,0.6);
+  });
+  var secLabel=b3text("叶片横切面",1.65,0.46,"#123a2a","#b8f5d2",62);
+  secLabel.position.set(0,-1.28,0.55);section.add(secLabel);
+  /* 叶绿体精细模型（复用细胞精修） */
+  var chloro=makeChloro(api,{clip:true});
+  chloro.group.position.set(3.05,1.75,-0.75);
+  chloro.group.scale.setScalar(0.92);
+  chloro.group.rotation.set(0.25,-0.5,0.35);
+  root.add(chloro.group);
+  var chloroLabel=b3text("叶绿体",1.15,0.44,"#123a2a","#b8f5d2",72);
+  chloroLabel.position.set(3.05,0.42,-0.35);root.add(chloroLabel);
+  /* 线粒体精细模型（呼吸作用） */
+  var mito=makeMito(api,{clip:true});
+  mito.group.position.set(3.2,-1.55,-1.15);
+  mito.group.scale.setScalar(0.78);
+  mito.group.rotation.set(0.2,0.65,-0.25);
+  root.add(mito.group);
+  var mitoLabel=b3text("线粒体 · 呼吸",1.7,0.44,"#4a2410","#ffd8b8",58);
+  mitoLabel.position.set(3.2,-2.85,-0.7);root.add(mitoLabel);
+  /* 太阳与光子 */
+  var sun=new THREE.Group();sun.position.set(-4.35,2.95,-1.7);root.add(sun);
+  var sunBall=bioSph(api,0.66,0xffc93a,0,0,0,{emissive:0xcc8a00,emissiveIntensity:1.25},sun);
+  var sunGlow=api.glowSprite(0xffd98a,3.9,0.85);sun.add(sunGlow);
+  var corona=new THREE.Group();sun.add(corona);
+  for(var sr=0;sr<12;sr++){
+    var sa=sr/12*Math.PI*2;
+    bioArrow(api,[Math.cos(sa)*0.85,Math.sin(sa)*0.85,0],
+      [Math.cos(sa)*1.38,Math.sin(sa)*1.38,0],0xffc93a,0.042,corona);
+  }
+  var rayMat=bioMat(api,0xffd98a,{emissive:0xcc8a1a,emissiveIntensity:0.95,
+    transparent:true,opacity:0.75});
+  var rays=new THREE.Group();root.add(rays);
+  [[-3.8,2.55,-1.4,-2.2,1.9,0.1],[-3.65,2.3,-1.2,-1.5,1.25,0.45],
+   [-3.9,2.75,-1.9,-2.9,2.15,-0.35]].forEach(function(p){
+    rays.add(api.cylBetween(bioV(p[0],p[1],p[2]),bioV(p[3],p[4],p[5]),0.032,rayMat));
+  });
+  /* 分子：CO2 / O2 / 葡萄糖环 */
+  function co2Mol(scale){
+    var g=new THREE.Group();g.scale.setScalar(scale||1);
+    bioSph(api,0.16,0x3a4658,0,0,0,{roughness:0.4},g);
+    [-0.34,0.34].forEach(function(x){
+      bioSph(api,0.19,0xd64541,x,0,0,{emissive:0x6a0f0f,emissiveIntensity:0.4},g);
+      bioLink(api,[0,0.05,0],[x,0.05,0],0.035,0xf4f7fa,{},g);
+      bioLink(api,[0,-0.05,0],[x,-0.05,0],0.035,0xf4f7fa,{},g);
+    });
+    return g;
+  }
+  function o2Mol(scale){
+    var g=new THREE.Group();g.scale.setScalar(scale||1);
+    [-0.17,0.17].forEach(function(x){
+      bioSph(api,0.19,0x4dc3ff,x,0,0,{emissive:0x1a5a9a,emissiveIntensity:0.55},g);
+    });
+    bioLink(api,[-0.17,0.05,0],[0.17,0.05,0],0.035,0xf4f7fa,{},g);
+    bioLink(api,[-0.17,-0.05,0],[0.17,-0.05,0],0.035,0xf4f7fa,{},g);
+    return g;
+  }
+  function glucoseMol(scale){
+    var g=new THREE.Group();g.scale.setScalar(scale||1);
+    for(var i=0;i<6;i++){
+      var a=i/6*Math.PI*2;
+      bioSph(api,0.15,i===0?0xd64541:0x3a4658,Math.cos(a)*0.36,Math.sin(a)*0.36,0,
+        {roughness:0.4},g);
+      var a2=(i+1)/6*Math.PI*2;
+      bioLink(api,[Math.cos(a)*0.36,Math.sin(a)*0.36,0],
+        [Math.cos(a2)*0.36,Math.sin(a2)*0.36,0],0.04,0xf4f7fa,{},g);
+      bioSph(api,0.09,0xd64541,Math.cos(a)*0.62,Math.sin(a)*0.62,0.12,
+        {emissive:0x6a0f0f,emissiveIntensity:0.35},g);
+    }
+    return g;
+  }
+  var molecules=new THREE.Group();root.add(molecules);
+  var co2List=[],o2List=[],gluList=[];
+  for(var mi=0;mi<7;mi++){
+    var cm=co2Mol(0.85);cm.userData={off:mi/7,phase:mi*1.9};
+    molecules.add(cm);co2List.push(cm);
+    var om=o2Mol(0.85);om.userData={off:mi/7,phase:mi*2.4+1};
+    molecules.add(om);o2List.push(om);
+  }
+  for(var gi=0;gi<4;gi++){
+    var gm=glucoseMol(0.95);gm.userData={off:gi/4,phase:gi*2.1};
+    molecules.add(gm);gluList.push(gm);
+  }
+  var flowPhoton=bioFlow(api,[[-3.85,2.6,-1.35],[-2.9,2.05,-0.6],[-2.0,1.55,0.15],
+    [-1.35,1.25,0.5]],26,0xffe94d,0.08,root);
+  var flowWater=bioFlow(api,[[-0.4,-3.0,1.2],[0.35,-2.55,1.45],[0.95,-2.3,1.55]],
+    14,0x7ee2ff,0.07,root);
+  var flowATP=bioFlow(api,[[3.2,-1.35,-0.7],[2.2,-0.6,-0.1],[1.1,-0.15,0.45]],
+    16,0xffb03a,0.075,root);
+  var drift=bioDrift(api,130,[-5.2,-3,-2.6,10.4,6.6,5.2],0xc8f5d8,0.065,root,151);
+  function grossRate(){
+    var lightF=lightI/(lightI+28);
+    var co2F=co2/(co2+180);
+    var tempF=Math.exp(-Math.pow(temp-28,2)/(2*11*11));
+    return 100*lightF*co2F*tempF/0.62;
+  }
+  function respRate(){
+    return 7*Math.pow(2,(temp-25)/10);
+  }
+  function apply(){
+    var f=lightI/100;
+    sunGlow.material.opacity=0.15+f*0.8;
+    sunBall.material.emissiveIntensity=0.35+f*1.35;
+    rayMat.opacity=0.12+f*0.75;
+    corona.scale.setScalar(0.75+f*0.45);
+    chloroplastDots.material.emissiveIntensity=0.25+f*0.9;
+    return f;
+  }
+  apply();bioApplyCut(api,cut);
+  function limiting(){
+    if(lightI<8)return "无光：只进行呼吸作用";
+    var lf=lightI/(lightI+28),cf=co2/(co2+180);
+    if(Math.abs(temp-28)>13)return "温度偏离最适";
+    return lf<cf?"光照强度":"CO₂ 浓度";
+  }
+  function ro(){
+    var gross=grossRate(),resp=respRate(),net=gross-resp;
+    return [["净光合速率",fmt(net,1)+"（相对）· "+(net>0?"释放 O₂、积累有机物":
+        net>-0.5?"光合≈呼吸（光补偿点）":"吸收 O₂、消耗有机物")],
+      ["总光合 / 呼吸",fmt(gross,1)+" / "+fmt(resp,1)],
+      ["限制因素",limiting()+" · 光 "+lightI+"% · CO₂ "+co2+" ppm · "+temp+"℃"],
+      ["阶段",["全景","光反应","暗反应（固碳）","呼吸作用"][stage]]];
+  }
+  return {
+    pickables:[
+      bioPick("叶片","光合作用的主要器官：叶肉细胞含大量叶绿体（绿色光点），叶脉运输水与有机物",
+        leafG,9.5,bioV(-1.55,0.75,0.35),2.2,2.3),
+      bioPick("叶片横切面","角质层—上表皮—栅栏组织（叶绿体多）—海绵组织—下表皮气孔；叶脉含导管与筛管",
+        section,7.5,bioV(1.15,-2.05,1.55),1.35,1.75),
+      bioPick("气孔与保卫细胞","保卫细胞吸水膨胀气孔张开，CO₂ 进入、O₂ 与水蒸气出去；失水则关闭保水",
+        stomataG,5.8,bioV(1.2,-2.85,1.95),0.75,1.05),
+      bioPick("叶绿体","双层膜内类囊体堆叠成基粒（光反应放 O₂），基质中暗反应固定 CO₂ 合成糖类",
+        chloro.group,7,bioV(3.05,1.75,-0.75),1.35,1.55),
+      bioPick("线粒体（呼吸作用）","有氧呼吸主要场所：分解葡萄糖释放能量合成 ATP；光合与呼吸在同一细胞中同时进行",
+        mito.group,6.8,bioV(3.2,-1.55,-1.15),1.2,1.35),
+      bioPick("阳光","光反应能量来源；光强增大速率先快后慢，达到光饱和点后受 CO₂ 与温度限制",
+        sun,7.5,bioV(-4.35,2.95,-1.7),1.15,1.25)
+    ],
+    slider:{label:"光照强度",min:0,max:100,step:2,val:60,unit:" %",
+      apply:function(v){lightI=v;apply()},
+      readout:function(){return ro()}},
+    extra:{
+      html:bioStageHTML("bioPhoStage",["光反应","暗反应（固碳）","呼吸作用"],stage)
+        +rangeRow("bioPhoCO2","CO₂ 浓度",50,1200,50,400," ppm")
+        +rangeRow("bioPhoTemp","温度",0,45,1,25," ℃")
+        +bioCutHTML("bioPhoCut",cut)+bioExplodeHTML("bioPhoExp"),
+      bind:function(){
+        bioBindStage("bioPhoStage",function(v){stage=v;api.setReadouts(ro())});
+        bindRange("bioPhoCO2"," ppm",function(v){co2=v;api.setReadouts(ro())});
+        bindRange("bioPhoTemp"," ℃",function(v){temp=v;api.setReadouts(ro())});
+        bindRange("bioPhoCut"," %",function(v){cut=v;bioApplyCut(api,v)});
+        bindRange("bioPhoExp"," %",function(v){explodeT=v/100});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      upperEpi.position.y=0.78+explode*0.55;cuticle.position.y=0.92+explode*0.62;
+      palisade.position.y=explode*0.22;spongy.position.y=-explode*0.18;
+      lowerEpi.position.y=-0.72-explode*0.5;stomataG.position.y=-explode*0.5;
+      veinG.position.z=explode*0.55;
+      leafG.rotation.z=0.62+(RM?0:Math.sin(t*0.85)*0.035);
+      leafG.rotation.x=-0.42+(RM?0:Math.sin(t*0.65+1)*0.03);
+      if(chloro.tick)chloro.tick(t,dt);
+      if(mito.tick)mito.tick(t,dt);
+      chloro.group.rotation.y=-0.5+(RM?0:t*0.22);
+      mito.group.rotation.y=0.65+(RM?0:t*0.18);
+      corona.rotation.z=RM?0:t*0.35;
+      var speed=RM?0:0.05+lightI/100*0.1;
+      co2List.forEach(function(m){
+        var f=((m.userData.off+t*(speed+0.02))%1+1)%1;
+        m.position.set(4.9-f*3.6,0.4+Math.sin(f*Math.PI)*1.5+Math.sin(t+m.userData.phase)*0.14,
+          1.9-f*0.7);
+        m.rotation.set(t*0.7+m.userData.phase,m.userData.phase,0);
+        m.visible=stage!==3;
+      });
+      o2List.forEach(function(m){
+        var f=((m.userData.off+t*(speed+0.025))%1+1)%1;
+        m.position.set(-0.9-f*3.3,0.9+f*2.1+Math.sin(t+m.userData.phase)*0.13,1.15-f*0.5);
+        m.rotation.set(m.userData.phase,t*0.8,0);
+        m.visible=lightI>4;
+      });
+      gluList.forEach(function(m){
+        var f=((m.userData.off+t*0.055)%1+1)%1;
+        m.position.set(2.55-f*0.2,1.15-f*2.35+Math.sin(f*Math.PI)*0.5,
+          -0.35-f*0.55);
+        m.rotation.set(t*0.5+m.userData.phase,0.6,0);
+      });
+      flowPhoton.update(t,RM?0:(stage===1?0.34:0.08+lightI/100*0.14),0.06);
+      flowWater.update(t,RM?0:0.16,0.05);
+      flowATP.update(t,RM?0:(stage===3?0.32:0.1),0.06);
+      drift.update(t,0.09);
+    }
+  };
+}
+
+/* ---------- 精修第二批 8：神经反射弧（人体器官/神经信号） ---------- */
+function buildBioReflex(api,ch){
+  api.ground.position.y=-3.3;
+  var root=new THREE.Group();api.scene.add(root);
+  var stage=ch===2?1:0,stim=55,myelin=true,cut=14,explodeT=0,explode=0;
+  /* 手臂：皮肤层 / 肌肉束 / 骨 / 血管 */
+  var armG=new THREE.Group();root.add(armG);
+  var upperArm=bioTube(api,[[-3.55,1.05,-0.55],[-2.55,0.55,-0.35],[-1.65,0.05,-0.15]],
+    0.5,0xf0c8a0,{roughness:0.55},armG);
+  upperArm.material=bioClip(api,0xf0c8a0,{roughness:0.55});
+  var forearm=bioTube(api,[[-1.65,0.05,-0.15],[-0.45,-0.42,0.05],[0.85,-0.72,0.22]],
+    0.42,0xf5d0a8,{roughness:0.55},armG);
+  forearm.material=bioClip(api,0xf5d0a8,{roughness:0.55});
+  var sleeve=bioTube(api,[[-3.75,1.18,-0.62],[-3.15,0.82,-0.45]],0.58,0x2b5fd9,
+    {roughness:0.7},armG);
+  var muscleG=new THREE.Group();armG.add(muscleG);
+  var muscle=bioSph(api,0.66,0xd95f6a,-2.75,0.72,-0.28,
+    {emissive:0x6a1a22,emissiveIntensity:0.42,roughness:0.5},muscleG);
+  muscle.scale.set(1.55,0.88,0.88);muscle.rotation.z=-0.42;
+  for(var mf=0;mf<26;mf++){
+    var my=(prand(mf*3+1)-0.5)*0.72,mz=(prand(mf*3+2)-0.5)*0.72;
+    var fiber=bioTube(api,[[-3.45,0.98+my*0.6,-0.5+mz],[-2.75,0.72+my,-0.28+mz],
+      [-2.05,0.42+my*0.6,-0.12+mz]],0.035,mf%2?0xe87a82:0xc94a56,
+      {roughness:0.55,emissive:0x5a121a,emissiveIntensity:0.35},muscleG);
+    fiber.castShadow=false;
+  }
+  bioTube(api,[[-2.05,0.42,-0.12],[-1.55,0.12,-0.05]],0.13,0xfdf3e0,
+    {roughness:0.5},muscleG);
+  var bone=bioTube(api,[[-3.45,1.0,-0.72],[-2.5,0.5,-0.55],[-1.6,0.02,-0.35],
+    [-0.4,-0.45,-0.15],[0.8,-0.75,0.02]],0.17,0xfdf6e8,{roughness:0.6},armG);
+  bioSph(api,0.26,0xfdf6e8,-1.62,0.02,-0.35,{roughness:0.6},armG);
+  bioTube(api,[[-3.4,1.22,-0.28],[-2.45,0.75,-0.08],[-1.55,0.28,0.12],
+    [-0.35,-0.18,0.3],[0.9,-0.48,0.42]],0.055,0xd64541,
+    {emissive:0x6a0f0f,emissiveIntensity:0.5},armG);
+  bioTube(api,[[-3.4,0.88,-0.85],[-2.45,0.38,-0.68],[-1.55,-0.12,-0.48],
+    [-0.35,-0.58,-0.28],[0.9,-0.85,-0.12]],0.06,0x4a7ae8,
+    {emissive:0x1a2a6a,emissiveIntensity:0.45},armG);
+  /* 手与皮肤剖切层 + 感受器 */
+  var hand=new THREE.Group();hand.position.set(1.55,-0.85,0.3);armG.add(hand);
+  var palm=bioSph(api,0.52,0xf5d0a8,0,0,0,{roughness:0.55},hand);
+  palm.scale.set(1.3,0.55,1.08);
+  palm.material=bioClip(api,0xf5d0a8,{roughness:0.55});
+  var fingerTips=[];
+  for(var fi=0;fi<4;fi++){
+    var fz=-0.34+fi*0.23,flen=0.85-Math.abs(fi-1.5)*0.12;
+    var finger=bioTube(api,[[0.5,-0.02,fz],[0.5+flen*0.55,-0.1,fz*1.08],
+      [0.5+flen,-0.22,fz*1.14]],0.115-fi*0.008,0xf0c8a0,{roughness:0.55},hand);
+    finger.material=bioClip(api,0xf0c8a0,{roughness:0.55});
+    var nail=bioSph(api,0.11,0xfde8ee,0.5+flen*0.92,-0.13,fz*1.14,{roughness:0.35},hand);
+    nail.scale.set(1.15,0.32,0.85);
+    fingerTips.push([0.5+flen,-0.22,fz*1.14]);
+  }
+  var thumb=bioTube(api,[[0.18,-0.05,0.52],[0.62,-0.18,0.78],[0.95,-0.3,0.88]],
+    0.13,0xf0c8a0,{roughness:0.55},hand);
+  var skinG=new THREE.Group();skinG.position.set(1.25,-1.72,1.05);root.add(skinG);
+  var skinLayers=[
+    [0.16,0xf5c8a8,0.62,"表皮"],[0.34,0xe8a888,0.34,"真皮"],
+    [0.34,0xf5e2a8,-0.05,"皮下脂肪"]];
+  skinLayers.forEach(function(L){
+    var layer=bioBox(api,1.65,L[0],1.05,L[1],0,L[2],0,{roughness:0.65},skinG);
+    layer.material=bioClip(api,L[1],{roughness:0.65});
+  });
+  for(var sweat=0;sweat<5;sweat++){
+    var sx=-0.62+sweat*0.31;
+    bioTube(api,[[sx,0.72,0.18],[sx+0.08,0.4,0.18],[sx-0.1,0.16,0.18],[sx+0.1,-0.02,0.18]],
+      0.035,0x7ab8d8,{roughness:0.5},skinG);
+    bioSph(api,0.09,0x9adcf5,sx,0.78,0.18,{roughness:0.35},skinG);
+  }
+  var corpuscle=new THREE.Group();corpuscle.position.set(0.42,0.3,0.42);skinG.add(corpuscle);
+  for(var ring=0;ring<5;ring++){
+    var rr=api.mesh(new THREE.TorusGeometry(0.09+ring*0.055,0.028,8,26),
+      bioMat(api,ring%2?0xf5d98a:0xe8a33d,{roughness:0.5}),0,0,ring*0.012);
+    corpuscle.add(rr);
+  }
+  bioTube(api,[[0.42,0.3,0.3],[0.42,-0.15,0.1],[0.3,-0.55,-0.2]],0.04,0xf5c542,
+    {emissive:0x8a6a00,emissiveIntensity:0.55},skinG);
+  var skinLabel=b3text("皮肤与感受器",1.8,0.46,"#5a3421","#ffe9d8",58);
+  skinLabel.position.set(0,-0.78,0.55);skinG.add(skinLabel);
+  var receptor=bioSph(api,0.23,0xf0852a,2.55,-1.12,0.42,
+    {emissive:0xd95f00,emissiveIntensity:1.35},root);
+  var receptorGlow=api.glowSprite(0xf5a83d,1.55,0.75);
+  receptorGlow.position.copy(receptor.position);root.add(receptorGlow);
+  /* 烫水杯 + 蒸汽 */
+  var cupG=new THREE.Group();cupG.position.set(3.55,-2.85,0.35);root.add(cupG);
+  var cupBody=api.mesh(new THREE.CylinderGeometry(0.78,0.62,1.45,40,1,true),
+    bioClip(api,0xfdf3d8,{roughness:0.32,side:THREE.DoubleSide}));
+  cupBody.position.y=0.73;cupG.add(cupBody);
+  bioCyl(api,0.62,0.58,0.12,0xe8d9b0,0,0.06,0,{roughness:0.45},cupG);
+  var water=bioCyl(api,0.7,0.7,0.1,0x8fd8f5,0,1.34,0,
+    {transparent:true,opacity:0.88,emissive:0x1a5a8a,emissiveIntensity:0.5},cupG);
+  var handle=api.mesh(new THREE.TorusGeometry(0.44,0.095,14,36),
+    bioMat(api,0xe8d9b0,{roughness:0.4}),0.88,0.75,0);
+  cupG.add(handle);
+  for(var stripe=0;stripe<3;stripe++){
+    var band=api.mesh(new THREE.TorusGeometry(0.755-stripe*0.035,0.035,10,44),
+      bioMat(api,0xd65a5a,{roughness:0.45}),0,0.42+stripe*0.34,0);
+    band.rotation.x=Math.PI/2;cupG.add(band);
+  }
+  var steam=bioDrift(api,46,[-0.55,1.55,-0.55,1.1,1.7,1.1],0xffffff,0.2,cupG,301);
+  steam.obj.material.opacity=0.42;
+  /* 脊柱 + 脊髓横切面 + 脑 */
+  var spineG=new THREE.Group();spineG.position.set(-4.25,0.35,-1.15);root.add(spineG);
+  for(var vi=0;vi<7;vi++){
+    var vert=new THREE.Group();vert.position.y=1.55-vi*0.48;spineG.add(vert);
+    var body=api.mesh(new THREE.CylinderGeometry(0.46,0.46,0.3,30),
+      bioClip(api,vi%2?0xe8d9b0:0xd9c8a0,{roughness:0.65}));
+    vert.add(body);
+    bioBox(api,0.16,0.16,0.62,0xd9c8a0,0,0,-0.62,{roughness:0.65},vert);
+    [-0.52,0.52].forEach(function(x){
+      bioBox(api,0.34,0.13,0.16,0xe8d9b0,x,0,-0.28,{roughness:0.65},vert);
+    });
+  }
+  var cordG=new THREE.Group();cordG.position.set(0.34,0.1,0.42);spineG.add(cordG);
+  var cord=api.mesh(new THREE.CylinderGeometry(0.3,0.3,3.35,34),
+    bioClip(api,0xf5d98a,{roughness:0.42,emissive:0x8a6a00,emissiveIntensity:0.4}));
+  cordG.add(cord);
+  var grayMatter=new THREE.Group();grayMatter.position.y=0.55;cordG.add(grayMatter);
+  [-1,1].forEach(function(s){
+    var horn=bioSph(api,0.15,0xc98aa8,s*0.13,0,0.2,
+      {emissive:0x6a2a4a,emissiveIntensity:0.45},grayMatter);
+    horn.scale.set(0.75,0.32,1.35);horn.rotation.y=s*0.45;
+    var horn2=bioSph(api,0.13,0xc98aa8,s*0.15,0,-0.18,
+      {emissive:0x6a2a4a,emissiveIntensity:0.45},grayMatter);
+    horn2.scale.set(0.7,0.32,1.15);horn2.rotation.y=-s*0.4;
+  });
+  bioSph(api,0.07,0x8a5a7a,0,0,0.02,{},grayMatter);
+  var ganglion=bioSph(api,0.24,0xf5c46a,0.62,0.55,0.35,
+    {emissive:0x8a5a00,emissiveIntensity:0.55},spineG);
+  ganglion.scale.set(1.25,0.85,0.85);
+  var brainG=new THREE.Group();brainG.position.set(-4.25,3.05,-1.15);root.add(brainG);
+  [-0.42,0.42].forEach(function(x){
+    var hemi=bioSph(api,0.72,0xf0a8b8,x,0,0,
+      {emissive:0x8a3a4a,emissiveIntensity:0.38,roughness:0.5},brainG);
+    hemi.scale.set(0.82,0.92,1.12);
+    for(var gy=0;gy<7;gy++){
+      var gpts=[];
+      for(var gp=0;gp<=16;gp++){
+        var gf=gp/16;
+        gpts.push([x+(prand(gy*7+gp)-0.5)*0.5,
+          0.62-Math.abs(gf-0.5)*0.75+Math.sin(gf*9+gy)*0.08,
+          -0.68+gf*1.36]);
+      }
+      bioTube(api,gpts,0.045,0xd67a92,{roughness:0.55},brainG);
+    }
+  });
+  var cerebellum=bioSph(api,0.42,0xe88aa0,0,-0.52,-0.62,
+    {emissive:0x7a2a3a,emissiveIntensity:0.35},brainG);
+  cerebellum.scale.set(1.35,0.62,0.8);
+  for(var cb=0;cb<5;cb++){
+    var fold=api.mesh(new THREE.TorusGeometry(0.34,0.03,8,30),
+      bioMat(api,0xc96a82,{roughness:0.55}),0,-0.52,-0.62+(cb-2)*0.13);
+    fold.rotation.x=Math.PI/2;fold.scale.set(1.35,0.8,1);brainG.add(fold);
+  }
+  bioTube(api,[[0,-0.45,0.1],[0.08,-1.05,0.3],[0.3,-1.65,0.42]],0.17,0xf0c8b8,
+    {roughness:0.5},brainG);
+  var sensoryGlow=api.glowSprite(0xffd98a,1.6,0);
+  sensoryGlow.position.set(0.35,0.45,0.55);brainG.add(sensoryGlow);
+  /* 神经通路 + 脉冲 */
+  var inPath=[[2.55,-1.12,0.42],[1.25,-0.82,0.28],[-0.1,-0.35,0.02],
+    [-1.55,0.18,-0.3],[-2.95,0.62,-0.72],[-3.72,0.9,-0.78]];
+  var outPath=[[-3.72,0.55,-0.78],[-3.35,0.72,-0.45],[-2.95,0.78,-0.28]];
+  var brainPath=[[-3.8,1.25,-0.85],[-4.05,2.0,-1.0],[-4.15,2.55,-1.05]];
+  var inNerve=bioTube(api,inPath,0.085,0x4dc3ff,
+    {emissive:0x1a5a9a,emissiveIntensity:0.85},root);
+  var outNerve=bioTube(api,outPath,0.085,0xf0857a,
+    {emissive:0x8a2a1a,emissiveIntensity:0.85},root);
+  var brainNerve=bioTube(api,brainPath,0.06,0xb89af0,
+    {emissive:0x4a2a8a,emissiveIntensity:0.7},root);
+  var myelinBeads=new THREE.Group();root.add(myelinBeads);
+  var inCurve=new THREE.CatmullRomCurve3(inPath.map(function(p){return bioV(p[0],p[1],p[2])}));
+  var outCurve=new THREE.CatmullRomCurve3(outPath.map(function(p){return bioV(p[0],p[1],p[2])}));
+  var brainCurve=new THREE.CatmullRomCurve3(brainPath.map(function(p){return bioV(p[0],p[1],p[2])}));
+  for(var mb=0;mb<15;mb++){
+    var mp=inCurve.getPoint(0.06+mb*0.062);
+    var bead=bioSph(api,0.14,0xf4ead0,mp.x,mp.y,mp.z,{roughness:0.4},myelinBeads);
+    bead.scale.set(1.5,0.95,0.95);
+    var tangent=inCurve.getTangent(0.06+mb*0.062);
+    bead.quaternion.setFromUnitVectors(bioV(1,0,0),tangent);
+  }
+  var pulse=bioSph(api,0.2,0xffe94d,0,0,0,{emissive:0xe8c766,emissiveIntensity:1.9},root);
+  var pulseGlow=api.glowSprite(0xffe94d,1.75,0.85);root.add(pulseGlow);
+  var pulse2=bioSph(api,0.14,0xb89af0,0,0,0,{emissive:0x7a4ae8,emissiveIntensity:1.5},root);
+  /* 神经元放大模型 + 突触 */
+  var neuron=bioNeuron(api,0.62,0xf4ead0);
+  neuron.position.set(0.55,2.35,-1.35);neuron.rotation.z=0.08;root.add(neuron);
+  var neuronLabel=b3text("神经元（放大）",1.85,0.46,"#4a3410","#ffe9c8",58);
+  neuronLabel.position.set(1.35,1.18,-1.0);root.add(neuronLabel);
+  var synapseG=new THREE.Group();synapseG.position.set(4.05,2.05,-1.1);root.add(synapseG);
+  bioSph(api,0.34,0xf5a83a,0,0.42,0,{emissive:0x8a4a00,emissiveIntensity:0.55},synapseG);
+  for(var ves=0;ves<14;ves++){
+    bioSph(api,0.065,0xffe94d,(prand(ves*3+1)-0.5)*0.44,0.42+(prand(ves*3+2)-0.5)*0.44,
+      0.24+prand(ves*3+3)*0.12,{emissive:0xccaa00,emissiveIntensity:0.9},synapseG);
+  }
+  var postMem=bioBox(api,1.05,0.2,0.75,0xd65a6a,0,-0.38,0,
+    {emissive:0x6a1a22,emissiveIntensity:0.4,roughness:0.5},synapseG);
+  for(var recp=0;recp<7;recp++){
+    bioCyl(api,0.045,0.06,0.24,0x57e6b8,-0.42+recp*0.14,-0.18,0.18,
+      {emissive:0x1a7a5a,emissiveIntensity:0.65},synapseG);
+  }
+  var transmitter=bioFlow(api,[[0,0.35,0.3],[0.05,0.02,0.32],[0,-0.22,0.3]],
+    12,0xffe94d,0.05,synapseG);
+  var synLabel=b3text("突触",0.95,0.42,"#4a3410","#ffe9c8",76);
+  synLabel.position.set(0,-0.95,0.35);synapseG.add(synLabel);
+  var labels=[["①感受器",2.55,-1.95,0.75],["②传入神经",-0.35,-1.25,0.45],
+    ["③脊髓中枢",-4.25,-1.95,-0.55],["④传出神经",-3.45,1.65,0.05],
+    ["⑤效应器",-2.75,-0.15,0.35]];
+  labels.forEach(function(p){
+    var lb=b3text(p[0],1.55,0.44,"#16345e","#fdf3d8",62);
+    lb.position.set(p[1],p[2],p[3]);root.add(lb);
+  });
+  var drift=bioDrift(api,100,[-5.2,-2.8,-2.6,10.4,6.4,5.2],0xffe2c8,0.06,root,171);
+  function reactionMS(){
+    var conduction=myelin?58:9;
+    var sense=clamp(95-stim*0.55,38,95);
+    return Math.round(sense+650/conduction+18+clamp(70-stim*0.4,25,70));
+  }
+  function apply(){
+    myelinBeads.visible=myelin;
+    neuron.userData.sheaths.forEach(function(sh){
+      sh.material=sh.material.clone();
+      sh.material.transparent=!myelin;
+      sh.material.opacity=myelin?1:0.22;
+      sh.scale.setScalar(myelin?1:0.72);
+    });
+    receptorGlow.material.opacity=0.3+stim/100*0.65;
+    steam.obj.material.opacity=0.12+stim/100*0.5;
+    water.material.emissiveIntensity=0.25+stim/100*0.65;
+  }
+  apply();bioApplyCut(api,cut);
+  function ro(){
+    return [["反射弧","感受器→传入→脊髓中枢→传出→效应器"],
+      ["刺激强度",stim+" % · 杯水约 "+Math.round(38+stim*0.55)+" ℃"],
+      ["反应时间","约 "+reactionMS()+" ms · 传导速度 "+(myelin?"约 58 m/s（有髓鞘跳跃传导）":"约 9 m/s（无髓鞘）")],
+      ["阶段",["全景","感受刺激","中枢分析","效应反应"][stage]]];
+  }
+  return {
+    pickables:[
+      bioPick("感受器与皮肤","表皮—真皮—皮下脂肪三层，环层小体等感受器把烫的刺激变成神经冲动",
+        skinG,6.8,bioV(1.25,-1.72,1.05),1.05,1.15),
+      bioPick("传入神经","感觉神经纤维把兴奋传向脊髓；髓鞘节段间跳跃传导，速度可达约 58 m/s",
+        inNerve,9.5,bioV(-0.5,-0.25,-0.1),0.95,1.7),
+      bioPick("脊髓中枢","椎骨保护下的脊髓：灰质蝴蝶形是神经元胞体集中处，快速分析并发出缩手指令——不等大脑批准",
+        spineG,8,bioV(-4.25,0.45,-1.15),2.15,1.65),
+      bioPick("传出神经与突触","运动神经把指令传到肌肉；突触前膜释放递质（黄色小泡）作用于后膜受体",
+        synapseG,6.2,bioV(4.05,2.05,-1.1),1.0,1.0),
+      bioPick("效应器（肌肉）","肌纤维束收缩带动手臂缩回；骨、血管与肌腱协同完成动作",
+        muscleG,7,bioV(-2.75,0.72,-0.28),1.05,1.25),
+      bioPick("大脑","信号稍后才传到大脑皮层形成痛觉——所以先缩手、后感到疼",
+        brainG,7.5,bioV(-4.25,3.05,-1.15),1.25,1.45),
+      bioPick("神经元（放大）","树突接收、胞体整合、轴突传导、突触小体释放递质；髓鞘与郎飞结使传导又快又省能",
+        neuron,8,bioV(1.9,2.35,-1.35),1.25,1.7),
+      bioPick("烫水杯","刺激来源：温度越高感受器放电频率越高，反应越快但有生理下限",
+        cupG,6.8,bioV(3.55,-2.05,0.35),1.55,1.15)
+    ],
+    slider:{label:"刺激强度（水温）",min:0,max:100,step:2,val:55,unit:" %",
+      apply:function(v){stim=v;apply()},
+      readout:function(){return ro()}},
+    extra:{
+      html:bioStageHTML("bioRefStage",["感受刺激","中枢分析","效应反应"],stage)
+        +segRow("bioRefMyelin","神经纤维",[["myelin","有髓鞘（跳跃传导）"],["bare","髓鞘脱失（传导变慢）"]])
+        +bioCutHTML("bioRefCut",cut)+bioExplodeHTML("bioRefExp"),
+      bind:function(){
+        bioBindStage("bioRefStage",function(v){stage=v;api.setReadouts(ro())});
+        bindSeg("bioRefMyelin",function(v){myelin=v==="myelin";apply();api.setReadouts(ro())});
+        bindRange("bioRefCut"," %",function(v){cut=v;bioApplyCut(api,v)});
+        bindRange("bioRefExp"," %",function(v){explodeT=v/100});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      skinG.children.forEach(function(layer,i){
+        if(i<3)layer.position.y=skinLayers[i][2]+explode*(i===0?0.55:i===1?0.18:-0.35);
+      });
+      corpuscle.position.y=0.3+explode*0.4;
+      neuron.position.y=2.35+explode*0.3;
+      synapseG.position.x=4.05+explode*0.35;
+      var speed=(myelin?0.3:0.13)*(0.65+stim/100*0.7);
+      var f=RM?0.35:(t*speed)%1;
+      var p;
+      if(f<0.68)p=inCurve.getPoint(f/0.68);
+      else if(f<0.86)p=outCurve.getPoint((f-0.68)/0.18);
+      else p=outCurve.getPoint(1);
+      pulse.position.copy(p);pulseGlow.position.copy(p);
+      var bf=RM?0.5:clamp((f-0.55)/0.45,0,1);
+      pulse2.position.copy(brainCurve.getPoint(bf));
+      sensoryGlow.material.opacity=f>0.92?0.85:Math.max(0,(f-0.8)*3);
+      var contract=f>0.86?Math.sin((f-0.86)/0.14*Math.PI):0;
+      muscle.scale.set(1.55-contract*0.42,0.88+contract*0.34,0.88+contract*0.34);
+      armG.rotation.z=contract*0.1;
+      armG.position.x=-contract*0.38;
+      armG.position.y=contract*0.16;
+      receptor.scale.setScalar(RM?1:1+Math.sin(t*5.2)*0.15*(0.35+stim/100));
+      receptorGlow.scale.setScalar(1.55*(1+(RM?0:Math.sin(t*5.2)*0.14)));
+      steam.update(t,0.16);
+      if(!RM)steam.obj.position.y=((t*(0.25+stim/100*0.4))%1)*0.55;
+      transmitter.update(t,RM?0:(stage===3?0.42:0.18),0.16);
+      drift.update(t,0.08);
+    }
+  };
+}
+
+/* ---------- 精修第二批调度：生物 8 个实验第 1/2 章真 3D ---------- */
+var BIO3D={
+dna:{builder:buildBioDNA,camPos:new THREE.Vector3(6.6,2.6,11.4),minD:3.4,maxD:26,
+p1:"<b>第 1 章 · 模型全景（精修第二批真 3D）：</b>双螺旋骨架逐个建模——磷酸与脱氧核糖五边形交替、碱基双环/单环平板带字母、氢键条数 A=T 两条 C≡G 三条。右侧核苷酸放大模型可展开拆分，下方核小体是 DNA 缠绕组蛋白。拖温度看解链、调 GC 含量看熔解温度 Tm 怎样变，<b>点任意结构</b>镜头聚焦放大，剖切滑杆切开骨架。",
+p2:"<b>第 2 章 · 微观机制（真 3D）：</b>复制叉处解旋酶环断开氢键，两条母链分开作模板；游离核苷酸粒子按<b>碱基互补配对</b>飞入对号入座，新链延伸——每条子 DNA 含一条母链，半保留复制。点阶段按钮看解旋、配对、延伸，随机突变看一个碱基换掉的后果。"},
+mendel:{builder:buildBioMendel,camPos:new THREE.Vector3(6.8,3.9,11.2),minD:4,maxD:27,
+p1:"<b>第 1 章 · 模型全景（精修第二批真 3D）：</b>两株豌豆亲本独立建模——复叶、卷须、蝶形花、半透明豆荚里一排种子；中央棋盘格每格带基因型、花色与等位基因球，下方同源染色体标出 A/a 位点，前排是子代群体。切换杂交组合、拖子代数量看比例逼近，<b>点任意结构</b>聚焦放大。",
+p2:"<b>第 2 章 · 微观机制（真 3D）：</b>等位基因随同源染色体分离进入不同配子（染色体动画分开），雌雄配子粒子随机结合落入棋盘格，子代按比例开花显现性状——<b>分离定律</b>全过程。测交 Aa×aa 得到 1∶1，是检验基因型的经典方法。"},
+immune:{builder:buildBioImmune,camPos:new THREE.Vector3(6.2,3.3,10.2),minD:3.6,maxD:25,
+p1:"<b>第 1 章 · 模型全景（精修第二批真 3D）：</b>病原体包膜刺突三聚体、剖切见内部 RNA；B 细胞表面受体、浆细胞内质网同心环、记忆细胞、巨噬细胞伪足与吞噬体溶酶体、Y 形抗体带可变区，红细胞在背景流动。拖天数看抗体包围病原体，切换二次免疫对比快慢，<b>点任意细胞</b>聚焦。",
+p2:"<b>第 2 章 · 微观机制（真 3D）：</b>B 细胞受体<b>特异性识别</b>抗原后增殖分化，浆细胞分泌抗体粒子流向病原体并结合标记，巨噬细胞吞噬清除；记忆细胞留存使二次应答又快又强——这就是疫苗的原理。"},
+foodweb:{builder:buildBioFoodweb,camPos:new THREE.Vector3(7.6,5.2,11.0),minD:4,maxD:27,
+p1:"<b>第 1 章 · 模型全景（精修第二批真 3D）：</b>草原岛屿逐个建模——520 株草叶野花、枝叶果实的树、池塘土壤剖面层；兔、狐、鹰、蘑菇蚯蚓细菌分解者各有细节。能量粒子沿太阳→草→兔→狐→鹰流动。移除任一物种拖时间看连锁震荡，<b>点任意生物</b>聚焦放大。",
+p2:"<b>第 2 章 · 过程机制（真 3D）：</b>生产者固定太阳能，能量沿食物链<b>单向流动、逐级递减</b>（约 10% 传递效率），分解者把有机物变回无机盐——能量流动与物质循环同时发生。点阶段按钮分别高亮三条粒子流。"},
+microscope:{builder:buildBioMicroscope,camPos:new THREE.Vector3(6.4,3.5,11.0),minD:3.8,maxD:26,
+p1:"<b>第 1 章 · 模型全景（精修第二批真 3D）：</b>显微镜逐件建模——滚花调焦旋钮、物镜转换器三支物镜带倍数牌、载物台刻度压片夹、聚光器光阑叶片、镜筒剖切见内部透镜组。右侧目镜视野四种标本细节俱全。拖倍数看转换器转动、视野变化，<b>点任意部件</b>聚焦。",
+p2:"<b>第 2 章 · 微观机制（真 3D）：</b>光线粒子从光源经光阑聚光器照亮标本，物镜成<b>倒立放大实像</b>，目镜再放大——总倍数是两者乘积。调焦找最清晰像，调光圈平衡亮度与对比度；先低倍找目标，再换高倍细看。"},
+evolution:{builder:buildBioEvolution,camPos:new THREE.Vector3(7.0,4.0,11.4),minD:4,maxD:28,
+p1:"<b>第 1 章 · 模型全景（精修第二批真 3D）：</b>植物一生四阶段独立建模——种子剖切见子叶与胚根胚芽、幼苗根系、成株花果与传粉蜜蜂；右侧桦尺蛾深浅两型停在地衣树干上，工厂煤烟、捕食鸟俱全。拖世代看深色蛾比例与树干颜色同步变化，<b>点任意结构</b>聚焦。",
+p2:"<b>第 2 章 · 微观机制（真 3D）：</b>变异<b>不定向</b>产生深浅两型，鸟的捕食让显眼者先被吃掉，环境<b>定向选择</b>使有利变异逐代积累。切到「空气治理恢复」，地衣重生、选择方向反转——自然选择没有预设方向，只看环境。"},
+photosynthesis:{builder:buildBioPhotosynthesis,camPos:new THREE.Vector3(6.6,3.4,10.6),minD:3.8,maxD:26,
+p1:"<b>第 1 章 · 模型全景（精修第二批真 3D）：</b>大叶片叶脉与叶绿体光点、叶片横切面分层（栅栏/海绵组织、叶脉、气孔保卫细胞）、叶绿体与线粒体复用细胞精修模型、CO₂/O₂/葡萄糖分子模型往来穿梭。调光照、CO₂、温度看净光合速率与限制因素，<b>点任意结构</b>聚焦放大。",
+p2:"<b>第 2 章 · 微观机制（真 3D）：</b>光反应在类囊体上<b>分解水、释放 O₂ 并储能</b>，暗反应在基质中<b>固定 CO₂ 合成糖类</b>，呼吸作用在线粒体分解糖类放出 ATP。光强为零时只剩呼吸——净速率变负，植物消耗有机物。"},
+reflex:{builder:buildBioReflex,camPos:new THREE.Vector3(6.6,3.6,11.2),minD:3.8,maxD:27,
+p1:"<b>第 1 章 · 模型全景（精修第二批真 3D）：</b>反射弧五环节逐个建模——皮肤三层与环层小体、传入神经髓鞘珠、椎骨脊髓灰质蝴蝶形、突触小泡与受体、肌纤维束与骨血管、大脑回与小脑、神经元放大模型。调刺激强度、切换髓鞘脱失看反应时间，<b>点任意环节</b>聚焦。",
+p2:"<b>第 2 章 · 微观机制（真 3D）：</b>金色脉冲沿传入神经<b>跳跃传导</b>到脊髓，立即经传出神经命令肌肉收缩缩手；紫色信号稍后才到大脑形成痛觉——<b>先缩手、后感到疼</b>。突触处递质小泡释放、作用于后膜受体完成化学传递。"}
+};
+var BIO2_IDS=Object.keys(BIO3D);
+BIO2_IDS.forEach(function(id){
+var x=EXP.filter(function(e){return e.id===id})[0];
+if(x&&x.desc.indexOf("精修第二批")<0){
+x.desc="\u3010\u7cbe\u4fee\u7b2c\u4e8c\u6279\u3011"+x.desc
++" 第 1/2 章精细真 3D：独立子结构建模、剖切展开、点选聚焦、粒子动画与参数联动。";
+x.time="约 10 分钟";
+}
+});
+var _openChapterBio=openChapter;
+openChapter=function(id,ch){
+if(BIO3D[id]&&(ch===1||ch===2)){
+var D=CHAPTERED[id],cfg=BIO3D[id];
+if(chState.id!==id){
+chState={id:id,ch:ch,sel:0,cut:58,yaw:0,pitch:0,zoom:1,zoomT:1,
+focus:{x:360,y:250},focusT:{x:360,y:250},stage:1,speed:5,
+x:D.chart.xVal,app:0,roCache:""};
+}
+chState.ch=ch;chState.roCache="";
+renderChapterBar(id);
+var no=$("#benchNo");
+if(no&&no.textContent.indexOf("精修第二批")<0)
+no.textContent+=" · 精修第二批真 3D";
+var stageEl=$("#stage");
+if(stageEl)stageEl.innerHTML='<div class="glWrap"><div class="glLoading">'
++'<div class="spin"></div><div>正在搭建 3D 模型…</div>'
++'<div style="font-size:12.5px;color:#9db8d4;font-weight:600">结构、材质与粒子动画准备中</div></div></div>';
+var buildToken=(window.__bioBuildToken=(window.__bioBuildToken||0)+1);
+setTimeout(function(){
+if(window.__bioBuildToken!==buildToken)return;
+var ok=false;
+try{
+ok=open3D({
+title:D.title+" · 第 "+ch+" 章 "+(ch===1?"模型全景":"微观机制"),
+principle:ch===1?cfg.p1:cfg.p2,
+builder:function(api){
+api.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
+return cfg.builder(api,ch);
+},
+camPos:cfg.camPos,minD:cfg.minD,maxD:cfg.maxD,
+summary:function(p){
+return "读数：第"+ch+"章"+(ch===1?"模型全景":"微观机制")
++"（精修第二批真3D）「"+D.title+"」"
++(p?"，选中「"+p.name+"」："+p.desc:"");
+}
+});
+}catch(e){ok=false;if(window.console)console.error("bio3d chapter failed",id,ch,e)}
+if(ok){stageAnim();return}
+/* WebGL 不可用时回退原 2D 章节 */
+_openChapterBio(id,ch);stageAnim();
+},40);
+return;
+}
+_openChapterBio(id,ch);
+};
 
 /* 卡片「真3D」徽章 + 说明 */
 var FLAG_IDS=Object.keys(FLAG3D).concat(["cell"]);
