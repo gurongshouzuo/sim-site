@@ -22832,6 +22832,2316 @@ _openChapterChem(id,ch);
 };
 
 
+
+/* ============================================================
+   精修第四批：物理 12 个实验（电路 / 浮力 / 杠杆 / 单摆 /
+   凸透镜 / 声现象 / 电场磁场 / 振动与波 / 理想气体 /
+   光电效应 / 压强 / 密度测量）第 1 章模型全景 + 第 2 章
+   微观机制全部真 3D 精细建模。教材写实：实验台器材逐件
+   建模（灯泡灯丝、电池电芯、开关刀闸、弹簧测力计刻度、
+   光具座标尺、U 形管液柱、天平游码…），名称标注引线、
+   点选颜色加重 + 其余强淡化、进内部外层自动隐藏、
+   回全景全部恢复（全站统一逻辑）。第 3 章实验台与
+   第 4 章数据保留。原创构造，不使用教材素材图。
+   ============================================================ */
+function physV(x,y,z){return new THREE.Vector3(x,y,z)}
+function physPick(name,desc,obj,dist,center,labelDy,hlR,noHl){
+  return bioPick(name,desc,obj,dist,center,labelDy,hlR,noHl);
+}
+function physRoot(api){return chemRoot(api)}
+function physMat(api,c,extra){
+  return api.phys(c,Object.assign({roughness:0.36,clearcoat:0.4},extra||{}));
+}
+function physMetal(api,c,rough){return chemMetal(api,c,rough)}
+function physPlate(api,text,w,h,bg,fg){return chemPlate(api,text,w,h,bg,fg)}
+function physSetPlate(mesh,text,w,h,bg,fg){
+  if(mesh.userData.text===text)return;
+  mesh.userData.text=text;
+  var np=chemPlate(null,text,w,h,bg,fg);
+  if(mesh.material.map)mesh.material.map.dispose();
+  mesh.material.dispose();mesh.material=np.material;
+  np.geometry.dispose();
+}
+function physArrow(api,a,b,c,r,parent){
+  var g=b2arrow(api,physV(a[0],a[1],a[2]),physV(b[0],b[1],b[2]),c,r||0.055);
+  if(parent)parent.add(g);return g;
+}
+function physWire(api,pts,color,r,parent){
+  var m=api.tube(pts.map(function(p){return physV(p[0],p[1],p[2])}),
+    r||0.045,physMat(api,color,{roughness:0.42,clearcoat:0.55}));
+  if(parent)parent.add(m);return m;
+}
+function physBox(api,w,h,d,c,x,y,z,extra,parent){
+  var m=api.mesh(new THREE.BoxGeometry(w,h,d),physMat(api,c,extra),x||0,y||0,z||0);
+  if(parent)parent.add(m);return m;
+}
+function physSph(api,r,c,x,y,z,extra,parent){
+  var m=api.mesh(new THREE.SphereGeometry(r,36,26),physMat(api,c,extra),x||0,y||0,z||0);
+  if(parent)parent.add(m);return m;
+}
+function physCyl(api,rt,rb,h,c,x,y,z,extra,parent,seg){
+  var m=api.mesh(new THREE.CylinderGeometry(rt,rb,h,seg||32),
+    physMat(api,c,extra),x||0,y||0,z||0);
+  if(parent)parent.add(m);return m;
+}
+/* 灯泡：玻璃罩（可剖切/可隐藏外层）+ 螺口灯头 + 支架 + 螺旋灯丝 */
+function physBulb(api,s){
+  var g=new THREE.Group();s=s||1;g.scale.setScalar(s);
+  var glassG=new THREE.Group();g.add(glassG);
+  var glass=api.mesh(new THREE.SphereGeometry(0.62,44,32),chemGlass(api,0.16),0,0.32,0);
+  glass.scale.set(1,1.14,1);glass.castShadow=false;glass.renderOrder=6;
+  glassG.add(glass);
+  var neck=api.mesh(new THREE.CylinderGeometry(0.3,0.42,0.42,32,1,true),
+    chemGlass(api,0.2),0,-0.42,0);
+  neck.castShadow=false;neck.renderOrder=6;glassG.add(neck);
+  var filamentG=new THREE.Group();g.add(filamentG);
+  var stem=physCyl(api,0.07,0.16,0.55,0xd9e6f2,0,-0.42,0,
+    {transparent:true,opacity:0.55,roughness:0.15},filamentG);
+  stem.castShadow=false;
+  var leadMat=physMetal(api,0x8a97a8,0.35);
+  [-0.17,0.17].forEach(function(x){
+    filamentG.add(api.cylBetween(physV(x,-0.55,0),physV(x*0.82,0.34,0),0.022,leadMat));
+  });
+  var filMat=physMat(api,0x9a7a4a,{roughness:0.4,metalness:0.6,
+    emissive:0xff9a2a,emissiveIntensity:0.06});
+  var helixPts=[];
+  for(var i=0;i<=60;i++){
+    var f=i/60,a=f*Math.PI*10;
+    helixPts.push(physV(-0.15+f*0.3,0.4+Math.cos(a)*0.075,Math.sin(a)*0.075));
+  }
+  var filament=api.tube(helixPts,0.02,filMat);filamentG.add(filament);
+  var glow=api.glowSprite(0xffc46a,2.1,0);glow.position.y=0.36;g.add(glow);
+  var light=new THREE.PointLight(0xffb95e,0,8,1.9);light.position.y=0.4;g.add(light);
+  var baseG=new THREE.Group();g.add(baseG);
+  var screw=api.mesh(new THREE.CylinderGeometry(0.31,0.33,0.5,36),
+    physMetal(api,0xb8c4d2,0.3),0,-0.82,0);
+  baseG.add(screw);
+  for(var t=0;t<4;t++){
+    var ring=api.mesh(new THREE.TorusGeometry(0.325,0.032,10,40),
+      physMetal(api,0x8a97a8,0.38),0,-0.98+t*0.13,0);
+    ring.rotation.x=Math.PI/2;ring.rotation.y=0.32;baseG.add(ring);
+  }
+  physCyl(api,0.13,0.13,0.12,0x33455e,0,-1.12,0,{},baseG);
+  var socket=api.mesh(new THREE.CylinderGeometry(0.46,0.52,0.62,36),
+    physMat(api,0x27364c,{roughness:0.5,metalness:0.2}),0,-1.32,0);
+  baseG.add(socket);
+  physCyl(api,0.62,0.68,0.16,0x1d2c42,0,-1.7,0,{roughness:0.55},baseG);
+  g.userData={glassG:glassG,glass:glass,filamentG:filamentG,baseG:baseG,
+    filMat:filMat,glow:glow,light:light,
+    setGlow:function(k){
+      k=clamp(k,0,1);
+      filMat.emissiveIntensity=0.06+k*2.1;
+      filMat.color.setHex(k>0.25?0xffd9a0:0x9a7a4a);
+      glow.material.opacity=k*0.62;
+      light.intensity=k*9;
+    }};
+  g.userData.setGlow(0);
+  return g;
+}
+/* 电池盒外壳 + 两节干电池电芯（点电芯隐藏外壳） */
+function physBatteryBox(api){
+  var g=new THREE.Group();
+  var shellG=new THREE.Group();g.add(shellG);
+  var shell=api.mesh(new THREE.BoxGeometry(2.9,1.3,1.5),
+    api.phys(0x2c4568,{transparent:true,opacity:0.34,roughness:0.18,
+      clearcoat:0.8,depthWrite:false,side:THREE.DoubleSide}),0,0.58,0);
+  shell.renderOrder=6;shell.castShadow=false;shellG.add(shell);
+  physBox(api,3.02,0.16,1.62,0x1d2c42,0,0.08,0,{roughness:0.55},shellG);
+  physBox(api,3.02,0.14,1.62,0x27364c,0,1.28,0,{roughness:0.5},shellG);
+  var plate=physPlate(api,"电源 6 V",1.35,0.44,"#16345e","#ffe9a8");
+  plate.position.set(0,0.62,0.78);shellG.add(plate);
+  var cellsG=new THREE.Group();g.add(cellsG);
+  [-0.52,0.52].forEach(function(x,i){
+    var cell=new THREE.Group();cell.position.set(x,0.62,0);cellsG.add(cell);
+    var body=api.mesh(new THREE.CylinderGeometry(0.42,0.42,1.3,36),
+      physMat(api,i===0?0xc9452e:0x2b5fd9,{roughness:0.34,clearcoat:0.6}));
+    body.rotation.z=Math.PI/2;cell.add(body);
+    var band=api.mesh(new THREE.CylinderGeometry(0.435,0.435,0.62,36),
+      physMat(api,0xf7f2e2,{roughness:0.42}));
+    band.rotation.z=Math.PI/2;band.position.x=0.22;cell.add(band);
+    var capP=api.mesh(new THREE.CylinderGeometry(0.16,0.2,0.16,28),
+      physMetal(api,0xd8e2ec,0.25),0.72,0,0);
+    capP.rotation.z=Math.PI/2;cell.add(capP);
+    var capN=api.mesh(new THREE.CylinderGeometry(0.34,0.34,0.08,32),
+      physMetal(api,0x8a97a8,0.35),-0.69,0,0);
+    capN.rotation.z=Math.PI/2;cell.add(capN);
+    var tx=chemTextSprite(i===0?"+":"−",0.62,"#ffffff","rgba(8,26,51,.66)");
+    tx.position.set(0.22,0,0.46);cell.add(tx);
+  });
+  physWire(api,[[-1.42,0.62,0],[-1.72,0.62,0],[-1.72,1.5,0]],0x27364c,0.05,g);
+  physWire(api,[[1.42,0.62,0],[1.72,0.62,0],[1.72,1.5,0]],0xc9452e,0.05,g);
+  [-1.72,1.72].forEach(function(x,i){
+    physCyl(api,0.13,0.16,0.3,i===0?0x27364c:0xc9452e,x,1.58,0,{},g);
+    physSph(api,0.13,0xe8c766,x,1.78,0,{metalness:0.7,roughness:0.28},g);
+  });
+  g.userData={shellG:shellG,cellsG:cellsG,shell:shell};
+  return g;
+}
+/* 刀闸开关：底座 + 两个接线柱 + 可动刀片 */
+function physSwitch(api){
+  var g=new THREE.Group();
+  physBox(api,1.9,0.22,1.05,0x27364c,0,0.11,0,{roughness:0.52},g);
+  physBox(api,2.0,0.09,1.15,0x1d2c42,0,0.045,0,{},g);
+  [-0.68,0.68].forEach(function(x){
+    physCyl(api,0.17,0.21,0.42,0xb87333,x,0.42,0,{metalness:0.75,roughness:0.32},g);
+    physSph(api,0.15,0xe8c766,x,0.68,0,{metalness:0.7,roughness:0.3},g);
+  });
+  var blade=new THREE.Group();blade.position.set(-0.68,0.66,0);g.add(blade);
+  var knife=physBox(api,1.42,0.09,0.2,0xd8e2ec,0.66,0.05,0,
+    {metalness:0.85,roughness:0.24},blade);
+  var handle=physCyl(api,0.11,0.13,0.62,0xc9452e,1.3,0.32,0,{roughness:0.42},blade);
+  physSph(api,0.15,0xc9452e,1.3,0.66,0,{},blade);
+  var plate=physPlate(api,"开关",0.85,0.4,"#16345e","#fdf3d8");
+  plate.position.set(0,0.34,0.56);g.add(plate);
+  g.userData={blade:blade,setOn:function(on){
+    blade.rotation.z=on?0:0.62;
+  }};
+  g.userData.setOn(false);
+  return g;
+}
+/* 钩码/砝码组：圆柱叠放 + 提钩 + 质量牌 */
+function physWeights(api,n,label,color){
+  var g=new THREE.Group();n=n||3;
+  for(var i=0;i<n;i++){
+    var r=0.52-i*0.045;
+    physCyl(api,r,r*1.04,0.34,color||0x54677f,0,0.18+i*0.36,0,
+      {metalness:0.72,roughness:0.34},g,40);
+    var groove=api.mesh(new THREE.TorusGeometry(r*0.99,0.028,10,44),
+      physMetal(api,0x33455e,0.42),0,0.3+i*0.36,0);
+    groove.rotation.x=Math.PI/2;g.add(groove);
+  }
+  var hook=api.mesh(new THREE.TorusGeometry(0.2,0.045,12,32,Math.PI),
+    physMetal(api,0xb8c4d2,0.28),0,0.36+n*0.36,0);
+  g.add(hook);
+  physCyl(api,0.05,0.05,0.34,0xb8c4d2,0,0.2+n*0.36,0,{metalness:0.8},g);
+  if(label){
+    var plate=physPlate(api,label,1.05,0.42,"#16345e","#ffe9a8");
+    plate.position.set(0,0.42,0.56);g.add(plate);
+  }
+  return g;
+}
+/* 弹簧测力计：外壳刻度 + 弹簧螺旋 + 指针 + 挂钩 */
+function physSpringScale(api,label){
+  var g=new THREE.Group();
+  physBox(api,0.78,3.1,0.34,0xf7f2e2,0,0,0,{roughness:0.4},g);
+  physBox(api,0.86,0.24,0.42,0xc9452e,0,1.62,0,{},g);
+  physBox(api,0.86,0.24,0.42,0x27364c,0,-1.62,0,{},g);
+  var ring=api.mesh(new THREE.TorusGeometry(0.24,0.05,12,32),
+    physMetal(api,0x8a97a8,0.32),0,1.98,0);
+  g.add(ring);
+  for(var i=0;i<=10;i++){
+    var y=1.28-i*0.256,long=i%5===0;
+    physBox(api,long?0.34:0.2,0.035,0.03,0x33455e,long?-0.16:-0.23,y,0.19,{},g)
+      .castShadow=false;
+  }
+  var springPts=[];
+  for(var s=0;s<=90;s++){
+    var f=s/90,a=f*Math.PI*16;
+    springPts.push(physV(Math.cos(a)*0.13,1.3-f*1.9,0.1+Math.sin(a)*0.05));
+  }
+  var spring=api.tube(springPts,0.028,physMetal(api,0x54677f,0.3));g.add(spring);
+  var pointer=physBox(api,0.62,0.07,0.05,0xd64541,0,0.6,0.22,
+    {emissive:0x7a1408,emissiveIntensity:0.4},g);
+  var rod=physCyl(api,0.045,0.045,1.1,0xb8c4d2,0,-1.15,0.08,{metalness:0.8},g);
+  var hook=api.mesh(new THREE.TorusGeometry(0.22,0.05,12,32,Math.PI*1.35),
+    physMetal(api,0xb8c4d2,0.28),0,-1.95,0.08);
+  hook.rotation.z=Math.PI*0.82;g.add(hook);
+  if(label){
+    var plate=physPlate(api,label,1.15,0.42,"#16345e","#fdf3d8");
+    plate.position.set(0,1.62,0.24);g.add(plate);
+  }
+  g.userData={pointer:pointer,spring:spring,rod:rod,hook:hook,
+    setFrac:function(f){
+      f=clamp(f,0,1);
+      pointer.position.y=1.28-f*2.56;
+      spring.scale.y=0.72+f*0.5;
+      spring.position.y=1.3-(1.3)*(0.72+f*0.5)+0.0;
+      rod.position.y=-0.62-f*0.85;
+      hook.position.y=-1.42-f*0.85;
+    }};
+  g.userData.setFrac(0.35);
+  return g;
+}
+/* 玻璃水槽：四壁 + 底 + 水体 + 水面 */
+function physTank(api,w,h,d,waterColor,waterFrac){
+  var g=new THREE.Group();
+  var glassG=new THREE.Group();g.add(glassG);
+  function wall(ww,hh,x,y,z,ry){
+    var m=api.mesh(new THREE.BoxGeometry(ww,hh,0.07),chemGlass(api,0.15),x,y,z);
+    m.rotation.y=ry||0;m.castShadow=false;m.renderOrder=6;glassG.add(m);return m;
+  }
+  wall(w,h,0,h/2,d/2,0);wall(w,h,0,h/2,-d/2,0);
+  wall(d,h,-w/2,h/2,0,Math.PI/2);wall(d,h,w/2,h/2,0,Math.PI/2);
+  var bottom=api.mesh(new THREE.BoxGeometry(w,0.12,d),chemGlass(api,0.3),0,0.06,0);
+  bottom.renderOrder=6;glassG.add(bottom);
+  [[w+0.1,0.09,0,h,d/2],[w+0.1,0.09,0,h,-d/2],
+   [0.09,d+0.1,-w/2,h,0],[0.09,d+0.1,w/2,h,0]].forEach(function(rp){
+    var rimBar=api.mesh(new THREE.BoxGeometry(rp[0],0.09,rp[1]),
+      chemGlass(api,0.42),rp[2],rp[3],rp[4]);
+    rimBar.castShadow=false;rimBar.renderOrder=6;glassG.add(rimBar);
+  });
+  var water=null;
+  if(waterColor!=null){
+    var wh=h*(waterFrac==null?0.68:waterFrac);
+    water=new THREE.Group();water.position.y=0.12;g.add(water);
+    var body=api.mesh(new THREE.BoxGeometry(w-0.16,wh,d-0.16),
+      api.phys(waterColor,{transparent:true,opacity:0.52,roughness:0.1,
+        clearcoat:0.8,depthWrite:false,envMapIntensity:0.95}),0,wh/2,0);
+    body.castShadow=false;body.renderOrder=3;water.add(body);
+    var surf=api.mesh(new THREE.PlaneGeometry(w-0.14,d-0.14),
+      api.phys(0xbfe8ff,{transparent:true,opacity:0.5,roughness:0.05,
+        clearcoat:1,depthWrite:false}),0,wh+0.01,0);
+    surf.rotation.x=-Math.PI/2;surf.castShadow=false;surf.renderOrder=4;
+    water.add(surf);
+    water.userData={body:body,surf:surf,h:wh,
+      setH:function(nh){
+        body.scale.y=nh/wh;body.position.y=nh/2;surf.position.y=nh+0.01;
+        water.userData.h=nh;
+      }};
+  }
+  g.userData={glassG:glassG,water:water,w:w,h:h,d:d};
+  return g;
+}
+/* 分子群（盒内热运动，速度可调） */
+function physMolecules(api,n,box,color,size,parent,seed){
+  var inst=new THREE.InstancedMesh(new THREE.SphereGeometry(size||0.085,16,12),
+    physMat(api,color,{roughness:0.26,clearcoat:0.65,
+      emissive:color,emissiveIntensity:0.32}),n);
+  inst.castShadow=false;inst.frustumCulled=false;
+  if(parent)parent.add(inst);
+  var parts=[];
+  for(var i=0;i<n;i++){
+    parts.push({
+      p:[box[0]+prand(seed+i*3+1)*box[3],box[1]+prand(seed+i*3+2)*box[4],
+         box[2]+prand(seed+i*3+3)*box[5]],
+      v:[(prand(seed+i*7+1)-0.5)*2,(prand(seed+i*7+2)-0.5)*2,
+         (prand(seed+i*7+3)-0.5)*2],
+      s:0.75+prand(seed+i*11)*0.6});
+  }
+  var dummy=new THREE.Object3D(),lastT=0;
+  return {obj:inst,update:function(t,speed,boxNow){
+    var b=boxNow||box,dt=clamp(t-lastT,0,0.05);lastT=t;
+    var sp=RM?0:(speed==null?1:speed);
+    for(var i=0;i<n;i++){
+      var q=parts[i];
+      for(var k=0;k<3;k++){
+        q.p[k]+=q.v[k]*sp*dt*1.6;
+        var lo=b[k],hi=b[k]+b[k+3];
+        if(q.p[k]<lo){q.p[k]=lo;q.v[k]=Math.abs(q.v[k])}
+        if(q.p[k]>hi){q.p[k]=hi;q.v[k]=-Math.abs(q.v[k])}
+      }
+      dummy.position.set(q.p[0],q.p[1],q.p[2]);
+      dummy.scale.setScalar(q.s);dummy.rotation.set(0,0,0);
+      dummy.updateMatrix();inst.setMatrixAt(i,dummy.matrix);
+    }
+    inst.instanceMatrix.needsUpdate=true;
+  }};
+}
+/* 力箭头组（长度可调，带名称牌） */
+function physForce(api,label,color){
+  var g=new THREE.Group();
+  var arrow=b2arrow(api,physV(0,0,0),physV(0,1,0),color,0.06);
+  g.add(arrow);
+  var plate=physPlate(api,label,0.95,0.42,"#16345e","#ffffff");
+  plate.position.set(0.62,0.55,0);g.add(plate);
+  g.userData={arrow:arrow,plate:plate,setLen:function(len){
+    arrow.scale.y=Math.max(0.18,len);
+    plate.position.y=len*0.55;
+  }};
+  return g;
+}
+function physExtras(id,stages,stage,cut){
+  return bioStageHTML(id+"Stage",stages,stage)
+    +bioCutHTML(id+"Cut",cut)+bioExplodeHTML(id+"Exp");
+}
+function physBindExtras(api,id,fn){
+  bioBindStage(id+"Stage",function(v){fn.stage(v)});
+  bindRange(id+"Cut"," %",function(v){bioApplyCut(api,v)});
+  bindRange(id+"Exp"," %",function(v){fn.explode(v/100)});
+}
+
+/* ---------- 精修第四批 1：电路实验（串联与并联） ---------- */
+function buildPhysCircuit(api,ch){
+  var root=physRoot(api),stage=ch===2?1:0,volt=6,mode="series",on=true;
+  var cut=14,explodeT=0,explode=0,modeK=0; /* modeK 0 串联 1 并联 */
+  chemBench(api,root,9.6,4.8);
+  var battery=physBatteryBox(api);battery.position.set(-3.15,-2.6,0.55);root.add(battery);
+  var sw=physSwitch(api);sw.position.set(-0.7,-2.6,1.05);sw.rotation.y=0.12;root.add(sw);
+  var bulb1=physBulb(api,0.92);bulb1.position.set(1.55,-0.55,-0.55);root.add(bulb1);
+  var bulb2=physBulb(api,0.92);bulb2.position.set(3.55,-0.55,-0.55);root.add(bulb2);
+  var plate1=physPlate(api,"L₁",0.72,0.46,"#5a3d00","#ffe9a8");
+  plate1.position.set(1.55,0.75,-0.55);root.add(plate1);
+  var plate2=physPlate(api,"L₂",0.72,0.46,"#5a3d00","#ffe9a8");
+  plate2.position.set(3.55,0.75,-0.55);root.add(plate2);
+  var ammeter=chemGauge(api,"电流表 A",0.78);
+  ammeter.position.set(0.15,-1.55,-1.25);ammeter.rotation.y=0.18;root.add(ammeter);
+  physCyl(api,0.09,0.13,1.15,0x27364c,0.15,-2.35,-1.25,{roughness:0.5},root);
+  var voltmeter=chemGauge(api,"电压表 V",0.56);
+  voltmeter.position.set(-1.35,1.75,-1.75);voltmeter.rotation.y=-0.1;root.add(voltmeter);
+  /* 导线：串联回路与并联支路两套，切换时淡入淡出式显隐 */
+  var wiresS=new THREE.Group();root.add(wiresS);
+  physWire(api,[[-1.43,-0.82,0.55],[-0.7,-1.15,0.95],[-0.7,-1.85,1.05]],0xc9452e,0.05,wiresS);
+  physWire(api,[[0.05,-1.9,1.05],[0.6,-1.9,0.2],[1.55,-2.15,-0.55]],0xc9452e,0.05,wiresS);
+  physWire(api,[[1.55,-2.2,-0.55],[2.55,-2.35,-0.9],[3.55,-2.15,-0.55]],0xe8a33d,0.05,wiresS);
+  physWire(api,[[3.55,-2.2,-0.55],[3.2,-2.3,-1.25],[0.9,-2.25,-1.25]],0x2b5fd9,0.05,wiresS);
+  physWire(api,[[-0.6,-2.25,-1.25],[-2.2,-2.3,-0.6],[-4.87,-0.82,0.55]],0x27364c,0.05,wiresS);
+  var wiresP=new THREE.Group();root.add(wiresP);
+  physWire(api,[[-1.43,-0.82,0.55],[-0.7,-1.15,0.95],[-0.7,-1.85,1.05]],0xc9452e,0.05,wiresP);
+  physWire(api,[[0.05,-1.9,1.05],[0.9,-2.0,0.1],[1.55,-2.15,-0.55]],0xc9452e,0.05,wiresP);
+  physWire(api,[[0.35,-2.05,0.55],[2.2,-2.28,-0.1],[3.55,-2.15,-0.55]],0xc9452e,0.05,wiresP);
+  physWire(api,[[1.55,-2.2,-0.55],[1.2,-2.4,-1.25],[0.9,-2.25,-1.25]],0x2b5fd9,0.05,wiresP);
+  physWire(api,[[3.55,-2.2,-0.55],[3.2,-2.35,-1.25],[0.9,-2.25,-1.25]],0x2b5fd9,0.05,wiresP);
+  physWire(api,[[-0.6,-2.25,-1.25],[-2.2,-2.3,-0.6],[-4.87,-0.82,0.55]],0x27364c,0.05,wiresP);
+  wiresP.visible=false;
+  /* 电子流（与电流方向相反）+ 电流方向箭头 */
+  var electronFlow=bioFlow(api,[[-4.87,-0.6,0.55],[-2.4,-2.05,-0.7],[0.15,-2.0,-1.25],
+    [3.3,-2.0,-0.9],[3.55,-1.2,-0.55],[2.55,-1.95,-0.85],[1.55,-1.2,-0.55],
+    [0.4,-1.7,0.4],[-0.7,-1.55,1.05],[-1.43,-0.6,0.55]],42,0x7ee2ff,0.075,root);
+  var currentArrow=physArrow(api,[-0.15,-1.35,1.35],[0.85,-1.35,1.35],0xffe94d,0.06,root);
+  var curPlate=physPlate(api,"电流方向",1.25,0.44,"#5a3d00","#ffe9a8");
+  curPlate.position.set(0.35,-0.82,1.35);root.add(curPlate);
+  var elePlate=physPlate(api,"电子流向相反",1.5,0.44,"#0d3a4a","#bfefff");
+  elePlate.position.set(-2.5,-1.35,-0.75);root.add(elePlate);
+  var drift=bioDrift(api,90,[-4.8,-2.6,-2.2,9.6,6,4.4],0xb8c8ff,0.055,root,61);
+  function calc(){
+    var R1=10,R2=10,I1=0,I2=0,V1=0,V2=0,It=0;
+    if(on){
+      if(mode==="series"){It=volt/(R1+R2);I1=I2=It;V1=It*R1;V2=It*R2}
+      else{V1=V2=volt;I1=V1/R1;I2=V2/R2;It=I1+I2}
+    }
+    return {I1:I1,I2:I2,V1:V1,V2:V2,It:It,P1:V1*I1,P2:V2*I2};
+  }
+  function apply(){
+    var c=calc();
+    sw.userData.setOn(on);
+    bulb1.userData.setGlow(clamp(c.P1/3.6,0,1));
+    bulb2.userData.setGlow(clamp(c.P2/3.6,0,1));
+    ammeter.userData.setFrac(clamp(c.It/1.6,0,1));
+    voltmeter.userData.setFrac(clamp((on?volt:0)/12,0,1));
+    wiresS.visible=mode==="series";wiresP.visible=mode!=="series";
+    electronFlow.obj.visible=on;
+    currentArrow.visible=on;curPlate.visible=on;
+    return c;
+  }
+  apply();bioApplyCut(api,cut);
+  [bulb1.userData.glass,bulb2.userData.glass,battery.userData.shell].forEach(function(m){
+    m.material.clippingPlanes=[api.clipPlane];
+  });
+  function ro(){
+    var c=calc();
+    return [["连接方式",(mode==="series"?"串联":"并联")+" · 开关"+(on?"闭合":"断开")],
+      ["干路电流 I",fmt(c.It,2)+" A"],
+      ["L₁ 电压 / 功率",fmt(c.V1,1)+" V / "+fmt(c.P1,2)+" W"],
+      ["L₂ 电压 / 功率",fmt(c.V2,1)+" V / "+fmt(c.P2,2)+" W"],
+      ["阶段",["全景","电子出发","通过灯丝发光","回到电源"][stage]]];
+  }
+  return {
+    pickables:[
+      physPick("电池盒外壳","半透明外壳护住两节干电池；点里面的干电池电芯，外壳会自动隐藏看清内部",
+        battery.userData.shellG,8.4,physV(-3.15,-1.9,0.55),1.15,1.5,true),
+      physPick("干电池电芯","电源把电子从正极搬回负极维持电压，化学能转化为电能；正极接红线、负极接黑线",
+        battery.userData.cellsG,6.6,physV(-3.15,-1.95,0.55),1.0,1.25),
+      physPick("开关","刀闸闭合电路才通；断开后电子停止定向移动，两盏灯同时熄灭",
+        sw,6.2,physV(-0.7,-2.15,1.05),0.95,1.0),
+      physPick("灯泡玻璃罩 L₁","玻璃罩保护灯丝并隔绝空气；点里面的灯丝，玻璃罩会自动隐藏",
+        bulb1.userData.glassG,7.6,physV(1.55,-0.2,-0.55),1.0,1.0,true),
+      physPick("灯丝 L₁","钨丝电阻大，电子流经时碰撞发热到白炽发光；实际功率越大越亮",
+        bulb1.userData.filamentG,7.6,physV(1.55,-0.25,-0.55),0.85,0.75),
+      physPick("灯泡 L₂","与 L₁ 串联时分压、电流相等；并联时分流、电压都等于电源电压",
+        bulb2,6.8,physV(3.55,-0.35,-0.55),1.15,1.05),
+      physPick("电流表","串联在干路中测电流，内阻很小；绝不能直接接在电源两极上",
+        ammeter,6.0,physV(0.15,-1.55,-1.25),1.0,0.95),
+      physPick("导线与电子流","金属导线里自由电子定向移动形成电流，电子流向与规定的电流方向恰好相反",
+        electronFlow.obj,10.5,physV(0.2,-1.7,-0.2),1.3,2.2,true)
+    ],
+    initialSel:3,
+    slider:{label:"电源电压",min:1.5,max:12,step:0.5,val:6,unit:" V",
+      apply:function(v){volt=v;apply()},readout:function(){return ro()}},
+    extra:{
+      html:segRow("physCircuitMode","连接方式",[["series","串联"],["parallel","并联"]])
+        +segRow("physCircuitOn","开关状态",[["on","闭合"],["off","断开"]])
+        +physExtras("physCircuit",["电子出发","通过灯丝","回到电源"],stage,cut),
+      bind:function(){
+        bindSeg("physCircuitMode",function(v){
+          mode=v;apply();api.setReadouts(ro());
+          toast(v==="series"?"串联：电流处处相等，两灯分压":"并联：电压相等，两灯都更亮");
+        });
+        bindSeg("physCircuitOn",function(v){
+          on=v==="on";apply();api.setReadouts(ro());
+        });
+        physBindExtras(api,"physCircuit",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      battery.position.x=-3.15-explode*0.7;
+      bulb1.position.y=-0.55+explode*0.75;
+      bulb2.position.y=-0.55+explode*0.75;
+      plate1.position.y=0.75+explode*0.75;plate2.position.y=0.75+explode*0.75;
+      voltmeter.position.y=1.75+explode*0.6;
+      var c=calc();
+      if(on)electronFlow.update(t,0.05+c.It*0.14,0.02);
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第四批 2：浮力（沉浮之间） ---------- */
+function buildPhysBuoyancy(api,ch){
+  var root=physRoot(api),stage=ch===2?1:0,rho=0.6,cut=14,explodeT=0,explode=0;
+  chemBench(api,root,9.6,4.8);
+  var tank=physTank(api,4.6,3.9,2.9,0x2e8fd6,0.72);
+  tank.position.set(-0.85,-2.6,-0.25);root.add(tank);
+  var waterTopY=-2.6+0.12+tank.userData.water.userData.h;
+  /* 木质物块：木纹条 + 刻度线 */
+  var block=new THREE.Group();root.add(block);
+  var blockBody=physBox(api,1.55,1.55,1.55,0xc98a4a,0,0,0,
+    {roughness:0.58,clearcoat:0.25},block);
+  for(var i=0;i<5;i++){
+    physBox(api,1.57,0.045,1.57,i%2?0xa86f36:0xdb9f5c,0,-0.6+i*0.3,0,
+      {roughness:0.65},block).castShadow=false;
+  }
+  physBox(api,1.6,0.07,1.6,0x7a4a1e,0,0.79,0,{roughness:0.6},block);
+  var blockPlate=physPlate(api,"物块",0.9,0.44,"#4a2c08","#ffe9c8");
+  blockPlate.position.set(0,0.1,0.82);block.add(blockPlate);
+  var hookRing=api.mesh(new THREE.TorusGeometry(0.17,0.04,12,28),
+    physMetal(api,0x8a97a8,0.32),0,0.95,0);
+  block.add(hookRing);
+  /* 弹簧测力计 + 细线 */
+  var scale=physSpringScale(api,"弹簧测力计");
+  scale.position.set(-0.85,1.85,-0.25);scale.scale.setScalar(0.82);root.add(scale);
+  var string=physCyl(api,0.028,0.028,1,0xe8e2d2,0,0,0,{roughness:0.7},root);
+  /* 溢水杯 + 量筒接水 */
+  var overflow=new THREE.Group();overflow.position.set(2.75,-2.6,0.75);root.add(overflow);
+  var cup=chemBeaker(api,0.95,1.9,0x2e8fd6,0.82);overflow.add(cup);
+  var spout=physWire(api,[[0.85,1.72,0],[1.45,1.6,0],[1.62,1.15,0]],0xbfe8ff,0.09,overflow);
+  spout.material=chemGlass(api,0.4);spout.renderOrder=6;
+  var cyl=chemTube(api,0.42,1.65,0x2e8fd6,0.42);
+  cyl.position.set(1.62,0,0);overflow.add(cyl);
+  var stream=physCyl(api,0.045,0.06,1.05,0x7ec8f2,1.62,1.05,0,
+    {transparent:true,opacity:0.75,roughness:0.08,depthWrite:false},overflow);
+  stream.castShadow=false;stream.renderOrder=4;
+  var ovPlate=physPlate(api,"溢水杯",1.05,0.44,"#0d3a5a","#bfe8ff");
+  ovPlate.position.set(0,2.25,0.4);overflow.add(ovPlate);
+  /* 力箭头 */
+  var fBuoy=physForce(api,"F浮 ↑",0x2ea88a);root.add(fBuoy);
+  var fGrav=physForce(api,"G ↓",0xd64541);fGrav.rotation.z=Math.PI;root.add(fGrav);
+  /* 水下压力箭头（下表面大、上表面小） */
+  var pressG=new THREE.Group();root.add(pressG);
+  [-0.5,0,0.5].forEach(function(dx){
+    physArrow(api,[dx,-1.15,0],[dx,-0.35,0],0x7ee2ff,0.05,pressG);
+    physArrow(api,[dx,1.05,0],[dx,0.62,0],0x4a7ae8,0.04,pressG);
+  });
+  var bubbles=chemBubbles(api,80,[-2.9,-2.35,-1.45,4.1,2.55,2.4],
+    0xdff4ff,0.075,root,23);
+  var drift=bioDrift(api,80,[-4.8,-2.6,-2.2,9.6,6,4.4],0xb8c8ff,0.055,root,67);
+  function calc(){
+    var frac=Math.min(1,rho/1.0);
+    var state=rho<0.995?"漂浮":(rho<=1.005?"悬浮":"沉底");
+    var G=rho*9.8,F=1.0*frac*9.8;
+    return {frac:frac,state:state,G:G,F:F};
+  }
+  function apply(){
+    var c=calc();
+    scale.userData.setFrac(clamp((c.G-c.F)/30,0.04,1));
+    return c;
+  }
+  apply();bioApplyCut(api,cut);
+  tank.userData.glassG.children.forEach(function(m){
+    if(m.material)m.material.clippingPlanes=[api.clipPlane];
+  });
+  function ro(){
+    var c=calc();
+    return [["物块密度",fmt(rho,2)+" g/cm³（水 1.00）"],
+      ["状态",c.state+" · 浸入 "+Math.round(c.frac*100)+"%"],
+      ["重力 G / 浮力 F浮",fmt(c.G,1)+" N / "+fmt(c.F,1)+" N"],
+      ["测力计示数",fmt(Math.max(0,c.G-c.F),1)+" N（减小量 = 浮力）"],
+      ["阶段",["全景","下表面压强","上下压力差","沉浮判断"][stage]]];
+  }
+  return {
+    pickables:[
+      physPick("玻璃水槽","透明水槽盛水；点里面的物块，水槽外壁会自动隐藏，方便看清浸入部分",
+        tank.userData.glassG,9.6,physV(-0.85,-0.65,-0.25),1.7,2.1,true),
+      physPick("物块","排开液体受到竖直向上的浮力；密度小于水漂浮，等于水悬浮，大于水沉底",
+        block,6.8,null,1.15,1.1),
+      physPick("液体（水）","浮力大小只与液体密度和排开体积有关：F浮=ρ液gV排，与物块密度无关",
+        tank.userData.water,8.8,physV(-0.85,-1.15,-0.25),1.35,1.9,true),
+      physPick("弹簧测力计","称量法测浮力：空气中示数减去浸在水中示数，差值就是浮力大小",
+        scale,7.2,physV(-0.85,1.85,-0.25),1.35,1.35),
+      physPick("溢水杯","物块浸入后排开的水从溢口流出，流入量筒的体积恰好等于浸入体积",
+        overflow,7.4,physV(3.35,-1.45,0.75),1.25,1.35),
+      physPick("浮力与重力","漂浮/悬浮时 F浮=G；下沉时 G>F浮。浮力本质是上下表面压力差",
+        fBuoy,6.4,physV(0.55,-0.4,0.55),1.0,0.95)
+    ],
+    initialSel:1,
+    slider:{label:"物块密度",min:0.2,max:2.6,step:0.05,val:0.6,unit:" g/cm³",
+      apply:function(v){rho=v;apply()},readout:function(){return ro()}},
+    extra:{
+      html:physExtras("physBuoy",["下表面压强","压力差","沉浮判断"],stage,cut),
+      bind:function(){
+        physBindExtras(api,"physBuoy",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      var c=calc();
+      var bob=RM?0:Math.sin(t*1.7)*0.045*(c.state==="漂浮"?1:0.25);
+      var blockY;
+      if(c.state==="沉底")blockY=-2.6+0.12+0.78;
+      else blockY=waterTopY-(c.frac-0.5)*1.55+bob;
+      block.position.set(-0.85,blockY+explode*0.55,-0.25);
+      block.rotation.z=RM?0:Math.sin(t*1.3)*0.03*(c.state==="漂浮"?1:0.3);
+      blockBody.material.color.setHex(rho<0.8?0xc98a4a:(rho<1.3?0x8a97a8:0x54677f));
+      var hookY=block.position.y+1.05;
+      var scaleHookY=1.85-1.95*0.82-(clamp((c.G-c.F)/30,0.04,1))*0.7;
+      var len=Math.max(0.25,scaleHookY-hookY);
+      string.scale.y=len;
+      string.position.set(-0.85,hookY+len/2,-0.25);
+      string.visible=c.state!=="沉底"||stage>0;
+      fBuoy.position.set(0.35,blockY-1.15,0.75);
+      fBuoy.userData.setLen(0.35+c.F/9.8*1.15);
+      fGrav.position.set(-2.05,blockY+1.15,0.75);
+      fGrav.userData.setLen(0.35+c.G/9.8*0.62);
+      pressG.position.set(-0.85,blockY,0.95);
+      pressG.visible=stage>=1;
+      stream.material.opacity=c.frac>0.55?0.75:0.18;
+      overflow.position.x=2.75+explode*0.65;
+      scale.position.y=1.85+explode*0.5;
+      bubbles.update(t,RM?0:0.14);
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第四批 3：杠杆平衡 ---------- */
+function buildPhysLever(api,ch){
+  var root=physRoot(api),stage=ch===2?1:0,armL=3,cut=14,explodeT=0,explode=0;
+  chemBench(api,root,9.6,4.8);
+  /* 支点：三角棱柱 + 底座 + 转轴 */
+  var fulcrum=new THREE.Group();fulcrum.position.set(0,-2.6,0);root.add(fulcrum);
+  physBox(api,3.1,0.24,1.8,0x27364c,0,0.12,0,{roughness:0.52},fulcrum);
+  var tri=new THREE.Shape();
+  tri.moveTo(-0.95,0);tri.lineTo(0.95,0);tri.lineTo(0,1.95);tri.closePath();
+  var triGeo=new THREE.ExtrudeGeometry(tri,{depth:0.95,bevelEnabled:true,
+    bevelThickness:0.05,bevelSize:0.05,bevelSegments:2});
+  triGeo.translate(0,0,-0.475);
+  var prism=api.mesh(triGeo,physMat(api,0x8a6a3a,{roughness:0.5,metalness:0.3}),0,0.24,0);
+  fulcrum.add(prism);
+  var axle=api.mesh(new THREE.CylinderGeometry(0.13,0.13,1.5,28),
+    physMetal(api,0xd8e2ec,0.26),0,2.19,0);
+  axle.rotation.x=Math.PI/2;fulcrum.add(axle);
+  var fulPlate=physPlate(api,"支点 O",1.05,0.44,"#3a2a08","#ffe9a8");
+  fulPlate.position.set(0,0.85,0.72);fulcrum.add(fulPlate);
+  /* 杠杆硬棒：刻度 + 挂孔 + 两端钩 */
+  var beam=new THREE.Group();beam.position.set(0,-0.41,0);root.add(beam);
+  physBox(api,8.4,0.3,0.62,0xc9a24d,0,0,0,{roughness:0.42,metalness:0.35},beam);
+  physBox(api,8.44,0.09,0.66,0xe8c766,0,0.19,0,{metalness:0.45,roughness:0.35},beam);
+  for(var i=-6;i<=6;i++){
+    if(i===0)continue;
+    physBox(api,0.05,i%3===0?0.34:0.22,0.66,0x4a3a08,i*0.62,0.05,0,{},beam)
+      .castShadow=false;
+    var hole=api.mesh(new THREE.CylinderGeometry(0.09,0.09,0.7,20),
+      physMat(api,0x2c1e04,{roughness:0.7}),i*0.62,0,0);
+    hole.rotation.x=Math.PI/2;beam.add(hole);
+  }
+  physSph(api,0.21,0xd64541,0,0.28,0,{emissive:0x7a1408,emissiveIntensity:0.45},beam);
+  /* 左侧动力钩码（位置随力臂移动）+ 右侧阻力钩码固定 3 格 */
+  var weightsL=physWeights(api,3,"动力 3×50g",0xd65a8a);root.add(weightsL);
+  var weightsR=physWeights(api,4,"阻力 4×50g",0x4a7ae8);root.add(weightsR);
+  var stringL=physCyl(api,0.03,0.03,1,0xe8e2d2,0,0,0,{roughness:0.7},root);
+  var stringR=physCyl(api,0.03,0.03,1,0xe8e2d2,0,0,0,{roughness:0.7},root);
+  var fL=physForce(api,"动力 F₁",0xd65a8a);fL.rotation.z=Math.PI;root.add(fL);
+  var fR=physForce(api,"阻力 F₂",0x4a7ae8);fR.rotation.z=Math.PI;root.add(fR);
+  var armPlateL=physPlate(api,"动力臂 L₁",1.3,0.46,"#4a1030","#ffd2e2");
+  root.add(armPlateL);
+  var armPlateR=physPlate(api,"阻力臂 L₂=3格",1.65,0.46,"#102a5a","#c8dcff");
+  armPlateR.position.set(1.86,0.42,0.65);root.add(armPlateR);
+  var drift=bioDrift(api,80,[-4.8,-2.6,-2.2,9.6,6,4.4],0xb8c8ff,0.055,root,71);
+  function calc(){
+    var torqueL=3*armL,torqueR=4*3;
+    var tilt=clamp((torqueR-torqueL)*0.028,-0.34,0.34);
+    return {torqueL:torqueL,torqueR:torqueR,tilt:tilt,
+      balanced:Math.abs(torqueL-torqueR)<0.01};
+  }
+  function apply(){return calc()}
+  apply();bioApplyCut(api,cut);
+  function ro(){
+    var c=calc();
+    return [["动力 × 动力臂","3 × "+fmt(armL,1)+" = "+fmt(c.torqueL,1)],
+      ["阻力 × 阻力臂","4 × 3 = "+fmt(c.torqueR,1)],
+      ["状态",c.balanced?"平衡 ✓ 两侧力矩相等":
+        (c.torqueL>c.torqueR?"动力侧下沉（力矩大）":"阻力侧下沉（力矩大）")],
+      ["平衡条件","F₁L₁ = F₂L₂"],
+      ["阶段",["全景","动力做功","力矩平衡","省力费距离"][stage]]];
+  }
+  var tiltNow=0;
+  return {
+    pickables:[
+      physPick("杠杆（硬棒）","绕支点转动的硬棒，刻度读力臂；力臂是支点到力的作用线的垂直距离",
+        beam,10.5,physV(0,-0.35,0),1.0,2.4,true),
+      physPick("支点","杠杆绕着转动的固定点 O；实验前先调节平衡螺母使杠杆水平平衡",
+        fulcrum,7.4,physV(0,-1.55,0),1.15,1.25),
+      physPick("动力钩码","施加动力的一侧；动力臂越长越省力，撬棍就是这样工作的",
+        weightsL,6.6,null,1.05,0.95),
+      physPick("阻力钩码","被撬动的重物一侧；阻力×阻力臂决定需要多大的动力",
+        weightsR,6.6,null,1.05,1.0),
+      physPick("动力与力臂","转动效果由力矩（力×力臂）决定；省力的杠杆一定费距离",
+        fL,6.2,physV(-2.6,-0.9,0.7),1.0,0.9)
+    ],
+    initialSel:0,
+    slider:{label:"动力臂（格）",min:1,max:6,step:0.5,val:3,unit:" 格",
+      apply:function(v){armL=v;apply()},readout:function(){return ro()}},
+    extra:{
+      html:physExtras("physLever",["动力做功","力矩平衡","省力费距离"],stage,cut),
+      bind:function(){
+        physBindExtras(api,"physLever",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      var c=calc();
+      tiltNow+=(c.tilt-tiltNow)*Math.min(1,dt*4);
+      var wob=RM?0:Math.sin(t*2.2)*0.008;
+      beam.rotation.z=tiltNow+wob;
+      beam.position.y=-0.41+explode*0.8;
+      var lx=-armL*0.62,rx=3*0.62;
+      var ly=beam.position.y+Math.sin(beam.rotation.z)*lx;
+      var ry=beam.position.y+Math.sin(beam.rotation.z)*rx;
+      weightsL.position.set(lx*Math.cos(beam.rotation.z),ly-1.95,0);
+      weightsR.position.set(rx*Math.cos(beam.rotation.z),ry-2.15,0);
+      stringL.scale.y=0.85;stringL.position.set(weightsL.position.x,ly-0.45,0);
+      stringR.scale.y=0.85;stringR.position.set(weightsR.position.x,ry-0.45,0);
+      fL.position.set(weightsL.position.x-0.85,ly+0.55,0.7);
+      fL.userData.setLen(1.05);
+      fR.position.set(weightsR.position.x+0.85,ry+0.55,0.7);
+      fR.userData.setLen(1.35);
+      armPlateL.position.set(lx/2,0.42+explode*0.8,0.65);
+      armPlateR.position.y=0.42+explode*0.8;
+      fulcrum.position.y=-2.6-explode*0.25;
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第四批 4：单摆与重力 ---------- */
+function buildPhysPendulum(api,ch){
+  var root=physRoot(api),stage=ch===2?1:0,len=1.0,g=9.8,planet="earth";
+  var cut=14,explodeT=0,explode=0,phase=0;
+  chemBench(api,root,9.6,4.8);
+  /* 铁架台支架 */
+  var stand=new THREE.Group();stand.position.set(-1.9,-2.6,-0.35);root.add(stand);
+  physBox(api,2.7,0.22,1.8,0x27364c,0,0.11,0,{roughness:0.52},stand);
+  physBox(api,2.82,0.09,1.92,0x1d2c42,0,0.045,0,{},stand);
+  physCyl(api,0.075,0.075,6.1,0xb8c4d2,-1.05,3.2,0,{metalness:0.85,roughness:0.24},stand);
+  physBox(api,0.38,0.38,0.38,0x54677f,-1.05,5.85,0,{metalness:0.6},stand);
+  var cross=physCyl(api,0.06,0.06,2.5,0xaab8c8,0.15,5.85,0,{metalness:0.85,roughness:0.26},stand);
+  cross.rotation.z=Math.PI/2;
+  physSph(api,0.14,0xe8c766,1.32,5.85,0,{metalness:0.7,roughness:0.3},stand);
+  var standPlate=physPlate(api,"固定支架",1.25,0.46,"#16345e","#fdf3d8");
+  standPlate.position.set(-1.05,4.6,0.45);stand.add(standPlate);
+  var pivot=physV(-0.58,3.25,-0.35);
+  /* 摆：摆线 + 摆球（绕悬点转动） */
+  var swing=new THREE.Group();swing.position.copy(pivot);root.add(swing);
+  var stringMesh=physCyl(api,0.026,0.026,1,0xe8e2d2,0,-0.5,0,{roughness:0.7},swing);
+  var bobG=new THREE.Group();swing.add(bobG);
+  var bob=physSph(api,0.52,0xd64541,0,0,0,
+    {roughness:0.24,clearcoat:0.7,metalness:0.35,
+     emissive:0x5a0f08,emissiveIntensity:0.3},bobG);
+  var bobBand=api.mesh(new THREE.TorusGeometry(0.52,0.045,12,48),
+    physMetal(api,0xe8c766,0.3),0,0,0);
+  bobBand.rotation.x=Math.PI/2;bobG.add(bobBand);
+  physCyl(api,0.07,0.1,0.34,0x8a97a8,0,0.62,0,{metalness:0.8},bobG);
+  var bobGlow=api.glowSprite(0xff9a7a,1.7,0.4);bobG.add(bobGlow);
+  /* 量角器弧 + 刻度 + 平衡位置虚线 */
+  var protractor=new THREE.Group();protractor.position.copy(pivot);root.add(protractor);
+  var arcPts=[];
+  for(var i=0;i<=40;i++){
+    var a=-0.62+i/40*1.24;
+    arcPts.push(physV(Math.sin(a)*3.1,-Math.cos(a)*3.1,0.55));
+  }
+  protractor.add(api.tube(arcPts,0.035,
+    physMat(api,0x7ec8f2,{emissive:0x1a4a6a,emissiveIntensity:0.5})));
+  for(var k=-3;k<=3;k++){
+    var aa=k*0.18;
+    physBox(api,0.045,k===0?0.42:0.28,0.05,k===0?0xffe94d:0xbfe8ff,
+      Math.sin(aa)*3.1,-Math.cos(aa)*3.1,0.55,{},protractor).castShadow=false;
+  }
+  var eqLine=physCyl(api,0.018,0.018,3.4,0x9db8d4,0,-1.7,0.55,
+    {transparent:true,opacity:0.55},protractor);
+  eqLine.castShadow=false;
+  var proPlate=physPlate(api,"量角器",1.05,0.44,"#0d3a5a","#bfe8ff");
+  proPlate.position.set(2.15,-2.15,0.55);protractor.add(proPlate);
+  /* 秒表 */
+  var stopwatch=new THREE.Group();stopwatch.position.set(3.15,-1.15,0.65);root.add(stopwatch);
+  var swBody=api.mesh(new THREE.CylinderGeometry(0.78,0.82,0.34,44),
+    physMetal(api,0x54677f,0.32));
+  swBody.rotation.x=Math.PI/2;stopwatch.add(swBody);
+  var swFace=api.mesh(new THREE.CircleGeometry(0.68,44),
+    physMat(api,0xfdf6e0,{roughness:0.4}),0,0,0.18);
+  stopwatch.add(swFace);
+  for(var s2=0;s2<12;s2++){
+    var sa=s2/12*Math.PI*2;
+    physBox(api,0.04,s2%3===0?0.17:0.1,0.03,0x33455e,
+      Math.sin(sa)*0.55,Math.cos(sa)*0.55,0.2,{},stopwatch).castShadow=false;
+  }
+  var swHand=new THREE.Group();swHand.position.z=0.22;stopwatch.add(swHand);
+  physBox(api,0.05,0.58,0.03,0xd64541,0,0.24,0,
+    {emissive:0x7a1408,emissiveIntensity:0.4},swHand);
+  physSph(api,0.09,0x33455e,0,0,0.23,{},stopwatch);
+  physCyl(api,0.12,0.12,0.24,0xc9452e,0.35,0.85,0,{},stopwatch);
+  var swRing=api.mesh(new THREE.TorusGeometry(0.24,0.045,12,32),
+    physMetal(api,0x8a97a8,0.3),-0.25,0.92,0);
+  stopwatch.add(swRing);
+  physCyl(api,0.09,0.14,1.5,0x27364c,3.15,-2.35,0.65,{roughness:0.5},root);
+  var swPlate=physPlate(api,"秒表",0.9,0.44,"#16345e","#fdf3d8");
+  swPlate.position.set(0,-1.05,0.2);stopwatch.add(swPlate);
+  /* 能量柱：势能 / 动能 */
+  var energy=new THREE.Group();energy.position.set(3.35,1.15,-1.15);root.add(energy);
+  physBox(api,1.9,2.5,0.18,0x16345e,0,0,-0.12,{roughness:0.5},energy);
+  var peBar=physBox(api,0.52,1,0.3,0x4a7ae8,-0.45,-0.9,0.1,
+    {emissive:0x102a6a,emissiveIntensity:0.55},energy);
+  var keBar=physBox(api,0.52,1,0.3,0xf5a83a,0.45,-0.9,0.1,
+    {emissive:0x6a3a00,emissiveIntensity:0.55},energy);
+  var pePlate=physPlate(api,"势能",0.8,0.4,"#102a5a","#c8dcff");
+  pePlate.position.set(-0.45,-1.45,0.15);energy.add(pePlate);
+  var kePlate=physPlate(api,"动能",0.8,0.4,"#5a3d00","#ffe9a8");
+  kePlate.position.set(0.45,-1.45,0.15);energy.add(kePlate);
+  var drift=bioDrift(api,80,[-4.8,-2.6,-2.2,9.6,6,4.4],0xb8c8ff,0.055,root,73);
+  function period(){return 2*Math.PI*Math.sqrt(len/g)}
+  function apply(){
+    var L=2.1+len*1.55;
+    stringMesh.scale.y=L;stringMesh.position.y=-L/2;
+    bobG.position.y=-L;
+    return L;
+  }
+  apply();bioApplyCut(api,cut);
+  function ro(){
+    return [["摆长 L",fmt(len,2)+" m（悬点到球心）"],
+      ["重力加速度 g",fmt(g,1)+" m/s² · "+({earth:"地球",moon:"月球",mars:"火星"}[planet])],
+      ["周期 T",fmt(period(),2)+" s = 2π√(L/g)"],
+      ["30 次全振动",fmt(period()*30,1)+" s（累积法测周期）"],
+      ["阶段",["全景","势能最大","动能最大","周期往复"][stage]]];
+  }
+  return {
+    pickables:[
+      physPick("固定支架","悬点必须固定牢固；摆长从悬点量到摆球球心，不是只量细线长",
+        stand,9.6,physV(-2.2,0.4,-0.35),1.7,1.8,true),
+      physPick("摆线","细线质量可忽略、不可伸长；摆长决定周期，与摆球质量无关",
+        stringMesh,7.6,null,1.2,1.5,true),
+      physPick("摆球","质量集中近似质点；最高点势能最大、最低点动能最大，能量来回转化",
+        bobG,6.4,null,1.0,0.9),
+      physPick("量角器","释放角小于 5° 时周期与摆幅无关；从平衡位置开始计时误差最小",
+        protractor,8.6,physV(-0.58,0.2,0.2),1.5,1.9,true),
+      physPick("秒表","测 30 次全振动总时间再除以 30，累积法减小测量误差",
+        stopwatch,6.4,physV(3.15,-1.15,0.65),1.05,0.95),
+      physPick("能量转化","重力势能与动能相互转化，总机械能守恒（忽略空气阻力）",
+        energy,6.8,physV(3.35,1.15,-1.15),1.35,1.15)
+    ],
+    initialSel:2,
+    slider:{label:"摆长",min:0.4,max:1.6,step:0.05,val:1.0,unit:" m",
+      apply:function(v){len=v;apply()},readout:function(){return ro()}},
+    extra:{
+      html:segRow("physPendPlanet","所在星球",[["earth","地球 g=9.8"],
+          ["moon","月球 g=1.6"],["mars","火星 g=3.7"]])
+        +physExtras("physPend",["势能最大","动能最大","周期往复"],stage,cut),
+      bind:function(){
+        bindSeg("physPendPlanet",function(v){
+          planet=v;g={earth:9.8,moon:1.6,mars:3.7}[v];
+          api.setReadouts(ro());
+          toast("周期变为 "+fmt(period(),2)+" s：g 越小摆得越慢");
+        });
+        physBindExtras(api,"physPend",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      phase+=RM?0:dt*(2*Math.PI/period());
+      var amp=0.42,theta=RM?0.3:amp*Math.cos(phase);
+      swing.rotation.z=theta;
+      swing.position.y=pivot.y+explode*0.45;
+      protractor.position.y=pivot.y+explode*0.45;
+      var pe=Math.pow(Math.cos(phase),2),ke=1-pe;
+      if(RM){pe=0.55;ke=0.45}
+      peBar.scale.y=0.15+pe*1.7;peBar.position.y=-0.9+peBar.scale.y/2-0.5;
+      keBar.scale.y=0.15+ke*1.7;keBar.position.y=-0.9+keBar.scale.y/2-0.5;
+      swHand.rotation.z=RM?-0.7:-(t%period())/period()*Math.PI*2;
+      stopwatch.position.x=3.15+explode*0.65;
+      energy.position.x=3.35+explode*0.55;
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第四批 5：凸透镜成像 ---------- */
+function buildPhysOptics(api,ch){
+  var root=physRoot(api),stage=ch===2?1:0,u=24,cut=14,explodeT=0,explode=0;
+  var F=10; /* 焦距 cm，模型 1 单位 = 5 cm */
+  chemBench(api,root,10.2,4.6);
+  /* 光具座：导轨 + 标尺刻度 + 支脚 */
+  var bench=new THREE.Group();bench.position.set(0,-2.6,0);root.add(bench);
+  physBox(api,9.2,0.22,1.15,0x27364c,0,0.32,0,{roughness:0.45,metalness:0.35},bench);
+  physBox(api,9.2,0.1,0.5,0x54677f,0,0.5,0,{metalness:0.7,roughness:0.3},bench);
+  for(var i=0;i<=36;i++){
+    var x=-4.5+i*0.25;
+    physBox(api,0.035,i%4===0?0.3:0.17,0.04,0xe8e2d2,x,0.32,0.6,{},bench)
+      .castShadow=false;
+  }
+  [-4.2,4.2].forEach(function(x){
+    physBox(api,0.5,0.28,1.5,0x1d2c42,x,0.1,0,{},bench);
+  });
+  var benchPlate=physPlate(api,"光具座（刻度尺）",1.9,0.46,"#16345e","#fdf3d8");
+  benchPlate.position.set(0,-0.12,0.75);bench.add(benchPlate);
+  function carriage(x){
+    var g=new THREE.Group();g.position.set(x,-2.6,0);root.add(g);
+    physBox(api,0.85,0.34,1.05,0x33455e,0,0.62,0,{metalness:0.5,roughness:0.4},g);
+    physCyl(api,0.07,0.09,1.55,0xb8c4d2,0,1.5,0,{metalness:0.85,roughness:0.26},g);
+    physSph(api,0.13,0xe8c766,0,0.85,0.45,{metalness:0.7},g);
+    return g;
+  }
+  /* 蜡烛：蜡体 + 烛芯 + 火焰 */
+  var candleCar=carriage(-3.4);
+  var candle=new THREE.Group();candle.position.set(0,2.28,0);candleCar.add(candle);
+  physCyl(api,0.34,0.38,1.15,0xf7f2e2,0,0.55,0,{roughness:0.5,clearcoat:0.35},candle,36);
+  physCyl(api,0.4,0.44,0.14,0xe8dcc0,0,0.05,0,{roughness:0.55},candle,36);
+  for(var d=0;d<6;d++){
+    var da=d/6*Math.PI*2;
+    physSph(api,0.09,0xf7f2e2,Math.cos(da)*0.34,0.95-prand(d+3)*0.35,
+      Math.sin(da)*0.34,{roughness:0.55},candle).scale.y=1.8;
+  }
+  physCyl(api,0.035,0.045,0.3,0x2c1e12,0,1.25,0,{roughness:0.9},candle);
+  var flame=chemFlame(api,0.62);flame.position.y=1.38;candle.add(flame);
+  var candlePlate=physPlate(api,"蜡烛（物体）",1.45,0.46,"#5a3d00","#ffe9a8");
+  candlePlate.position.set(0,2.75,0.4);candle.add(candlePlate);
+  /* 凸透镜：双凸玻璃 + 金属圈 + 主光轴 */
+  var lensCar=carriage(0.4);
+  var lensG=new THREE.Group();lensG.position.set(0,3.05,0);lensCar.add(lensG);
+  var lensGlass=api.mesh(new THREE.SphereGeometry(1.32,48,36),
+    api.phys(0xbfe8ff,{transparent:true,opacity:0.34,roughness:0.05,
+      clearcoat:1,depthWrite:false,envMapIntensity:1.25,
+      emissive:0x1a4a6a,emissiveIntensity:0.22}));
+  lensGlass.scale.set(0.3,1,1);lensGlass.castShadow=false;lensGlass.renderOrder=6;
+  lensG.add(lensGlass);
+  var lensRim=api.mesh(new THREE.TorusGeometry(1.34,0.09,14,64),
+    physMetal(api,0x33455e,0.38));
+  lensRim.rotation.y=Math.PI/2;lensG.add(lensRim);
+  physCyl(api,0.09,0.11,0.5,0x54677f,0,-1.55,0,{metalness:0.7},lensG);
+  var lensPlate=physPlate(api,"凸透镜 f=10cm",1.75,0.48,"#0d3a5a","#bfe8ff");
+  lensPlate.position.set(0,1.85,0.4);lensG.add(lensPlate);
+  /* 光屏 */
+  var screenCar=carriage(3.3);
+  var screenG=new THREE.Group();screenG.position.set(0,3.05,0);screenCar.add(screenG);
+  physBox(api,0.14,2.7,2.3,0x33455e,0,0,0,{roughness:0.5,metalness:0.3},screenG);
+  physBox(api,0.06,2.45,2.05,0xfdf6e8,-0.09,0,0,{roughness:0.65},screenG);
+  var screenPlate=physPlate(api,"光屏",0.95,0.46,"#16345e","#fdf3d8");
+  screenPlate.position.set(0,1.8,0.4);screenG.add(screenPlate);
+  /* 像：火焰形箭头（倒立实像在屏上 / 正立虚像在同侧） */
+  var imageG=new THREE.Group();root.add(imageG);
+  var imgArrow=physArrow(api,[0,0,0],[0,1,0],0xffb03a,0.07,imageG);
+  var imgFlame=chemFlame(api,0.5);imageG.add(imgFlame);
+  var imgPlate=physPlate(api,"像",0.7,0.44,"#5a3d00","#ffe9a8");
+  imageG.add(imgPlate);
+  /* 焦点标记 + 主光轴 */
+  var focalG=new THREE.Group();root.add(focalG);
+  var axis=physCyl(api,0.018,0.018,9.4,0x9db8d4,0,0.45,0,
+    {transparent:true,opacity:0.5},focalG);
+  axis.rotation.z=Math.PI/2;axis.castShadow=false;
+  [-2,-1,1,2].forEach(function(k){
+    var fx=0.4+k*2; /* 1f=2 单位，2f=4 单位 */
+    physSph(api,0.13,Math.abs(k)===1?0xffe94d:0xff9a3a,fx,0.45,0,
+      {emissive:0x8a6a00,emissiveIntensity:0.8},focalG);
+    var fp=physPlate(api,Math.abs(k)===1?"F":"2F",0.62,0.4,"#5a3d00","#ffe9a8");
+    fp.position.set(fx,-0.05,0.35);focalG.add(fp);
+  });
+  /* 三条特殊光线（每帧重建位置用缩放圆柱近似：用 tube 组重建于 apply） */
+  var raysG=new THREE.Group();root.add(raysG);
+  var rayMat=physMat(api,0xffe9a8,{emissive:0xcc8a00,emissiveIntensity:0.85,
+    roughness:0.3,transparent:true,opacity:0.92});
+  var rayMat2=physMat(api,0x7ee2ff,{emissive:0x1a6a8a,emissiveIntensity:0.7,
+    roughness:0.3,transparent:true,opacity:0.85});
+  function rayTube(a,b,mat,parent){
+    var m=api.cylBetween(physV(a[0],a[1],a[2]),physV(b[0],b[1],b[2]),0.032,mat);
+    m.castShadow=false;parent.add(m);return m;
+  }
+  var drift=bioDrift(api,80,[-4.8,-2.6,-2.2,9.6,6,4.4],0xb8c8ff,0.055,root,79);
+  function calc(){
+    var v=u===F?Infinity:(F*u)/(u-F);
+    var m=u===F?Infinity:Math.abs(v/u);
+    var type=u>2*F?"倒立缩小实像":u===2*F?"倒立等大实像":
+      u>F?"倒立放大实像":u===F?"不成像（平行光）":"正立放大虚像";
+    var app=u>2*F?"照相机":u>F?"投影仪":u<F?"放大镜":"探照灯";
+    return {v:v,m:m,type:type,app:app};
+  }
+  function apply(){
+    var c=calc();
+    var candleX=0.4-u/5;
+    candleCar.position.x=candleX;
+    var tipY=0.45+1.55; /* 火焰尖相对主光轴高 */
+    var lensX=0.4,axisY=0.45;
+    /* 清空旧光线 */
+    while(raysG.children.length){
+      var o=raysG.children[0];raysG.remove(o);
+      if(o.geometry)o.geometry.dispose();
+    }
+    var imgX,imgH,real=isFinite(c.v)&&c.v>0;
+    if(real){
+      imgX=lensX+c.v/5;
+      imgH=-1.55*c.m;
+      screenCar.position.x=clamp(imgX,-4.4,4.45);
+      screenCar.visible=c.v<=22;
+      imageG.position.set(clamp(imgX,-4.4,4.45)-0.22,axisY,0);
+      imageG.visible=c.v<=22;
+    }else if(isFinite(c.v)){
+      imgX=lensX+c.v/5; /* v 为负，虚像在同侧 */
+      imgH=1.55*c.m;
+      screenCar.visible=false;
+      imageG.position.set(clamp(imgX,-4.5,0.2),axisY,0);
+      imageG.visible=true;
+    }else{
+      screenCar.visible=false;imageG.visible=false;imgX=lensX+4;imgH=-1.55;
+    }
+    if(imageG.visible){
+      var ah=clamp(Math.abs(imgH),0.35,2.3);
+      imgArrow.scale.y=ah;
+      imgArrow.rotation.z=imgH<0?Math.PI:0;
+      imgFlame.position.y=imgH<0?-ah-0.55:ah+0.1;
+      imgFlame.rotation.z=imgH<0?Math.PI:0;
+      imgFlame.scale.setScalar(0.32+ah*0.22);
+      imgPlate.position.set(0,imgH<0?-ah-1.15:ah+1.05,0.35);
+      physSetPlate(imgPlate,real?"实像":"虚像",0.95,0.46,"#5a3d00","#ffe9a8");
+    }
+    var tip=[candleX,axisY+tipY-axisY+0,0];
+    tip=[candleX,2.0,0];
+    var imgTip=[imageG.position.x,axisY+clamp(imgH,-2.3,2.3),0];
+    /* 平行主光轴 → 过焦点 */
+    rayTube(tip,[lensX,2.0,0],rayMat,raysG);
+    rayTube([lensX,2.0,0],real?imgTip:[lensX+3.4,2.0-(3.4/2)*1.55,0],rayMat,raysG);
+    /* 过光心直进 */
+    rayTube(tip,[lensX,axisY,0],rayMat2,raysG);
+    rayTube([lensX,axisY,0],real?imgTip:[lensX+3.4,axisY-(2.0-axisY)*(3.4/Math.max(0.6,lensX-candleX)),0],rayMat2,raysG);
+    /* 过焦点 → 平行射出（u>f 时） */
+    if(u>F){
+      rayTube(tip,[lensX,axisY+clamp(imgH,-2.3,2.3),0],rayMat,raysG);
+      rayTube([lensX,axisY+clamp(imgH,-2.3,2.3),0],
+        [imgTip[0],imgTip[1],0],rayMat,raysG);
+    }
+    if(!real&&isFinite(c.v)){
+      /* 虚像反向延长线（虚线感：细管半透明） */
+      var extMat=physMat(api,0xffb03a,{transparent:true,opacity:0.4,
+        emissive:0x8a5a00,emissiveIntensity:0.5});
+      rayTube([lensX,2.0,0],imgTip,extMat,raysG);
+      rayTube([lensX,axisY,0],imgTip,extMat,raysG);
+    }
+    return c;
+  }
+  apply();bioApplyCut(api,cut);
+  lensGlass.material.clippingPlanes=[api.clipPlane];
+  function ro(){
+    var c=calc();
+    return [["物距 u",fmt(u,0)+" cm（f=10 cm）"],
+      ["像距 v",isFinite(c.v)?fmt(c.v,1)+" cm":"无穷远"],
+      ["成像",c.type],
+      ["放大率",isFinite(c.m)?fmt(c.m,2)+" 倍":"—"],
+      ["应用",c.app],
+      ["阶段",["全景","光线出发","透镜折射","成像"][stage]]];
+  }
+  return {
+    pickables:[
+      physPick("蜡烛（物体）","火焰是发光物点；移动蜡烛改变物距，u=2f 是放大缩小的分界点",
+        candle,6.8,null,1.5,1.05),
+      physPick("凸透镜","中间厚边缘薄，会聚光线；焦距 f=10cm，u=f 是实像虚像的分界点",
+        lensG,7.2,physV(0.4,0.45,0),1.65,1.35),
+      physPick("光屏","只能接收实像；移动到像距处像最清晰，虚像不能成在光屏上",
+        screenG,7.0,null,1.65,1.25),
+      physPick("光具座","刻度尺读物距与像距；蜡烛、透镜、光屏中心要在同一高度",
+        bench,10.5,physV(0,-2.2,0),0.9,2.4,true),
+      physPick("焦点 F","平行光会聚点；过焦点的光线折射后平行于主光轴射出",
+        focalG,9.0,physV(0.4,0.45,0),0.95,2.0,true),
+      physPick("光线与像","三条特殊光线定像：平行过焦点、过光心直进、过焦点变平行",
+        raysG,10.5,physV(0.4,1.0,0),1.35,2.3,true)
+    ],
+    initialSel:1,
+    slider:{label:"物距 u",min:6,max:36,step:1,val:24,unit:" cm",
+      apply:function(v){u=v;apply()},readout:function(){return ro()}},
+    extra:{
+      html:physExtras("physOptics",["光线出发","透镜折射","成像"],stage,cut),
+      bind:function(){
+        physBindExtras(api,"physOptics",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      flame.userData.flicker(t,1);
+      if(imageG.visible)imgFlame.userData.flicker(t+2,0.9);
+      candleCar.position.z=explode*0.85;
+      screenCar.position.z=-explode*0.85;
+      lensG.position.y=3.05+explode*0.55;
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第四批 6：声现象（音调、响度与音色） ---------- */
+function buildPhysSound(api,ch){
+  var root=physRoot(api),stage=ch===2?1:0,freq=440,waveform="sine";
+  var cut=14,explodeT=0,explode=0;
+  chemBench(api,root,9.6,4.8);
+  /* 扬声器音箱 + 纸盆（点纸盆隐藏音箱外壳） */
+  var speaker=new THREE.Group();speaker.position.set(-3.35,-2.6,0.35);
+  speaker.rotation.y=0.5;root.add(speaker);
+  var boxG=new THREE.Group();speaker.add(boxG);
+  physBox(api,1.85,3.1,1.55,0x33455e,0,1.55,0,{roughness:0.48,metalness:0.18},boxG);
+  physBox(api,1.95,0.18,1.65,0x1d2c42,0,0.09,0,{},boxG);
+  physBox(api,1.6,2.85,0.1,0x27364c,0,1.55,0.8,{roughness:0.55},boxG);
+  var coneG=new THREE.Group();coneG.position.set(0,1.95,0.72);speaker.add(coneG);
+  var cone=api.mesh(new THREE.ConeGeometry(0.72,0.55,44,1,true),
+    physMat(api,0x4a7ae8,{roughness:0.5,side:THREE.DoubleSide,
+      emissive:0x102a6a,emissiveIntensity:0.35}));
+  cone.rotation.x=-Math.PI/2;coneG.add(cone);
+  var dust=physSph(api,0.3,0x2b5fd9,0,0,0.12,{roughness:0.42},coneG);
+  dust.scale.z=0.55;
+  var surround=api.mesh(new THREE.TorusGeometry(0.74,0.09,14,48),
+    physMat(api,0x1d2c42,{roughness:0.65}),0,0,0.16);
+  coneG.add(surround);
+  var tweeter=physSph(api,0.26,0x7ec8f2,0,2.85,0.82,{roughness:0.35},speaker);
+  tweeter.scale.z=0.6;
+  var spkPlate=physPlate(api,"扬声器",1.05,0.46,"#102a5a","#c8dcff");
+  spkPlate.position.set(0,0.62,0.88);speaker.add(spkPlate);
+  /* 音叉 + 共鸣箱 */
+  var forkG=new THREE.Group();forkG.position.set(-0.55,-2.6,1.05);root.add(forkG);
+  physBox(api,1.5,0.85,1.0,0x8a6a3a,0,0.43,0,{roughness:0.55},forkG);
+  physBox(api,1.56,0.12,1.06,0x6a4f28,0,0.9,0,{roughness:0.6},forkG);
+  var fork=new THREE.Group();fork.position.y=0.95;forkG.add(fork);
+  physCyl(api,0.09,0.12,0.75,0xb8c4d2,0,0.36,0,{metalness:0.88,roughness:0.22},fork);
+  [-0.3,0.3].forEach(function(x){
+    physCyl(api,0.1,0.11,1.85,0xd8e2ec,x,1.62,0,{metalness:0.9,roughness:0.2},fork);
+    physSph(api,0.11,0xd8e2ec,x,2.55,0,{metalness:0.9,roughness:0.2},fork);
+  });
+  var forkBase=api.mesh(new THREE.TorusGeometry(0.3,0.1,14,36,Math.PI),
+    physMetal(api,0xb8c4d2,0.24),0,0.78,0);
+  forkBase.rotation.z=Math.PI;fork.add(forkBase);
+  var forkPlate=physPlate(api,"音叉 440Hz",1.35,0.46,"#33455e","#e8f0f8");
+  forkPlate.position.set(0,0.45,0.56);forkG.add(forkPlate);
+  var mallet=new THREE.Group();mallet.position.set(0.85,0.35,0.55);
+  mallet.rotation.z=-0.7;forkG.add(mallet);
+  physCyl(api,0.045,0.045,1.15,0xc98a4a,0,0.55,0,{roughness:0.6},mallet);
+  physSph(api,0.24,0x27364c,0,1.2,0,{roughness:0.75},mallet);
+  /* 示波器 + 波形屏 */
+  var scope=new THREE.Group();scope.position.set(2.95,-2.6,-0.85);
+  scope.rotation.y=-0.34;root.add(scope);
+  physBox(api,2.7,2.15,1.7,0x27364c,0,1.45,0,{roughness:0.46,metalness:0.25},scope);
+  physBox(api,2.85,0.2,1.85,0x1d2c42,0,0.32,0,{},scope);
+  var screenMesh=physBox(api,1.85,1.35,0.08,0x0a2a1e,-0.28,1.62,0.88,
+    {roughness:0.16,clearcoat:0.8,emissive:0x0a4a2e,emissiveIntensity:0.55},scope);
+  for(var gi=0;gi<5;gi++){
+    physBox(api,1.8,0.025,0.02,0x2ea88a,-0.28,1.08+gi*0.27,0.93,{},scope)
+      .castShadow=false;
+    physBox(api,0.025,1.3,0.02,0x2ea88a,-1.0+gi*0.36,1.62,0.93,{},scope)
+      .castShadow=false;
+  }
+  [0xd64541,0xe8c766,0x3aa88a].forEach(function(c,i){
+    var knob=physCyl(api,0.17,0.17,0.16,c,1.02,2.05-i*0.55,0.88,{roughness:0.42},scope);
+    knob.rotation.x=Math.PI/2;
+  });
+  var scopePlate=physPlate(api,"示波器",1.05,0.44,"#0a2a1e","#a8f5d2");
+  scopePlate.position.set(-0.28,0.72,0.9);scope.add(scopePlate);
+  /* 波形线（Points 连线重建） */
+  var wavePts=[],waveLine=null;
+  var waveMat=new THREE.LineBasicMaterial({color:0x7dffb0,transparent:true,opacity:0.95});
+  function waveY(f){
+    if(waveform==="square")return Math.sin(f*Math.PI*2)>=0?0.42:-0.42;
+    if(waveform==="triangle")return (Math.asin(Math.sin(f*Math.PI*2))/(Math.PI/2))*0.5;
+    return Math.sin(f*Math.PI*2)*0.5;
+  }
+  var wavePos=new Float32Array(91*3);
+  function buildWaveLine(t){
+    var cycles=1.5+freq/440*2.2;
+    for(var i=0;i<=90;i++){
+      var f=i/90;
+      wavePos[i*3]=-1.12+f*1.68;
+      wavePos[i*3+1]=1.62+waveY(f*cycles+(RM?0:t*0.7))*0.85;
+      wavePos[i*3+2]=0.95;
+    }
+    if(!waveLine){
+      var geo=new THREE.BufferGeometry();
+      geo.setAttribute("position",new THREE.BufferAttribute(wavePos,3));
+      waveLine=new THREE.Line(geo,waveMat);waveLine.frustumCulled=false;
+      scope.add(waveLine);
+    }else{
+      waveLine.geometry.attributes.position.needsUpdate=true;
+    }
+  }
+  buildWaveLine(0);
+  /* 空气分子疏密波（横排质点沿传播方向位移） */
+  var airG=new THREE.Group();root.add(airG);
+  var airN=130,airInst=new THREE.InstancedMesh(
+    new THREE.SphereGeometry(0.075,14,10),
+    physMat(api,0xa8dcf2,{roughness:0.3,emissive:0x1a4a6a,emissiveIntensity:0.45}),airN);
+  airInst.castShadow=false;airInst.frustumCulled=false;airG.add(airInst);
+  var airBase=[];
+  for(var ai=0;ai<airN;ai++){
+    airBase.push([-1.9+prand(ai*3+1)*5.6,0.1+prand(ai*3+2)*2.5,
+      -0.9+prand(ai*3+3)*2.0]);
+  }
+  /* 人耳：外耳廓 + 耳道 + 鼓膜 */
+  var ear=new THREE.Group();ear.position.set(3.75,0.55,1.15);
+  ear.rotation.y=-0.65;root.add(ear);
+  var skinMat=physMat(api,0xf0c8a8,{roughness:0.55,clearcoat:0.25});
+  var outerEar=api.mesh(new THREE.TorusGeometry(0.62,0.24,18,44,Math.PI*1.55),skinMat);
+  outerEar.rotation.z=0.7;ear.add(outerEar);
+  var innerEar=api.mesh(new THREE.TorusGeometry(0.36,0.15,16,36,Math.PI*1.4),skinMat,0.05,0.05,0.08);
+  innerEar.rotation.z=0.9;ear.add(innerEar);
+  physSph(api,0.3,0xe8b898,0.1,-0.62,0,{roughness:0.55},ear).scale.set(0.8,1.25,0.7);
+  var canal=physCyl(api,0.2,0.24,0.85,0xc98a6a,-0.42,0,0,{roughness:0.65},ear);
+  canal.rotation.z=Math.PI/2;
+  var eardrum=api.mesh(new THREE.CircleGeometry(0.3,36),
+    physMat(api,0xf5d8b8,{roughness:0.35,clearcoat:0.6,side:THREE.DoubleSide,
+      emissive:0x6a4a1a,emissiveIntensity:0.3}),-0.86,0,0);
+  eardrum.rotation.y=Math.PI/2;ear.add(eardrum);
+  var earPlate=physPlate(api,"人耳与鼓膜",1.4,0.46,"#4a2c14","#ffe2c8");
+  earPlate.position.set(0,-1.25,0.35);ear.add(earPlate);
+  /* 声波弧 */
+  var arcs=new THREE.Group();root.add(arcs);
+  for(var aw=0;aw<4;aw++){
+    var arc=api.mesh(new THREE.TorusGeometry(0.9+aw*0.75,0.035,10,48,1.25),
+      physMat(api,0x7ec8f2,{transparent:true,opacity:0.75-aw*0.15,
+        emissive:0x1a6a9a,emissiveIntensity:0.7,depthWrite:false}),
+      -2.35,0.35,0.95);
+    arc.rotation.z=-0.62;arc.rotation.y=0.5;arc.castShadow=false;arc.renderOrder=4;
+    arcs.add(arc);
+  }
+  var drift=bioDrift(api,80,[-4.8,-2.6,-2.2,9.6,6,4.4],0xb8c8ff,0.055,root,83);
+  function apply(){buildWaveLine(0);return freq}
+  apply();bioApplyCut(api,cut);
+  function ro(){
+    return [["频率",fmt(freq,0)+" Hz · 音调"+(freq<300?"低沉":freq<700?"适中":"尖锐")],
+      ["波长 λ",fmt(340/freq,2)+" m（声速 340 m/s）"],
+      ["波形 / 音色",{sine:"正弦波 · 纯净",square:"方波 · 粗糙",
+        triangle:"三角波 · 柔和"}[waveform]],
+      ["人耳范围","20 Hz – 20000 Hz"],
+      ["阶段",["全景","声源振动","疏密传播","引起听觉"][stage]]];
+  }
+  var dummy=new THREE.Object3D();
+  return {
+    pickables:[
+      physPick("扬声器音箱","箱体隔绝纸盆前后声波避免抵消；点里面的纸盆，音箱外壳会自动隐藏",
+        boxG,7.6,physV(-3.35,-1.05,0.35),1.45,1.35,true),
+      physPick("纸盆","通电线圈在磁场中受力，带动纸盆往复振动发声；振幅决定响度、频率决定音调",
+        coneG,6.2,null,0.95,0.9),
+      physPick("音叉","敲击后以固定频率 440Hz 振动，是标准音 A；放入水面会溅起水花证明振动",
+        forkG,7.0,physV(-0.55,-0.9,1.05),1.35,1.15),
+      physPick("示波器","把声音变成波形：波越密频率越高音调越高，波越高振幅越大响度越大",
+        scope,7.6,physV(2.95,-1.15,-0.85),1.35,1.35),
+      physPick("空气分子","声音是疏密波：分子在平衡位置附近振动，把能量传出去，分子本身不迁移",
+        airG,9.6,physV(0.9,1.35,0.1),1.25,2.1,true),
+      physPick("人耳与鼓膜","鼓膜随声波振动，经听小骨放大传到耳蜗；真空没有介质不能传声",
+        ear,6.4,physV(3.75,0.55,1.15),1.05,0.95)
+    ],
+    initialSel:2,
+    slider:{label:"频率（音调）",min:100,max:1200,step:10,val:440,unit:" Hz",
+      apply:function(v){freq=v;apply()},readout:function(){return ro()}},
+    extra:{
+      html:segRow("physSoundWave","波形（音色）",[["sine","正弦波"],
+          ["square","方波"],["triangle","三角波"]])
+        +physExtras("physSound",["声源振动","疏密传播","引起听觉"],stage,cut),
+      bind:function(){
+        bindSeg("physSoundWave",function(v){
+          waveform=v;apply();api.setReadouts(ro());
+          toast("音色不同：波形形状决定音色");
+        });
+        physBindExtras(api,"physSound",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      var vib=RM?0:Math.sin(t*(6+freq/90))*0.09;
+      coneG.position.z=0.72+vib;
+      fork.rotation.z=RM?0:Math.sin(t*26)*0.012;
+      fork.position.x=RM?0:Math.sin(t*26)*0.02;
+      buildWaveLine(t);
+      var k=2.2+freq/300;
+      for(var i=0;i<airN;i++){
+        var b=airBase[i];
+        var dx=RM?0:Math.sin(b[0]*k-(t*7))*0.17;
+        dummy.position.set(b[0]+dx,b[1]+explode*0.35,b[2]);
+        var s=0.8+0.35*Math.abs(Math.cos(b[0]*k-(RM?0:t*7)));
+        dummy.scale.setScalar(s);dummy.rotation.set(0,0,0);
+        dummy.updateMatrix();airInst.setMatrixAt(i,dummy.matrix);
+      }
+      airInst.instanceMatrix.needsUpdate=true;
+      arcs.children.forEach(function(arc,i){
+        var f=RM?0.5:((t*0.55+i/4)%1);
+        arc.scale.setScalar(0.55+f*0.9);
+        arc.material.opacity=(1-f)*0.75;
+      });
+      eardrum.position.x=-0.86+(RM?0:Math.sin(t*(6+freq/90)-1.2)*0.045);
+      speaker.position.x=-3.35-explode*0.6;
+      scope.position.x=2.95+explode*0.6;
+      ear.position.x=3.75+explode*0.45;
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第四批 7：电场与磁场 ---------- */
+function buildPhysField(api,ch){
+  var root=physRoot(api),stage=ch===2?1:0,probeX=0,cut=14,explodeT=0,explode=0;
+  chemBench(api,root,9.6,4.8);
+  function chargeBall(x,color,sym,label){
+    var g=new THREE.Group();g.position.set(x,-2.6,-0.55);root.add(g);
+    physCyl(api,0.55,0.68,0.22,0x27364c,0,0.11,0,{roughness:0.5},g,40);
+    physCyl(api,0.09,0.12,2.5,0xd9e6f2,0,1.45,0,
+      {transparent:true,opacity:0.6,roughness:0.15},g);
+    var ball=physSph(api,0.78,color,0,3.35,0,
+      {roughness:0.22,clearcoat:0.75,metalness:0.45,
+       emissive:color,emissiveIntensity:0.38},g);
+    var tx=chemTextSprite(sym,1.05,"#ffffff","rgba(8,26,51,.55)");
+    tx.position.set(0,3.35,0.72);g.add(tx);
+    var glow=api.glowSprite(color,2.6,0.4);glow.position.y=3.35;g.add(glow);
+    var plate=physPlate(api,label,1.35,0.46,"#16345e","#ffffff");
+    plate.position.set(0,4.55,0.35);g.add(plate);
+    g.userData.ball=ball;
+    return g;
+  }
+  var posCharge=chargeBall(-2.85,0xd64541,"+","正电荷");
+  var negCharge=chargeBall(2.85,0x3a6fd8,"−","负电荷");
+  var posC=physV(-2.85,0.75,-0.55),negC=physV(2.85,0.75,-0.55);
+  /* 电场线：从正到负的弯曲管 + 箭头锥 */
+  var fieldLines=new THREE.Group();root.add(fieldLines);
+  var lineMat=physMat(api,0xffe94d,{emissive:0x8a6a00,emissiveIntensity:0.75,
+    roughness:0.3,transparent:true,opacity:0.92});
+  var lineMat2=physMat(api,0xb78cff,{emissive:0x4a2a8a,emissiveIntensity:0.65,
+    roughness:0.3,transparent:true,opacity:0.85});
+  function fieldLine(bulge,zOff,mat){
+    var pts=[];
+    for(var i=0;i<=28;i++){
+      var f=i/28;
+      var x=posC.x+(negC.x-posC.x)*f;
+      var y=posC.y+Math.sin(f*Math.PI)*bulge;
+      var z=posC.z+Math.sin(f*Math.PI)*zOff;
+      pts.push(physV(x,y,z));
+    }
+    var tube=api.tube(pts,0.032,mat);tube.castShadow=false;fieldLines.add(tube);
+    var mid=pts[14],nxt=pts[16];
+    var cone=api.mesh(new THREE.ConeGeometry(0.11,0.34,18),mat,mid.x,mid.y,mid.z);
+    cone.quaternion.setFromUnitVectors(physV(0,1,0),
+      nxt.clone().sub(mid).normalize());
+    cone.castShadow=false;fieldLines.add(cone);
+  }
+  [1.9,1.25,0.62,0,-0.62,-1.25,-1.9].forEach(function(b,i){
+    fieldLine(b,0,i%2?lineMat2:lineMat);
+  });
+  [1.15,-1.15].forEach(function(z){fieldLine(0.55,z,lineMat2)});
+  [0.8,-0.8].forEach(function(z){fieldLine(-0.55,z,lineMat)});
+  /* 探针电荷 + 受力箭头 */
+  var probe=new THREE.Group();root.add(probe);
+  var probeBall=physSph(api,0.34,0xffe94d,0,0,0,
+    {roughness:0.24,clearcoat:0.7,emissive:0x8a6a00,emissiveIntensity:0.65},probe);
+  var probeTx=chemTextSprite("+q",0.72,"#4a3a00","rgba(255,233,168,.9)");
+  probeTx.position.set(0,0,0.34);probe.add(probeTx);
+  var probeGlow=api.glowSprite(0xffe94d,1.5,0.5);probe.add(probeGlow);
+  var forceArrow=physArrow(api,[0.45,0,0],[1.55,0,0],0xd64541,0.06,probe);
+  var probePlate=physPlate(api,"探针电荷",1.25,0.46,"#5a3d00","#ffe9a8");
+  probePlate.position.set(0,0.85,0.3);probe.add(probePlate);
+  /* 条形磁铁 + 铁屑 + 小磁针 */
+  var magnetG=new THREE.Group();magnetG.position.set(-0.4,-2.6,1.35);root.add(magnetG);
+  physBox(api,3.6,0.24,2.1,0xf7f2e2,0,0.12,0,{roughness:0.55},magnetG);
+  var magnet=new THREE.Group();magnet.position.y=0.62;magnetG.add(magnet);
+  physBox(api,1.7,0.78,0.85,0xd64541,-0.86,0,0,
+    {roughness:0.34,metalness:0.35,clearcoat:0.55},magnet);
+  physBox(api,1.7,0.78,0.85,0x3a6fd8,0.86,0,0,
+    {roughness:0.34,metalness:0.35,clearcoat:0.55},magnet);
+  var nTx=chemTextSprite("N",0.85,"#ffffff",null);nTx.position.set(-0.86,0,0.46);magnet.add(nTx);
+  var sTx=chemTextSprite("S",0.85,"#ffffff",null);sTx.position.set(0.86,0,0.46);magnet.add(sTx);
+  var magPlate=physPlate(api,"条形磁铁",1.35,0.46,"#16345e","#ffffff");
+  magPlate.position.set(0,1.05,0.5);magnetG.add(magPlate);
+  /* 铁屑：沿磁感线方向的小针（静态排布） */
+  var filings=new THREE.Group();magnetG.add(filings);
+  var filInst=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.022,0.022,0.3,8),
+    physMat(api,0x54677f,{metalness:0.8,roughness:0.35}),150);
+  filInst.castShadow=false;filings.add(filInst);
+  var dummy=new THREE.Object3D();
+  for(var fi=0;fi<150;fi++){
+    var fx=(prand(fi*3+1)-0.5)*5.6,fz=(prand(fi*3+2)-0.5)*2.6;
+    if(Math.abs(fx)<1.85&&Math.abs(fz)<0.55){fx+=fx>0?1.9:-1.9}
+    var ang=Math.atan2(fz*1.6,fx*0.55)+(prand(fi*7)-0.5)*0.35;
+    dummy.position.set(fx,0.3,fz);
+    dummy.rotation.set(Math.PI/2,0,ang);
+    dummy.scale.setScalar(0.8+prand(fi*11)*0.6);
+    dummy.updateMatrix();filInst.setMatrixAt(fi,dummy.matrix);
+  }
+  filInst.instanceMatrix.needsUpdate=true;
+  /* 磁感线弧 */
+  var magLines=new THREE.Group();magnetG.add(magLines);
+  [1.15,1.85,2.6].forEach(function(r,i){
+    var arc=api.mesh(new THREE.TorusGeometry(r,0.03,10,56,Math.PI),
+      physMat(api,0x7ec8f2,{transparent:true,opacity:0.8-i*0.16,
+        emissive:0x1a4a7a,emissiveIntensity:0.65,depthWrite:false}),
+      0,0.62,0);
+    arc.castShadow=false;arc.renderOrder=4;magLines.add(arc);
+    var cone=api.mesh(new THREE.ConeGeometry(0.1,0.3,16),
+      physMat(api,0x7ec8f2,{emissive:0x1a4a7a,emissiveIntensity:0.65}),
+      0,0.62+r,0);
+    cone.rotation.z=-Math.PI/2;cone.castShadow=false;magLines.add(cone);
+  });
+  /* 小磁针 */
+  var compass=new THREE.Group();compass.position.set(3.55,-2.6,1.35);root.add(compass);
+  physCyl(api,0.62,0.68,0.22,0x27364c,0,0.11,0,{roughness:0.5},compass,40);
+  physCyl(api,0.55,0.55,0.08,0xfdf6e0,0,0.26,0,{roughness:0.45},compass,40);
+  var needle=new THREE.Group();needle.position.y=0.38;compass.add(needle);
+  var nHalf=physBox(api,0.85,0.06,0.16,0xd64541,-0.42,0,0,
+    {emissive:0x7a1408,emissiveIntensity:0.4},needle);
+  physBox(api,0.85,0.06,0.16,0xe8f0f8,0.42,0,0,{roughness:0.4},needle);
+  physSph(api,0.11,0xe8c766,0,0.05,0,{metalness:0.7},needle);
+  var compPlate=physPlate(api,"小磁针",1.05,0.44,"#16345e","#fdf3d8");
+  compPlate.position.set(0,0.85,0.4);compass.add(compPlate);
+  var drift=bioDrift(api,90,[-4.8,-2.6,-2.2,9.6,6,4.4],0xb8c8ff,0.055,root,89);
+  function calc(){
+    var r1=Math.max(0.6,Math.abs(probeX-(-2.85)));
+    var r2=Math.max(0.6,Math.abs(2.85-probeX));
+    var E=1/(r1*r1)+1/(r2*r2);
+    return {E:E,r1:r1,r2:r2};
+  }
+  function apply(){
+    probe.position.set(probeX,0.75,-0.55);
+    return calc();
+  }
+  apply();bioApplyCut(api,cut);
+  function ro(){
+    var c=calc();
+    return [["探针位置","x = "+fmt(probeX,1)+"（两电荷中点为 0）"],
+      ["距正 / 负电荷",fmt(c.r1,1)+" / "+fmt(c.r2,1)],
+      ["场强 E（相对）",fmt(c.E,3)+" · 线越密场越强"],
+      ["受力方向","正电荷受力沿场线指向负电荷"],
+      ["阶段",["全景","建立电场","场线分布","探针受力"][stage]]];
+  }
+  return {
+    pickables:[
+      physPick("正电荷","电场线从正电荷出发；同种电荷相斥、异种电荷相吸",
+        posCharge,7.6,physV(-2.85,0.75,-0.55),1.55,1.15),
+      physPick("负电荷","电场线终止于负电荷；场线不相交，切线方向是场强方向",
+        negCharge,7.6,physV(2.85,0.75,-0.55),1.55,1.15),
+      physPick("电场线","假想曲线：疏密表示场强大小，箭头指向电势降低方向",
+        fieldLines,10.5,physV(0,1.15,-0.55),1.65,2.3,true),
+      physPick("探针电荷","放入场中受力的检验电荷；正电荷受力方向与场强方向相同",
+        probe,6.2,null,0.95,0.85),
+      physPick("条形磁铁","磁感线从 N 极出发回到 S 极，内部从 S 到 N 构成闭合曲线",
+        magnetG,8.2,physV(-0.4,-1.85,1.35),1.15,1.7),
+      physPick("铁屑与小磁针","铁屑被磁化排列显示磁感线形状；小磁针 N 极指向就是磁场方向",
+        compass,6.4,physV(3.55,-2.1,1.35),0.95,0.9)
+    ],
+    initialSel:3,
+    slider:{label:"探针位置",min:-1.9,max:1.9,step:0.1,val:0,unit:"",
+      apply:function(v){probeX=v;apply()},readout:function(){return ro()}},
+    extra:{
+      html:physExtras("physField",["建立电场","场线分布","探针受力"],stage,cut),
+      bind:function(){
+        physBindExtras(api,"physField",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      var c=calc();
+      probe.position.y=0.75+(RM?0:Math.sin(t*2.1)*0.06)+explode*0.5;
+      forceArrow.scale.x=0.55+clamp(c.E,0,1.6)*0.75;
+      needle.rotation.y=RM?0.5:0.5+Math.sin(t*1.4)*0.14;
+      fieldLines.position.y=explode*0.65;
+      posCharge.position.x=-2.85-explode*0.55;
+      negCharge.position.x=2.85+explode*0.55;
+      magnetG.position.z=1.35+explode*0.55;
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第四批 8：振动与波 ---------- */
+function buildPhysWave(api,ch){
+  var root=physRoot(api),stage=ch===2?1:0,freq=2,mode="trans";
+  var cut=14,explodeT=0,explode=0;
+  chemBench(api,root,9.6,4.8);
+  /* 波源：振动器 + 振针 */
+  var source=new THREE.Group();source.position.set(-3.85,-2.6,0);root.add(source);
+  physBox(api,1.15,2.5,1.3,0x27364c,0,1.25,0,{roughness:0.48,metalness:0.25},source);
+  physBox(api,1.28,0.2,1.42,0x1d2c42,0,0.1,0,{},source);
+  var dial=chemGauge(api,"频率",0.5);dial.position.set(0,1.95,0.72);source.add(dial);
+  var vibrator=physCyl(api,0.3,0.34,0.75,0x4a7ae8,0.72,2.85,0,
+    {roughness:0.38,metalness:0.4},source,36);
+  vibrator.rotation.z=Math.PI/2;
+  var needleArm=physCyl(api,0.045,0.045,1.5,0xd8e2ec,1.15,2.15,0,
+    {metalness:0.85,roughness:0.24},source);
+  var srcPlate=physPlate(api,"波源",0.95,0.46,"#102a5a","#c8dcff");
+  srcPlate.position.set(0,0.72,0.72);source.add(srcPlate);
+  /* 横波：质点串 + 连线（上层） */
+  var transG=new THREE.Group();transG.position.set(0.55,1.15,0.75);root.add(transG);
+  var transN=44,transInst=new THREE.InstancedMesh(
+    new THREE.SphereGeometry(0.13,20,14),
+    physMat(api,0x2ea88a,{roughness:0.3,clearcoat:0.6,
+      emissive:0x0a4a3a,emissiveIntensity:0.45}),transN);
+  transInst.castShadow=false;transInst.frustumCulled=false;transG.add(transInst);
+  var transLine=null,transMat=new THREE.LineBasicMaterial(
+    {color:0x7ee2c4,transparent:true,opacity:0.85});
+  var buoy=physSph(api,0.24,0xf5c542,0,0,0,
+    {roughness:0.32,clearcoat:0.6,emissive:0x6a4a00,emissiveIntensity:0.55},transG);
+  var buoyPlate=physPlate(api,"浮标质点",1.25,0.46,"#5a3d00","#ffe9a8");
+  transG.add(buoyPlate);
+  var transPlate=physPlate(api,"横波：振动⊥传播",1.95,0.5,"#0a3a2e","#a8f5d2");
+  transPlate.position.set(0,1.55,0.3);transG.add(transPlate);
+  /* 波长标注括号 */
+  var lambdaG=new THREE.Group();transG.add(lambdaG);
+  var lamBar=physCyl(api,0.03,0.03,1,0xffe94d,0,0,0,
+    {emissive:0x8a6a00,emissiveIntensity:0.6},lambdaG);
+  lamBar.rotation.z=Math.PI/2;
+  var lamPlate=physPlate(api,"波长 λ",1.1,0.46,"#5a3d00","#ffe9a8");
+  lambdaG.add(lamPlate);
+  /* 纵波：弹簧圈疏密（下层） */
+  var longG=new THREE.Group();longG.position.set(0.55,-1.35,0.75);root.add(longG);
+  var longN=64,longInst=new THREE.InstancedMesh(
+    new THREE.TorusGeometry(0.42,0.055,12,36),
+    physMat(api,0xe07b39,{roughness:0.36,metalness:0.45,
+      emissive:0x5a2a00,emissiveIntensity:0.35}),longN);
+  longInst.castShadow=false;longInst.frustumCulled=false;longG.add(longInst);
+  var longPlate=physPlate(api,"纵波：振动∥传播",1.95,0.5,"#4a2408","#ffd8b0");
+  longPlate.position.set(0,-1.05,0.3);longG.add(longPlate);
+  /* 传播方向箭头 */
+  var dirArrow=physArrow(api,[-2.6,2.55,0.75],[2.9,2.55,0.75],0xffe94d,0.055,root);
+  var dirPlate=physPlate(api,"传播方向 →",1.5,0.46,"#5a3d00","#ffe9a8");
+  dirPlate.position.set(0.2,3.05,0.75);root.add(dirPlate);
+  /* 水槽波纹背景盘 */
+  var ripple=new THREE.Group();ripple.position.set(2.95,-2.6,-1.35);root.add(ripple);
+  var tray=physTank(api,2.9,0.85,2.2,0x2e8fd6,0.62);ripple.add(tray);
+  var ripPlate=physPlate(api,"水波",0.85,0.42,"#0d3a5a","#bfe8ff");
+  ripPlate.position.set(0,1.25,0.6);ripple.add(ripPlate);
+  var drift=bioDrift(api,80,[-4.8,-2.6,-2.2,9.6,6,4.4],0xb8c8ff,0.055,root,97);
+  function calc(){
+    var v=12,lambda=v/freq;
+    return {v:v,lambda:lambda,T:1/freq};
+  }
+  function apply(){
+    dial.userData.setFrac(clamp((freq-1)/5,0,1));
+    return calc();
+  }
+  apply();bioApplyCut(api,cut);
+  function ro(){
+    var c=calc();
+    return [["频率 f",fmt(freq,1)+" Hz（波源决定）"],
+      ["波长 λ",fmt(c.lambda,1)+" m"],
+      ["波速 v = fλ",fmt(c.v,0)+" m/s（介质决定）"],
+      ["周期 T",fmt(c.T,2)+" s"],
+      ["阶段",["全景","波源起振","相位滞后","能量传播"][stage]]];
+  }
+  var dummy=new THREE.Object3D();
+  return {
+    pickables:[
+      physPick("波源","持续振动把能量传给介质；频率由波源决定，波速由介质决定",
+        source,7.6,physV(-3.85,-1.1,0),1.45,1.25),
+      physPick("横波质点","质点振动方向与传播方向垂直，有波峰和波谷，如绳波、水面波",
+        transG,9.2,physV(0.55,1.15,0.75),1.65,2.1,true),
+      physPick("纵波疏密","质点振动方向与传播方向平行，有疏部和密部，如声波、弹簧波",
+        longG,9.2,physV(0.55,-1.35,0.75),1.25,2.1,true),
+      physPick("浮标质点","只在平衡位置上下振动，不随波迁移——波传的是能量和信息",
+        buoy,5.8,null,0.8,0.7),
+      physPick("波长 λ","相邻两个波峰（或密部）之间的距离；v=fλ 三者互相制约",
+        lambdaG,7.4,null,0.85,1.1,true)
+    ],
+    initialSel:1,
+    slider:{label:"频率",min:1,max:6,step:0.5,val:2,unit:" Hz",
+      apply:function(v){freq=v;apply()},readout:function(){return ro()}},
+    extra:{
+      html:segRow("physWaveMode","观察重点",[["trans","横波"],["long","纵波"]])
+        +physExtras("physWave",["波源起振","相位滞后","能量传播"],stage,cut),
+      bind:function(){
+        bindSeg("physWaveMode",function(v){
+          mode=v;api.setReadouts(ro());
+          toast(v==="trans"?"横波：看质点上下振动":"纵波：看疏密相间传播");
+        });
+        physBindExtras(api,"physWave",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      var c=calc(),k=Math.PI*2/(c.lambda*0.62),om=RM?0:t*freq*2.4;
+      var pts=[];
+      for(var i=0;i<transN;i++){
+        var x=-3.55+i*(7.1/(transN-1));
+        var y=Math.sin(x*k-om)*0.62;
+        dummy.position.set(x,y,0);dummy.scale.setScalar(1);
+        dummy.rotation.set(0,0,0);dummy.updateMatrix();
+        transInst.setMatrixAt(i,dummy.matrix);
+        pts.push(physV(x,y,0));
+        if(i===30){
+          buoy.position.set(x,y+0.05,0.25);
+          buoyPlate.position.set(x,y+0.85,0.35);
+        }
+      }
+      transInst.instanceMatrix.needsUpdate=true;
+      if(!transLine){
+        var tPos=new Float32Array(transN*3);
+        var geo=new THREE.BufferGeometry();
+        geo.setAttribute("position",new THREE.BufferAttribute(tPos,3));
+        transLine=new THREE.Line(geo,transMat);
+        transLine.frustumCulled=false;transLine.userData.pos=tPos;
+        transG.add(transLine);
+      }
+      var tp=transLine.userData.pos;
+      for(var pi2=0;pi2<transN;pi2++){
+        tp[pi2*3]=pts[pi2].x;tp[pi2*3+1]=pts[pi2].y;tp[pi2*3+2]=0;
+      }
+      transLine.geometry.attributes.position.needsUpdate=true;
+      var lamVis=c.lambda*0.62;
+      lambdaG.position.set(-3.55+lamVis/2,-1.15,0.3);
+      lamBar.scale.y=lamVis;
+      lamPlate.position.set(0,-0.5,0.1);
+      for(var j=0;j<longN;j++){
+        var bx=-3.55+j*(7.1/(longN-1));
+        var dx=RM?0:Math.sin(bx*k-om)*0.24;
+        dummy.position.set(bx+dx,0,0);
+        dummy.rotation.set(0,Math.PI/2,0);
+        dummy.scale.setScalar(1);dummy.updateMatrix();
+        longInst.setMatrixAt(j,dummy.matrix);
+      }
+      longInst.instanceMatrix.needsUpdate=true;
+      needleArm.position.y=2.15+(RM?0:Math.sin(t*freq*2.4)*0.16);
+      transG.position.y=1.15+explode*0.55;
+      longG.position.y=-1.35-explode*0.35;
+      transG.position.z=0.75+(mode==="trans"?0.35:-0.25);
+      longG.position.z=0.75+(mode==="long"?0.35:-0.25);
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第四批 9：热力学（理想气体） ---------- */
+function buildPhysGas(api,ch){
+  var root=physRoot(api),stage=ch===2?1:0,temp=300,volMode="normal";
+  var cut=14,explodeT=0,explode=0,pistonY=1.15;
+  chemBench(api,root,9.6,4.8);
+  /* 气缸玻璃罩 + 底座 + 刻度 */
+  var cylinderG=new THREE.Group();cylinderG.position.set(-0.85,-2.6,-0.3);root.add(cylinderG);
+  physCyl(api,1.55,1.7,0.3,0x27364c,0,0.15,0,{roughness:0.48,metalness:0.3},cylinderG,48);
+  var glassWall=api.mesh(new THREE.CylinderGeometry(1.32,1.32,4.5,52,1,true),
+    chemGlass(api,0.15),0,2.55,0);
+  glassWall.castShadow=false;glassWall.renderOrder=6;cylinderG.add(glassWall);
+  var glassBottom=api.mesh(new THREE.CylinderGeometry(1.32,1.38,0.22,52),
+    chemGlass(api,0.32),0,0.4,0);
+  glassBottom.renderOrder=6;cylinderG.add(glassBottom);
+  var topRim=api.mesh(new THREE.TorusGeometry(1.33,0.06,12,56),chemGlass(api,0.42),0,4.8,0);
+  topRim.rotation.x=Math.PI/2;topRim.renderOrder=6;cylinderG.add(topRim);
+  chemMarks(api,cylinderG,1.32,0.9,4.3,9,0x2c4568);
+  var cylPlate=physPlate(api,"气缸",0.95,0.46,"#0d3a5a","#bfe8ff");
+  cylPlate.position.set(0,5.3,0.4);cylinderG.add(cylPlate);
+  /* 活塞 + 连杆 + 手柄 + 砝码 */
+  var piston=new THREE.Group();cylinderG.add(piston);
+  var pistonBody=api.mesh(new THREE.CylinderGeometry(1.24,1.24,0.52,52),
+    physMetal(api,0xaebfd2,0.28),0,0,0);
+  piston.add(pistonBody);
+  [0.16,-0.16].forEach(function(y){
+    var seal=api.mesh(new THREE.TorusGeometry(1.25,0.055,12,56),
+      physMat(api,0x27364c,{roughness:0.6}),0,y,0);
+    seal.rotation.x=Math.PI/2;piston.add(seal);
+  });
+  physCyl(api,0.14,0.14,1.7,0xb8c4d2,0,1.05,0,{metalness:0.85,roughness:0.24},piston);
+  var handle=physCyl(api,0.11,0.11,1.5,0xc9452e,0,1.95,0,{roughness:0.42},piston);
+  handle.rotation.z=Math.PI/2;
+  [-0.75,0.75].forEach(function(x){
+    physSph(api,0.16,0xc9452e,x,1.95,0,{},piston);
+  });
+  var pistonPlate=physPlate(api,"活塞",0.95,0.46,"#33455e","#e8f0f8");
+  pistonPlate.position.set(1.15,0.55,0.5);piston.add(pistonPlate);
+  /* 气体分子 */
+  var molecules=physMolecules(api,90,[-1.05,0.62,-1.05,2.1,2.2,2.1],
+    0x7ec8f2,0.1,cylinderG,101);
+  var molPlate=physPlate(api,"气体分子",1.25,0.46,"#0d3a5a","#bfe8ff");
+  molPlate.position.set(-1.85,1.9,0.6);cylinderG.add(molPlate);
+  /* 温度计 + 压强表 */
+  var thermo=chemThermometer(api,3.4);
+  thermo.position.set(2.15,-2.6,0.75);root.add(thermo);
+  physCyl(api,0.42,0.5,0.24,0x27364c,2.15,-2.48,0.75,{roughness:0.5},root,36);
+  var thermoPlate=physPlate(api,"温度计",1.15,0.46,"#4a1408","#ffd8c8");
+  thermoPlate.position.set(2.15,1.35,0.95);root.add(thermoPlate);
+  var gauge=chemGauge(api,"压强表 kPa",0.82);
+  gauge.position.set(3.55,-1.35,-0.85);gauge.rotation.y=-0.22;root.add(gauge);
+  physCyl(api,0.09,0.14,1.35,0x27364c,3.55,-2.35,-0.85,{roughness:0.5},root);
+  physWire(api,[[0.45,-2.15,-0.3],[1.8,-2.3,-0.7],[3.2,-2.1,-0.85]],0xb87333,0.05,root);
+  /* 热源：酒精灯 */
+  var lamp=chemAlcoholLamp(api);lamp.position.set(-3.55,-2.6,0.85);root.add(lamp);
+  var lampPlate=physPlate(api,"热源",0.9,0.44,"#4a2408","#ffd8b0");
+  lampPlate.position.set(-3.55,-0.55,1.15);root.add(lampPlate);
+  var heatFlow=bioFlow(api,[[-3.55,-0.9,0.85],[-2.4,-1.5,0.3],[-1.5,-2.1,-0.2],
+    [-0.85,-2.35,-0.3]],26,0xffb03a,0.08,root);
+  var drift=bioDrift(api,80,[-4.8,-2.6,-2.2,9.6,6,4.4],0xb8c8ff,0.055,root,103);
+  function calc(){
+    var vol={compressed:1.6,normal:2.5,expanded:3.6}[volMode];
+    var p=100*(temp/300)*(2.5/vol);
+    return {vol:vol,p:p};
+  }
+  function apply(){
+    var c=calc();
+    thermo.userData.setFrac(clamp((temp-200)/300,0,1));
+    gauge.userData.setFrac(clamp(c.p/260,0,1));
+    return c;
+  }
+  apply();bioApplyCut(api,cut);
+  glassWall.material.clippingPlanes=[api.clipPlane];
+  function ro(){
+    var c=calc();
+    return [["温度 T",fmt(temp,0)+" K（"+fmt(temp-273,0)+" ℃）"],
+      ["体积 V",fmt(c.vol,1)+" L · "+({compressed:"压缩",normal:"正常",
+        expanded:"膨胀"}[volMode])],
+      ["压强 p",fmt(c.p,0)+" kPa"],
+      ["状态方程","pV = nRT（n 不变）"],
+      ["阶段",["全景","分子撞壁","温度升高","体积压缩"][stage]]];
+  }
+  return {
+    pickables:[
+      physPick("气缸玻璃罩","密封气体，体积由活塞位置决定；点里面的气体分子，玻璃罩会自动隐藏",
+        cylinderG,9.2,physV(-0.85,-0.1,-0.3),2.35,1.75,true),
+      physPick("活塞","压缩气体外界对气体做功，体积减小分子更密集，压强增大",
+        piston,7.0,null,1.05,1.25),
+      physPick("气体分子","无规则热运动，频繁碰撞器壁产生压强；温度是分子平均动能的标志",
+        molecules.obj,7.4,physV(-0.85,-1.15,-0.3),1.25,1.35),
+      physPick("温度计","温度越高分子运动越剧烈；热力学温度 T 与摄氏温度相差 273",
+        thermo,7.0,physV(2.15,-0.9,0.75),1.55,1.1),
+      physPick("压强表","读气体压强验证 pV=nRT；等温压缩时压强与体积成反比",
+        gauge,6.6,physV(3.55,-1.35,-0.85),1.05,0.95),
+      physPick("热源","加热升温气体内能增加；等容升温时压强与热力学温度成正比",
+        lamp,6.8,physV(-3.55,-1.65,0.85),1.2,1.0)
+    ],
+    initialSel:2,
+    slider:{label:"温度",min:200,max:500,step:10,val:300,unit:" K",
+      apply:function(v){temp=v;apply()},readout:function(){return ro()}},
+    extra:{
+      html:segRow("physGasVol","活塞位置",[["compressed","压缩"],
+          ["normal","正常"],["expanded","膨胀"]])
+        +physExtras("physGas",["分子撞壁","温度升高","体积压缩"],stage,cut),
+      bind:function(){
+        segRowFix("physGasVol","normal");
+        bindSeg("physGasVol",function(v){
+          volMode=v;apply();api.setReadouts(ro());
+          toast(v==="compressed"?"压缩：体积小、压强增大":
+            v==="expanded"?"膨胀：体积大、压强减小":"回到正常体积");
+        });
+        physBindExtras(api,"physGas",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      var c=calc();
+      var targetY=0.75+c.vol*0.78;
+      pistonY+=(targetY-pistonY)*Math.min(1,dt*3.5);
+      piston.position.y=pistonY+explode*0.85;
+      var speed=0.35+(temp-200)/300*1.9;
+      molecules.update(t,speed,
+        [-1.05,0.62,-1.05,2.1,Math.max(0.5,pistonY-0.85),2.1]);
+      molecules.obj.material.emissiveIntensity=0.18+(temp-200)/300*0.65;
+      lamp.userData.flame.userData.flicker(t,0.55+(temp-200)/300*0.9);
+      heatFlow.update(t,RM?0:0.16+(temp-200)/300*0.3,0.06);
+      thermo.position.x=2.15+explode*0.55;
+      thermoPlate.position.x=2.15+explode*0.55;
+      gauge.position.x=3.55+explode*0.6;
+      drift.update(t,0.07);
+    }
+  };
+}
+function segRowFix(id,val){
+  var box=document.getElementById("seg-"+id);if(!box)return;
+  $$("button",box).forEach(function(b){
+    b.classList.toggle("on",b.dataset.v===val);
+  });
+}
+
+/* ---------- 精修第四批 10：光电效应 ---------- */
+function buildPhysPhoto(api,ch){
+  var root=physRoot(api),stage=ch===2?1:0,lambda=365,metal="sodium";
+  var cut=14,explodeT=0,explode=0;
+  chemBench(api,root,9.6,4.8);
+  var METALS={sodium:{name:"钠",W:2.28,lambda0:544,color:0xe8c766},
+    zinc:{name:"锌",W:4.31,lambda0:288,color:0xaebfd2},
+    platinum:{name:"铂",W:6.35,lambda0:195,color:0xd8e2ec}};
+  /* 光源：紫外灯 + 反光罩 + 光束锥 */
+  var lampG=new THREE.Group();lampG.position.set(-3.7,0.85,0.55);
+  lampG.rotation.z=-0.5;lampG.rotation.y=0.35;root.add(lampG);
+  physCyl(api,0.09,0.14,2.6,0x27364c,-3.7,-1.35,0.55,{roughness:0.5},root);
+  physCyl(api,0.62,0.78,0.24,0x1d2c42,-3.7,-2.5,0.55,{roughness:0.52},root,40);
+  var shade=api.mesh(new THREE.ConeGeometry(0.95,1.35,44,1,true),
+    physMat(api,0x33455e,{roughness:0.4,metalness:0.45,side:THREE.DoubleSide}));
+  shade.rotation.z=Math.PI/2;lampG.add(shade);
+  var bulbGlow=physSph(api,0.42,0xb78cff,0.45,0,0,
+    {emissive:0x7a4ae8,emissiveIntensity:1.1,roughness:0.2},lampG);
+  var lampHalo=api.glowSprite(0xb78cff,2.6,0.55);lampHalo.position.x=0.55;lampG.add(lampHalo);
+  var lampLight=new THREE.PointLight(0xa87aff,8,11,1.8);
+  lampLight.position.set(0.7,0,0);lampG.add(lampLight);
+  var lampPlate=physPlate(api,"光源",0.95,0.46,"#2a1450","#d8c8ff");
+  lampPlate.position.set(-3.7,2.25,0.85);root.add(lampPlate);
+  /* 光束锥（颜色随波长） */
+  var beamMat=api.phys(0xb78cff,{transparent:true,opacity:0.3,roughness:0.1,
+    depthWrite:false,emissive:0x7a4ae8,emissiveIntensity:0.85,side:THREE.DoubleSide});
+  var beam=api.mesh(new THREE.ConeGeometry(1.05,3.6,40,1,true),beamMat,-1.55,0.28,0.28);
+  beam.rotation.z=1.12;beam.rotation.y=0.18;beam.castShadow=false;beam.renderOrder=4;
+  root.add(beam);
+  var photonFlow=bioFlow(api,[[-3.1,0.75,0.5],[-1.9,0.35,0.3],[-0.55,0.05,0.05]],
+    30,0xd8b8ff,0.085,root);
+  /* 真空玻璃管 + 阴极极板 + 阳极 */
+  var tubeG=new THREE.Group();tubeG.position.set(0.55,-0.15,-0.3);root.add(tubeG);
+  physBox(api,3.3,0.26,1.7,0x27364c,0,-2.32,0,{roughness:0.5},tubeG);
+  [-1.25,1.25].forEach(function(x){
+    physCyl(api,0.1,0.14,1.15,0x54677f,x,-1.7,0,{metalness:0.6},tubeG);
+  });
+  var tubeGlass=api.mesh(new THREE.CapsuleGeometry(1.42,2.1,12,44),chemGlass(api,0.14));
+  tubeGlass.rotation.z=Math.PI/2;tubeGlass.castShadow=false;tubeGlass.renderOrder=6;
+  tubeG.add(tubeGlass);
+  var cathode=new THREE.Group();cathode.position.set(-0.95,0,0);tubeG.add(cathode);
+  var cathodePlate=physBox(api,0.18,2.05,1.55,0xe8c766,0,0,0,
+    {roughness:0.28,metalness:0.75,clearcoat:0.55,
+     emissive:0x6a4a00,emissiveIntensity:0.28},cathode);
+  for(var ci=0;ci<5;ci++){
+    physBox(api,0.05,0.32,1.5,0xc9a24d,-0.11,-0.8+ci*0.4,0,{metalness:0.7},cathode)
+      .castShadow=false;
+  }
+  physCyl(api,0.07,0.07,1.5,0x8a97a8,0,-1.65,0,{metalness:0.8},cathode);
+  var cathodePlate2=physPlate(api,"钠阴极 K",1.35,0.46,"#5a3d00","#ffe9a8");
+  cathodePlate2.position.set(0,1.45,0.45);cathode.add(cathodePlate2);
+  var anode=new THREE.Group();anode.position.set(1.25,0,0);tubeG.add(anode);
+  physCyl(api,0.09,0.09,2.1,0xb8c4d2,0,0,0,{metalness:0.85,roughness:0.24},anode);
+  physSph(api,0.2,0xd8e2ec,0,1.12,0,{metalness:0.85},anode);
+  physCyl(api,0.07,0.07,1.5,0x8a97a8,0,-1.65,0,{metalness:0.8},anode);
+  var anodePlate=physPlate(api,"阳极 A",1.1,0.44,"#33455e","#e8f0f8");
+  anodePlate.position.set(0,1.55,0.4);anode.add(anodePlate);
+  /* 光电子流（阴极→阳极） */
+  var electronFlow=bioFlow(api,[[-0.35,-0.15,-0.3],[0.55,-0.1,-0.3],[1.75,-0.15,-0.3]],
+    34,0x7ee2ff,0.08,root);
+  /* 外电路：电流表 + 电源 */
+  var ammeter=chemGauge(api,"电流表 µA",0.78);
+  ammeter.position.set(3.65,-1.45,0.75);ammeter.rotation.y=-0.25;root.add(ammeter);
+  physCyl(api,0.09,0.14,1.25,0x27364c,3.65,-2.4,0.75,{roughness:0.5},root);
+  var battery=physBatteryBox(api);battery.scale.setScalar(0.72);
+  battery.position.set(1.15,-2.6,1.35);root.add(battery);
+  physWire(api,[[1.8,-2.35,-0.3],[2.9,-2.4,0.35],[3.65,-2.25,0.75]],0xc9452e,0.045,root);
+  physWire(api,[[2.55,-2.35,1.35],[3.3,-2.45,1.0],[3.65,-2.3,0.8]],0xe8a33d,0.045,root);
+  physWire(api,[[-0.4,-2.35,-0.3],[0.1,-2.45,0.7],[-0.15,-2.3,1.35]],0x27364c,0.045,root);
+  var drift=bioDrift(api,90,[-4.8,-2.6,-2.2,9.6,6,4.4],0xb8c8ff,0.055,root,107);
+  function calc(){
+    var m=METALS[metal],E=1240/lambda;
+    var emit=E>m.W;
+    return {m:m,E:E,emit:emit,Ek:emit?E-m.W:0};
+  }
+  function lambdaColor(){
+    if(lambda<300)return 0x9a6aff;
+    if(lambda<400)return 0xb78cff;
+    if(lambda<470)return 0x4a8aff;
+    if(lambda<530)return 0x3ad68a;
+    if(lambda<590)return 0xffe94d;
+    return 0xff6a4a;
+  }
+  function apply(){
+    var c=calc(),col=lambdaColor();
+    beamMat.color.setHex(col);beamMat.emissive.setHex(col);
+    bulbGlow.material.emissive.setHex(col);bulbGlow.material.color.setHex(col);
+    lampHalo.material.color.setHex(col);lampLight.color.setHex(col);
+    photonFlow.obj.material.color.setHex(col);
+    cathodePlate.material.color.setHex(c.m.color);
+    physSetPlate(cathodePlate2,c.m.name+"阴极 K",1.35,0.46,"#5a3d00","#ffe9a8");
+    electronFlow.obj.visible=c.emit;
+    ammeter.userData.setFrac(c.emit?clamp(0.25+c.Ek*0.3,0,1):0.02);
+    return c;
+  }
+  apply();bioApplyCut(api,cut);
+  tubeGlass.material.clippingPlanes=[api.clipPlane];
+  function ro(){
+    var c=calc();
+    return [["金属 / 逸出功",c.m.name+" · W = "+fmt(c.m.W,2)+" eV"],
+      ["光波长 λ",fmt(lambda,0)+" nm（截止 "+c.m.lambda0+" nm）"],
+      ["光子能量 E",fmt(c.E,2)+" eV = hν"],
+      ["光电子",c.emit?"逸出 ✓ 最大初动能 "+fmt(c.Ek,2)+" eV":
+        "不逸出 ✗ 光再强也没用"],
+      ["阶段",["全景","光子入射","克服逸出功","形成光电流"][stage]]];
+  }
+  return {
+    pickables:[
+      physPick("光源","频率决定单个光子能量 E=hν；光强只决定光子个数，不决定能否逸出",
+        lampG,7.2,physV(-3.7,0.85,0.55),1.25,1.15),
+      physPick("真空玻璃管","抽真空避免电子与气体分子碰撞；点里面的阴极，玻璃管会自动隐藏",
+        tubeG,9.2,physV(0.55,-0.15,-0.3),1.85,1.9,true),
+      physPick("金属阴极 K","电子逸出要克服逸出功 W；截止频率由金属决定，与光强无关",
+        cathode,6.6,null,1.15,1.05),
+      physPick("阳极 A","收集光电子形成光电流；加反向电压可测遏止电压求最大初动能",
+        anode,6.2,null,1.15,0.9),
+      physPick("光电子","一个光子的能量全部交给一个电子；逸出几乎瞬时，无需积累时间",
+        electronFlow.obj,7.6,physV(0.7,-0.15,-0.3),0.95,1.25,true),
+      physPick("电流表","测光电流：饱和光电流与光强成正比，验证光子数决定电子数",
+        ammeter,6.6,physV(3.65,-1.45,0.75),1.05,0.95)
+    ],
+    initialSel:2,
+    slider:{label:"光的波长",min:200,max:700,step:5,val:365,unit:" nm",
+      apply:function(v){lambda=v;apply()},readout:function(){return ro()}},
+    extra:{
+      html:segRow("physPhotoMetal","阴极金属",[["sodium","钠 W=2.28"],
+          ["zinc","锌 W=4.31"],["platinum","铂 W=6.35"]])
+        +physExtras("physPhoto",["光子入射","克服逸出功","形成光电流"],stage,cut),
+      bind:function(){
+        bindSeg("physPhotoMetal",function(v){
+          metal=v;apply();api.setReadouts(ro());
+          var c=calc();
+          toast(c.m.name+"截止波长 "+c.m.lambda0+" nm："+
+            (c.emit?"当前光能打出电子":"当前光打不出电子"));
+        });
+        physBindExtras(api,"physPhoto",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      var c=calc();
+      photonFlow.update(t,RM?0:0.42,0.05);
+      if(c.emit)electronFlow.update(t,RM?0:0.3+c.Ek*0.16,0.14);
+      beamMat.opacity=0.24+(RM?0:Math.sin(t*3.2)*0.05);
+      lampHalo.material.opacity=0.48+(RM?0:Math.sin(t*4.1)*0.1);
+      cathode.position.x=-0.95-explode*0.55;
+      anode.position.x=1.25+explode*0.55;
+      lampG.position.x=-3.7-explode*0.55;
+      ammeter.position.x=3.65+explode*0.55;
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第四批 11：压强与液体压强 ---------- */
+function buildPhysPressure(api,ch){
+  var root=physRoot(api),stage=ch===2?1:0,depth=4,cut=14,explodeT=0,explode=0;
+  chemBench(api,root,9.8,4.8);
+  /* 左：针尖压泡沫 vs 雪鞋压雪面 */
+  var pinG=new THREE.Group();pinG.position.set(-3.65,-2.6,0.85);root.add(pinG);
+  var foam=physBox(api,1.7,0.85,1.5,0xf5d8e8,0,0.43,0,
+    {roughness:0.85,clearcoat:0.1},pinG);
+  var dent=physSph(api,0.42,0xe8a8c8,0,0.88,0,{roughness:0.85},pinG);
+  dent.scale.y=0.32;
+  var pin=new THREE.Group();pin.position.y=0.9;pinG.add(pin);
+  var pinTip=api.mesh(new THREE.ConeGeometry(0.16,0.95,28),
+    physMetal(api,0xd8e2ec,0.2),0,0.42,0);
+  pinTip.rotation.x=Math.PI;pin.add(pinTip);
+  physCyl(api,0.13,0.13,1.25,0xb8c4d2,0,1.45,0,{metalness:0.85,roughness:0.24},pin);
+  physSph(api,0.34,0xd64541,0,2.25,0,{roughness:0.35,clearcoat:0.6},pin);
+  var pinWeight=physWeights(api,2,"50 N",0x54677f);
+  pinWeight.position.set(0,2.45,0);pinWeight.scale.setScalar(0.8);pinG.add(pinWeight);
+  var pinPlate=physPlate(api,"针尖：面积小压强大",2.15,0.5,"#4a0f1e","#ffd2dc");
+  pinPlate.position.set(0,4.15,0.45);pinG.add(pinPlate);
+  var shoeG=new THREE.Group();shoeG.position.set(-3.65,-2.6,-1.45);root.add(shoeG);
+  var snow=physBox(api,2.1,0.7,1.6,0xf4f8fc,0,0.35,0,
+    {roughness:0.92,clearcoat:0.08},shoeG);
+  for(var si=0;si<26;si++){
+    physSph(api,0.09+prand(si+5)*0.1,0xffffff,
+      (prand(si*3+1)-0.5)*1.9,0.72,(prand(si*3+2)-0.5)*1.4,
+      {roughness:0.95},shoeG).scale.y=0.55;
+  }
+  var shoe=new THREE.Group();shoe.position.y=0.78;shoeG.add(shoe);
+  var shoeFrame=api.mesh(new THREE.TorusGeometry(0.78,0.09,14,48),
+    physMat(api,0x7ec8f2,{roughness:0.45,clearcoat:0.5}));
+  shoeFrame.rotation.x=Math.PI/2;shoeFrame.scale.set(1.25,0.85,1);shoe.add(shoeFrame);
+  for(var wi=0;wi<5;wi++){
+    physBox(api,1.85,0.045,0.09,0x4a7ae8,0,0.02,-0.55+wi*0.28,{roughness:0.6},shoe)
+      .castShadow=false;
+    physBox(api,0.09,0.045,1.25,0x4a7ae8,-0.72+wi*0.36,0.05,0,{roughness:0.6},shoe)
+      .castShadow=false;
+  }
+  physBox(api,0.95,0.42,0.55,0x8a5a3a,0,0.32,0,{roughness:0.65},shoe);
+  var shoeWeight=physWeights(api,2,"50 N",0x54677f);
+  shoeWeight.position.set(0,0.55,0);shoeWeight.scale.setScalar(0.8);shoeG.add(shoeWeight);
+  var shoePlate=physPlate(api,"雪鞋：面积大压强小",2.15,0.5,"#0d3a5a","#bfe8ff");
+  shoePlate.position.set(0,2.6,0.45);shoeG.add(shoePlate);
+  /* 中：水槽 + 探头（深度可调） */
+  var tank=physTank(api,3.3,4.3,2.5,0x2e8fd6,0.82);
+  tank.position.set(0.15,-2.6,-0.35);root.add(tank);
+  var waterTopY=-2.6+0.12+tank.userData.water.userData.h;
+  var probe=new THREE.Group();root.add(probe);
+  var probeBody=api.mesh(new THREE.CylinderGeometry(0.52,0.52,0.34,40),
+    physMetal(api,0xe8c766,0.32));
+  probeBody.rotation.x=Math.PI/2;probe.add(probeBody);
+  var membrane=api.mesh(new THREE.CircleGeometry(0.44,40),
+    physMat(api,0xf0857a,{roughness:0.45,clearcoat:0.5,side:THREE.DoubleSide,
+      emissive:0x6a1a10,emissiveIntensity:0.35}),0,0,0.19);
+  probe.add(membrane);
+  var probeRing=api.mesh(new THREE.TorusGeometry(0.52,0.06,12,44),
+    physMetal(api,0x8a6a12,0.36),0,0,0.17);
+  probe.add(probeRing);
+  var probePlate=physPlate(api,"压强计探头",1.45,0.48,"#5a3d00","#ffe9a8");
+  probePlate.position.set(0,0.95,0.35);probe.add(probePlate);
+  /* U 形管：双液柱 + 橡皮管连接探头 */
+  var uTube=new THREE.Group();uTube.position.set(3.15,-2.6,0.75);root.add(uTube);
+  physBox(api,1.65,3.3,0.18,0xf7f2e2,0,1.95,-0.22,{roughness:0.5},uTube);
+  physBox(api,1.8,0.24,0.85,0x27364c,0,0.12,0,{roughness:0.5},uTube);
+  function uColumn(x){
+    var g=new THREE.Group();g.position.x=x;uTube.add(g);
+    var glass=api.mesh(new THREE.CylinderGeometry(0.21,0.21,2.9,32,1,true),
+      chemGlass(api,0.2),0,2.05,0);
+    glass.castShadow=false;glass.renderOrder=6;g.add(glass);
+    var liq=chemLiquid(api,0.165,1.5,0xd64541,0.88);
+    liq.position.y=0.62;g.add(liq);
+    for(var i=0;i<7;i++){
+      physBox(api,i%3===0?0.3:0.18,0.035,0.03,0x33455e,0.3,0.95+i*0.4,0.12,{},g)
+        .castShadow=false;
+    }
+    return liq;
+  }
+  var colL=uColumn(-0.45),colR=uColumn(0.45);
+  var uBend=api.mesh(new THREE.TorusGeometry(0.45,0.2,18,40,Math.PI),chemGlass(api,0.25),0,0.62,0);
+  uBend.rotation.z=Math.PI;uBend.renderOrder=6;uTube.add(uBend);
+  var uPlate=physPlate(api,"U 形管",1.1,0.46,"#4a0f14","#ffd2d2");
+  uPlate.position.set(0,3.95,0.3);uTube.add(uPlate);
+  var hose=physWire(api,[[0.15,0,0.35],[1.4,0.4,0.85],[2.55,-0.6,0.85],
+    [2.7,-1.55,0.75]],0xc9452e,0.06,root);
+  /* 深海潜水器小模型 */
+  var sub=new THREE.Group();sub.position.set(3.35,1.85,-1.45);root.add(sub);
+  var subBody=physSph(api,0.72,0xf5c542,0,0,0,
+    {roughness:0.32,clearcoat:0.6,metalness:0.35,
+     emissive:0x5a3d00,emissiveIntensity:0.3},sub);
+  subBody.scale.set(1.35,0.92,0.92);
+  [-0.42,0,0.42].forEach(function(x){
+    var win=physSph(api,0.17,0x0d2a3a,x,0.12,0.6,
+      {roughness:0.12,clearcoat:0.9,emissive:0x0a4a6a,emissiveIntensity:0.6},sub);
+    win.scale.z=0.5;
+  });
+  physCyl(api,0.3,0.38,0.55,0xe8a33d,0,0.72,0,{metalness:0.4},sub,32);
+  var subLight=api.glowSprite(0xffe9a8,1.9,0.55);
+  subLight.position.set(1.05,-0.15,0.4);sub.add(subLight);
+  var subPlate=physPlate(api,"深海潜水器",1.45,0.48,"#5a3d00","#ffe9a8");
+  subPlate.position.set(0,1.35,0.4);sub.add(subPlate);
+  var bubbles=chemBubbles(api,70,[-1.3,-2.35,-1.45,2.9,3.3,2.2],
+    0xdff4ff,0.07,root,29);
+  var drift=bioDrift(api,80,[-4.8,-2.6,-2.2,9.6,6,4.4],0xb8c8ff,0.055,root,109);
+  function calc(){return {p:9.8*depth,diff:depth*0.16}}
+  function apply(){
+    var c=calc();
+    var probeY=waterTopY-depth*0.34;
+    probe.position.set(0.15,probeY,0.35);
+    membrane.scale.setScalar(1-depth*0.012);
+    colL.userData.setH(1.5-c.diff/2);
+    colR.userData.setH(1.5+c.diff/2);
+    return c;
+  }
+  apply();bioApplyCut(api,cut);
+  tank.userData.glassG.children.forEach(function(m){
+    if(m.material)m.material.clippingPlanes=[api.clipPlane];
+  });
+  function ro(){
+    var c=calc();
+    return [["探头深度",fmt(depth,1)+" m"],
+      ["液体压强 p",fmt(c.p,1)+" kPa = ρgh"],
+      ["U 形管液面差",fmt(depth*2,0)+" cm（越大压强越大）"],
+      ["同深度压强","向各个方向相等"],
+      ["阶段",["全景","深度增加","膜面受压","液面差"][stage]]];
+  }
+  return {
+    pickables:[
+      physPick("针尖","同样 50N 压力，受力面积越小压强越大，针尖能扎进泡沫",
+        pinG,7.2,physV(-3.65,-0.7,0.85),1.85,1.15),
+      physPick("雪鞋","同样压力，受力面积越大压强越小，雪鞋让人不陷进雪里",
+        shoeG,7.2,physV(-3.65,-1.55,-1.45),1.45,1.25),
+      physPick("玻璃水槽","液体内部向各个方向都有压强；点里面的探头，水槽外壁会自动隐藏",
+        tank.userData.glassG,9.2,physV(0.15,-0.45,-0.35),1.95,1.75,true),
+      physPick("压强计探头","橡皮膜受压把压强传给管内空气；探头越深膜凹陷越明显",
+        probe,6.4,null,1.0,0.85),
+      physPick("U 形管","两边液面高度差显示压强大小；转动探头方向，液面差不变",
+        uTube,7.6,physV(3.15,-0.65,0.75),1.75,1.25),
+      physPick("深海潜水器","深海压强巨大，耐压壳体用球形分散压力，保护乘员安全",
+        sub,6.8,physV(3.35,1.85,-1.45),1.25,1.05)
+    ],
+    initialSel:3,
+    slider:{label:"探头深度",min:0.5,max:9,step:0.5,val:4,unit:" m",
+      apply:function(v){depth=v;apply()},readout:function(){return ro()}},
+    extra:{
+      html:physExtras("physPress",["深度增加","膜面受压","液面差"],stage,cut),
+      bind:function(){
+        physBindExtras(api,"physPress",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      pin.position.y=0.9+(RM?0:Math.sin(t*1.6)*0.035);
+      dent.scale.y=0.32+(RM?0:Math.sin(t*1.6)*0.05);
+      probe.rotation.y=RM?0.3:Math.sin(t*0.85)*0.55;
+      sub.position.y=1.85+(RM?0:Math.sin(t*1.25)*0.09)+explode*0.4;
+      sub.rotation.y=RM?-0.25:Math.sin(t*0.6)*0.22;
+      uTube.position.x=3.15+explode*0.6;
+      pinG.position.x=-3.65-explode*0.5;
+      shoeG.position.x=-3.65-explode*0.5;
+      bubbles.update(t,RM?0:0.13);
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第四批 12：密度测量 ---------- */
+function buildPhysDensity(api,ch){
+  var root=physRoot(api),stage=ch===2?1:0,vol=20,cut=14,explodeT=0,explode=0;
+  chemBench(api,root,9.8,4.8);
+  /* 天平：底座 + 立柱 + 横梁 + 吊盘 + 指针 + 游码 */
+  var balance=new THREE.Group();balance.position.set(-1.85,-2.6,-0.35);root.add(balance);
+  physBox(api,4.3,0.26,1.7,0x27364c,0,0.13,0,{roughness:0.5,metalness:0.3},balance);
+  physBox(api,4.42,0.1,1.82,0x1d2c42,0,0.05,0,{},balance);
+  physCyl(api,0.11,0.16,3.1,0xb8c4d2,0,1.8,0,{metalness:0.85,roughness:0.24},balance);
+  physSph(api,0.2,0xe8c766,0,3.42,0,{metalness:0.7,roughness:0.3},balance);
+  var beamG=new THREE.Group();beamG.position.y=3.3;balance.add(beamG);
+  physBox(api,4.5,0.16,0.34,0xc9a24d,0,0,0,{metalness:0.55,roughness:0.36},beamG);
+  for(var i=-10;i<=10;i++){
+    physBox(api,0.04,i%5===0?0.3:0.18,0.38,0x4a3a08,i*0.21,0,0,{},beamG)
+      .castShadow=false;
+  }
+  [-2.05,2.05].forEach(function(x){
+    physSph(api,0.17,0x8a6a12,x,0.18,0,{metalness:0.65},beamG);
+  });
+  var pointer=physBox(api,0.06,1.35,0.06,0xd64541,0,-0.72,0.22,
+    {emissive:0x7a1408,emissiveIntensity:0.45},beamG);
+  var rider=physBox(api,0.34,0.42,0.5,0x54677f,0.65,0,0,{metalness:0.7},beamG);
+  function pan(x){
+    var g=new THREE.Group();g.position.set(x,-0.12,0);beamG.add(g);
+    [-0.42,0.42].forEach(function(dx){
+      var s=physCyl(api,0.022,0.022,1.35,0xd8e2ec,dx/2,-0.66,0,
+        {metalness:0.8},g);
+      s.rotation.z=dx>0?-0.32:0.32;
+    });
+    var dish=api.mesh(new THREE.CylinderGeometry(0.78,0.52,0.24,44),
+      physMetal(api,0xc9a24d,0.34),0,-1.42,0);
+    g.add(dish);
+    var dishRim=api.mesh(new THREE.TorusGeometry(0.78,0.045,12,48),
+      physMetal(api,0xe8c766,0.3),0,-1.31,0);
+    dishRim.rotation.x=Math.PI/2;g.add(dishRim);
+    return g;
+  }
+  var panL=pan(-1.95),panR=pan(1.95);
+  var balPlate=physPlate(api,"天平（左物右码）",1.95,0.5,"#3a2a08","#ffe9a8");
+  balPlate.position.set(0,4.15,0.45);balance.add(balPlate);
+  /* 金属样品（在左盘 / 量筒间移动） */
+  var sample=new THREE.Group();root.add(sample);
+  var sampleBody=physBox(api,0.92,0.92,0.92,0x8fa6bd,0,0,0,
+    {roughness:0.26,metalness:0.8,clearcoat:0.5},sample);
+  physBox(api,0.96,0.1,0.96,0xb8c4d2,0,0.47,0,{metalness:0.85},sample);
+  var samplePlate=physPlate(api,"金属样品",1.25,0.46,"#33455e","#e8f0f8");
+  samplePlate.position.set(0,0.05,0.52);sample.add(samplePlate);
+  /* 砝码盒 + 砝码（右盘） */
+  var weightsOnPan=physWeights(api,3,"50g+20g",0x54677f);
+  weightsOnPan.scale.setScalar(0.72);
+  weightsOnPan.position.set(0,-1.28,0);panR.add(weightsOnPan);
+  var weightBox=new THREE.Group();weightBox.position.set(-3.95,-2.6,1.25);root.add(weightBox);
+  physBox(api,1.85,0.55,1.25,0x6a4f28,0,0.28,0,{roughness:0.58},weightBox);
+  physBox(api,1.95,0.14,1.35,0x8a6a3a,0,0.6,0,{roughness:0.55},weightBox);
+  [0.42,0.34,0.27,0.21].forEach(function(r,i){
+    physCyl(api,r,r*1.05,0.42,0x54677f,-0.62+i*0.42,0.88,0,
+      {metalness:0.75,roughness:0.32},weightBox,36);
+    physSph(api,r*0.42,0xb8c4d2,-0.62+i*0.42,1.18,0,{metalness:0.8},weightBox);
+  });
+  var wbPlate=physPlate(api,"砝码盒",1.05,0.44,"#3a2a08","#ffe9a8");
+  wbPlate.position.set(0,0.32,0.7);weightBox.add(wbPlate);
+  /* 量筒杯壁 + 水 + 刻度（点样品进筒时杯壁隐藏） */
+  var cylinderG=new THREE.Group();cylinderG.position.set(2.85,-2.6,0.35);root.add(cylinderG);
+  physCyl(api,0.95,1.08,0.22,0x27364c,0,0.11,0,{roughness:0.5},cylinderG,44);
+  var cylGlass=chemLathe(api,[[0.02,0.24],[0.68,0.24],[0.8,0.42],[0.82,3.55],
+    [0.9,3.68]],chemGlass(api,0.16),52);
+  cylGlass.castShadow=false;cylGlass.renderOrder=6;cylinderG.add(cylGlass);
+  var cylRim=api.mesh(new THREE.TorusGeometry(0.86,0.05,12,52),chemGlass(api,0.42),0,3.68,0);
+  cylRim.rotation.x=Math.PI/2;cylRim.renderOrder=6;cylinderG.add(cylRim);
+  chemMarks(api,cylinderG,0.82,0.85,3.3,11,0x2c4568);
+  var cylWater=chemLiquid(api,0.72,1.9,0x2e8fd6,0.62);
+  cylWater.position.y=0.3;cylinderG.add(cylWater);
+  var cylPlate=physPlate(api,"量筒",0.95,0.46,"#0d3a5a","#bfe8ff");
+  cylPlate.position.set(0,4.15,0.45);cylinderG.add(cylPlate);
+  var levelPlate=physPlate(api,"液面 40 mL",1.45,0.46,"#0d3a5a","#bfe8ff");
+  levelPlate.position.set(1.35,2.2,0.45);cylinderG.add(levelPlate);
+  /* 密度公式牌 + 材料对照 */
+  var formula=physPlate(api,"ρ = m / V",1.85,0.62,"#123a2a","#b8f5d2");
+  formula.position.set(0.35,2.55,-1.35);root.add(formula);
+  var matPlate=physPlate(api,"铝 2.7 g/cm³",1.85,0.54,"#33455e","#e8f0f8");
+  matPlate.position.set(0.35,1.8,-1.35);root.add(matPlate);
+  var bubbles=chemBubbles(api,46,[2.35,-2.25,-0.1,1.0,1.7,0.9],
+    0xdff4ff,0.06,root,31);
+  var drift=bioDrift(api,80,[-4.8,-2.6,-2.2,9.6,6,4.4],0xb8c8ff,0.055,root,113);
+  function calc(){
+    var mass=54,rho=mass/vol;
+    var material=Math.abs(rho-2.7)<0.25?"铝":rho<1.5?"木材/塑料":
+      rho<4.5?"铝合金":rho<9.5?"铁/铜":"铅";
+    return {mass:mass,rho:rho,material:material,level:40+vol};
+  }
+  function apply(){
+    var c=calc();
+    cylWater.userData.setH(1.55+vol*0.035);
+    physSetPlate(levelPlate,"液面 "+fmt(c.level,0)+" mL",1.45,0.46,
+      "#0d3a5a","#bfe8ff");
+    levelPlate.position.y=0.3+1.55+vol*0.035+0.35;
+    physSetPlate(matPlate,c.material+" "+fmt(c.rho,2)+" g/cm³",1.95,0.54,
+      "#33455e","#e8f0f8");
+    return c;
+  }
+  apply();bioApplyCut(api,cut);
+  cylGlass.material.clippingPlanes=[api.clipPlane];
+  function ro(){
+    var c=calc();
+    return [["质量 m","54 g（砝码 50+…+游码）"],
+      ["体积 V",fmt(vol,0)+" cm³（排水法）"],
+      ["密度 ρ = m/V",fmt(c.rho,2)+" g/cm³"],
+      ["鉴定结果",c.material+(Math.abs(c.rho-2.7)<0.25?" ✓ 与密度表吻合":"")],
+      ["阶段",["全景","称质量","测体积","算密度"][stage]]];
+  }
+  var samplePos=new THREE.Vector3(-3.8,-0.55,-0.35);
+  return {
+    pickables:[
+      physPick("天平","称样品质量：左盘放物、右盘放砝码，游码微调到指针指中央",
+        balance,9.6,physV(-1.85,-0.55,-0.35),1.95,2.0,true),
+      physPick("砝码","用镊子夹取、从大到小试加；砝码加游码读数就是样品质量",
+        weightBox,6.8,physV(-3.95,-1.85,1.25),1.0,0.95),
+      physPick("金属样品","待鉴定的材料；密度是物质的特性，与质量体积大小无关",
+        sample,6.2,null,0.9,0.8),
+      physPick("量筒杯壁","排水法测体积：液面升高量等于样品体积；点样品进筒时杯壁自动隐藏",
+        cylinderG,8.4,physV(2.85,-0.75,0.35),2.05,1.45,true),
+      physPick("密度公式","ρ=m/V；同种物质质量与体积成正比，m-V 图线斜率就是密度",
+        formula,6.8,physV(0.35,2.2,-1.35),0.95,1.1,true)
+    ],
+    initialSel:2,
+    slider:{label:"排水体积 V",min:10,max:40,step:1,val:20,unit:" cm³",
+      apply:function(v){vol=v;apply()},readout:function(){return ro()}},
+    extra:{
+      html:physExtras("physDensity",["称质量","测体积","算密度"],stage,cut),
+      bind:function(){
+        physBindExtras(api,"physDensity",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      var target;
+      if(stage===2)target=physV(2.85,-1.55,0.35);       /* 进量筒 */
+      else if(stage===3)target=physV(0.35,0.35,0.85);   /* 展示 */
+      else target=physV(-3.8,-0.55,-0.35);              /* 左盘 */
+      samplePos.lerp(target,Math.min(1,dt*3.2));
+      sample.position.copy(samplePos);
+      sample.position.y+=explode*0.55;
+      sample.rotation.y=RM?0.25:Math.sin(t*0.8)*0.22;
+      var tilt=stage===1?(RM?0:Math.sin(t*2.4)*0.02):0.012;
+      beamG.rotation.z=tilt;
+      balance.position.x=-1.85-explode*0.5;
+      cylinderG.position.x=2.85+explode*0.55;
+      formula.position.y=2.55+explode*0.45;
+      matPlate.position.y=1.8+explode*0.45;
+      bubbles.update(t,RM?0:0.12);
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第四批调度：物理 12 个实验第 1/2 章真 3D ---------- */
+var PHYS3D={
+circuit:{builder:buildPhysCircuit,camPos:new THREE.Vector3(5.2,2.2,9.2),target:new THREE.Vector3(0,-1.0,0),minD:3.6,maxD:26,
+p1:"<b>第 1 章 · 模型全景（精修第四批真 3D）：</b>电池盒电芯、刀闸开关、两只灯泡玻璃罩与螺旋灯丝、电流表电压表、红黑导线逐件建模。切换串联/并联、闭合断开开关、拖电源电压，灯泡亮度、电子流速度、表针同步变化。<b>点任意结构</b>名称标注、颜色加重、其余淡化；点灯丝或电芯，外层玻璃罩/电池盒自动隐藏。",
+p2:"<b>第 2 章 · 微观机制（真 3D）：</b>金属导线里自由电子定向移动形成电流，<b>电子流向与电流方向相反</b>；电子流经灯丝碰撞发热到白炽。串联电流处处相等、电压按电阻分配；并联电压相等、电流按电阻反比分配。"},
+buoyancy:{builder:buildPhysBuoyancy,camPos:new THREE.Vector3(5.6,2.6,9.8),target:new THREE.Vector3(0,-0.7,0),minD:3.6,maxD:27,
+p1:"<b>第 1 章 · 模型全景（精修第四批真 3D）：</b>玻璃水槽、木纹物块、弹簧测力计刻度弹簧、溢水杯与量筒、浮力重力箭头俱全。拖物块密度看漂浮、悬浮、沉底，浸入比例与测力计示数同步变化。<b>点物块</b>水槽外壁自动隐藏，点任意结构名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 微观机制（真 3D）：</b>液体压强随深度增大，物块下表面向上的压力大于上表面向下的压力，<b>压力差就是浮力</b>。阿基米德原理 F浮=ρ液gV排，浮力只与液体密度和排开体积有关。"},
+lever:{builder:buildPhysLever,camPos:new THREE.Vector3(5.4,2.2,9.4),target:new THREE.Vector3(0,-0.9,0),minD:3.6,maxD:26,
+p1:"<b>第 1 章 · 模型全景（精修第四批真 3D）：</b>带刻度挂孔的杠杆硬棒、三角支点、两侧钩码、动力阻力箭头与力臂牌俱全。拖动力臂，钩码移动、杠杆倾斜，到 4 格时恰好平衡。<b>点任意结构</b>名称标注、颜色加重、其余淡化。",
+p2:"<b>第 2 章 · 微观机制（真 3D）：</b>转动效果由<b>力矩（力×力臂）</b>决定，两侧力矩相等时平衡：F₁L₁=F₂L₂。省力的杠杆动力移动距离更长，省力一定费距离。"},
+pendulum:{builder:buildPhysPendulum,camPos:new THREE.Vector3(6.0,3.0,10.8),target:new THREE.Vector3(0,-0.2,0),minD:3.6,maxD:26,
+p1:"<b>第 1 章 · 模型全景（精修第四批真 3D）：</b>铁架台、摆线摆球、量角器弧、秒表、势能动能柱逐件建模。拖摆长、换星球，摆动快慢与周期读数同步变化，能量柱此消彼长。<b>点任意结构</b>名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 微观机制（真 3D）：</b>摆动是<b>重力势能与动能</b>相互转化，回复力来自重力分力。周期 T=2π√(L/g)，只与摆长和重力有关，与质量、摆幅（小角度）无关。"},
+optics:{builder:buildPhysOptics,camPos:new THREE.Vector3(4.8,2.6,10.4),target:new THREE.Vector3(0,-0.7,0),minD:3.8,maxD:27,
+p1:"<b>第 1 章 · 模型全景（精修第四批真 3D）：</b>光具座标尺、蜡烛火焰、双凸透镜金属圈、光屏、焦点 2F 标记、三条特殊光线俱全。拖物距，蜡烛移动、光线重排、像在光屏上变大变小，u&lt;f 时光屏消失只剩正立虚像。<b>点任意结构</b>名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 微观机制（真 3D）：</b>光通过透镜发生<b>折射</b>，凸透镜中间厚边缘薄使光线会聚。u=2f 是放大缩小分界点，u=f 是实像虚像分界点，成像规律 1/f=1/u+1/v。"},
+sound:{builder:buildPhysSound,camPos:new THREE.Vector3(5.8,2.6,10.2),target:new THREE.Vector3(0,-0.6,0),minD:3.6,maxD:27,
+p1:"<b>第 1 章 · 模型全景（精修第四批真 3D）：</b>扬声器音箱纸盆、音叉共鸣箱、示波器波形屏、空气分子疏密波、人耳鼓膜逐件建模。拖频率看波形变密、疏密波变密，换波形分辨音色。<b>点纸盆</b>音箱外壳自动隐藏，点任意结构名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 微观机制（真 3D）：</b>声音是<b>疏密波</b>：空气分子在平衡位置附近振动传递能量，分子不迁移。频率决定音调、振幅决定响度、波形决定音色；真空不能传声。"},
+field:{builder:buildPhysField,camPos:new THREE.Vector3(5.8,3.2,10.4),target:new THREE.Vector3(0,-0.5,0),minD:3.6,maxD:27,
+p1:"<b>第 1 章 · 模型全景（精修第四批真 3D）：</b>正负电荷球、电场线箭头、探针电荷、条形磁铁、铁屑排布、磁感线弧、小磁针俱全。拖探针位置，场强与受力箭头同步变化，越靠近电荷线越密场越强。<b>点任意结构</b>名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 微观机制（真 3D）：</b>场是真实存在的物质形态，<b>场线是假想曲线</b>，疏密表示强弱、切线表示方向。点电荷场强 E∝1/r²；磁感线是闭合曲线，外部 N→S、内部 S→N。"},
+wave:{builder:buildPhysWave,camPos:new THREE.Vector3(5.6,2.8,10.2),target:new THREE.Vector3(0,-0.5,0),minD:3.6,maxD:27,
+p1:"<b>第 1 章 · 模型全景（精修第四批真 3D）：</b>振动波源、横波质点串、纵波弹簧疏密、浮标质点、波长标注、水波槽俱全。拖频率看波长变短、质点振动变快，浮标只上下振动不迁移。<b>点任意结构</b>名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 微观机制（真 3D）：</b>每个质点只在平衡位置附近振动，后一质点重复前一质点的振动只是相位滞后；<b>波传播的是振动形式、能量和信息</b>，v=fλ。"},
+gas:{builder:buildPhysGas,camPos:new THREE.Vector3(5.8,3.0,10.4),target:new THREE.Vector3(0,-0.4,0),minD:3.6,maxD:27,
+p1:"<b>第 1 章 · 模型全景（精修第四批真 3D）：</b>气缸玻璃罩刻度、活塞密封圈手柄、气体分子热运动、温度计、压强表、酒精灯热源逐件建模。拖温度分子变快，切换压缩/膨胀活塞移动、压强表同步。<b>点气体分子</b>玻璃罩自动隐藏，点任意结构名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 微观机制（真 3D）：</b>压强源于<b>分子碰撞器壁</b>；温度是分子平均动能的标志。理想气体状态方程 pV=nRT，等温压缩 p 与 V 成反比。"},
+photo:{builder:buildPhysPhoto,camPos:new THREE.Vector3(5.8,2.8,10.4),target:new THREE.Vector3(0,-0.6,0),minD:3.6,maxD:27,
+p1:"<b>第 1 章 · 模型全景（精修第四批真 3D）：</b>光源光束锥、光子流、真空玻璃管、金属阴极、阳极、光电子流、电流表逐件建模。拖波长光束变色，换金属看截止波长——波长太长时光电子立刻消失。<b>点阴极</b>玻璃管自动隐藏，点任意结构名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 微观机制（真 3D）：</b>爱因斯坦光子说：光由一份份光子组成，E=hν。<b>单个光子能量不够克服逸出功，光再强也打不出电子</b>；光强只决定光子数与饱和光电流。"},
+pressure:{builder:buildPhysPressure,camPos:new THREE.Vector3(6.0,3.0,10.8),target:new THREE.Vector3(0,-0.6,0),minD:3.8,maxD:28,
+p1:"<b>第 1 章 · 模型全景（精修第四批真 3D）：</b>针尖压泡沫、雪鞋压雪面、玻璃水槽、压强计探头橡皮膜、U 形管双液柱、深海潜水器俱全。拖探头深度，探头下沉、U 形管液面差变大、压强读数同步。<b>点探头</b>水槽外壁自动隐藏，点任意结构名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 微观机制（真 3D）：</b>液体受重力且能流动，<b>内部向各个方向都有压强</b>，同深度各方向相等，p=ρgh 只与深度和液体密度有关，与容器形状无关。"},
+density:{builder:buildPhysDensity,camPos:new THREE.Vector3(6.0,3.0,10.8),target:new THREE.Vector3(0,-0.6,0),minD:3.8,maxD:28,
+p1:"<b>第 1 章 · 模型全景（精修第四批真 3D）：</b>天平横梁吊盘指针游码、砝码盒、金属样品、量筒刻度液面、密度公式牌逐件建模。按阶段看样品上天平、进量筒排水、算密度鉴定材料，拖体积读数同步。测体积阶段<b>点样品</b>，量筒杯壁自动隐藏，点任意结构名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 微观机制（真 3D）：</b>密度反映<b>单位体积内物质多少</b>，与分子质量和排列疏密有关，是物质的特性。ρ=m/V，同种物质 m-V 图线斜率就是密度。"}
+};
+var PHYS_IDS=Object.keys(PHYS3D);
+PHYS_IDS.forEach(function(id){
+var x=EXP.filter(function(e){return e.id===id})[0];
+if(x&&x.desc.indexOf("精修第四批")<0){
+x.desc="【精修第四批】"+x.desc
++" 第 1/2 章精细真 3D：教材写实器材、名称标注、点选颜色加重其余淡化、进内部隐藏外层、回全景全部恢复、粒子动画与参数联动。";
+x.time="约 10 分钟";
+}
+});
+var _openChapterPhys=openChapter;
+openChapter=function(id,ch){
+if(PHYS3D[id]&&(ch===1||ch===2)){
+var D=CHAPTERED[id],cfg=PHYS3D[id];
+if(chState.id!==id){
+chState={id:id,ch:ch,sel:0,cut:58,yaw:0,pitch:0,zoom:1,zoomT:1,
+focus:{x:360,y:250},focusT:{x:360,y:250},stage:1,speed:5,
+x:D.chart.xVal,app:0,roCache:""};
+}
+chState.ch=ch;chState.roCache="";
+renderChapterBar(id);
+var no=$("#benchNo");
+if(no&&no.textContent.indexOf("精修第四批")<0)
+no.textContent+=" · 精修第四批真 3D";
+var stageEl=$("#stage");
+if(stageEl)stageEl.innerHTML='<div class="glWrap"><div class="glLoading">'
++'<div class="spin"></div><div>正在搭建 3D 模型…</div>'
++'<div style="font-size:12.5px;color:#9db8d4;font-weight:600">结构、材质与粒子动画准备中</div></div></div>';
+var buildToken=(window.__bioBuildToken=(window.__bioBuildToken||0)+1);
+setTimeout(function(){
+if(window.__bioBuildToken!==buildToken)return;
+var ok=false;
+try{
+ok=open3D({
+title:D.title+" · 第 "+ch+" 章 "+(ch===1?"模型全景":"微观机制"),
+principle:ch===1?cfg.p1:cfg.p2,
+builder:function(api){
+api.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
+return cfg.builder(api,ch);
+},
+camPos:cfg.camPos,target:cfg.target,minD:cfg.minD,maxD:cfg.maxD,
+summary:function(p){
+return "读数：第"+ch+"章"+(ch===1?"模型全景":"微观机制")
++"（精修第四批真3D）「"+D.title+"」"
++(p?"，选中「"+p.name+"」："+p.desc:"");
+}
+});
+}catch(e){ok=false;if(window.console)console.error("phys3d chapter failed",id,ch,e)}
+if(ok){stageAnim();return}
+/* WebGL 不可用时回退原 2D 章节 */
+_openChapterPhys(id,ch);stageAnim();
+},40);
+return;
+}
+_openChapterPhys(id,ch);
+};
+
+
 /* 卡片「真3D」徽章 + 说明 */
 var FLAG_IDS=Object.keys(FLAG3D).concat(["cell"]);
 EXP.forEach(function(x){
