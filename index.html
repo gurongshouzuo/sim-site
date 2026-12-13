@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
 <title>虚拟实验室 · 大学生成长实验室</title>
-<meta name="description" content="物理、化学、数学、地理、生物互动模拟：电路、浮力、杠杆、酸碱中和、抛物线、等高线、大气环流、水循环、地球运动、细胞结构，动手调参数看变化。">
+<meta name="description" content="十大学科虚拟实验室：物理、化学、生物、地理、数学、信息技术、历史、英语、天文、美术共 78 个实验目录，29 个已上线可交互——电路、元素周期表、DNA、逻辑门、神经网络、潮汐、台风等，动手调参数看变化。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -58,7 +58,24 @@ h1 .g{color:var(--gold2)}
 .card:hover{transform:translateY(-3px);box-shadow:0 20px 38px rgba(0,0,0,.42)}
 .card .no{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--gold);font-weight:700;letter-spacing:.14em}
 .card .subj{position:absolute;top:16px;right:16px;font-size:12px;font-weight:900;letter-spacing:.12em;padding:4px 10px;border-radius:999px;color:#fff}
-.s-物理{background:#2456a6}.s-化学{background:#7a4fa3}.s-数学{background:#b93a2e}.s-地理{background:#1e7a5a}.s-生物{background:#4a7c2f}
+.s-物理{background:#2456a6}.s-化学{background:#7a4fa3}.s-数学{background:#b93a2e}.s-地理{background:#1e7a5a}.s-生物{background:#4a7c2f}.s-信息技术{background:#0e6e7e}.s-历史{background:#7c4a12}.s-英语{background:#a63d7a}.s-天文{background:#3730a3}.s-美术{background:#b84a12}
+.card .status{display:inline-block;margin-left:8px;font-size:11.5px;font-weight:900;letter-spacing:.1em;padding:3px 9px;border-radius:999px;vertical-align:2px;position:relative;z-index:1}
+.status.live{background:#1e7a5a;color:#fff}.status.prep{background:transparent;color:#7a6a4a;border:1.5px dashed #b3a075}
+.card .newTag{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:900;letter-spacing:.08em;padding:3px 9px;border-radius:999px;background:var(--red);color:#fff;vertical-align:2px;position:relative;z-index:1}
+.card.prep{background:linear-gradient(180deg,#f1e8d2,#e9dec2);box-shadow:0 8px 20px rgba(0,0,0,.28)}
+.card.prep .ico{background:#5c6b7d;color:#e8e2d2}
+.card.prep h3{color:#43536a}.card.prep .go{color:#7a6a4a}
+.tab .cnt{font-family:"JetBrains Mono",monospace;font-size:12px;opacity:.75;margin-left:5px}
+.statusTabs .tab{min-height:38px;padding:7px 14px;font-size:14px}
+.ptable{display:grid;grid-template-columns:repeat(18,1fr);gap:3px}
+.pcell{border:0;border-radius:5px;padding:4px 1px 3px;color:#0d1c30;cursor:pointer;text-align:center;line-height:1.15;min-height:38px}
+.pcell b{display:block;font-size:13px}.pcell span{display:block;font-size:9.5px;opacity:.75}.pcell small{display:block;font-size:9px;opacity:.65;font-family:"JetBrains Mono",monospace}
+.pcell.sel{outline:3px solid #fff;outline-offset:-1px}
+.pcell.dim{opacity:.22}
+.pdetail{margin-top:14px;background:rgba(255,247,224,.08);border:1px solid rgba(232,199,102,.4);border-radius:14px;padding:14px 16px;color:#fdf3d8;line-height:1.75;font-size:14.5px}
+.pdetail b{color:var(--gold2)}
+.stageNote{color:#b9c6da;font-size:13.5px;line-height:1.7;text-align:center;margin-top:10px}
+@media(max-width:640px){.pcell{min-height:30px;padding:3px 0 2px}.pcell b{font-size:10.5px}.pcell span{display:none}.pcell small{font-size:8px}}
 .card .ico{width:54px;height:54px;border-radius:14px;background:var(--deep2);color:var(--gold2);display:grid;place-items:center;margin:12px 0 12px;position:relative;z-index:1}
 .card h3{font-family:"Noto Serif SC",serif;font-size:21px;margin:0 0 7px;position:relative;z-index:1}
 .card p{margin:0;color:#52637a;font-size:14px;line-height:1.7;min-height:48px;position:relative;z-index:1}
@@ -151,16 +168,22 @@ footer a{color:var(--gold2);text-decoration:none;font-weight:700;padding:6px 4px
 <div class="hero"><div class="orbit"></div><div class="dot"></div>
 <span class="kicker">✦ 动手调参数 · 立刻看变化</span>
 <h1>把课本里的实验<br><span class="g">搬到屏幕上做</span></h1>
-<p class="lede">电路接一接、杠杆压一压、酸碱滴一滴、地形切一切——每个实验都能拖动滑杆、点按开关，数据实时算给你看。做完把结论记进下面的实验记录本。</p>
+<p class="lede">十大学科、78 个实验目录：电路接一接、元素点一点、DNA 转一转、逻辑门拨一拨、台风转起来——已上线的每个实验都能拖动滑杆、点按开关，数据实时算给你看；筹备中的会分批上线。做完把结论记进下面的实验记录本。</p>
 <div class="stats">
-<div class="stat"><b id="statTotal">13</b><span>互动实验</span></div>
-<div class="stat"><b>5</b><span>学科分类</span></div>
+<div class="stat"><b id="statTotal">78</b><span>实验目录</span></div>
+<div class="stat"><b>10</b><span>学科分类</span></div>
+<div class="stat"><b id="statLive">29</b><span>已上线可交互</span></div>
 <div class="stat"><b id="statDone">0</b><span>已完成盖章</span></div>
 <div class="stat"><b id="statLog">0</b><span>记录本条目</span></div>
 </div></div>
 
 <div class="toolbar">
 <div class="tabs" id="tabs" role="tablist"></div>
+<div class="tabs statusTabs" id="statusTabs" role="tablist" aria-label="按上线状态筛选">
+<button type="button" class="tab on" data-st="all">全部状态</button>
+<button type="button" class="tab" data-st="live">已上线</button>
+<button type="button" class="tab" data-st="prep">筹备中</button>
+</div>
 <label class="search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="searchInput" type="search" placeholder="搜实验，如：浮力、抛物线" aria-label="搜索实验"></label>
 </div>
 <div class="secTitle"><h2 id="listTitle">全部实验</h2><span id="listCount"></span></div>
@@ -230,7 +253,7 @@ footer a{color:var(--gold2);text-decoration:none;font-weight:700;padding:6px 4px
 "use strict";
 var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
-function fmt(n,d){if(!isFinite(n))return"—";return Number(n).toFixed(d==null?2:d).replace(/\.?0+$/,"")||"0"}
+function fmt(n,d){if(!isFinite(n))return"—";var s=Number(n).toFixed(d==null?2:d);if(s.indexOf(".")>-1)s=s.replace(/0+$/,"").replace(/\.$/,"");return s||"0"}
 function toast(t){var el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove("show")},2600)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function rangeRow(id,label,min,max,step,val,unit){return '<div class="ctl"><label>'+label+'<output id="o-'+id+'">'+val+(unit||"")+'</output></label><input type="range" id="r-'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'" aria-label="'+label+'"></div>'}
@@ -239,8 +262,8 @@ function segRow(id,label,opts){return '<div class="ctl"><label>'+label+'</label>
 function bindSeg(id,fn){var box=$("#seg-"+id);box.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;$$("button",box).forEach(function(x){x.classList.toggle("on",x===b)});fn(b.dataset.v)});return box.querySelector("button").dataset.v}
 function setRO(list){$("#readouts").innerHTML=list.map(function(x){return '<div class="ro"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>'}).join("")}
 function canvasStage(w,h){$("#stage").innerHTML='<canvas id="cv" width="'+w+'" height="'+h+'" aria-label="实验画面"></canvas>';return $("#cv")}
-var rafId=null,intId=null;
-function stopAnim(){if(rafId)cancelAnimationFrame(rafId);if(intId)clearInterval(intId);rafId=intId=null}
+var rafId=null,intId=null,audioStop=null;
+function stopAnim(){if(rafId)cancelAnimationFrame(rafId);if(intId)clearInterval(intId);rafId=intId=null;if(audioStop){try{audioStop()}catch(e){}audioStop=null}}
 function loop(fn){stopAnim();var t0=performance.now();function f(t){fn((t-t0)/1000);rafId=requestAnimationFrame(f)}rafId=requestAnimationFrame(f)}
 /* ---------- 实验目录 ---------- */
 var ICONS={
@@ -256,7 +279,23 @@ contour:'<ellipse cx="12" cy="12" rx="9" ry="7"/><ellipse cx="12" cy="12" rx="5.
 atmo:'<circle cx="12" cy="12" r="9"/><path d="M3 9h18M3 15h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
 water:'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/><path d="M9.5 14a2.5 2.5 0 0 0 2.5 2.5"/>',
 earth:'<circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-18 12 12)"/><circle cx="20.5" cy="8" r="1.4" fill="currentColor"/>',
-cell:'<circle cx="12" cy="12" r="9"/><circle cx="10" cy="11" r="3.2"/><circle cx="16.5" cy="15.5" r="1.6"/><circle cx="7" cy="16" r="1.1"/>'};
+cell:'<circle cx="12" cy="12" r="9"/><circle cx="10" cy="11" r="3.2"/><circle cx="16.5" cy="15.5" r="1.6"/><circle cx="7" cy="16" r="1.1"/>',
+optics:'<path d="M12 3c3 3.5 3 14.5 0 18-3-3.5-3-14.5 0-18z"/><path d="M2 8l7 3-7 5M22 8l-7 3 7 5"/>',
+sound:'<path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"/>',
+periodic:'<rect x="3" y="4" width="5" height="5" rx="1"/><rect x="10" y="4" width="5" height="5" rx="1"/><rect x="17" y="4" width="4" height="5" rx="1"/><rect x="3" y="11" width="5" height="5" rx="1"/><rect x="10" y="11" width="5" height="5" rx="1"/><rect x="17" y="11" width="4" height="5" rx="1"/><rect x="3" y="18" width="12" height="3" rx="1"/>',
+dna:'<path d="M8 3c8 4 0 7 8 10M16 3c-8 4 0 7-8 10M8 21c8-4 0-7 8-10M16 21c-8-4 0-7-8-10" transform="translate(0,-1)"/><path d="M8.5 6h7M8.5 18h7M10 12h4"/>',
+logic:'<path d="M3 7h6M3 17h6M9 4h5a8 8 0 0 1 0 16H9zM14 12h7"/>',
+neural:'<circle cx="5" cy="6" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="12" cy="9" r="2"/><circle cx="12" cy="15" r="2"/><circle cx="19" cy="12" r="2.4"/><path d="M7 6l3 2M7 12h3M7 18l3-2M14 10l3 1M14 14l3-1"/>',
+conic:'<ellipse cx="12" cy="12" rx="9" ry="6"/><circle cx="8" cy="12" r="1.3" fill="currentColor"/><circle cx="16" cy="12" r="1.3" fill="currentColor"/>',
+func:'<path d="M4 3v17h17"/><path d="M4 14c3-7 5-7 7 0s4 7 7 0"/>',
+tide:'<path d="M18 4a7 7 0 1 0 3 12A8.5 8.5 0 0 1 18 4z"/><path d="M3 19c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/>',
+typhoon:'<path d="M12 12a2 2 0 1 1 2-2M12 5a7 7 0 1 1-7 7M19 12a7 7 0 0 0-3-6M5 12a7 7 0 0 0 4 6.5"/>',
+seismic:'<path d="M2 12h4l2-6 3 12 3-9 2 3h6"/><path d="M3 20h18"/>',
+galton:'<circle cx="12" cy="4" r="1.2" fill="currentColor"/><circle cx="9" cy="8" r="1.2" fill="currentColor"/><circle cx="15" cy="8" r="1.2" fill="currentColor"/><circle cx="6" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="18" cy="12" r="1.2" fill="currentColor"/><path d="M4 21v-5M9 21v-5M14 21v-5M19 21v-5M3 21h18"/>',
+timeline:'<path d="M3 12h18M6 12V7M11 12v-3M16 12V6M20 12v-3"/><circle cx="6" cy="16" r="1.4"/><circle cx="16" cy="16" r="1.4"/>',
+word:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>',
+solar:'<circle cx="12" cy="12" r="3.4"/><ellipse cx="12" cy="12" rx="10" ry="4.6" transform="rotate(-16 12 12)"/><circle cx="20" cy="8.6" r="1.5" fill="currentColor"/>',
+color:'<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="9" r="1.6"/><circle cx="15.5" cy="9" r="1.6"/><circle cx="9" cy="15.5" r="1.6"/><path d="M12 21c5 0 9-4 9-9"/>'};
 function icon(k){return '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+ICONS[k]+'</svg>'}
 var EXP=[
 {id:"circuit",subj:"物理",icon:"circuit",title:"电路实验：串联与并联",desc:"接通开关，调电源电压和两个灯泡的电阻，看串并联时电压、电流怎么分，灯泡谁更亮。",diff:"入门",time:"约 5 分钟"},
@@ -271,15 +310,90 @@ var EXP=[
 {id:"atmo",subj:"地理",icon:"atmo",title:"大气环流与风带",desc:"三圈环流动画：气压带、风带随纬度排布，选一个纬度看当地吹什么风。",diff:"进阶",time:"约 5 分钟"},
 {id:"water",subj:"地理",icon:"water",title:"水循环",desc:"蒸发、凝结、降水、径流连成一圈，调温度和风速，看循环转得多快。",diff:"入门",time:"约 4 分钟"},
 {id:"earth",subj:"地理",icon:"earth",title:"地球运动：昼夜与四季",desc:"拖动月份绕太阳公转，配合纬度滑杆，看昼夜长短和四季为什么轮换。",diff:"进阶",time:"约 6 分钟"},
-{id:"cell",subj:"生物",icon:"cell",title:"细胞结构探索",desc:"点细胞里的各个结构看它干什么，动物细胞与植物细胞一键切换对比。",diff:"入门",time:"约 5 分钟"}];
-var curSubj="全部",doneSet={},logs=[],curExp=null,curSummary="";
-function renderTabs(){var subs=["全部","物理","化学","数学","地理","生物"];$("#tabs").innerHTML=subs.map(function(s){return '<button type="button" class="tab'+(s===curSubj?" on":"")+'" data-s="'+s+'">'+s+'</button>'}).join("")}
+{id:"cell",subj:"生物",icon:"cell",title:"细胞结构探索",desc:"点细胞里的各个结构看它干什么，动物细胞与植物细胞一键切换对比。",diff:"入门",time:"约 5 分钟"},
+{id:"optics",subj:"物理",icon:"optics",isNew:1,title:"凸透镜成像",desc:"移动蜡烛、换焦距，看像的大小、正倒和虚实在光屏上怎么变，找到成像规律的分界点。",diff:"进阶",time:"约 6 分钟"},
+{id:"sound",subj:"物理",icon:"sound",isNew:1,title:"声现象：音调、响度与音色",desc:"调频率听音调高低，调振幅看波形胖瘦，换波形分辨音色，还能真的播放出来听。",diff:"入门",time:"约 4 分钟"},
+{id:"periodic",subj:"化学",icon:"periodic",isNew:1,title:"元素周期表探索",desc:"前 36 号元素按周期和族排开，点任意元素看原子序数、相对原子质量、类别和电子层排布。",diff:"入门",time:"约 6 分钟"},
+{id:"dna",subj:"生物",icon:"dna",isNew:1,title:"DNA 双螺旋与碱基配对",desc:"旋转的双螺旋，A 配 T、C 配 G 一一对应；点一次随机突变，看一个碱基换掉会发生什么。",diff:"进阶",time:"约 5 分钟"},
+{id:"tide",subj:"地理",icon:"tide",isNew:1,title:"潮汐：月亮牵着海水走",desc:"拖农历日期和时刻，看海水一天两次涨落，初一十五为什么是大潮、初八廿三为什么是小潮。",diff:"进阶",time:"约 5 分钟"},
+{id:"typhoon",subj:"地理",icon:"typhoon",isNew:1,title:"台风结构与等级",desc:"压低中心气压，螺旋雨带转起来、风力升级，看台风眼为什么反而风平浪静。",diff:"进阶",time:"约 5 分钟"},
+{id:"seismic",subj:"地理",icon:"seismic",isNew:1,title:"地震波：P 波与 S 波",desc:"触发一次地震，看纵波横波谁先到地震台，用到时差反推震中距离。",diff:"进阶",time:"约 5 分钟"},
+{id:"conic",subj:"数学",icon:"conic",isNew:1,title:"圆锥曲线：椭圆、双曲线、抛物线",desc:"调 a、b 切换三种曲线，看焦点、离心率和渐近线，理解它们为什么是一家人。",diff:"进阶",time:"约 6 分钟"},
+{id:"functions",subj:"数学",icon:"func",isNew:1,title:"函数图像变换",desc:"正弦、指数、对数、反比例四种函数，拖振幅、频率和平移，看图像怎样伸缩搬家。",diff:"进阶",time:"约 6 分钟"},
+{id:"galton",subj:"数学",icon:"galton",isNew:1,title:"高尔顿板与正态分布",desc:"小球一颗颗撞钉子落进格子，落得越多，堆出的形状越接近钟形曲线。",diff:"入门",time:"约 5 分钟"},
+{id:"logic",subj:"信息技术",icon:"logic",isNew:1,title:"逻辑门电路",desc:"拨动输入开关，看与、或、非、异或、与非五种逻辑门的输出和真值表。",diff:"入门",time:"约 5 分钟"},
+{id:"neural",subj:"信息技术",icon:"neural",isNew:1,title:"神经网络识数字",desc:"在画板上亲手写一个数字，小型神经网络实时打分猜测，看它最像 0–9 里的谁。",diff:"进阶",time:"约 5 分钟"},
+{id:"timeline",subj:"历史",icon:"timeline",isNew:1,title:"中国历史时间轴",desc:"拖动年份从春秋走到今天，看朝代更替和大事件落在时间轴的什么位置。",diff:"入门",time:"约 5 分钟"},
+{id:"wordbuild",subj:"英语",icon:"word",isNew:1,title:"词根词缀拼词",desc:"前缀＋词根＋后缀拼出新单词，拼对了看词义和例句，背单词从认零件开始。",diff:"入门",time:"约 5 分钟"},
+{id:"solar",subj:"天文",icon:"solar",isNew:1,title:"太阳系行星轨道",desc:"八大行星绕太阳转，点选一颗看它的距离、公转周期，验证开普勒第三定律。",diff:"入门",time:"约 5 分钟"},
+{id:"color",subj:"美术",icon:"color",isNew:1,title:"色彩混合与配色",desc:"调 R、G、B 三个滑杆混出任意颜色，再按互补、类似、三角色生成一组配色。",diff:"入门",time:"约 4 分钟"}];
+/* 筹备中目录：[学科, 标题, 简介, 难度]，分批上线 */
+var PREP=[
+["物理","热传导与保温","不同材料导热快慢对比，给热水杯选保温方案。","入门"],
+["物理","压强与液体压强","针尖、雪鞋与深海水压，压强随深度和受力面积变化。","入门"],
+["物理","摩擦力与运动","换接触面、加压力，看静摩擦与滑动摩擦怎样拉住木块。","入门"],
+["物理","电磁感应发电机","摇动磁铁穿过线圈，看感应电流方向和大小。","进阶"],
+["物理","机械能守恒","过山车高低起伏中动能与势能互相转化。","进阶"],
+["物理","密度测量","天平加量筒测不规则石块的密度，练读数与误差。","入门"],
+["化学","原子结构与离子","增减质子、中子、电子，看元素身份与带电情况。","入门"],
+["化学","化学反应速率","温度、浓度、催化剂怎样让反应加速或变慢。","进阶"],
+["化学","金属活动性顺序","金属条插进盐溶液，置换反应排座次。","进阶"],
+["化学","燃烧与灭火","控制可燃物、氧气和温度，选对灭火方法。","入门"],
+["化学","氧化还原与电子转移","电子得失动画，看化合价为什么升降。","进阶"],
+["化学","气体制备","制氧气与二氧化碳的装置选择、收集与验满。","进阶"],
+["生物","光合作用与呼吸作用","调光照和二氧化碳，看植物产氧与耗氧的平衡点。","进阶"],
+["生物","遗传与孟德尔豌豆","杂交一代二代的性状比例，亲手种出 3∶1。","进阶"],
+["生物","生态系统食物网","抽掉一个物种，看整张食物网怎样连锁震动。","进阶"],
+["生物","人体血液循环","体循环与肺循环双回路，心脏泵血动画。","进阶"],
+["生物","神经反射弧","缩手反射的信号通路，感受器到效应器全程。","入门"],
+["生物","微生物发酵","温度与糖分影响酵母产气，面团为什么发起来。","入门"],
+["地理","板块构造与火山","板块漂移、碰撞与俯冲，火山地震带为什么成串。","进阶"],
+["地理","季风与气候类型","海陆热力差异吹出冬夏季风，对照气候图判读。","进阶"],
+["地理","河流地貌","侵蚀、搬运、沉积塑造 V 形谷与冲积扇。","进阶"],
+["数学","三角函数与单位圆","角在单位圆上转，正弦余弦曲线同步画出。","进阶"],
+["数学","立体几何三视图","旋转几何体，主视图左视图俯视图实时对应。","进阶"],
+["数学","数列与递推","等差等比数列逐项生成，看通项与求和。","进阶"],
+["数学","向量与坐标","拖动向量端点，加减、数量积与夹角实时算。","进阶"],
+["信息技术","二进制与编码","开关阵列表示数字和字符，理解 0 和 1。","入门"],
+["信息技术","排序算法可视化","冒泡、选择、快速排序同台竞速比步数。","进阶"],
+["信息技术","网络数据包旅行","数据包分片、路由、重组的全过程动画。","进阶"],
+["信息技术","数据库查询","用条件筛选数据表，理解表、字段与记录。","入门"],
+["信息技术","图像像素与编码","放大图片看像素格，调分辨率与色深算文件大小。","入门"],
+["信息技术","加密与哈希","凯撒密码到哈希摘要，信息怎样保密与防篡改。","进阶"],
+["历史","丝绸之路","驼队从长安到罗马，沿途驿站与货物交换。","入门"],
+["历史","古代水利工程","都江堰分水原理与大运河漕运路线。","进阶"],
+["历史","大航海时代","航线、季风与新大陆物种大交换。","进阶"],
+["历史","工业革命机器演进","蒸汽机到流水线，生产方式怎样被改写。","进阶"],
+["历史","汉字演变","甲骨文、金文、篆书到楷书的字形之旅。","入门"],
+["英语","英语时态时间线","一般现在、过去、将来与完成时在时间轴上定位。","入门"],
+["英语","音标与发音部位","元音辅音的口型舌位图，点读跟练。","入门"],
+["英语","句子成分搭建","主谓宾定状补积木式拼句，语序练熟。","进阶"],
+["英语","情景对话听力","校园、旅行、购物场景听音选答。","入门"],
+["天文","月相变化","月球绕地球转，朔望弦月逐日显形。","入门"],
+["天文","日食与月食","三球一线时影子落在哪里，全食偏食怎样分。","进阶"],
+["天文","恒星的一生","星云、主序、红巨星到白矮星的演化之路。","进阶"],
+["天文","望远镜与光谱","口径、焦距与光谱线，读出恒星的成分。","进阶"],
+["天文","四季星空","地球公转换视角，星座随季节轮换登场。","入门"],
+["美术","透视原理","一点透视与两点透视，消失点决定空间感。","进阶"],
+["美术","明暗素描光影","移动光源看石膏体的五大调子。","入门"],
+["美术","构图法则","三分法与黄金分割，主体放在哪里最舒服。","入门"],
+["美术","传统纹样生成","回纹、云纹、缠枝纹的对称与重复规律。","进阶"]];
+var SUBJ_ORDER=["物理","化学","生物","地理","数学","信息技术","历史","英语","天文","美术"];
+var SUBJ_ICON={"物理":"lever","化学":"acid","生物":"cell","地理":"atmo","数学":"parabola","信息技术":"logic","历史":"timeline","英语":"word","天文":"solar","美术":"color"};
+EXP.forEach(function(x){x.live=1});
+PREP.forEach(function(p,i){EXP.push({id:"prep-"+i,subj:p[0],icon:SUBJ_ICON[p[0]],title:p[1],desc:p[2],diff:p[3],time:"筹备中",live:0})});
+EXP.sort(function(a,b){var d=SUBJ_ORDER.indexOf(a.subj)-SUBJ_ORDER.indexOf(b.subj);if(d)return d;return (b.live-a.live)||0});
+var curSubj="全部",curStatus="all",doneSet={},logs=[],curExp=null,curSummary="";
+function renderTabs(){var subs=["全部"].concat(SUBJ_ORDER);$("#tabs").innerHTML=subs.map(function(s){var n=s==="全部"?EXP.length:EXP.filter(function(x){return x.subj===s}).length;return '<button type="button" class="tab'+(s===curSubj?" on":"")+'" data-s="'+s+'">'+s+'<span class="cnt">'+n+'</span></button>'}).join("")}
 $("#tabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(!b)return;curSubj=b.dataset.s;renderTabs();renderGrid()});
+$("#statusTabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(!b)return;curStatus=b.dataset.st;$$("#statusTabs .tab").forEach(function(x){x.classList.toggle("on",x===b)});renderGrid()});
 $("#searchInput").addEventListener("input",renderGrid);
-function renderGrid(){var q=$("#searchInput").value.trim();var list=EXP.filter(function(x){return (curSubj==="全部"||x.subj===curSubj)&&(!q||x.title.indexOf(q)>-1||x.desc.indexOf(q)>-1||x.subj.indexOf(q)>-1)});
-$("#listTitle").textContent=curSubj==="全部"?"全部实验":curSubj+"实验";$("#listCount").textContent="共 "+list.length+" 个，点任意一张开始动手";
-$("#grid").innerHTML=list.length?list.map(function(x){var i=EXP.indexOf(x);return '<button type="button" class="card" data-id="'+x.id+'"><span class="no">EXP-'+String(i+1).padStart(2,"0")+'</span><span class="subj s-'+x.subj+'">'+x.subj+'</span><span class="ico">'+icon(x.icon)+'</span><h3>'+x.title+'</h3><p>'+x.desc+'</p><span class="meta"><span>难度 · '+x.diff+'</span><span>'+x.time+'</span></span><span class="go">开始实验 →</span>'+(doneSet[x.id]?'<span class="stamp">已完成</span>':"")+'</button>'}).join(""):'<div class="empty">没有找到匹配的实验，换个关键词试试。</div>'}
-$("#grid").addEventListener("click",function(e){var c=e.target.closest(".card");if(c)openExp(c.dataset.id)});
+function renderGrid(){var q=$("#searchInput").value.trim();var list=EXP.filter(function(x){return (curSubj==="全部"||x.subj===curSubj)&&(curStatus==="all"||(curStatus==="live"?x.live:!x.live))&&(!q||x.title.indexOf(q)>-1||x.desc.indexOf(q)>-1||x.subj.indexOf(q)>-1)});
+var liveN=list.filter(function(x){return x.live}).length;
+$("#listTitle").textContent=curSubj==="全部"?"全部实验":curSubj+"实验";$("#listCount").textContent="共 "+list.length+" 个 · 已上线 "+liveN+" · 筹备中 "+(list.length-liveN);
+$("#grid").innerHTML=list.length?list.map(function(x){var i=EXP.indexOf(x);return '<button type="button" class="card'+(x.live?"":" prep")+'" data-id="'+x.id+'" aria-label="'+x.title+(x.live?"，已上线":"，筹备中")+'"><span class="no">EXP-'+String(i+1).padStart(2,"0")+'</span><span class="status '+(x.live?"live":"prep")+'">'+(x.live?"已上线":"筹备中")+'</span>'+(x.isNew?'<span class="newTag">本批新增</span>':"")+'<span class="subj s-'+x.subj+'">'+x.subj+'</span><span class="ico">'+icon(x.icon)+'</span><h3>'+x.title+'</h3><p>'+x.desc+'</p><span class="meta"><span>难度 · '+x.diff+'</span><span>'+x.time+'</span></span><span class="go">'+(x.live?"开始实验 →":"筹备中 · 分批上线")+'</span>'+(doneSet[x.id]?'<span class="stamp">已完成</span>':"")+'</button>'}).join(""):'<div class="empty">没有找到匹配的实验，换个关键词或筛选试试。</div>'}
+$("#grid").addEventListener("click",function(e){var c=e.target.closest(".card");if(!c)return;var x=EXP.filter(function(v){return v.id===c.dataset.id})[0];
+if(x&&!x.live){toast("《"+x.title+"》筹备中，分批上线，先玩已上线的吧");return}openExp(c.dataset.id)});
 function openExp(id){var x=EXP.filter(function(e){return e.id===id})[0];if(!x)return;curExp=x;curSummary="";stopAnim();
 $("#homeView").style.display="none";$("#benchView").classList.add("show");
 $("#benchNo").textContent="EXP-"+String(EXP.indexOf(x)+1).padStart(2,"0")+" · "+x.subj+" · "+x.diff+" · "+x.time;
@@ -621,6 +735,666 @@ $$("#stage g[data-k]").forEach(function(g){g.addEventListener("click",function()
 var p=PARTS[st.sel];setRO([["选中结构",p.name],["功能",p.fn],["细胞类型",plant?"植物细胞":"动物细胞"],["特有结构",plant?"细胞壁 · 叶绿体 · 大液泡":"无（与植物对比记）"]]);
 curSummary="读数："+(plant?"植物":"动物")+"细胞，观察结构「"+p.name+"」："+p.fn}
 render();draw()};
+/* ---------- 本批新增实验 ---------- */
+SIMS.optics=function(){
+$("#principle").innerHTML="<b>原理：</b>凸透镜成像公式 1/f＝1/u＋1/v（u 物距、v 像距、f 焦距）。u&gt;2f 成倒立缩小实像（照相机），f&lt;u&lt;2f 成倒立放大实像（投影仪），u&lt;f 成正立放大虚像（放大镜）。把蜡烛慢慢推近焦点，看像怎样跑远、变大，最后消失。";
+$("#controls").innerHTML=rangeRow("u","物距 u（蜡烛到透镜）",6,40,1,24," cm")+rangeRow("f","焦距 f",5,15,0.5,10," cm");
+var st={u:24,f:10};var cv=canvasStage(720,440),ctx=cv.getContext("2d");
+function draw(){var u=st.u,f=st.f;var v=(Math.abs(u-f)<0.01)?Infinity:1/(1/f-1/u);var m=isFinite(v)?-v/u:0;
+var nature=!isFinite(v)?"不成像（光线平行射出）":(v<0?"正立、放大、虚像":(Math.abs(m)>1.02?"倒立、放大、实像":(Math.abs(m)<0.98?"倒立、缩小、实像":"倒立、等大、实像")));
+ctx.clearRect(0,0,720,440);var axisY=250,lensX=420,sc=8.6;
+ctx.strokeStyle="rgba(159,194,234,.65)";ctx.setLineDash([7,6]);ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(24,axisY);ctx.lineTo(700,axisY);ctx.stroke();ctx.setLineDash([]);
+ctx.fillStyle="#8fa2bc";ctx.font="700 13px 'Noto Sans SC'";ctx.fillText("主光轴",24,axisY-10);
+[-2,-1,1,2].forEach(function(k){var x=lensX+k*f*sc;ctx.strokeStyle="#e8c766";ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(x,axisY-9);ctx.lineTo(x,axisY+9);ctx.stroke();ctx.fillStyle="#e8c766";ctx.font="900 14px 'JetBrains Mono'";ctx.textAlign="center";ctx.fillText(Math.abs(k)===2?"2F":"F",x,axisY+30)});ctx.textAlign="left";
+ctx.strokeStyle="#9fd8f5";ctx.fillStyle="rgba(120,200,245,.22)";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(lensX,86);ctx.quadraticCurveTo(lensX+30,axisY,lensX,414);ctx.quadraticCurveTo(lensX-30,axisY,lensX,86);ctx.fill();ctx.stroke();
+ctx.fillStyle="#fdf3d8";ctx.font="900 15px 'Noto Sans SC'";ctx.textAlign="center";ctx.fillText("凸透镜",lensX,66);ctx.textAlign="left";
+var ox=lensX-u*sc,oh=76;
+ctx.strokeStyle="#f5b43c";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(ox,axisY);ctx.lineTo(ox,axisY-oh);ctx.stroke();
+var fg=ctx.createRadialGradient(ox,axisY-oh-14,2,ox,axisY-oh-14,20);fg.addColorStop(0,"#fff3c4");fg.addColorStop(1,"rgba(245,140,40,0)");ctx.fillStyle=fg;ctx.beginPath();ctx.arc(ox,axisY-oh-14,20,0,7);ctx.fill();
+ctx.fillStyle="#fdf3d8";ctx.font="700 14px 'Noto Sans SC'";ctx.textAlign="center";ctx.fillText("蜡烛（物）",ox,axisY+52);ctx.textAlign="left";
+if(isFinite(v)){var ix=lensX+v*sc,ih=Math.max(-158,Math.min(158,m*oh));var drawX=Math.max(36,Math.min(692,ix));
+ctx.strokeStyle="rgba(255,233,168,.9)";ctx.lineWidth=2.2;
+ctx.beginPath();ctx.moveTo(ox,axisY-oh);ctx.lineTo(lensX,axisY-oh);ctx.lineTo(drawX,axisY-ih);ctx.stroke();
+ctx.beginPath();ctx.moveTo(ox,axisY-oh);ctx.lineTo(lensX,axisY);ctx.lineTo(drawX,axisY-ih);ctx.stroke();
+if(v<0){ctx.strokeStyle="rgba(255,233,168,.45)";ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(lensX,axisY-oh);ctx.lineTo(drawX,axisY-ih);ctx.stroke();ctx.setLineDash([])}
+ctx.strokeStyle=v<0?"#7ee2a8":"#f0857a";ctx.lineWidth=5;if(v<0)ctx.setLineDash([7,5]);
+ctx.beginPath();ctx.moveTo(drawX,axisY);ctx.lineTo(drawX,axisY-ih);ctx.stroke();ctx.setLineDash([]);
+ctx.fillStyle=v<0?"#7ee2a8":"#f0857a";ctx.font="900 15px 'Noto Sans SC'";ctx.textAlign="center";ctx.fillText(v<0?"虚像（同侧）":"实像",drawX,axisY-ih+(ih>0?-14:26));ctx.textAlign="left";
+if(Math.abs(ix-drawX)>2){ctx.fillStyle="#b9c6da";ctx.font="13px 'Noto Sans SC'";ctx.fillText("像在图外 →",596,120)}}
+else{ctx.strokeStyle="rgba(255,233,168,.9)";ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(ox,axisY-oh);ctx.lineTo(lensX,axisY-oh);ctx.lineTo(692,axisY-oh);ctx.stroke();
+ctx.fillStyle="#e8c766";ctx.font="900 17px 'Noto Serif SC'";ctx.textAlign="center";ctx.fillText("物在焦点上，不成像",470,120);ctx.textAlign="left"}
+ctx.fillStyle="#fdf3d8";ctx.font="900 19px 'Noto Serif SC'";ctx.textAlign="center";ctx.fillText(nature,360,428);ctx.textAlign="left";
+setRO([["物距 u / 焦距 f",u+" cm / "+f+" cm"],["像距 v",isFinite(v)?fmt(v,1)+" cm":"∞"],["放大率 |m|",isFinite(v)?fmt(Math.abs(m))+" 倍":"—"],["像的性质",nature]]);
+curSummary="读数：凸透镜 f="+f+"cm，物距 u="+u+"cm，像距 v="+(isFinite(v)?fmt(v,1)+"cm":"∞")+"，"+nature+"。"}
+bindRange("u"," cm",function(v){st.u=v;draw()});bindRange("f"," cm",function(v){st.f=v;draw()});draw()};
+SIMS.sound=function(){
+$("#principle").innerHTML="<b>原理：</b>声音是振动产生的波。频率决定音调（越高越尖），振幅决定响度（越大越响），波形决定音色（同音高不同乐器听起来不一样）。点「播放」真的听一听，拖频率滑杆，音高会跟着滑。注意音量，别开太大。";
+$("#controls").innerHTML=rangeRow("freq","频率（音调）",100,1000,10,440," Hz")+rangeRow("amp","振幅（响度）",5,100,1,55,"")+segRow("wave","波形（音色）",[["sine","正弦·纯净"],["triangle","三角·柔和"],["square","方波·电子感"]])+'<button class="bigbtn" id="sndBtn" type="button">▶ 播放声音</button>';
+var st={freq:440,amp:55,wave:"sine",playing:false};var cv=canvasStage(720,440),ctx=cv.getContext("2d");
+var actx=null,osc=null,gain=null;
+function stopSound(){if(osc){try{osc.stop()}catch(e){}osc=null}st.playing=false;var b=$("#sndBtn");if(b)b.textContent="▶ 播放声音"}
+audioStop=stopSound;
+function applyAudio(){if(osc){osc.frequency.value=st.freq;osc.type=st.wave;gain.gain.value=st.amp/100*0.07}}
+$("#sndBtn").addEventListener("click",function(){if(st.playing){stopSound();return}
+try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();
+osc=actx.createOscillator();gain=actx.createGain();osc.connect(gain);gain.connect(actx.destination);applyAudio();osc.start();
+st.playing=true;this.textContent="⏸ 停止播放"}catch(e){toast("当前环境无法播放声音，看波形也一样")}});
+function waveY(phase){var s=Math.sin(phase);if(st.wave==="square")return s>=0?0.85:-0.85;if(st.wave==="triangle")return 2/Math.PI*Math.asin(s);return s}
+function draw(t){ctx.clearRect(0,0,720,440);
+ctx.fillStyle="#2456a6";ctx.strokeStyle="#9fc2ea";ctx.lineWidth=2.5;
+ctx.beginPath();ctx.moveTo(56,196);ctx.lineTo(92,196);ctx.lineTo(132,150);ctx.lineTo(132,290);ctx.lineTo(92,244);ctx.lineTo(56,244);ctx.closePath();ctx.fill();ctx.stroke();
+var pulse=st.playing?Math.sin(t*st.freq/28)*4:0;ctx.strokeStyle="rgba(232,199,102,.85)";ctx.lineWidth=3;
+[0,1,2].forEach(function(i){ctx.beginPath();ctx.arc(140,220,26+i*24+pulse,-0.75,0.75);ctx.stroke()});
+ctx.fillStyle="#b9c6da";ctx.font="700 14px 'Noto Sans SC'";ctx.fillText("声源",66,322);
+var cycles=2+(st.freq-100)/900*8,ampPx=18+st.amp*1.25,midY=220,x0=210,x1=692;
+ctx.strokeStyle="rgba(159,194,234,.4)";ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(x0,midY);ctx.lineTo(x1,midY);ctx.stroke();ctx.setLineDash([]);
+ctx.strokeStyle="#7ee2a8";ctx.lineWidth=3.4;ctx.beginPath();
+for(var x=x0;x<=x1;x+=3){var ph=(x-x0)/(x1-x0)*cycles*2*Math.PI-(st.playing?t*7:0);var y=midY+waveY(ph)*ampPx;x===x0?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke();
+ctx.fillStyle="#fdf3d8";ctx.font="900 20px 'Noto Serif SC'";ctx.textAlign="center";
+ctx.fillText(st.freq+" Hz · "+(st.freq<250?"低沉":st.freq<600?"适中":"尖细")+" · "+(st.amp<30?"轻声":st.amp<70?"正常":"响亮"),360,404);ctx.textAlign="left";
+setRO([["频率",st.freq+" Hz"],["周期 T",fmt(1000/st.freq,2)+" ms"],["波长 λ（空气中）",fmt(340/st.freq,2)+" m"],["波形",st.wave==="sine"?"正弦波":st.wave==="triangle"?"三角波":"方波"]]);
+curSummary="读数：频率 "+st.freq+"Hz，振幅 "+st.amp+"，波形 "+st.wave+"，周期 "+fmt(1000/st.freq,2)+"ms，波长约 "+fmt(340/st.freq,2)+"m。"}
+bindRange("freq"," Hz",function(v){st.freq=v;applyAudio()});bindRange("amp","",function(v){st.amp=v;applyAudio()});bindSeg("wave",function(v){st.wave=v;applyAudio()});
+loop(draw)};
+SIMS.periodic=function(){
+$("#principle").innerHTML="<b>原理：</b>元素按原子序数（质子数）排队，电子层数相同的排同一横行（周期），最外层电子数相同的排同一纵列（族），化学性质因此相似。金属在左下、非金属在右上，稀有气体在最右边一列，几乎不与别的物质反应。";
+var EL=[[1,"H","氢",1.008,"非金属",1,1,"1","氢燃料、酸的组成"],[2,"He","氦",4.003,"稀有气体",18,1,"2","气球、超导冷却"],
+[3,"Li","锂",6.94,"碱金属",1,2,"2,1","锂电池"],[4,"Be","铍",9.012,"碱土金属",2,2,"2,2","航空合金"],[5,"B","硼",10.81,"类金属",13,2,"2,3","硼砂、耐热玻璃"],
+[6,"C","碳",12.011,"非金属",14,2,"2,4","有机物的骨架"],[7,"N","氮",14.007,"非金属",15,2,"2,5","化肥、蛋白质"],[8,"O","氧",15.999,"非金属",16,2,"2,6","呼吸与燃烧"],
+[9,"F","氟",18.998,"卤素",17,2,"2,7","牙膏防龋"],[10,"Ne","氖",20.18,"稀有气体",18,2,"2,8","霓虹灯"],
+[11,"Na","钠",22.99,"碱金属",1,3,"2,8,1","食盐的成分"],[12,"Mg","镁",24.305,"碱土金属",2,3,"2,8,2","烟花、轻合金"],[13,"Al","铝",26.982,"主族金属",13,3,"2,8,3","飞机、易拉罐"],
+[14,"Si","硅",28.085,"类金属",14,3,"2,8,4","芯片、玻璃"],[15,"P","磷",30.974,"非金属",15,3,"2,8,5","火柴、化肥"],[16,"S","硫",32.06,"非金属",16,3,"2,8,6","硫酸、橡胶硫化"],
+[17,"Cl","氯",35.45,"卤素",17,3,"2,8,7","自来水消毒"],[18,"Ar","氩",39.948,"稀有气体",18,3,"2,8,8","焊接保护气"],
+[19,"K","钾",39.098,"碱金属",1,4,"2,8,8,1","钾肥"],[20,"Ca","钙",40.078,"碱土金属",2,4,"2,8,8,2","骨骼、石灰"],
+[21,"Sc","钪",44.956,"过渡金属",3,4,"2,8,9,2","航空合金"],[22,"Ti","钛",47.867,"过渡金属",4,4,"2,8,10,2","航天、医疗植入"],[23,"V","钒",50.942,"过渡金属",5,4,"2,8,11,2","工具钢"],
+[24,"Cr","铬",51.996,"过渡金属",6,4,"2,8,13,1","不锈钢、电镀"],[25,"Mn","锰",54.938,"过渡金属",7,4,"2,8,13,2","钢铁合金"],[26,"Fe","铁",55.845,"过渡金属",8,4,"2,8,14,2","钢铁、血红蛋白"],
+[27,"Co","钴",58.933,"过渡金属",9,4,"2,8,15,2","磁性材料、电池"],[28,"Ni","镍",58.693,"过渡金属",10,4,"2,8,16,2","不锈钢、硬币"],[29,"Cu","铜",63.546,"过渡金属",11,4,"2,8,18,1","导线"],
+[30,"Zn","锌",65.38,"过渡金属",12,4,"2,8,18,2","镀锌防锈"],[31,"Ga","镓",69.723,"主族金属",13,4,"2,8,18,3","半导体、LED"],[32,"Ge","锗",72.63,"类金属",14,4,"2,8,18,4","半导体、光纤"],
+[33,"As","砷",74.922,"类金属",15,4,"2,8,18,5","半导体掺杂（有毒）"],[34,"Se","硒",78.971,"非金属",16,4,"2,8,18,6","光电材料"],[35,"Br","溴",79.904,"卤素",17,4,"2,8,18,7","阻燃剂"],
+[36,"Kr","氪",83.798,"稀有气体",18,4,"2,8,18,8","照明、激光"]];
+var COLORS={"碱金属":"#f2a65a","碱土金属":"#f7d08a","过渡金属":"#a8c6e8","主族金属":"#b8d8a8","类金属":"#8fd0c2","非金属":"#a8e0a0","卤素":"#f2b8d0","稀有气体":"#d8c8f2"};
+function groupOf(cat){if(cat==="稀有气体")return"noble";if(cat==="类金属")return"metalloid";if(cat==="非金属"||cat==="卤素")return"nonmetal";return"metal"}
+$("#controls").innerHTML=rangeRow("z","原子序数",1,36,1,6,"")+segRow("hl","高亮类别",[["all","全部"],["metal","金属"],["nonmetal","非金属"],["metalloid","类金属"],["noble","稀有气体"]])+'<p style="margin:2px 0 0;color:#5c6b7d;font-size:13.5px;line-height:1.7">提示：也可以直接点周期表里的元素格子。</p>';
+var st={z:6,hl:"all"};
+function draw(){var html='<div class="ptable">';
+for(var p=1;p<=4;p++)for(var g=1;g<=18;g++){var e=null;EL.forEach(function(x){if(x[5]===g&&x[6]===p)e=x});
+if(!e){html+="<div></div>";continue}
+var dim=st.hl!=="all"&&groupOf(e[4])!==st.hl;
+html+='<button type="button" class="pcell'+(e[0]===st.z?" sel":"")+(dim?" dim":"")+'" data-z="'+e[0]+'" style="background:'+COLORS[e[4]]+'" aria-label="'+e[2]+'"><small>'+e[0]+'</small><b>'+e[1]+'</b><span>'+e[2]+'</span></button>'}
+html+="</div>";
+var cur=EL[st.z-1];
+html+='<div class="pdetail"><b style="font-size:20px">'+cur[1]+" · "+cur[2]+'</b>　原子序数 '+cur[0]+'（质子 '+cur[0]+' 个）<br>相对原子质量约 '+cur[3]+' · 第 '+cur[6]+' 周期第 '+cur[5]+' 族 · '+cur[4]+'<br>电子层排布：'+cur[7]+'　用途：'+cur[8]+'</div>';
+html+='<div class="stageNote">前 36 号元素（1–4 周期）· 颜色按类别区分</div>';
+$("#stage").innerHTML=html;
+$$("#stage .pcell").forEach(function(b){b.addEventListener("click",function(){st.z=+b.dataset.z;$("#r-z").value=st.z;$("#o-z").textContent=st.z;draw()})});
+setRO([["元素",cur[1]+" "+cur[2]],["原子序数",cur[0]],["周期 / 族","第 "+cur[6]+" 周期 · 第 "+cur[5]+" 族"],["类别",cur[4]]]);
+curSummary="读数：元素 "+cur[1]+"（"+cur[2]+"），原子序数 "+cur[0]+"，第 "+cur[6]+" 周期第 "+cur[5]+" 族，"+cur[4]+"，电子层 "+cur[7]+"。"}
+bindRange("z","",function(v){st.z=v;draw()});bindSeg("hl",function(v){st.hl=v;draw()});draw()};
+SIMS.dna=function(){
+$("#principle").innerHTML="<b>原理：</b>DNA 是两条链拧成的双螺旋，中间靠碱基配对连接：腺嘌呤 A 只配胸腺嘧啶 T，鸟嘌呤 G 只配胞嘧啶 C。所以知道一条链的顺序，另一条就完全确定——复制和遗传都靠这个。突变就是某个碱基被换掉，可能改变它编码的蛋白质。";
+$("#controls").innerHTML=rangeRow("pairs","碱基对数量",8,30,1,16," 对")+rangeRow("speed","旋转速度",0,10,1,4,"")+segRow("labels","显示方式",[["letter","碱基字母"],["bone","只看骨架"]])+'<div class="seg" style="margin-top:2px"><button type="button" id="mutBtn">随机突变一次</button><button type="button" id="dnaReset">恢复原序列</button></div>';
+var BASES=["A","T","C","G"],PAIR={A:"T",T:"A",C:"G",G:"C"},BCOL={A:"#f2a65a",T:"#6ab8e8",C:"#7ee2a8",G:"#f0857a"};
+var seedSeq="ATGCGTACGTTAGCCGGATCCTAAGGCTAC".split("");
+var st={n:16,speed:4,labels:"letter",seq:seedSeq.slice(),mut:-1,mutInfo:"尚未突变"};
+var cv=canvasStage(720,440),ctx=cv.getContext("2d");
+$("#mutBtn").addEventListener("click",function(){var i=Math.floor(Math.random()*st.n);var old=st.seq[i];var pool=BASES.filter(function(b){return b!==old});
+st.seq[i]=pool[Math.floor(Math.random()*3)];st.mut=i;st.mutInfo="第 "+(i+1)+" 位 "+old+" → "+st.seq[i]+"（配对 "+PAIR[old]+" → "+PAIR[st.seq[i]]+"）";toast("突变发生："+st.mutInfo)});
+$("#dnaReset").addEventListener("click",function(){st.seq=seedSeq.slice();st.mut=-1;st.mutInfo="已恢复原序列"});
+function draw(t){ctx.clearRect(0,0,720,440);var n=st.n,x0=70,x1=650,cy=208,amp=104;
+var seq=st.seq.slice(0,n);var gc=seq.filter(function(b){return b==="G"||b==="C"}).length;
+for(var i=0;i<n;i++){var x=x0+(x1-x0)*(n===1?0.5:i/(n-1));var ph=t*st.speed*0.55+i*0.62;
+var y1=cy+Math.sin(ph)*amp,y2=cy-Math.sin(ph)*amp;var depth=(Math.cos(ph)+1)/2;
+ctx.strokeStyle="rgba(200,220,245,"+(0.3+depth*0.5)+")";ctx.lineWidth=3;
+ctx.beginPath();ctx.moveTo(x,y1);ctx.lineTo(x,cy);ctx.stroke();
+ctx.beginPath();ctx.moveTo(x,cy);ctx.lineTo(x,y2);ctx.stroke();
+ctx.fillStyle=BCOL[seq[i]];ctx.beginPath();ctx.arc(x,(y1+cy)/2,8+depth*4,0,7);ctx.fill();
+ctx.fillStyle=BCOL[PAIR[seq[i]]];ctx.beginPath();ctx.arc(x,(y2+cy)/2,8+depth*4,0,7);ctx.fill();
+if(st.labels==="letter"&&n<=22){ctx.fillStyle="#0d1c30";ctx.font="900 11px 'JetBrains Mono'";ctx.textAlign="center";
+ctx.fillText(seq[i],x,(y1+cy)/2+4);ctx.fillText(PAIR[seq[i]],x,(y2+cy)/2+4);ctx.textAlign="left"}
+if(i===st.mut){ctx.strokeStyle="#fff";ctx.lineWidth=2.6;ctx.beginPath();ctx.arc(x,cy,26+Math.sin(t*5)*4,0,7);ctx.stroke();
+ctx.fillStyle="#fff";ctx.font="900 14px 'Noto Sans SC'";ctx.textAlign="center";ctx.fillText("突变位点",x,cy-amp-34);ctx.textAlign="left"}}
+[0,1].forEach(function(side){ctx.strokeStyle=side?"#e8c766":"#9fd8f5";ctx.lineWidth=4;ctx.beginPath();
+for(var x=x0;x<=x1;x+=5){var i2=(x-x0)/(x1-x0)*(n-1);var ph2=t*st.speed*0.55+i2*0.62;var y=cy+(side?-1:1)*Math.sin(ph2)*amp;x===x0?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke()});
+ctx.fillStyle="#fdf3d8";ctx.font="700 15px 'JetBrains Mono'";ctx.textAlign="center";
+ctx.fillText("5'—"+seq.join("")+"—3'",360,392);
+ctx.fillStyle="#b9c6da";ctx.font="13.5px 'Noto Sans SC'";ctx.fillText("互补链：3'—"+seq.map(function(b){return PAIR[b]}).join("")+"—5'",360,418);ctx.textAlign="left";
+setRO([["碱基对",n+" 对"],["GC 含量",fmt(gc/n*100,0)+" %"],["A=T / G=C 对数",(n-gc)+" / "+gc],["突变状态",st.mutInfo]]);
+curSummary="读数：DNA 片段 "+seq.join("")+"，"+n+" 个碱基对，GC 含量 "+fmt(gc/n*100,0)+"%，"+st.mutInfo+"。"}
+bindRange("pairs"," 对",function(v){st.n=v});bindRange("speed","",function(v){st.speed=v});bindSeg("labels",function(v){st.labels=v});
+loop(draw)};
+SIMS.tide=function(){
+$("#principle").innerHTML="<b>原理：</b>月球引力把海水拉向自己一侧，地球另一侧也隆起一包水，地球自转带着海岸一天两次穿过隆起区，于是半日潮。农历初一、十五日月地排成一线，引潮力叠加成大潮；初八、廿三成直角，互相抵消成小潮。";
+$("#controls").innerHTML=rangeRow("lunar","农历日期",1,30,1,15," 日")+rangeRow("hour","时刻",0,24,0.5,10," 时")+rangeRow("amp","当地平均潮差",0.5,3,0.1,1.6," m");
+var st={lunar:15,hour:10,amp:1.6};var cv=canvasStage(720,440),ctx=cv.getContext("2d");
+function calc(){var factor=0.65+0.35*Math.cos(4*Math.PI*(st.lunar-1)/29.5);
+var transit=((st.lunar-1)*0.84)%24;var h=st.amp*factor*Math.cos(2*Math.PI*(st.hour-transit)/12.42);
+var rising=Math.sin(2*Math.PI*(st.hour-transit)/12.42)<0;
+var next=transit;while(next<=st.hour)next+=12.42;if(next>=24)next-=24;
+return{factor:factor,h:h,rising:rising,next:next,type:factor>0.85?"大潮":factor<0.5?"小潮":"中潮"}}
+function draw(t){var c=calc();ctx.clearRect(0,0,720,440);
+var sky=ctx.createLinearGradient(0,0,0,440);sky.addColorStop(0,"#0d2a52");sky.addColorStop(0.62,"#1d4a7a");sky.addColorStop(1,"#123a5e");ctx.fillStyle=sky;ctx.fillRect(0,0,720,440);
+for(var i=0;i<50;i++){ctx.fillStyle="rgba(255,255,255,"+(0.2+((i*29)%50)/90)+")";ctx.beginPath();ctx.arc((i*97)%720,(i*53)%190,1.3,0,7);ctx.fill()}
+var mx=110+st.hour/24*500,my=118-Math.sin(st.hour/24*Math.PI)*52;
+var illum=(1-Math.cos(2*Math.PI*(st.lunar-1)/29.5))/2;
+ctx.fillStyle="#f5edd0";ctx.beginPath();ctx.arc(mx,my,30,0,7);ctx.fill();
+ctx.fillStyle="rgba(13,42,82,.92)";ctx.beginPath();ctx.arc(mx+(st.lunar<=15?-1:1)*(30-illum*34),my,27,0,7);ctx.fill();
+ctx.fillStyle="#fdf3d8";ctx.font="700 14px 'Noto Sans SC'";ctx.textAlign="center";
+ctx.fillText("月亮 · 农历"+st.lunar+"日"+(st.lunar<=2||st.lunar>=29?"（朔）":Math.abs(st.lunar-15)<=1?"（望）":st.lunar<15?"（上弦前后）":"（下弦前后）"),mx,my+52);ctx.textAlign="left";
+var waterY=322-c.h*30;
+ctx.fillStyle="#8a6a42";ctx.beginPath();ctx.moveTo(520,440);ctx.lineTo(600,300);ctx.lineTo(720,282);ctx.lineTo(720,440);ctx.closePath();ctx.fill();
+ctx.fillStyle="#fdf3d8";ctx.font="700 14px 'Noto Sans SC'";ctx.fillText("海岸",648,330);
+var sea=ctx.createLinearGradient(0,waterY,0,440);sea.addColorStop(0,"rgba(70,160,230,.92)");sea.addColorStop(1,"rgba(16,70,140,.97)");ctx.fillStyle=sea;
+ctx.beginPath();ctx.moveTo(0,waterY);for(var x=0;x<=640;x+=10)ctx.lineTo(x,waterY+Math.sin(x/34+t*2.4)*3.5);
+ctx.lineTo(640,440);ctx.lineTo(0,440);ctx.closePath();ctx.fill();
+ctx.strokeStyle="rgba(190,228,255,.9)";ctx.lineWidth=2.6;ctx.beginPath();
+for(var x2=0;x2<=640;x2+=10){var y2=waterY+Math.sin(x2/34+t*2.4)*3.5;x2===0?ctx.moveTo(x2,y2):ctx.lineTo(x2,y2)}ctx.stroke();
+ctx.strokeStyle="rgba(253,243,216,.75)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(52,238);ctx.lineTo(52,398);ctx.stroke();
+for(var m=-3;m<=3;m++){var gy=322-m*30;ctx.beginPath();ctx.moveTo(44,gy);ctx.lineTo(60,gy);ctx.stroke();
+ctx.fillStyle="#b9c6da";ctx.font="12px 'JetBrains Mono'";ctx.fillText((m>0?"+":"")+m+"m",64,gy+4)}
+ctx.fillStyle="#f0857a";ctx.beginPath();ctx.moveTo(36,waterY);ctx.lineTo(52,waterY-8);ctx.lineTo(52,waterY+8);ctx.closePath();ctx.fill();
+ctx.fillStyle="#fdf3d8";ctx.font="900 20px 'Noto Serif SC'";ctx.textAlign="center";
+ctx.fillText((c.h>=0?"高出平均海面 ":"低于平均海面 ")+fmt(Math.abs(c.h))+" m · "+(Math.abs(c.h)>st.amp*c.factor*0.94?"接近高潮":c.rising?"正在涨潮":"正在退潮")+" · "+c.type,360,428);ctx.textAlign="left";
+setRO([["潮高（相对平均海面）",fmt(c.h)+" m"],["潮汐类型",c.type],["下一次高潮约",fmt(Math.floor(c.next),0)+":"+String(Math.round((c.next%1)*60)).padStart(2,"0")],["引潮力叠加系数",fmt(c.factor*100,0)+" %"]]);
+curSummary="读数：农历"+st.lunar+"日 "+fmt(st.hour,1)+"时，潮高 "+fmt(c.h)+"m，"+c.type+"，"+(c.rising?"涨潮中":"退潮中")+"。"}
+bindRange("lunar"," 日",function(v){st.lunar=v});bindRange("hour"," 时",function(v){st.hour=v});bindRange("amp"," m",function(v){st.amp=v});
+loop(draw)};
+SIMS.typhoon=function(){
+$("#principle").innerHTML="<b>原理：</b>温暖海面蒸发的水汽上升，中心气压越低，周围空气旋转着涌入越猛——北半球受地转偏向力影响逆时针旋转。中心是下沉气流形成的台风眼，反而晴空无风；眼墙一圈才是风雨最凶的地方。风力等级按近中心最大风速划分。";
+$("#controls").innerHTML=rangeRow("press","中心气压",920,1005,1,965," hPa")+rangeRow("radius","台风半径",200,800,20,450," km")+rangeRow("lat","所在纬度（北纬）",5,35,1,22,"°");
+var st={press:965,radius:450,lat:22};var cv=canvasStage(720,450),ctx=cv.getContext("2d");
+function wind(){return 6.7*Math.pow(Math.max(1,1010-st.press),0.644)*0.514}
+function category(v){return v<17.2?"热带低压":v<24.5?"热带风暴":v<32.7?"强热带风暴":v<41.5?"台风":v<51?"强台风":"超强台风"}
+function draw(t){var v=wind(),cat=category(v);ctx.clearRect(0,0,720,450);
+var sea=ctx.createLinearGradient(0,0,720,450);sea.addColorStop(0,"#0d3560");sea.addColorStop(1,"#14507e");ctx.fillStyle=sea;ctx.fillRect(0,0,720,450);
+ctx.strokeStyle="rgba(159,194,234,.22)";ctx.lineWidth=1.4;
+for(var gx=0;gx<=720;gx+=72){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,450);ctx.stroke()}
+for(var gy=0;gy<=450;gy+=72){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(720,gy);ctx.stroke()}
+var cx=350,cy=222,maxR=88+st.radius*0.16,eyeR=Math.max(15,maxR*0.13),rot=t*(0.25+v/38);
+for(var ring=1;ring<=3;ring++){ctx.strokeStyle="rgba(253,243,216,.28)";ctx.setLineDash([5,7]);ctx.beginPath();ctx.arc(cx,cy,maxR*ring/3,0,7);ctx.stroke();ctx.setLineDash([])}
+for(var arm=0;arm<3;arm++){for(var i=0;i<46;i++){var f=i/46;var ang=arm*2.094+rot+f*3.6;var r=eyeR+8+f*(maxR-eyeR);
+var x=cx+Math.cos(ang)*r,y=cy+Math.sin(ang)*r*0.94;var s=7+f*22;
+ctx.fillStyle="rgba(245,250,255,"+(0.5-f*0.28)+")";ctx.beginPath();ctx.arc(x,y,s,0,7);ctx.fill()}}
+ctx.strokeStyle="rgba(190,228,255,.75)";ctx.lineWidth=2.2;
+for(var j=0;j<42;j++){var a2=j*2.399+rot*1.4;var r2=eyeR+16+((j*47)%Math.max(30,maxR-eyeR-20));
+var rx=cx+Math.cos(a2)*r2,ry=cy+Math.sin(a2)*r2*0.94;
+ctx.beginPath();ctx.moveTo(rx,ry);ctx.lineTo(rx-Math.sin(a2)*16,ry+Math.cos(a2)*16);ctx.stroke()}
+var eg=ctx.createRadialGradient(cx,cy,2,cx,cy,eyeR+8);eg.addColorStop(0,"rgba(140,205,245,.95)");eg.addColorStop(0.75,"rgba(90,160,220,.55)");eg.addColorStop(1,"rgba(90,160,220,0)");
+ctx.fillStyle=eg;ctx.beginPath();ctx.arc(cx,cy,eyeR+8,0,7);ctx.fill();
+ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,cy,eyeR+5,0,7);ctx.stroke();
+ctx.fillStyle="#fdf3d8";ctx.font="900 14px 'Noto Sans SC'";ctx.textAlign="center";ctx.fillText("台风眼",cx,cy+5);
+ctx.fillText("眼墙（风雨最强）",cx+eyeR+74,cy-eyeR-16);ctx.fillText("螺旋雨带",cx-maxR+34,cy+maxR*0.82);ctx.textAlign="left";
+ctx.fillStyle="#fdf3d8";ctx.font="900 22px 'Noto Serif SC'";ctx.textAlign="center";
+ctx.fillText(cat+" · 中心气压 "+st.press+" hPa",360,42);ctx.textAlign="left";
+setRO([["近中心最大风速",fmt(v,1)+" m/s"],["约合时速",fmt(v*3.6,0)+" km/h"],["等级",cat],["直径约",st.radius*2+" km"]]);
+curSummary="读数：中心气压 "+st.press+"hPa，半径 "+st.radius+"km，最大风速约 "+fmt(v,1)+"m/s，等级「"+cat+"」。"}
+bindRange("press"," hPa",function(v){st.press=v});bindRange("radius"," km",function(v){st.radius=v});bindRange("lat","°",function(v){st.lat=v});
+loop(draw)};
+SIMS.seismic=function(){
+$("#principle").innerHTML="<b>原理：</b>地震同时发出纵波（P 波，约 6 km/s）和横波（S 波，约 3.5 km/s）。P 波先到、晃动小，S 波后到、破坏大。两波到时差越大，震中越远：距离 ≈ 到时差 × 8.4 km/s。预警系统就是抢在 S 波到达前的几秒发警报。";
+$("#controls").innerHTML=rangeRow("mag","震级",3,8,0.1,6," 级")+rangeRow("depth","震源深度",5,100,1,20," km")+rangeRow("dist","地震台距离",20,600,10,240," km")+'<button class="bigbtn" id="quakeBtn" type="button">💥 触发地震</button>';
+var st={mag:6,depth:20,dist:240,start:null,lastT:0};var cv=canvasStage(720,460),ctx=cv.getContext("2d");
+function retrigger(){st.start=st.lastT}
+$("#quakeBtn").addEventListener("click",retrigger);
+function draw(t){st.lastT=t;if(st.start===null)st.start=t;var simT=(t-st.start)*12;
+var tP=st.dist/6,tS=st.dist/3.5;
+ctx.clearRect(0,0,720,460);
+ctx.fillStyle="#1d4a7a";ctx.fillRect(0,0,720,104);
+ctx.fillStyle="#fdf3d8";ctx.font="700 14px 'Noto Sans SC'";ctx.fillText("地表",26,34);
+var layers=[["#8a6a42",104,168],["#6e5232",168,238],["#543e28",238,318]];
+layers.forEach(function(L){ctx.fillStyle=L[0];ctx.fillRect(0,L[1],720,L[2]-L[1])});
+ctx.strokeStyle="rgba(253,243,216,.55)";ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(0,104);ctx.lineTo(720,104);ctx.stroke();
+var hx=140,hy=104+Math.min(190,st.depth*1.9),sx=140+st.dist*0.78;
+var sc=0.78;
+ctx.save();ctx.beginPath();ctx.rect(0,104,720,214);ctx.clip();
+[[6,"#7ee2a8","P 波"],[3.5,"#f0857a","S 波"]].forEach(function(w){var r=w[0]*simT*sc;
+if(r>4&&r<760){ctx.strokeStyle=w[1];ctx.lineWidth=3;ctx.globalAlpha=0.9;ctx.beginPath();ctx.arc(hx,hy,r,0,7);ctx.stroke();ctx.globalAlpha=1;
+ctx.fillStyle=w[1];ctx.font="900 14px 'Noto Sans SC'";ctx.fillText(w[2],Math.min(668,hx+r*0.72),Math.max(122,hy-r*0.72))}});
+ctx.restore();
+ctx.fillStyle="#f5b43c";ctx.strokeStyle="#fff";ctx.lineWidth=2;
+ctx.beginPath();for(var i=0;i<10;i++){var ang=i*Math.PI/5-Math.PI/2;var rr=i%2?8:18;var px=hx+Math.cos(ang)*rr,py=hy+Math.sin(ang)*rr;i===0?ctx.moveTo(px,py):ctx.lineTo(px,py)}ctx.closePath();ctx.fill();ctx.stroke();
+ctx.fillStyle="#fdf3d8";ctx.font="900 14px 'Noto Sans SC'";ctx.fillText("震源 "+st.depth+"km",hx-34,hy+38);
+ctx.fillStyle="#2456a6";ctx.strokeStyle="#fdf3d8";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(sx-26,66,52,38,6);ctx.fill();ctx.stroke();
+ctx.beginPath();ctx.moveTo(sx,66);ctx.lineTo(sx,44);ctx.stroke();ctx.fillStyle="#f0857a";ctx.beginPath();ctx.arc(sx,40,5,0,7);ctx.fill();
+ctx.fillStyle="#fdf3d8";ctx.textAlign="center";ctx.fillText("地震台",sx,124);ctx.textAlign="left";
+ctx.setLineDash([5,6]);ctx.strokeStyle="rgba(253,243,216,.6)";ctx.beginPath();ctx.moveTo(hx,88);ctx.lineTo(sx,88);ctx.stroke();ctx.setLineDash([]);
+ctx.fillStyle="#b9c6da";ctx.font="13px 'JetBrains Mono'";ctx.textAlign="center";ctx.fillText(st.dist+" km",(hx+sx)/2,80);ctx.textAlign="left";
+var gx=44,gy=336,gw=632,gh=92,win=Math.max(36,tS*1.55);
+ctx.fillStyle="rgba(8,26,51,.75)";ctx.beginPath();ctx.roundRect(gx-8,gy-26,gw+16,gh+40,12);ctx.fill();
+ctx.fillStyle="#b9c6da";ctx.font="700 13.5px 'Noto Sans SC'";ctx.fillText("地震台记录（横轴为震后秒数，模拟加速）",gx,gy-8);
+ctx.strokeStyle="rgba(159,194,234,.4)";ctx.beginPath();ctx.moveTo(gx,gy+gh/2);ctx.lineTo(gx+gw,gy+gh/2);ctx.stroke();
+ctx.strokeStyle="#e8c766";ctx.lineWidth=2.4;ctx.beginPath();
+for(var x=0;x<=gw;x+=3){var tt=x/gw*win;if(tt>simT)break;
+var amp=0;if(tt>tP)amp+=Math.exp(-(tt-tP)/14)*0.32;if(tt>tS)amp+=Math.exp(-(tt-tS)/20)*1;
+amp*=Math.min(1.5,Math.pow(10,(st.mag-6)*0.5))*34;
+var y=gy+gh/2+Math.sin(tt*7.3)*amp+Math.sin(tt*17.7)*amp*0.4;
+x===0?ctx.moveTo(gx+x,y):ctx.lineTo(gx+x,y)}ctx.stroke();
+[[tP,"P 到达","#7ee2a8"],[tS,"S 到达","#f0857a"]].forEach(function(m){var mx=gx+m[0]/win*gw;
+ctx.strokeStyle=m[2];ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(mx,gy);ctx.lineTo(mx,gy+gh);ctx.stroke();ctx.setLineDash([]);
+ctx.fillStyle=m[2];ctx.font="700 12.5px 'Noto Sans SC'";ctx.fillText(m[1]+" "+fmt(m[0],1)+"s",mx-24,gy+gh+18)});
+var inten=Math.max(1,Math.min(12,Math.round(st.mag*1.7-Math.log10(st.dist)*2.4-st.depth*0.012)));
+setRO([["P 波到达",fmt(tP,1)+" s"],["S 波到达",fmt(tS,1)+" s"],["到时差 Δt",fmt(tS-tP,1)+" s"],["台站烈度（估算）",inten+" 度"]]);
+curSummary="读数："+fmt(st.mag,1)+" 级地震，震源深 "+st.depth+"km，台距 "+st.dist+"km，P 波 "+fmt(tP,1)+"s 到达，S 波 "+fmt(tS,1)+"s 到达，到时差 "+fmt(tS-tP,1)+"s。"}
+bindRange("mag"," 级",function(v){st.mag=v;retrigger()});bindRange("depth"," km",function(v){st.depth=v;retrigger()});bindRange("dist"," km",function(v){st.dist=v;retrigger()});
+loop(draw)};
+SIMS.conic=function(){
+$("#principle").innerHTML="<b>原理：</b>用平面切圆锥，截线就是圆锥曲线。椭圆是「到两焦点距离之和为定值」，双曲线是「距离之差为定值」，抛物线是「到焦点与准线距离相等」。离心率 e 统一刻画形状：e&lt;1 椭圆，e＝1 抛物线，e&gt;1 双曲线。";
+$("#controls").innerHTML=segRow("ctype","曲线类型",[["ellipse","椭圆"],["hyperbola","双曲线"],["parabola","抛物线"]])+rangeRow("a","a（半长轴 / p）",1,5,0.1,3,"")+rangeRow("b","b（半短轴）",1,5,0.1,2,"");
+var st={type:"ellipse",a:3,b:2};var cv=canvasStage(720,460),ctx=cv.getContext("2d");
+function draw(){var W=720,H=460,ox=W/2,oy=H/2,sc=42;ctx.clearRect(0,0,W,H);
+ctx.strokeStyle="rgba(159,194,234,.16)";ctx.lineWidth=1;
+for(var gx=-8;gx<=8;gx++){ctx.beginPath();ctx.moveTo(ox+gx*sc,12);ctx.lineTo(ox+gx*sc,H-12);ctx.stroke()}
+for(var gy=-5;gy<=5;gy++){ctx.beginPath();ctx.moveTo(12,oy+gy*sc);ctx.lineTo(W-12,oy+gy*sc);ctx.stroke()}
+ctx.strokeStyle="#9fc2ea";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(12,oy);ctx.lineTo(W-12,oy);ctx.moveTo(ox,12);ctx.lineTo(ox,H-12);ctx.stroke();
+var a=st.a,b=st.b,eq="",foci="",ecc=0,verts="";
+ctx.strokeStyle="#e8c766";ctx.lineWidth=3.6;
+if(st.type==="ellipse"){ctx.beginPath();ctx.ellipse(ox,oy,a*sc,b*sc,0,0,7);ctx.stroke();
+var c=Math.sqrt(Math.abs(a*a-b*b));ecc=c/Math.max(a,b);
+var fx=a>=b?c:0,fy=a>=b?0:c;
+[[-fx,-fy],[fx,fy]].forEach(function(p){ctx.fillStyle="#f0857a";ctx.beginPath();ctx.arc(ox+p[0]*sc,oy+p[1]*sc,6,0,7);ctx.fill()});
+eq="x²/"+fmt(a*a,1)+" + y²/"+fmt(b*b,1)+" = 1";foci="（±"+fmt(c)+", 0）"+(a<b?"（在 y 轴）":"");verts="（±"+fmt(a)+", 0）（0, ±"+fmt(b)+"）"}
+else if(st.type==="hyperbola"){var c2=Math.sqrt(a*a+b*b);ecc=c2/a;
+ctx.strokeStyle="rgba(126,226,168,.55)";ctx.setLineDash([6,6]);ctx.lineWidth=2;
+[1,-1].forEach(function(s){ctx.beginPath();ctx.moveTo(12,oy+s*(b/a)*(-(ox-12)/sc)*sc);ctx.lineTo(W-12,oy+s*(b/a)*((W-12-ox)/sc)*sc);ctx.stroke()});ctx.setLineDash([]);
+ctx.strokeStyle="#e8c766";ctx.lineWidth=3.6;
+[1,-1].forEach(function(s){ctx.beginPath();var started=false;
+for(var yv=-5.4;yv<=5.4;yv+=0.08){var xv=s*a*Math.sqrt(1+yv*yv/(b*b));var px=ox+xv*sc,py=oy-yv*sc;
+if(px<8||px>W-8){started=false;continue}if(!started){ctx.moveTo(px,py);started=true}else ctx.lineTo(px,py)}ctx.stroke()});
+[[-c2,0],[c2,0]].forEach(function(p){ctx.fillStyle="#f0857a";ctx.beginPath();ctx.arc(ox+p[0]*sc,oy,6,0,7);ctx.fill()});
+eq="x²/"+fmt(a*a,1)+" − y²/"+fmt(b*b,1)+" = 1";foci="（±"+fmt(c2)+", 0）";verts="（±"+fmt(a)+", 0）"}
+else{var p=a;ecc=1;ctx.beginPath();var started2=false;
+for(var yv2=-5.4;yv2<=5.4;yv2+=0.08){var xv2=yv2*yv2/(2*p);var px2=ox+xv2*sc,py2=oy-yv2*sc;
+if(px2>W-8){started2=false;continue}if(!started2){ctx.moveTo(px2,py2);started2=true}else ctx.lineTo(px2,py2)}ctx.stroke();
+ctx.strokeStyle="rgba(126,226,168,.7)";ctx.setLineDash([6,6]);ctx.lineWidth=2.2;
+ctx.beginPath();ctx.moveTo(ox-p/2*sc,16);ctx.lineTo(ox-p/2*sc,H-16);ctx.stroke();ctx.setLineDash([]);
+ctx.fillStyle="#7ee2a8";ctx.font="700 14px 'Noto Sans SC'";ctx.fillText("准线",ox-p/2*sc-40,36);
+ctx.fillStyle="#f0857a";ctx.beginPath();ctx.arc(ox+p/2*sc,oy,6,0,7);ctx.fill();
+eq="y² = "+fmt(2*p,1)+"x";foci="（"+fmt(p/2)+", 0）";verts="（0, 0）"}
+ctx.fillStyle="#f0857a";ctx.font="700 13.5px 'Noto Sans SC'";ctx.fillText("● 焦点",26,36);
+ctx.fillStyle="#fdf3d8";ctx.font="900 20px 'JetBrains Mono'";ctx.fillText(eq,26,H-24);
+setRO([["方程",eq],["焦点",foci],["离心率 e",fmt(ecc)],["顶点",verts]]);
+curSummary="读数："+(st.type==="ellipse"?"椭圆":st.type==="hyperbola"?"双曲线":"抛物线")+" "+eq+"，焦点 "+foci+"，离心率 e="+fmt(ecc)+"。"}
+bindSeg("ctype",function(v){st.type=v;draw()});bindRange("a","",function(v){st.a=v;draw()});bindRange("b","",function(v){st.b=v;draw()});draw()};
+SIMS.functions=function(){
+$("#principle").innerHTML="<b>原理：</b>函数图像变换有四招：A 管纵向伸缩（振幅），k 管横向伸缩（频率），h 管左右平移（注意是 x−h，h 为正反而右移），d 管上下平移。换一种函数类型，同一套滑杆照样适用——这就是「变换」的通用性。";
+$("#controls").innerHTML=segRow("ftype","函数类型",[["sin","正弦 sin"],["exp","指数 eˣ"],["log","对数 ln x"],["inv","反比例 1/x"]])
++rangeRow("A","A 纵向伸缩",0.5,3,0.1,1,"")+rangeRow("k","k 横向伸缩",0.5,3,0.1,1,"")
++rangeRow("h","h 左右平移",-3,3,0.2,0,"")+rangeRow("d","d 上下平移",-3,3,0.2,0,"")+rangeRow("x0","取点 x₀",-5,5,0.2,1,"");
+var st={type:"sin",A:1,k:1,h:0,d:0,x0:1};var cv=canvasStage(720,460),ctx=cv.getContext("2d");
+function f(x){var u=st.k*(x-st.h);
+if(st.type==="sin")return st.A*Math.sin(u)+st.d;
+if(st.type==="exp")return st.A*Math.exp(0.6*u)+st.d;
+if(st.type==="log")return u>0?st.A*Math.log(u)+st.d:NaN;
+return Math.abs(u)<0.001?NaN:st.A/u+st.d}
+function formula(){var inner=fmt(st.k)+"(x"+(st.h>=0?"−":"+")+fmt(Math.abs(st.h))+")";
+var core=st.type==="sin"?"sin("+inner+")":st.type==="exp"?"e^(0.6·"+inner+")":st.type==="log"?"ln("+inner+")":"1/("+inner+")";
+return "y = "+fmt(st.A)+"·"+core+(st.d>=0?" + ":" − ")+fmt(Math.abs(st.d))}
+function draw(){var W=720,H=460,ox=W/2,oy=H/2,sc=44;ctx.clearRect(0,0,W,H);
+ctx.strokeStyle="rgba(159,194,234,.16)";ctx.lineWidth=1;
+for(var gx=-8;gx<=8;gx++){ctx.beginPath();ctx.moveTo(ox+gx*sc,12);ctx.lineTo(ox+gx*sc,H-12);ctx.stroke()}
+for(var gy=-5;gy<=5;gy++){ctx.beginPath();ctx.moveTo(12,oy+gy*sc);ctx.lineTo(W-12,oy+gy*sc);ctx.stroke()}
+ctx.strokeStyle="#9fc2ea";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(12,oy);ctx.lineTo(W-12,oy);ctx.moveTo(ox,12);ctx.lineTo(ox,H-12);ctx.stroke();
+ctx.fillStyle="#8fa2bc";ctx.font="13px 'JetBrains Mono'";ctx.fillText("x",W-26,oy-8);ctx.fillText("y",ox+8,26);
+if(st.type==="inv"||st.type==="log"){ctx.strokeStyle="rgba(240,133,122,.65)";ctx.setLineDash([6,6]);ctx.lineWidth=2;
+ctx.beginPath();ctx.moveTo(ox+st.h*sc,14);ctx.lineTo(ox+st.h*sc,H-14);ctx.stroke();ctx.setLineDash([]);
+ctx.fillStyle="#f0857a";ctx.font="700 13px 'Noto Sans SC'";ctx.fillText(st.type==="inv"?"竖直渐近线":"定义域边界 x=h",ox+st.h*sc+8,36)}
+ctx.strokeStyle="#e8c766";ctx.lineWidth=3.6;ctx.beginPath();var started=false;
+for(var px=14;px<=W-14;px+=3){var x=(px-ox)/sc,y=f(x),py=oy-y*sc;
+if(!isFinite(y)||py<-50||py>H+50){started=false;continue}
+if(!started){ctx.moveTo(px,py);started=true}else ctx.lineTo(px,py)}ctx.stroke();
+var y0=f(st.x0);
+if(isFinite(y0)&&Math.abs(y0)<5.4){ctx.strokeStyle="rgba(126,226,168,.6)";ctx.setLineDash([5,5]);ctx.lineWidth=1.8;
+ctx.beginPath();ctx.moveTo(ox+st.x0*sc,oy);ctx.lineTo(ox+st.x0*sc,oy-y0*sc);ctx.lineTo(ox,oy-y0*sc);ctx.stroke();ctx.setLineDash([]);
+ctx.fillStyle="#7ee2a8";ctx.beginPath();ctx.arc(ox+st.x0*sc,oy-y0*sc,7,0,7);ctx.fill();
+ctx.fillStyle="#fdf3d8";ctx.font="900 14.5px 'JetBrains Mono'";ctx.fillText("("+fmt(st.x0,1)+", "+fmt(y0)+")",ox+st.x0*sc+12,oy-y0*sc-10)}
+ctx.fillStyle="#fdf3d8";ctx.font="900 19px 'JetBrains Mono'";ctx.fillText(formula(),26,40);
+var feature=st.type==="sin"?"周期 T = "+fmt(2*Math.PI/st.k):st.type==="exp"?"恒过点（h, A+d），单调递增":st.type==="log"?"定义域 x > "+fmt(st.h):"渐近线 x="+fmt(st.h)+"，y="+fmt(st.d);
+setRO([["函数",formula()],["f(x₀)",isFinite(y0)?fmt(y0):"无定义"],["关键特征",feature],["值域提示",st.type==="sin"?"["+fmt(st.d-st.A)+", "+fmt(st.d+st.A)+"]":"见图像"]]);
+curSummary="读数："+formula()+"，f("+fmt(st.x0,1)+")="+(isFinite(y0)?fmt(y0):"无定义")+"，"+feature+"。"}
+bindSeg("ftype",function(v){st.type=v;draw()});
+["A","k","h","d","x0"].forEach(function(id){bindRange(id,"",function(v){st[id]=v;draw()})});draw()};
+SIMS.galton=function(){
+$("#principle").innerHTML="<b>原理：</b>小球每撞一颗钉子就随机左/右偏一次，落进第 k 格的概率服从二项分布。球越多，柱状图越贴近理论曲线，形状像一口钟——这就是正态分布的来源。把偏向概率调离 50%，看钟形中心怎样挪窝。";
+$("#controls").innerHTML=rangeRow("rows","钉子层数",6,12,1,9," 层")+rangeRow("p","向右偏概率",20,80,5,50," %")
++'<div class="seg" style="margin-top:2px"><button type="button" id="drop10">落 10 颗</button><button type="button" id="drop100">落 100 颗</button><button type="button" id="galReset">清空</button></div>';
+var st={rows:9,p:0.5,bins:[],balls:[],total:0,now:0};
+var cv=canvasStage(720,470),ctx=cv.getContext("2d");
+function reset(){st.bins=[];for(var i=0;i<=st.rows;i++)st.bins.push(0);st.balls=[];st.total=0}
+reset();
+function drop(n){for(var i=0;i<n;i++){var path=[0],rights=0;
+for(var s=0;s<st.rows;s++){if(Math.random()<st.p)rights++;path.push(rights)}
+st.balls.push({path:path,start:st.now+i*0.045,bin:rights})}}
+$("#drop10").addEventListener("click",function(){drop(10)});
+$("#drop100").addEventListener("click",function(){drop(100)});
+$("#galReset").addEventListener("click",reset);
+function binom(n,k,p){var c=1;for(var i=0;i<k;i++)c=c*(n-i)/(i+1);return c*Math.pow(p,k)*Math.pow(1-p,n-k)}
+function draw(t){st.now=t;var cx=360,topY=64,dx=Math.min(52,560/st.rows),dy=30;
+ctx.clearRect(0,0,720,470);
+ctx.fillStyle="#b9c6da";ctx.font="700 14px 'Noto Sans SC'";ctx.textAlign="center";ctx.fillText("↓ 小球从这里落下",cx,34);ctx.textAlign="left";
+for(var r=0;r<st.rows;r++)for(var i=0;i<=r;i++){var x=cx+(i-r/2)*dx,y=topY+r*dy;
+ctx.fillStyle="#e8c766";ctx.beginPath();ctx.arc(x,y,4.4,0,7);ctx.fill()}
+var binY=topY+st.rows*dy+16,binH=470-binY-44,maxBin=Math.max(1,Math.max.apply(null,st.bins));
+for(var b=0;b<=st.rows;b++){var bx=cx+(b-st.rows/2)*dx;
+ctx.strokeStyle="rgba(159,194,234,.5)";ctx.lineWidth=1.6;ctx.strokeRect(bx-dx/2+2,binY,dx-4,binH);
+var h=st.bins[b]/maxBin*(binH-8);
+ctx.fillStyle="rgba(126,226,168,.75)";ctx.fillRect(bx-dx/2+4,binY+binH-h,dx-8,h);
+ctx.fillStyle="#fdf3d8";ctx.font="700 12.5px 'JetBrains Mono'";ctx.textAlign="center";
+if(st.bins[b])ctx.fillText(st.bins[b],bx,binY+binH-h-6);
+ctx.fillStyle="#8fa2bc";ctx.fillText(b,bx,binY+binH+20);ctx.textAlign="left"}
+if(st.total>0){ctx.strokeStyle="#f0857a";ctx.lineWidth=3;ctx.beginPath();
+for(var b2=0;b2<=st.rows;b2++){var bx2=cx+(b2-st.rows/2)*dx;var exp=binom(st.rows,b2,st.p)*st.total;
+var y2=binY+binH-exp/maxBin*(binH-8);b2===0?ctx.moveTo(bx2,y2):ctx.lineTo(bx2,y2)}ctx.stroke();
+ctx.fillStyle="#f0857a";ctx.font="700 13px 'Noto Sans SC'";ctx.fillText("红线：二项分布理论值",26,34)}
+st.balls=st.balls.filter(function(ball){var prog=(t-ball.start)*5.2;
+if(prog<0)return true;
+if(prog>=st.rows){st.bins[ball.bin]++;st.total++;return false}
+var s=Math.floor(prog),frac=prog-s;
+var x1=cx+(ball.path[s]-s/2)*dx,y1=topY+s*dy-14;
+var x2=cx+(ball.path[s+1]-(s+1)/2)*dx,y2=topY+(s+1)*dy-14;
+var x=x1+(x2-x1)*frac,y=y1+(y2-y1)*frac-Math.sin(frac*Math.PI)*7;
+ctx.fillStyle="#ffe9a8";ctx.strokeStyle="#b9821e";ctx.lineWidth=1.6;
+ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fill();ctx.stroke();return true});
+var mean=st.total?st.bins.reduce(function(s2,c,i){return s2+c*i},0)/st.total:0;
+setRO([["已落球数",st.total+" 颗"],["实际平均落点",st.total?fmt(mean):"—"],["理论平均 np",fmt(st.rows*st.p)],["理论方差 np(1−p)",fmt(st.rows*st.p*(1-st.p))]]);
+curSummary="读数：高尔顿板 "+st.rows+" 层，向右概率 "+Math.round(st.p*100)+"%，已落 "+st.total+" 颗，平均落点 "+(st.total?fmt(mean):"—")+"（理论 "+fmt(st.rows*st.p)+"）。"}
+bindRange("rows"," 层",function(v){st.rows=v;reset()});
+bindRange("p"," %",function(v){st.p=v/100;reset()});
+loop(draw)};
+SIMS.logic=function(){
+$("#principle").innerHTML="<b>原理：</b>逻辑门是计算机的最小零件，输入输出只有 0 和 1。与门（AND）全 1 才出 1，或门（OR）有 1 就出 1，非门（NOT）取反，异或（XOR）不同才出 1，与非（NAND）是与门加非门——只用与非门就能搭出整台计算机。";
+$("#controls").innerHTML=segRow("gate","逻辑门类型",[["AND","与 AND"],["OR","或 OR"],["NOT","非 NOT"],["XOR","异或 XOR"],["NAND","与非 NAND"]])
++'<div class="ctl"><label>输入开关（点按拨动）</label><div class="seg"><button type="button" id="inA">A = 0</button><button type="button" id="inB">B = 1</button></div></div>';
+var st={gate:"AND",A:0,B:1};
+function out(a,b){if(st.gate==="AND")return a&b;if(st.gate==="OR")return a|b;if(st.gate==="NOT")return a?0:1;if(st.gate==="XOR")return a^b;return (a&b)?0:1}
+function expr(){return st.gate==="AND"?"Y = A · B":st.gate==="OR"?"Y = A + B":st.gate==="NOT"?"Y = ¬A":st.gate==="XOR"?"Y = A ⊕ B":"Y = ¬(A · B)"}
+function draw(){var Y=out(st.A,st.B);
+$("#inA").textContent="A = "+st.A;$("#inA").className=st.A?"on":"";
+$("#inB").textContent="B = "+st.B+(st.gate==="NOT"?"（非门不用 B）":"");$("#inB").className=st.B?"on":"";
+var gateShape="";
+if(st.gate==="AND"||st.gate==="NAND")gateShape='<path d="M300 92 h74 a58 58 0 0 1 0 116 h-74 z" fill="#12305c" stroke="#e8c766" stroke-width="3.4"/>';
+else if(st.gate==="OR"||st.gate==="XOR")gateShape=(st.gate==="XOR"?'<path d="M282 92 q34 58 0 116" fill="none" stroke="#e8c766" stroke-width="3.4"/>':"")+'<path d="M300 92 q40 58 0 116 q92 -8 128 -58 q-36 -50 -128 -58 z" fill="#12305c" stroke="#e8c766" stroke-width="3.4"/>';
+else gateShape='<path d="M306 92 L420 150 L306 208 z" fill="#12305c" stroke="#e8c766" stroke-width="3.4"/>';
+var bubble=(st.gate==="NOT"||st.gate==="NAND")?'<circle cx="'+(st.gate==="NOT"?432:444)+'" cy="150" r="11" fill="#081c38" stroke="#e8c766" stroke-width="3.4"/>':"";
+var outX=st.gate==="NOT"?443:st.gate==="NAND"?455:428;
+function wire(x1,y1,x2,y2,val,label){return '<path d="M'+x1+' '+y1+' H'+x2+'" stroke="'+(val?"#7ee2a8":"#5c6b7d")+'" stroke-width="4.4"/><circle cx="'+x1+'" cy="'+y1+'" r="17" fill="'+(val?"#1e7a5a":"#33465e")+'" stroke="#fdf3d8" stroke-width="2.2"/><text x="'+x1+'" y="'+(y1+6)+'" fill="#fff" font-size="16" font-weight="900" text-anchor="middle">'+val+'</text><text x="'+x1+'" y="'+(y1-28)+'" fill="#b9c6da" font-size="15" font-weight="700" text-anchor="middle">'+label+'</text>'}
+var svg='<svg viewBox="0 0 720 300" role="img" aria-label="逻辑门电路图">'
++wire(110,st.gate==="NOT"?150:118,300,st.gate==="NOT"?150:118,st.A,"输入 A")
++(st.gate==="NOT"?"":wire(110,182,300,182,st.B,"输入 B"))
++gateShape+bubble
++'<path d="M'+outX+' 150 H560" stroke="'+(Y?"#7ee2a8":"#5c6b7d")+'" stroke-width="4.4"/>'
++'<circle cx="606" cy="150" r="40" fill="'+(Y?"rgba(255,205,80,.9)":"rgba(120,140,165,.25)")+'" stroke="#e8c766" stroke-width="3"/>'
++'<text x="606" y="162" fill="'+(Y?"#241a04":"#b9c6da")+'" font-size="30" font-weight="900" text-anchor="middle">'+Y+'</text>'
++'<text x="606" y="224" fill="#b9c6da" font-size="15" font-weight="700" text-anchor="middle">输出 Y'+(Y?"（灯亮）":"（灯灭）")+'</text>'
++'<text x="364" y="158" fill="#e8c766" font-size="19" font-weight="900" text-anchor="middle">'+st.gate+'</text>'
++'<text x="360" y="42" fill="#fdf3d8" font-size="21" font-weight="900" text-anchor="middle">'+expr()+'</text></svg>';
+var rows=st.gate==="NOT"?[[0],[1]]:[[0,0],[0,1],[1,0],[1,1]];
+var table='<div style="display:flex;justify-content:center;padding:4px 0 10px"><table style="border-collapse:collapse;color:#fdf3d8;font-size:15px;text-align:center">'
++'<tr style="color:#b9c6da"><th style="padding:6px 22px">A</th>'+(st.gate==="NOT"?"":'<th style="padding:6px 22px">B</th>')+'<th style="padding:6px 22px">Y</th></tr>'
++rows.map(function(r){var cur=r[0]===st.A&&(st.gate==="NOT"||r[1]===st.B);
+return '<tr style="'+(cur?"background:rgba(232,199,102,.28);font-weight:900":"")+'"><td style="padding:6px 22px;border-top:1px solid rgba(232,199,102,.3)">'+r[0]+'</td>'
++(st.gate==="NOT"?"":'<td style="padding:6px 22px;border-top:1px solid rgba(232,199,102,.3)">'+r[1]+'</td>')
++'<td style="padding:6px 22px;border-top:1px solid rgba(232,199,102,.3)">'+out(r[0],r[1]||0)+'</td></tr>'}).join("")
++'</table></div><div class="stageNote">真值表 · 高亮行是当前输入</div>';
+$("#stage").innerHTML=svg+table;
+setRO([["逻辑表达式",expr()],["输入 A / B",st.A+" / "+(st.gate==="NOT"?"—":st.B)],["输出 Y",String(Y)],["灯状态",Y?"亮":"灭"]]);
+curSummary="读数："+st.gate+" 门，"+expr()+"，A="+st.A+(st.gate==="NOT"?"":"，B="+st.B)+"，输出 Y="+Y+"。"}
+bindSeg("gate",function(v){st.gate=v;draw()});
+$("#inA").addEventListener("click",function(){st.A=st.A?0:1;draw()});
+$("#inB").addEventListener("click",function(){st.B=st.B?0:1;draw()});
+draw()};
+SIMS.neural=function(){
+$("#principle").innerHTML="<b>原理：</b>手写数字先被切成像素格，网络把每个像素乘上权重再求和，最后用 softmax 换算成「像每个数字的概率」。真正的网络靠成千上万个样本把权重学出来；这里用一组数字模板权重演示同一条流水线，写得越潦草它越容易猜错——这正是训练要解决的问题。";
+$("#controls").innerHTML=rangeRow("brush","笔刷粗细",8,30,1,17," px")
++'<div class="ctl"><label>载入示例数字</label><div class="seg" id="digitBtns">'+[0,1,2,3,4,5,6,7,8,9].map(function(d){return '<button type="button" data-d="'+d+'">'+d+'</button>'}).join("")+'</div></div>'
++'<button class="ghostbtn" id="digitClear" type="button">清空画板</button>'
++'<p style="margin:10px 0 0;color:#5c6b7d;font-size:13.5px;line-height:1.7">在左边画板上用手指或鼠标写一个 0–9，右边实时打分。</p>';
+var TPL={0:["00111100","01100110","11000011","11000011","11000011","11000011","01100110","00111100"],
+1:["00011000","00111000","01111000","00011000","00011000","00011000","00011000","01111110"],
+2:["00111100","01100110","11000011","00000110","00001100","00011000","00110000","11111111"],
+3:["00111100","01100110","00000011","00011110","00000011","11000011","01100110","00111100"],
+4:["00001100","00011100","00110100","01100100","11000100","11111111","00000100","00000100"],
+5:["11111111","11000000","11111100","00000011","00000011","11000011","01100110","00111100"],
+6:["00111100","01100110","11000000","11111100","11000011","11000011","01100110","00111100"],
+7:["11111111","11000011","00000110","00001100","00011000","00011000","00011000","00011000"],
+8:["00111100","01100110","11000011","01111110","11000011","11000011","01100110","00111100"],
+9:["00111100","01100110","11000011","11000011","01111111","00000011","01100110","00111100"]};
+var st={brush:17,strokes:[],cur:null,override:null};
+var cv=canvasStage(720,460),ctx=cv.getContext("2d");
+var PAD={x:36,y:66,s:328};
+function inkGrid(){if(st.override)return st.override;
+var g=[];for(var i=0;i<64;i++)g.push(0);
+st.strokes.forEach(function(stroke){stroke.forEach(function(p){var cx=Math.floor((p[0]-PAD.x)/PAD.s*8),cy=Math.floor((p[1]-PAD.y)/PAD.s*8);
+var rad=st.brush/PAD.s*8/2;
+for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){var gx=cx+dx,gy=cy+dy;
+if(gx>=0&&gx<8&&gy>=0&&gy<8)g[gy*8+gx]=Math.min(1,g[gy*8+gx]+(dx===0&&dy===0?1:rad*0.55))}})});
+return g}
+function scores(){var g=inkGrid();var gn=Math.sqrt(g.reduce(function(s,v){return s+v*v},0));
+if(gn<0.5)return null;
+var sims=[];for(var d=0;d<10;d++){var dot=0,tn=0;
+for(var i=0;i<64;i++){var tv=TPL[d][Math.floor(i/8)][i%8]==="1"?1:0;dot+=g[i]*tv;tn+=tv}
+sims.push(dot/(gn*Math.sqrt(tn)))}
+var mx=Math.max.apply(null,sims);var ex=sims.map(function(s){return Math.exp((s-mx)*9)});
+var sum=ex.reduce(function(s,v){return s+v},0);
+return ex.map(function(v){return v/sum})}
+function draw(){ctx.clearRect(0,0,720,460);
+ctx.fillStyle="#fdfaf0";ctx.strokeStyle="#e8c766";ctx.lineWidth=3;
+ctx.beginPath();ctx.roundRect(PAD.x,PAD.y,PAD.s,PAD.s,16);ctx.fill();ctx.stroke();
+ctx.strokeStyle="rgba(18,48,92,.14)";ctx.lineWidth=1;
+for(var i=1;i<8;i++){ctx.beginPath();ctx.moveTo(PAD.x+PAD.s*i/8,PAD.y);ctx.lineTo(PAD.x+PAD.s*i/8,PAD.y+PAD.s);ctx.stroke();
+ctx.beginPath();ctx.moveTo(PAD.x,PAD.y+PAD.s*i/8);ctx.lineTo(PAD.x+PAD.s,PAD.y+PAD.s*i/8);ctx.stroke()}
+if(st.override){ctx.fillStyle="#16283f";for(var j=0;j<64;j++)if(st.override[j]>0.4){
+ctx.beginPath();ctx.roundRect(PAD.x+(j%8)*PAD.s/8+3,PAD.y+Math.floor(j/8)*PAD.s/8+3,PAD.s/8-6,PAD.s/8-6,7);ctx.fill()}}
+ctx.strokeStyle="#16283f";ctx.lineCap="round";ctx.lineJoin="round";
+st.strokes.forEach(function(stroke){ctx.lineWidth=st.brush;ctx.beginPath();
+stroke.forEach(function(p,i){i===0?ctx.moveTo(p[0],p[1]):ctx.lineTo(p[0],p[1])});ctx.stroke()});
+ctx.fillStyle="#b9c6da";ctx.font="700 14.5px 'Noto Sans SC'";ctx.textAlign="center";
+ctx.fillText("✍ 在这里写数字",PAD.x+PAD.s/2,PAD.y+PAD.s+34);ctx.textAlign="left";
+var sc=scores();var bx=420,bw=210;
+ctx.fillStyle="#fdf3d8";ctx.font="900 17px 'Noto Serif SC'";ctx.fillText("网络打分",bx,52);
+if(!sc){ctx.fillStyle="#8fa2bc";ctx.font="15px 'Noto Sans SC'";ctx.fillText("还没写字，或点一个示例数字。",bx,96);
+setRO([["预测","—"],["置信度","—"],["第二名","—"],["状态","等待输入"]]);
+curSummary="读数：神经网络等待输入。";return}
+var order=sc.map(function(v,d){return[d,v]}).sort(function(a,b){return b[1]-a[1]});
+for(var d=0;d<10;d++){var y=74+d*36;var isTop=d===order[0][0];
+ctx.fillStyle=isTop?"#e8c766":"#b9c6da";ctx.font="900 17px 'JetBrains Mono'";ctx.fillText(d,bx,y+17);
+ctx.fillStyle="rgba(255,247,224,.14)";ctx.beginPath();ctx.roundRect(bx+30,y,bw,20,9);ctx.fill();
+ctx.fillStyle=isTop?"#e8c766":"#4a7ab5";ctx.beginPath();ctx.roundRect(bx+30,y,Math.max(6,bw*sc[d]),20,9);ctx.fill();
+ctx.fillStyle="#fdf3d8";ctx.font="700 13.5px 'JetBrains Mono'";ctx.fillText(fmt(sc[d]*100,0)+"%",bx+30+bw+10,y+16)}
+setRO([["预测数字",String(order[0][0])],["置信度",fmt(order[0][1]*100,0)+" %"],["第二名",order[1][0]+"（"+fmt(order[1][1]*100,0)+"%）"],["输入像素","8×8 = 64"]]);
+curSummary="读数：神经网络预测数字 "+order[0][0]+"，置信度 "+fmt(order[0][1]*100,0)+"%，第二名 "+order[1][0]+"。"}
+function padPos(e){var r=cv.getBoundingClientRect();
+return[(e.clientX-r.left)/r.width*720,(e.clientY-r.top)/r.height*460]}
+var drawing=false;cv.style.touchAction="none";cv.style.cursor="crosshair";
+cv.addEventListener("pointerdown",function(e){var p=padPos(e);
+if(p[0]<PAD.x||p[0]>PAD.x+PAD.s||p[1]<PAD.y||p[1]>PAD.y+PAD.s)return;
+if(st.override){st.override=null;st.strokes=[]}
+drawing=true;st.cur=[p];st.strokes.push(st.cur);draw()});
+cv.addEventListener("pointermove",function(e){if(!drawing)return;var p=padPos(e);
+p[0]=Math.max(PAD.x,Math.min(PAD.x+PAD.s,p[0]));p[1]=Math.max(PAD.y,Math.min(PAD.y+PAD.s,p[1]));
+st.cur.push(p);draw()});
+window.addEventListener("pointerup",function(){drawing=false});
+$$("#digitBtns button").forEach(function(b){b.addEventListener("click",function(){var d=b.dataset.d;
+st.override=[];for(var i=0;i<64;i++)st.override.push(TPL[d][Math.floor(i/8)][i%8]==="1"?1:0);
+st.strokes=[];draw()})});
+$("#digitClear").addEventListener("click",function(){st.strokes=[];st.override=null;draw()});
+bindRange("brush"," px",function(v){st.brush=v;draw()});draw()};
+SIMS.timeline=function(){
+$("#principle").innerHTML="<b>原理：</b>历史不是一串孤立年份，而是一条有长有短的时间带：唐朝近三百年，五代只有五十多年。拖动年份时注意看朝代带的长度和大事件的疏密——把事件放回它所在的时代背景里，才记得住、理解得了。";
+$("#controls").innerHTML=rangeRow("year","年份",-770,2025,1,713," 年")
++'<div class="ctl"><label>跳到大事件</label><div class="seg" id="eraBtns">'
++[[-221,"秦统一"],[105,"蔡伦造纸"],[713,"开元盛世"],[1405,"郑和下西洋"],[1840,"鸦片战争"],[1949,"新中国成立"]].map(function(e){return '<button type="button" data-y="'+e[0]+'">'+e[1]+'</button>'}).join("")
++'</div></div>';
+var DYN=[[-770,-476,"春秋"],[-475,-221,"战国"],[-221,-207,"秦"],[-202,8,"西汉"],[25,220,"东汉"],[220,280,"三国"],[265,420,"晋"],[420,589,"南北朝"],[581,618,"隋"],[618,907,"唐"],[907,960,"五代十国"],[960,1279,"宋"],[1271,1368,"元"],[1368,1644,"明"],[1644,1912,"清"],[1912,1949,"中华民国"],[1949,2026,"中华人民共和国"]];
+var EV=[[-551,"孔子诞生"],[-221,"秦统一六国"],[-138,"张骞出使西域"],[105,"蔡伦改进造纸术"],[220,"三国鼎立"],[618,"唐朝建立"],[713,"开元盛世"],[960,"宋朝建立"],[1271,"元朝建立"],[1405,"郑和下西洋"],[1644,"清军入关"],[1840,"鸦片战争"],[1911,"辛亥革命"],[1949,"新中国成立"],[1978,"改革开放"],[2008,"北京奥运会"]];
+var st={year:713};var cv=canvasStage(720,440),ctx=cv.getContext("2d");
+function fmtYear(y){return y<0?"公元前 "+(-y)+" 年":y+" 年"}
+function draw(){var y=st.year,span=760,x0=y-span/2;
+function X(year){return 36+(year-x0)/span*648}
+ctx.clearRect(0,0,720,440);
+var cur=null;DYN.forEach(function(d){if(y>=d[0]&&y<d[1])cur=d});
+DYN.forEach(function(d,i){var a=Math.max(X(d[0]),20),b=Math.min(X(d[1]),700);if(b-a<3)return;
+var row=i%2,by=120+row*86;
+ctx.fillStyle=cur===d?"#c79a2e":"rgba(74,122,181,.75)";
+ctx.beginPath();ctx.roundRect(a,by,Math.max(8,b-a),52,9);ctx.fill();
+if(b-a>44){ctx.fillStyle=cur===d?"#241a04":"#fdf3d8";ctx.font="900 16px 'Noto Serif SC'";ctx.textAlign="center";
+ctx.fillText(d[2],(a+b)/2,by+24);
+ctx.font="11.5px 'JetBrains Mono'";ctx.fillText((d[0]<0?"前"+(-d[0]):d[0])+"–"+(d[1]<0?"前"+(-d[1]):d[1]),(a+b)/2,by+42);ctx.textAlign="left"}});
+ctx.strokeStyle="rgba(253,243,216,.7)";ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(24,320);ctx.lineTo(696,320);ctx.stroke();
+for(var yr=Math.ceil(x0/100)*100;yr<x0+span;yr+=100){var x=X(yr);
+ctx.beginPath();ctx.moveTo(x,312);ctx.lineTo(x,328);ctx.stroke();
+ctx.fillStyle="#8fa2bc";ctx.font="12px 'JetBrains Mono'";ctx.textAlign="center";ctx.fillText(yr<0?"前"+(-yr):yr,x,348);ctx.textAlign="left"}
+EV.forEach(function(e,i){var x=X(e[0]);if(x<28||x>692)return;
+ctx.fillStyle="#f0857a";ctx.beginPath();ctx.arc(x,320,5.5,0,7);ctx.fill();
+ctx.strokeStyle="rgba(240,133,122,.6)";ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x,320);ctx.lineTo(x,i%2?292:366);ctx.stroke();
+ctx.fillStyle="#fdf3d8";ctx.font="700 12.5px 'Noto Sans SC'";ctx.textAlign="center";
+ctx.fillText(e[1],Math.max(52,Math.min(668,x)),i%2?284:384);ctx.textAlign="left"});
+var mx=X(y);ctx.strokeStyle="#7ee2a8";ctx.lineWidth=3.4;ctx.beginPath();ctx.moveTo(mx,74);ctx.lineTo(mx,398);ctx.stroke();
+ctx.fillStyle="#7ee2a8";ctx.beginPath();ctx.arc(mx,74,7,0,7);ctx.fill();
+ctx.fillStyle="#fdf3d8";ctx.font="900 23px 'Noto Serif SC'";ctx.textAlign="center";
+ctx.fillText(fmtYear(y)+(cur?" · "+cur[2]+"时期":""),360,44);ctx.textAlign="left";
+var near=EV.reduce(function(best,e){return Math.abs(e[0]-y)<Math.abs(best[0]-y)?e:best},EV[0]);
+setRO([["年份",fmtYear(y)],["所处时期",cur?cur[2]:"—"],["最近大事件",near[1]+"（"+fmtYear(near[0])+"）"],["距今约",(2026-y)+" 年"]]);
+curSummary="读数："+fmtYear(y)+"，处于"+(cur?cur[2]:"—")+"时期，最近大事件「"+near[1]+"」（"+fmtYear(near[0])+"）。"}
+bindRange("year"," 年",function(v){st.year=v;draw()});
+$$("#eraBtns button").forEach(function(b){b.addEventListener("click",function(){st.year=+b.dataset.y;$("#r-year").value=st.year;$("#o-year").textContent=st.year+" 年";draw()})});
+draw()};
+SIMS.wordbuild=function(){
+$("#principle").innerHTML="<b>原理：</b>英语单词像积木：前缀改方向（re- 重新、pre- 预先、dis- 相反、trans- 跨越），词根定核心意思（view 看、port 搬运、form 形成、dict 说），后缀定词性（-er 的人、-able 能被…的、-ion 名词）。认熟零件，陌生词也能猜个八九不离十。";
+var PRE={un:"不 / 相反",re:"再 / 重新",pre:"预先",dis:"不 / 分开",over:"过度 / 在上",trans:"跨越 / 转移"};
+var ROOT={view:"看",port:"搬运",form:"形成 / 形状",act:"做 / 行动",cover:"覆盖",dict:"说"};
+var SUF={able:"能够被…的（形容词）",er:"做…的人或物（名词）",ion:"行为或状态（名词）",ed:"已…的（过去分词）"};
+var VALID={"dis-cover-er":["discoverer","发现者","Columbus was a famous discoverer."],
+"dis-cover-able":["discoverable","可发现的","The truth is discoverable."],
+"un-cover-ed":["uncovered","揭开的 / 未覆盖的","The pot was left uncovered."],
+"re-cover-able":["recoverable","可恢复的","The data is still recoverable."],
+"re-cover-ed":["recovered","已恢复的","He has fully recovered."],
+"re-view-er":["reviewer","评论者 / 审稿人","The reviewer liked the film."],
+"re-view-able":["reviewable","可审查的","The decision is reviewable."],
+"re-view-ed":["reviewed","已复习 / 已评论","We reviewed the lesson."],
+"pre-view-able":["previewable","可预览的","The file is previewable online."],
+"pre-view-ed":["previewed","已预览","She previewed the slides."],
+"trans-port-er":["transporter","运输车 / 转运蛋白","A transporter carried the goods."],
+"trans-port-able":["transportable","可运输的","The house is transportable."],
+"trans-port-ed":["transported","已运输","Goods were transported by train."],
+"re-form-er":["reformer","改革者","The reformer changed the law."],
+"re-form-able":["reformable","可改革的","The system is reformable."],
+"pre-form-ed":["preformed","预成型的","Preformed parts save time."],
+"un-form-ed":["unformed","未成形的","Unformed clay is soft."],
+"trans-form-er":["transformer","变压器 / 变形者","A transformer changes voltage."],
+"trans-form-able":["transformable","可变形的","The toy is transformable."],
+"re-act-ion":["reaction","反应","What was his reaction?"],
+"re-act-ed":["reacted","已反应","She reacted quickly."],
+"over-act-ed":["overacted","表演过火的","He overacted in the play."],
+"pre-dict-able":["predictable","可预测的","The ending was predictable."],
+"pre-dict-ion":["prediction","预测 / 预言","His prediction came true."]};
+function segOpts(obj){return Object.keys(obj).map(function(k){return[k,k]})}
+$("#controls").innerHTML=segRow("pre","前缀 prefix",segOpts(PRE))+segRow("root","词根 root",segOpts(ROOT))+segRow("suf","后缀 suffix",segOpts(SUF));
+var st={pre:"dis",root:"cover",suf:"er"};
+function setSeg(id,val){$$("#seg-"+id+" button").forEach(function(b){b.classList.toggle("on",b.dataset.v===val)})}
+setSeg("pre",st.pre);setSeg("root",st.root);setSeg("suf",st.suf);
+function draw(){var key=st.pre+"-"+st.root+"-"+st.suf;var hit=VALID[key];
+var parts='<div style="text-align:center;padding:26px 10px 6px">'
++'<span style="font-size:clamp(30px,7vw,52px);font-weight:900;font-family:JetBrains Mono,monospace">'
++'<span style="color:#f2a65a">'+st.pre+'</span><span style="color:#8fa2bc">+</span>'
++'<span style="color:#7ee2a8">'+st.root+'</span><span style="color:#8fa2bc">+</span>'
++'<span style="color:#6ab8e8">'+st.suf+'</span></span></div>'
++'<div style="display:flex;justify-content:center;gap:18px;flex-wrap:wrap;color:#b9c6da;font-size:14px;padding:2px 12px">'
++'<span><b style="color:#f2a65a">'+st.pre+"-</b> "+PRE[st.pre]+'</span>'
++'<span><b style="color:#7ee2a8">'+st.root+"</b> "+ROOT[st.root]+'</span>'
++'<span><b style="color:#6ab8e8">-'+st.suf+"</b> "+SUF[st.suf]+'</span></div>';
+if(hit)parts+='<div class="pdetail" style="text-align:center;margin:20px 18px 16px"><b style="font-size:26px;font-family:JetBrains Mono,monospace">'+hit[0]+'</b>'
++'<div style="font-size:17px;margin-top:4px">'+hit[1]+'</div>'
++'<div style="color:#b9c6da;margin-top:8px">'+hit[2]+'</div></div>';
+else parts+='<div class="pdetail" style="text-align:center;margin:20px 18px 16px;border-style:dashed">'
++'<div style="font-size:18px;font-weight:900">这个组合不构成常用词</div>'
++'<div style="color:#b9c6da;margin-top:6px">零件意思能猜，但英语里没这个词。换一个前缀或后缀试试——本实验共藏了 '+Object.keys(VALID).length+' 个真词。</div></div>';
+$("#stage").innerHTML=parts;
+setRO([["拼出的词",hit?hit[0]:st.pre+st.root+st.suf+"（不存在）"],["词义",hit?hit[1]:"—"],["前缀 / 词根",st.pre+"-（"+PRE[st.pre]+"）/ "+st.root+"（"+ROOT[st.root]+"）"],["后缀","-"+st.suf+"（"+SUF[st.suf]+"）"]]);
+curSummary=hit?"读数：拼词 "+st.pre+"+"+st.root+"+"+st.suf+" = "+hit[0]+"，意为「"+hit[1]+"」。":"读数：组合 "+key+" 不构成常用词。"}
+bindSeg("pre",function(v){st.pre=v;draw()});bindSeg("root",function(v){st.root=v;draw()});bindSeg("suf",function(v){st.suf=v;draw()});
+draw()};
+SIMS.solar=function(){
+$("#principle").innerHTML="<b>原理：</b>行星离太阳越远，公转越慢。开普勒第三定律说周期平方与距离立方成正比（T²∝a³），用地球做单位时 T²/a³ 恒等于 1——选任意行星验证一下。真实距离差太悬殊，图里用了对数缩放，不然海王星会画到屏幕外。";
+var PL=[["水星",0.387,0.241,4879,167,"#b8a89a",5],["金星",0.723,0.615,12104,464,"#e8c88a",8],
+["地球",1,1,12742,15,"#4a9ec2",8.5],["火星",1.524,1.881,6779,-65,"#d97a4a",6.5],
+["木星",5.203,11.86,139820,-110,"#d8b48a",17],["土星",9.537,29.45,116460,-140,"#e2cf9e",15],
+["天王星",19.19,84.02,50724,-195,"#9fd8d8",11],["海王星",30.07,164.8,49244,-200,"#5a7ad8",11]];
+$("#controls").innerHTML=segRow("planet","选一颗行星",PL.map(function(p,i){return[String(i),p[0]]}))
++rangeRow("speed","公转速度",1,10,1,3,"")+segRow("scale","轨道缩放",[["log","对数（近真实比例）"],["even","均匀排布"]]);
+var st={sel:2,speed:3,scale:"log"};setSegInit();
+function setSegInit(){$$("#seg-planet button").forEach(function(b){b.classList.toggle("on",+b.dataset.v===st.sel)})}
+var cv=canvasStage(720,470),ctx=cv.getContext("2d");
+function orbitR(i){if(st.scale==="even")return 42+i*23;
+var lo=Math.log10(PL[0][1]),hi=Math.log10(PL[7][1]);
+return 52+(Math.log10(PL[i][1])-lo)/(hi-lo)*158}
+function draw(t){ctx.clearRect(0,0,720,470);
+for(var i=0;i<90;i++){ctx.fillStyle="rgba(255,255,255,"+(0.2+((i*37)%60)/110)+")";
+ctx.beginPath();ctx.arc((i*83)%720,(i*61)%470,1.3,0,7);ctx.fill()}
+var cx=330,cy=232;
+PL.forEach(function(p,i){ctx.strokeStyle=i===st.sel?"rgba(232,199,102,.85)":"rgba(159,194,234,.3)";
+ctx.lineWidth=i===st.sel?2.4:1.3;ctx.beginPath();ctx.arc(cx,cy,orbitR(i),0,7);ctx.stroke()});
+var sg=ctx.createRadialGradient(cx,cy,4,cx,cy,42);sg.addColorStop(0,"#fff3c4");sg.addColorStop(0.55,"#f5b43c");sg.addColorStop(1,"rgba(245,140,40,0)");
+ctx.fillStyle=sg;ctx.beginPath();ctx.arc(cx,cy,42,0,7);ctx.fill();
+ctx.fillStyle="#5c4310";ctx.font="900 14px 'Noto Serif SC'";ctx.textAlign="center";ctx.fillText("太阳",cx,cy+5);ctx.textAlign="left";
+PL.forEach(function(p,i){var ang=t*st.speed*0.22/p[2]+i*1.7;var r=orbitR(i);
+var x=cx+Math.cos(ang)*r,y=cy+Math.sin(ang)*r;
+if(p[0]==="土星"){ctx.strokeStyle="rgba(226,207,158,.85)";ctx.lineWidth=3.4;
+ctx.beginPath();ctx.ellipse(x,y,p[6]+11,5.5,-0.35,0,7);ctx.stroke()}
+ctx.fillStyle=p[5];ctx.beginPath();ctx.arc(x,y,p[6],0,7);ctx.fill();
+if(i===st.sel){ctx.strokeStyle="#fff";ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(x,y,p[6]+6,0,7);ctx.stroke();
+ctx.fillStyle="#fdf3d8";ctx.font="900 16px 'Noto Sans SC'";ctx.textAlign="center";ctx.fillText(p[0],x,y-p[6]-14);ctx.textAlign="left"}});
+var p=PL[st.sel];
+ctx.fillStyle="#fdf3d8";ctx.font="900 20px 'Noto Serif SC'";ctx.textAlign="center";
+ctx.fillText(p[0]+" · 距太阳 "+p[1]+" 天文单位 · "+fmt(p[2])+" 年绕一圈",360,448);ctx.textAlign="left";
+setRO([["行星",p[0]],["距太阳",p[1]+" AU（约 "+fmt(p[1]*1.496,2)+" 亿 km）"],["公转周期",fmt(p[2])+" 年"],["直径 / 均温",p[3].toLocaleString()+" km / "+p[4]+"℃"]]);
+curSummary="读数："+p[0]+"距太阳 "+p[1]+" AU，公转周期 "+fmt(p[2])+" 年，T²/a³="+fmt(p[2]*p[2]/Math.pow(p[1],3))+"（开普勒第三定律）。"}
+bindSeg("planet",function(v){st.sel=+v});bindRange("speed","",function(v){st.speed=v});bindSeg("scale",function(v){st.scale=v});
+loop(draw)};
+SIMS.color=function(){
+$("#principle").innerHTML="<b>原理：</b>屏幕颜色由红、绿、蓝三色光叠加（RGB 加色法），全满是白、全关是黑。色相环上正对面的叫互补色（对比最强），相邻的叫类似色（最和谐），等边三角形的叫三角色（活泼均衡）。调好颜色可复制 HEX 值拿去用。";
+$("#controls").innerHTML=rangeRow("r","红 R",0,255,1,199,"")+rangeRow("g","绿 G",0,255,1,154,"")+rangeRow("b","蓝 B",0,255,1,46,"")
++segRow("harmony","配色方案",[["comp","互补色"],["analog","类似色"],["triad","三角色"]])
++'<button class="bigbtn" id="copyHex" type="button">复制当前颜色 HEX</button>';
+var st={r:199,g:154,b:46,harmony:"comp"};var cv=canvasStage(720,440),ctx=cv.getContext("2d");
+function rgbToHsl(r,g,b){r/=255;g/=255;b/=255;var mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;
+if(mx===mn)return[0,0,l];var d=mx-mn,s=l>0.5?d/(2-mx-mn):d/(mx+mn),h;
+if(mx===r)h=((g-b)/d+(g<b?6:0));else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;
+return[h*60,s,l]}
+function hslToRgb(h,s,l){h=((h%360)+360)%360/360;var q=l<0.5?l*(1+s):l+s-l*s,p=2*l-q;
+function f(t){if(t<0)t+=1;if(t>1)t-=1;if(t<1/6)return p+(q-p)*6*t;if(t<1/2)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p}
+return[Math.round(f(h+1/3)*255),Math.round(f(h)*255),Math.round(f(h-1/3)*255)]}
+function hex(r,g,b){return"#"+[r,g,b].map(function(v){return v.toString(16).padStart(2,"0")}).join("").toUpperCase()}
+function draw(){var hsl=rgbToHsl(st.r,st.g,st.b),hx=hex(st.r,st.g,st.b);
+ctx.clearRect(0,0,720,440);var cx=196,cy=212,R=132;
+for(var a=0;a<360;a+=2){var rgb=hslToRgb(a,0.78,0.55);
+ctx.fillStyle="rgb("+rgb.join(",")+")";ctx.beginPath();
+ctx.moveTo(cx+Math.cos(a*Math.PI/180)*(R-40),cy+Math.sin(a*Math.PI/180)*(R-40));
+ctx.arc(cx,cy,R,a*Math.PI/180,(a+2.4)*Math.PI/180);
+ctx.lineTo(cx+Math.cos((a+2.4)*Math.PI/180)*(R-40),cy+Math.sin((a+2.4)*Math.PI/180)*(R-40));
+ctx.closePath();ctx.fill()}
+var offsets=st.harmony==="comp"?[0,180]:st.harmony==="analog"?[-32,0,32]:[0,120,240];
+offsets.forEach(function(off){var ang=(hsl[0]+off)*Math.PI/180;
+var x=cx+Math.cos(ang)*(R-20),y=cy+Math.sin(ang)*(R-20);
+ctx.fillStyle="#fff";ctx.strokeStyle="#16283f";ctx.lineWidth=2.6;
+ctx.beginPath();ctx.arc(x,y,off===0?11:8,0,7);ctx.fill();ctx.stroke()});
+ctx.fillStyle=hx;ctx.strokeStyle="rgba(253,243,216,.7)";ctx.lineWidth=2.4;
+ctx.beginPath();ctx.arc(cx,cy,R-52,0,7);ctx.fill();ctx.stroke();
+ctx.fillStyle="#fdf3d8";ctx.font="900 15px 'JetBrains Mono'";ctx.textAlign="center";ctx.fillText(hx,cx,cy+5);ctx.textAlign="left";
+var sx=392,sw=272,sh=offsets.length===2?118:84;
+offsets.forEach(function(off,i){var rgb=off===0?[st.r,st.g,st.b]:hslToRgb(hsl[0]+off,hsl[1],hsl[2]);
+var y=64+i*(sh+16);
+ctx.fillStyle="rgb("+rgb.join(",")+")";ctx.strokeStyle="rgba(253,243,216,.55)";ctx.lineWidth=2;
+ctx.beginPath();ctx.roundRect(sx,y,sw,sh,14);ctx.fill();ctx.stroke();
+ctx.fillStyle="rgba(8,26,51,.72)";ctx.beginPath();ctx.roundRect(sx+12,y+sh-40,150,29,8);ctx.fill();
+ctx.fillStyle="#fdf3d8";ctx.font="900 15px 'JetBrains Mono'";
+ctx.fillText(hex(rgb[0],rgb[1],rgb[2])+(off===0?" 主色":""),sx+22,y+sh-20)});
+var comp=hslToRgb(hsl[0]+180,hsl[1],hsl[2]);
+setRO([["HEX",hx],["RGB",st.r+", "+st.g+", "+st.b],["HSL",fmt(hsl[0],0)+"°, "+fmt(hsl[1]*100,0)+"%, "+fmt(hsl[2]*100,0)+"%"],["互补色",hex(comp[0],comp[1],comp[2])]]);
+curSummary="读数：颜色 "+hx+"（RGB "+st.r+","+st.g+","+st.b+"），配色方案 "+(st.harmony==="comp"?"互补色":st.harmony==="analog"?"类似色":"三角色")+"，互补色 "+hex(comp[0],comp[1],comp[2])+"。"}
+$("#copyHex").addEventListener("click",function(){var hx=hex(st.r,st.g,st.b);
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(hx).then(function(){toast("已复制 "+hx)},function(){toast(hx)});
+else toast(hx)});
+bindRange("r","",function(v){st.r=v;draw()});bindRange("g","",function(v){st.g=v;draw()});bindRange("b","",function(v){st.b=v;draw()});
+bindSeg("harmony",function(v){st.harmony=v;draw()});draw()};
 /* ---------- 统一登录（Supabase，跨子域名 cookie） ---------- */
 var SUPA_URL="https://fhbbrhetptutemajtdxx.supabase.co";
 var SUPA_KEY="sb_publishable_r9FZ7vBBRMABHw7zjDdjew_8XXw71d6";
@@ -689,6 +1463,7 @@ trackPageView();
 renderAuthArea();
 /* ---------- 初始化 ---------- */
 $("#statTotal").textContent=EXP.length;
+$("#statLive").textContent=EXP.filter(function(x){return x.live}).length;
 renderTabs();renderGrid();renderLogs();
 </script>
 </body>
