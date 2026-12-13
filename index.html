@@ -218,7 +218,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 <div class="hero"><div class="orbit"></div><div class="dot"></div>
 <span class="kicker">✦ 动手调参数 · 立刻看变化</span>
 <h1>把课本里的实验<br><span class="g">搬到屏幕上做</span></h1>
-<p class="lede">十大学科、78 个实验目录：电路接一接、元素点一点、DNA 转一转、逻辑门拨一拨、台风转起来——78 个实验已全部上线。其中 30 个实验已升级为真 3D 模型：细胞、地球、太阳系、分子、立体几何、台风、DNA、电路、月相、电子云 10 个旗舰，加上第二批杠杆、单摆、浮力、凸透镜、电场、滴定、晶体、光谱、光合、免疫、食物网、山体、河流、溶洞、板块、圆锥曲线、分形、逻辑门、CPU、数据包 20 个——拖动旋转带惯性、滚轮双指缩放、点结构镜头聚焦、标签与光影统一。做完把结论记进下面的实验记录本。</p>
+<p class="lede">十大学科、78 个实验目录：电路接一接、元素点一点、DNA 转一转、逻辑门拨一拨、台风转起来——78 个实验已全部上线。其中 54 个实验已升级为真 3D 模型：细胞、地球、太阳系、分子、立体几何、台风、DNA、电路、月相、电子云 10 个旗舰，第二批杠杆、单摆、浮力、凸透镜、电场、滴定、晶体、光谱、光合、免疫、食物网、山体、河流、溶洞、板块、圆锥曲线、分形、逻辑门、CPU、数据包 20 个，再加第三批溶液、抛物线、概率、大气环流、水循环、声、元素周期表、潮汐、地震波、函数变换、高尔顿板、神经网络、历史时间轴、词根词缀、色彩、振动与波、理想气体、光电效应、电化学、合成氨、岩石循环、孟德尔、勾股定理、密码学 24 个——拖动旋转带惯性、滚轮双指缩放、点结构镜头聚焦、标签与光影统一。做完把结论记进下面的实验记录本。</p>
 <div class="stats">
 <div class="stat"><b id="statTotal">78</b><span>实验目录</span></div>
 <div class="stat"><b>10</b><span>学科分类</span></div>
@@ -7985,21 +7985,43 @@ function open3D(opts){
     }
     controls.update();
     renderer.render(scene,camera);
-    /* 标签投影 */
+    /* 标签投影：钳制在画布内防裁切 + 互相避让防重叠（选中标签优先占位） */
     var w=wrap.clientWidth,h=wrap.clientHeight;
+    var placed=[];
     labels.forEach(function(l,i){
       var c=pickCenter(l.p);
       c.y+=(l.p.labelDy!=null?l.p.labelDy:0.55);
       v3.copy(c).project(camera);
       var behind=v3.z>1||v3.z<-1;
       var dist=camera.position.distanceTo(c);
-      var show=!behind&&Math.abs(v3.x)<1.05&&Math.abs(v3.y)<1.05&&(i===sel||dist<26);
+      var show=!behind&&Math.abs(v3.x)<1.12&&Math.abs(v3.y)<1.12&&(i===sel||dist<26);
       l.el.style.display=show?"":"none";
       if(show){
-        l.el.style.left=((v3.x*0.5+0.5)*w)+"px";
-        l.el.style.top=((-v3.y*0.5+0.5)*h)+"px";
-        l.el.style.opacity=i===sel?"1":String(clamp(1.35-dist/24,0.25,0.92));
+        var lw=l.el.offsetWidth||70,lh=l.el.offsetHeight||24;
+        var lx=clamp((v3.x*0.5+0.5)*w,lw/2+6,Math.max(lw/2+6,w-lw/2-6));
+        var ly=clamp((-v3.y*0.5+0.5)*h,lh*1.3+34,Math.max(lh*1.3+34,h-40));
+        placed.push({el:l.el,x:lx,y:ly,w:lw,h:lh,sel:i===sel,
+          op:i===sel?"1":String(clamp(1.35-dist/24,0.25,0.92))});
       }
+    });
+    placed.sort(function(a,b){return (b.sel-a.sel)||(a.y-b.y)});
+    for(var pass=0;pass<3;pass++){
+      for(var pi=0;pi<placed.length;pi++){
+        for(var pj=0;pj<pi;pj++){
+          var A=placed[pi],B=placed[pj];
+          var overlapX=Math.abs(A.x-B.x)<(A.w+B.w)/2+5;
+          var overlapY=Math.abs(A.y-B.y)<A.h+4;
+          if(overlapX&&overlapY){
+            A.y=B.y+A.h+5; /* 向下避让 */
+            if(A.y>h-40)A.y=B.y-A.h-5; /* 底部没地方则向上 */
+            A.y=clamp(A.y,A.h*1.3+34,Math.max(A.h*1.3+34,h-40));
+            A.x=clamp(A.x+(A.x>=B.x?14:-14),A.w/2+6,Math.max(A.w/2+6,w-A.w/2-6));
+          }
+        }
+      }
+    }
+    placed.forEach(function(A){
+      A.el.style.left=A.x+"px";A.el.style.top=A.y+"px";A.el.style.opacity=A.op;
     });
   }
   frame();
@@ -11102,8 +11124,1704 @@ function buildPacket(api){
   };
 }
 
+
 /* ============================================================
-调度：旗舰 10 + 第二批 20 实验第 1 章 → 真 3D；细胞第 1 章 → 真 3D（8 章保留）
+   真 3D 第三批（原创构造模型，24 个）
+   溶液/抛物线/概率/大气环流/水循环/声/元素周期表/潮汐/
+   地震波/函数变换/高尔顿板/神经网络/历史时间轴/词根词缀/
+   色彩/振动与波/理想气体/光电效应/电化学/合成氨/岩石循环/
+   孟德尔/勾股定理/密码学。
+   与已有 30 个共用同一 3D 核心：OrbitControls 惯性阻尼、
+   滚轮/双指缩放、射线点选聚焦、标签、统一光影；
+   每实验第 1 章换真三维，其余章节保留。
+   ============================================================ */
+function b3text(text,w,h,bg,fg,px){
+  var c=document.createElement("canvas");c.width=256;c.height=Math.max(64,Math.round(256*h/w));
+  var x=c.getContext("2d");
+  x.fillStyle=bg||"#16345e";x.fillRect(0,0,c.width,c.height);
+  x.strokeStyle="rgba(255,233,168,.85)";x.lineWidth=6;x.strokeRect(3,3,c.width-6,c.height-6);
+  x.fillStyle=fg||"#fdf3d8";x.textAlign="center";x.textBaseline="middle";
+  x.font="700 "+(px||64)+"px 'Noto Sans SC',sans-serif";
+  x.fillText(text,c.width/2,c.height/2+2);
+  var tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
+  var m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+    new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));
+  return m;
+}
+function b3clear(g){
+  while(g.children.length){var o=g.children[0];g.remove(o);
+    o.traverse(function(n){if(n.geometry)n.geometry.dispose();
+      if(n.material){(Array.isArray(n.material)?n.material:[n.material]).forEach(function(m){
+        if(m.map&&m.map!==SPRITE)m.map.dispose();m.dispose()})}})}
+}
+function b3proxy(w,h,d,x,y,z){
+  var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),
+    new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
+  m.position.set(x||0,y||0,z||0);return m;
+}
+function b3grid(root,y,size){
+  var g=new THREE.GridHelper(size||9,18,0x3d639b,0x1d3d68);
+  g.position.y=y;g.material.transparent=true;g.material.opacity=0.5;root.add(g);return g;
+}
+function b3axes(api,root,ox,oy){
+  var g=new THREE.Group();g.position.set(ox||0,oy||0,0);root.add(g);
+  g.add(b2arrow(api,new THREE.Vector3(-4.4,0,0),new THREE.Vector3(4.6,0,0),0x8fb8dd,0.035));
+  g.add(b2arrow(api,new THREE.Vector3(0,-2.6,0),new THREE.Vector3(0,3.1,0),0xe8c766,0.035));
+  g.add(b2arrow(api,new THREE.Vector3(0,0,-2.2),new THREE.Vector3(0,0,2.6),0x5d84b8,0.03));
+  var lx=b3text("x",0.42,0.42,"#0e2a4f","#bfe0ff",120);lx.position.set(4.85,0,0);g.add(lx);
+  var ly=b3text("y",0.42,0.42,"#0e2a4f","#ffe9a8",120);ly.position.set(0,3.4,0);g.add(ly);
+  return g;
+}
+
+/* ---------- 第三批 1：溶液浓度与溶解 ---------- */
+function buildSolution(api){
+  var root=b2root(api,-2.9),mass=18;
+  var bench=b2box(api,7.6,0.22,3.4,0x33455e,0,-2.45,0);root.add(bench);
+  var beaker=new THREE.Group();beaker.position.set(-0.7,0,0);root.add(beaker);
+  var glass=api.mesh(new THREE.CylinderGeometry(1.85,1.65,4.3,48,1,true),b2glass(api,0x9fd4e8,0.16),0,-0.25,0);
+  glass.castShadow=false;glass.renderOrder=5;beaker.add(glass);
+  var bottom=api.mesh(new THREE.CylinderGeometry(1.66,1.66,0.14,48),b2glass(api,0x9fd4e8,0.35),0,-2.36,0);
+  bottom.renderOrder=5;beaker.add(bottom);
+  var rim=new THREE.Mesh(new THREE.TorusGeometry(1.85,0.045,10,64),b2m(api,0xbfe6f5,0.25,0.2));
+  rim.rotation.x=Math.PI/2;rim.position.y=1.9;beaker.add(rim);
+  for(var i=0;i<5;i++){var tick=b2box(api,0.42,0.045,0.05,0xe8c766,1.72,-1.7+i*0.85,0.55);beaker.add(tick)}
+  var liquidMat=api.phys(0x2e8fd5,{transparent:true,opacity:0.5,roughness:0.15,depthWrite:false});
+  var liquid=api.mesh(new THREE.CylinderGeometry(1.72,1.58,3.15,48),liquidMat,0,-0.78,0);
+  liquid.castShadow=false;liquid.renderOrder=2;beaker.add(liquid);
+  var surf=api.mesh(new THREE.CircleGeometry(1.72,48),
+    b2m(api,0x8fd8f5,0.15,0,{transparent:true,opacity:0.6,emissive:0x1a5a8a,emissiveIntensity:0.45}),0,0.81,0);
+  surf.rotation.x=-Math.PI/2;surf.renderOrder=3;beaker.add(surf);
+  /* 溶解的溶质粒子（随质量显隐）+ 未溶晶体 */
+  var solute=new THREE.Group();beaker.add(solute);var parts=[];
+  for(var p=0;p<72;p++){
+    var s=b2sph(api,0.085,p%2?0xffd98a:0xf0857a,
+      (prand(p*3+1)-0.5)*2.7,-2.05+prand(p*3+2)*2.6,(prand(p*3+3)-0.5)*2.7,
+      {emissive:p%2?0x8a5a00:0x8a2a1a,emissiveIntensity:0.55});
+    s.userData.ph=prand(p*7)*6.28;solute.add(s);parts.push(s);
+  }
+  var crystals=new THREE.Group();beaker.add(crystals);
+  for(var k=0;k<26;k++){
+    var cr=api.mesh(new THREE.OctahedronGeometry(0.13+prand(k*5)*0.1),
+      b2m(api,0xfdf3d8,0.25,0.1,{emissive:0x6a5a2a,emissiveIntensity:0.35}),
+      (prand(k*3+11)-0.5)*2.5,-2.18+prand(k*3+12)*0.22,(prand(k*3+13)-0.5)*2.5);
+    cr.rotation.set(prand(k)*3,prand(k+9)*3,0);crystals.add(cr);
+  }
+  var rod=new THREE.Group();rod.position.set(0.55,1.15,0.3);rod.rotation.z=0.32;root.add(rod);
+  rod.add(b2cyl(api,0.055,0.055,4.6,0xd8dee8,0,0,0,{metalness:0.6,roughness:0.3}));
+  rod.add(b2sph(api,0.13,0xe8c766,0,2.35,0));
+  var spoon=new THREE.Group();spoon.position.set(3.1,-1.5,0.9);spoon.rotation.z=-0.5;root.add(spoon);
+  spoon.add(b2cyl(api,0.05,0.05,2.4,0xc9a24d,0,0.6,0,{metalness:0.65,roughness:0.3}));
+  var bowl=b2sph(api,0.52,0xfdf3d8,0,-0.75,0);bowl.scale.set(1,0.42,1);spoon.add(bowl);
+  function apply(){
+    var dissolved=Math.min(mass,36),frac=dissolved/36;
+    liquidMat.color.setHSL(0.56-frac*0.1,0.75,0.42+frac*0.14);
+    liquidMat.opacity=0.34+frac*0.4;
+    parts.forEach(function(s,i){s.visible=i<Math.round(frac*72)});
+    crystals.visible=mass>36;
+    crystals.scale.setScalar(mass>36?0.55+(mass-36)/24*0.75:1);
+  }
+  apply();
+  return {
+    pickables:[
+      b2pick("烧杯","100 g 水作溶剂，刻度读溶液体积",beaker,9,1.9,new THREE.Vector3(-0.7,0.2,0)),
+      b2pick("溶液","颜色越深浓度越大，溶质均匀分散",liquid,7.5,1.2,new THREE.Vector3(-0.7,-0.6,0)),
+      b2pick("溶质粒子","溶解后以分子或离子形式均匀分布",solute,7,1.4,new THREE.Vector3(-0.7,-0.4,0)),
+      b2pick("未溶晶体","超过溶解度的部分沉在杯底，溶液已饱和",crystals,6.5,0.7,new THREE.Vector3(-0.7,-2.1,0)),
+      b2pick("玻璃棒","搅拌加快溶解，但不改变溶解度",rod,7.5,1.8,new THREE.Vector3(0.1,0.6,0))
+    ],
+    slider:{label:"加入溶质质量",min:0,max:60,step:2,val:18,unit:" g",
+      apply:function(v){mass=v;apply()},
+      readout:function(){var d=Math.min(mass,36);
+        return [["溶质质量分数",(d/(100+d)*100).toFixed(1)+" %"],
+        ["溶解状态",mass<36?"未饱和，还能再溶":(mass===36?"恰好饱和":"饱和，多余沉底")],
+        ["已溶解",d+" g / 100 g 水"]]}},
+    tick:function(t){
+      rod.rotation.y=RM?0.4:Math.sin(t*1.7)*0.55;
+      surf.position.y=0.81+(RM?0:Math.sin(t*2.3)*0.025);
+      parts.forEach(function(s,i){if(s.visible&&!RM)s.position.y+=Math.sin(t*2+s.userData.ph)*0.0016});
+    }
+  };
+}
+
+/* ---------- 第三批 2：抛物线函数图像 ---------- */
+function buildParabola(api){
+  var root=b2root(api,-2.95),a=1;
+  b3grid(root,-2.6,9.6);b3axes(api,root,0,-0.4);
+  var curveG=new THREE.Group();curveG.position.y=-0.4;root.add(curveG);
+  var vertex=b2sph(api,0.17,0xf0857a,0,0,0,{emissive:0x8a2a1a,emissiveIntensity:0.8});root.add(vertex);
+  var focus=b2sph(api,0.14,0x7fe6a8,0,0,0,{emissive:0x1a7a3a,emissiveIntensity:0.9});root.add(focus);
+  var focusGlow=api.glowSprite(0x7fe6a8,1.15,0.65);focus.add(focusGlow);
+  var directrix=b2box(api,8.6,0.05,0.05,0x7fe6a8,0,0,0,{emissive:0x1a7a3a,emissiveIntensity:0.5});root.add(directrix);
+  var balls=new THREE.Group();root.add(balls);var ballList=[];
+  for(var i=0;i<7;i++){var b=b2sph(api,0.13,0xffd98a,0,0,0,{emissive:0x8a5a00,emissiveIntensity:0.7});
+    b.userData.off=i/7;balls.add(b);ballList.push(b)}
+  function yAt(x){return a*x*x*0.32}
+  function apply(){
+    b3clear(curveG);
+    var pts=[];for(var i=0;i<=60;i++){var x=-3.6+i/60*7.2;pts.push([x,clamp(yAt(x),-2.5,3.2),0])}
+    curveG.add(b2curveTube(api,pts,0.065,0x4dc3ff,{emissive:0x1a5a9a,emissiveIntensity:0.85}));
+    var pts2=pts.map(function(p){return [p[0],p[1],0.001]});
+    curveG.add(b3proxy(7.4,5.4,0.6,0,0.4,0));
+    vertex.position.set(0,-0.4,0);
+    /* 曲线绘制为 y=0.32a·x²，焦点/准线按同一缩放：±1/(4×0.32a) */
+    var fy=a===0?0:clamp(1/(1.28*a),-3.4,3.4);
+    focus.position.set(0,-0.4+fy,0);
+    focus.visible=a!==0;directrix.visible=a!==0;
+    directrix.position.set(0,-0.4-fy,0);
+  }
+  apply();
+  return {
+    pickables:[
+      b2pick("抛物线 y=ax²","a 决定开口方向与宽窄，|a| 越大开口越窄",curveG,10,2.6,new THREE.Vector3(0,0.6,0)),
+      b2pick("顶点","抛物线的最高点或最低点，这里是原点 (0,0)",vertex,6,0.6),
+      b2pick("焦点","抛物线上任一点到焦点与到准线距离相等",focus,6,0.6),
+      b2pick("准线","与焦点配对的定直线，反射性质由此而来",directrix,9,0.7,new THREE.Vector3(0,-1.2,0))
+    ],
+    slider:{label:"系数 a",min:-2,max:2,step:0.25,val:1,unit:"",
+      apply:function(v){a=v;apply()},
+      readout:function(){return [["函数式","y = "+a+"x²"],
+        ["开口",a>0?"向上":(a<0?"向下":"退化为直线 y=0")],
+        ["对称轴","y 轴（x = 0）"],
+        ["顶点",a>0?"(0,0) 最低点":(a<0?"(0,0) 最高点":"—")]]}},
+    tick:function(t){
+      ballList.forEach(function(b){
+        var f=RM?b.userData.off:((t*0.07+b.userData.off)%1);
+        var x=-3.4+f*6.8;b.position.set(x,-0.4+clamp(yAt(x),-2.5,3.2),0.22);
+      });
+    }
+  };
+}
+
+/* ---------- 第三批 3：概率与大数定律 ---------- */
+function buildProb(api){
+  var root=b2root(api,-2.9),N=200;
+  var tosses=[],headsPre=[0];
+  for(var i=0;i<1000;i++){var h=prand(i*13+7)>0.5?1:0;tosses.push(h);headsPre.push(headsPre[i]+h)}
+  var coin=new THREE.Group();coin.position.set(0,1.95,0);root.add(coin);
+  var disc=b2cyl(api,0.85,0.85,0.13,0xe8c766,0,0,0,{metalness:0.8,roughness:0.25,emissive:0x6a4a00,emissiveIntensity:0.35});
+  disc.rotation.x=Math.PI/2;coin.add(disc);
+  var faceA=b3text("正",0.95,0.95,"#8a6a1a","#fff3cf",150);faceA.position.z=0.09;coin.add(faceA);
+  var faceB=b3text("反",0.95,0.95,"#5a6a7a","#e8f2fd",150);faceB.position.z=-0.09;faceB.rotation.y=Math.PI;coin.add(faceB);
+  coin.add(api.glowSprite(0xffd98a,2.6,0.4));
+  function column(x,color,label){
+    var g=new THREE.Group();g.position.set(x,-2.35,0);root.add(g);
+    var bar=b2box(api,1.55,1,1.55,color,0,0.5,0,{emissive:color,emissiveIntensity:0.22});g.add(bar);
+    var cap=b2box(api,1.75,0.14,1.75,0xe8c766,0,1.05,0);g.add(cap);
+    var tx=b3text(label,1.5,0.62,"#16345e","#fdf3d8",92);tx.position.set(0,-0.42,0.85);g.add(tx);
+    g.userData={bar:bar,cap:cap};return g;
+  }
+  var colH=column(-2.15,0x2e9a6a,"正面"),colT=column(2.15,0xd95f4b,"反面");
+  var target=new THREE.Group();root.add(target);
+  var plane=api.mesh(new THREE.PlaneGeometry(6.4,2.2),
+    new THREE.MeshBasicMaterial({color:0x7fe6a8,transparent:true,opacity:0.13,side:THREE.DoubleSide,depthWrite:false}),0,0,0);
+  plane.rotation.x=-Math.PI/2;target.add(plane);
+  var tLabel=b3text("理论频率 0.5",2.3,0.55,"#123a2a","#b8f5d2",64);tLabel.position.set(0,0.34,-1.35);target.add(tLabel);
+  target.add(b3proxy(6.4,0.5,2.2,0,0,0));
+  var dots=b2particles(api,140,function(i){
+    return [(prand(i*3+1)-0.5)*8,-2+prand(i*3+2)*4.6,-1.8+prand(i*3+3)*1.2]},0xffe9a8,0.08,0.55);
+  root.add(dots);
+  function apply(){
+    var h=headsPre[N],f=h/N;
+    [[colH,f],[colT,1-f]].forEach(function(c){
+      var height=0.35+c[1]*4.3;
+      c[0].userData.bar.scale.y=height;c[0].userData.bar.position.y=height/2;
+      c[0].userData.cap.position.y=height+0.07;
+    });
+    target.position.y=-2.35+0.35+0.5*4.3;
+    return [h,f];
+  }
+  apply();
+  return {
+    pickables:[
+      b2pick("硬币","每次抛掷正反面机会相等，各 1/2",coin,7,1.3),
+      b2pick("正面柱","柱高是正面出现的频率（次数÷总次数）",colH,8,1.6,new THREE.Vector3(-2.15,-0.6,0)),
+      b2pick("反面柱","两柱频率之和恒等于 1",colT,8,1.6,new THREE.Vector3(2.15,-0.6,0)),
+      b2pick("理论频率面","次数越多，频率越贴近 0.5 这条线",target,9.5,0.9,new THREE.Vector3(0,0.15,0))
+    ],
+    slider:{label:"抛掷次数",min:10,max:1000,step:10,val:200,unit:" 次",
+      apply:function(v){N=v;apply()},
+      readout:function(){var r=apply();return [["正面次数",r[0]+" 次"],
+        ["正面频率",r[1].toFixed(3)],["与 0.5 的偏差","±"+Math.abs(r[1]-0.5).toFixed(3)]]}},
+    tick:function(t){
+      coin.rotation.x=RM?0.5:t*3.4;coin.position.y=1.95+(RM?0:Math.abs(Math.sin(t*1.7))*0.35);
+      if(!RM)dots.rotation.y=t*0.04;
+    }
+  };
+}
+
+/* ---------- 第三批 4：大气环流与风带 ---------- */
+function buildAtmo(api){
+  var root=b2root(api,-3.0),lat=0,R=2.55;
+  api.stars(150,19);
+  var earth=new THREE.Group();root.add(earth);
+  var bands=[[0x2e7fc4,-90,-60],[0x7ab8dd,-60,-30],[0x3aa06a,-30,0],[0x57b87a,0,30],[0x7ab8dd,30,60],[0xd8ecf8,60,90]];
+  bands.forEach(function(b){
+    var phiStart=THREE.MathUtils.degToRad(90-b[2]),phiLen=THREE.MathUtils.degToRad(b[2]-b[1]);
+    var m=api.mesh(new THREE.SphereGeometry(R,56,20,0,Math.PI*2,phiStart,phiLen),
+      b2m(api,b[0],0.62,0.02),0,0,0);earth.add(m);
+  });
+  var atmoShell=api.mesh(new THREE.SphereGeometry(R*1.14,48,32),
+    new THREE.MeshBasicMaterial({color:0x4da6ff,transparent:true,opacity:0.1,side:THREE.BackSide,depthWrite:false,blending:THREE.AdditiveBlending}),0,0,0);
+  atmoShell.castShadow=false;earth.add(atmoShell);
+  function latY(la){return R*Math.sin(THREE.MathUtils.degToRad(la))}
+  function latR(la){return R*Math.cos(THREE.MathUtils.degToRad(la))}
+  function ringAt(la,color,op,rr){
+    var pts=[];for(var i=0;i<48;i++){var a=i/48*Math.PI*2;
+      pts.push([Math.cos(a)*(latR(la)+0.06),latY(la),Math.sin(a)*(latR(la)+0.06)])}
+    return b2curveTube(api,pts,rr||0.03,color,{transparent:true,opacity:op==null?0.85:op,emissive:color,emissiveIntensity:0.55});
+  }
+  var equator=ringAt(0,0xe8c766,0.95,0.045);earth.add(equator);
+  var itcz=new THREE.Group();earth.add(itcz);itcz.add(ringAt(0,0xf0857a,0.95,0.07));
+  /* 三圈环流箭头（南北半球镜像） */
+  var cells=new THREE.Group();earth.add(cells);
+  [-1,1].forEach(function(hemi){
+    [[8,28,0xf5a83a],[38,58,0x4dc3ff],[68,84,0xb8d8f0]].forEach(function(cell){
+      for(var k=0;k<4;k++){
+        var a=k/4*Math.PI*2+hemi*0.4;
+        var p1=new THREE.Vector3(Math.cos(a)*(latR(cell[0]*hemi)+0.32),latY(cell[0]*hemi),Math.sin(a)*(latR(cell[0]*hemi)+0.32));
+        var p2=new THREE.Vector3(Math.cos(a)*(latR(cell[1]*hemi)+0.32),latY(cell[1]*hemi),Math.sin(a)*(latR(cell[1]*hemi)+0.32));
+        cells.add(b2arrow(api,p1,p2,cell[2],0.05));
+      }
+    });
+  });
+  /* 风带：绕纬圈的切向箭头（信风偏东、西风偏西） */
+  var winds=new THREE.Group();earth.add(winds);
+  [[18,-1,0xffd98a],[-18,1,0xffd98a],[45,1,0x7fe6a8],[-45,-1,0x7fe6a8]].forEach(function(w){
+    for(var k=0;k<6;k++){
+      var a=k/6*Math.PI*2,rr=latR(w[0])+0.42;
+      var from=new THREE.Vector3(Math.cos(a)*rr,latY(w[0]),Math.sin(a)*rr);
+      var a2=a+w[1]*0.42;
+      var to=new THREE.Vector3(Math.cos(a2)*rr,latY(w[0]),Math.sin(a2)*rr);
+      winds.add(b2arrow(api,from,to,w[2],0.045));
+    }
+  });
+  var sunG=new THREE.Group();sunG.position.set(6.4,1.2,-2.5);root.add(sunG);
+  sunG.add(b2sph(api,0.62,0xffc46a,0,0,0,{emissive:0xff9a1a,emissiveIntensity:1.5}));
+  sunG.add(api.glowSprite(0xffc46a,3.2,0.85));
+  function apply(){itcz.position.y=latY(lat);itcz.scale.set(Math.max(0.55,latR(lat)/R),1,Math.max(0.55,latR(lat)/R));
+    sunG.position.y=latY(lat)*1.9}
+  apply();
+  return {
+    pickables:[
+      b2pick("地球与纬度带","赤道热、两极冷，温差驱动大气环流",earth,10.5,2.9,new THREE.Vector3(0,0.4,0)),
+      b2pick("赤道低压带","热空气上升，多对流雨，随直射点南北移",itcz,8.5,0.8,new THREE.Vector3(0,0.3,0)),
+      b2pick("三圈环流","低纬、中纬、高纬各一个环流圈",cells,10,2.4,new THREE.Vector3(0,0.8,0)),
+      b2pick("风带","信风带与西风带由地转偏向力扭转而成",winds,10,1.9,new THREE.Vector3(0,0.2,0)),
+      b2pick("太阳直射点","直射纬度随季节在南北回归线间移动",sunG,7.5,1.1)
+    ],
+    slider:{label:"太阳直射纬度",min:-23.5,max:23.5,step:0.5,val:0,unit:"°",
+      apply:function(v){lat=v;apply()},
+      readout:function(){return [["直射点",lat===0?"赤道（春秋分）":(lat>0?"北纬 "+lat+"°":"南纬 "+(-lat)+"°")],
+        ["气压带风带",lat>3?"整体北移":(lat<-3?"整体南移":"大致对称")],
+        ["北半球季节",lat>10?"夏季":(lat<-10?"冬季":"春秋过渡")]]}},
+    tick:function(t){earth.rotation.y=RM?0.5:t*0.14;winds.rotation.y=RM?0:-t*0.05}
+  };
+}
+
+/* ---------- 第三批 5：水循环 ---------- */
+function buildWater(api){
+  var root=b2root(api,-3.0),temp=22;
+  var terrain=b2terrain(api,9.6,5.6,44,function(x,z){
+    var m=Math.exp(-Math.pow(x+2.9,2)/2.6-Math.pow(z+0.4,2)/3.4)*2.9;
+    var hill=Math.exp(-Math.pow(x-0.4,2)/4-Math.pow(z-1.4,2)/2.4)*0.9;
+    return -2.15+m+hill+Math.max(0,(2.2-x))*0.05;
+  },function(h,x,z,c){
+    if(h<-1.55)c.setHex(0x1e6aa8);else if(h<-0.7)c.setHex(0x3a9a6a);
+    else if(h<0.35)c.setHex(0x57b87a);else if(h<1.05)c.setHex(0x8a9a5a);else c.setHex(0xe8f2f8);
+  });
+  root.add(terrain);
+  var ocean=api.mesh(new THREE.PlaneGeometry(4.6,5.6),
+    api.phys(0x1e7fc4,{transparent:true,opacity:0.72,roughness:0.15,depthWrite:false}),3.1,-1.78,0);
+  ocean.rotation.x=-Math.PI/2;ocean.renderOrder=2;root.add(ocean);
+  var riverPts=[[-2.9,0.75,-0.4],[-1.7,-0.35,0.25],[-0.4,-1.15,-0.35],[1.1,-1.6,0.3],[2.9,-1.75,0.1]];
+  var river=b2curveTube(api,riverPts,0.13,0x4dc3ff,{emissive:0x1a5a9a,emissiveIntensity:0.6,transparent:true,opacity:0.92});
+  root.add(river);
+  var sunG=new THREE.Group();sunG.position.set(4.3,2.9,-2.2);root.add(sunG);
+  sunG.add(b2sph(api,0.66,0xffc46a,0,0,0,{emissive:0xff9a1a,emissiveIntensity:1.5}));
+  sunG.add(api.glowSprite(0xffc46a,3.6,0.85));
+  var cloud=new THREE.Group();cloud.position.set(-2.3,2.55,-0.3);root.add(cloud);
+  var cloudMat=b2m(api,0xf4f8fd,0.9,0,{transparent:true,opacity:0.94});
+  [[0,0,0,0.95],[-0.95,-0.12,0.2,0.68],[0.95,-0.1,-0.15,0.74],[0.25,0.42,0.3,0.66],[-0.4,0.36,-0.35,0.6]].forEach(function(s){
+    var m=api.mesh(new THREE.SphereGeometry(s[3],32,22),cloudMat,s[0],s[1],s[2]);
+    m.scale.y=0.62;cloud.add(m);
+  });
+  var rain=new THREE.Group();root.add(rain);var drops=[];
+  for(var i=0;i<46;i++){
+    var d=b2cyl(api,0.022,0.04,0.34,0x7fd0f0,0,0,0,{emissive:0x2a7ab8,emissiveIntensity:0.7,transparent:true,opacity:0.9});
+    d.userData={x:-3.6+prand(i*3+1)*2.7,z:-1.15+prand(i*3+2)*1.9,off:prand(i*7+3)};
+    rain.add(d);drops.push(d);
+  }
+  var evap=new THREE.Group();root.add(evap);
+  [[3.4,-0.9],[2.4,0.9],[4.2,1.3]].forEach(function(p){
+    evap.add(b2arrow(api,new THREE.Vector3(p[0],-1.5,p[1]),new THREE.Vector3(p[0]-0.55,0.75,p[1]),0xffd98a,0.06));
+  });
+  var gw=b2curveTube(api,[[-2.6,-1.9,1.7],[-0.6,-2.25,1.9],[1.6,-2.1,1.8],[3.2,-1.95,1.6]],0.07,0x8a6fd6,
+    {emissive:0x4a2a9a,emissiveIntensity:0.6,transparent:true,opacity:0.85});
+  root.add(gw);
+  function apply(){
+    var f=(temp-5)/30;
+    cloud.scale.setScalar(0.72+f*0.55);
+    evap.scale.set(1,0.55+f*0.75,1);
+    drops.forEach(function(d,i){d.visible=i<Math.round(10+f*36)});
+    sunG.children[0].material.emissiveIntensity=0.9+f*1.1;
+  }
+  apply();
+  return {
+    pickables:[
+      b2pick("山地与陆地","水汽遇山抬升冷却，迎风坡降水多",terrain,11,2.2,new THREE.Vector3(-1.6,-0.3,0)),
+      b2pick("海洋","水循环最大的水库，蒸发的主要来源",ocean,9,0.9,new THREE.Vector3(3.2,-1.6,0)),
+      b2pick("云","水汽凝结成小水滴或冰晶飘在空中",cloud,7.5,1.2),
+      b2pick("降水","雨雪落回地面，补给河流与地下水",rain,8.5,1.8,new THREE.Vector3(-2.3,0.9,0)),
+      b2pick("蒸发","太阳能驱动，海水变成水汽升空",evap,8.5,1.6,new THREE.Vector3(3.2,-0.2,0)),
+      b2pick("河流与地下水","地表径流与地下径流把水送回海洋",river,9,0.8,new THREE.Vector3(0.4,-1.3,0))
+    ],
+    slider:{label:"地表温度",min:5,max:35,step:1,val:22,unit:" ℃",
+      apply:function(v){temp=v;apply()},
+      readout:function(){return [["蒸发强度",temp<15?"弱，水汽少":(temp<27?"中等":"强，水汽充沛")],
+        ["云量与降水",temp<15?"云少雨少":"云多，降水增多"],
+        ["能量来源","太阳辐射驱动整个循环"]]}},
+    tick:function(t,dt){
+      cloud.position.x=-2.3+(RM?0:Math.sin(t*0.32)*0.5);
+      drops.forEach(function(d){
+        var f=RM?d.userData.off:((t*(0.35+temp/60)+d.userData.off)%1);
+        d.position.set(d.userData.x,1.95-f*2.9,d.userData.z);
+      });
+      ocean.position.y=-1.78+(RM?0:Math.sin(t*1.6)*0.03);
+    }
+  };
+}
+
+/* ---------- 第三批 6：声现象 ---------- */
+function buildSound(api){
+  var root=b2root(api,-2.9),freq=440;
+  var bench=b2box(api,8.6,0.22,3.2,0x33455e,0,-2.4,0);root.add(bench);
+  var speaker=new THREE.Group();speaker.position.set(-3.3,-0.5,0);root.add(speaker);
+  speaker.add(b2box(api,1.5,3.1,1.9,0x2a3a52,0,0,0));
+  var cone=b2cone(api,0.82,0.75,0x54677f,0.85,0.35,0);cone.rotation.z=-Math.PI/2;speaker.add(cone);
+  var dome=b2sph(api,0.34,0xe8c766,1.05,0.35,0,{metalness:0.5,roughness:0.35});speaker.add(dome);
+  var tweeter=b2cone(api,0.34,0.4,0x7a8ca3,0.82,-1.0,0);tweeter.rotation.z=-Math.PI/2;speaker.add(tweeter);
+  var fork=new THREE.Group();fork.position.set(-3.3,1.85,1.15);root.add(fork);
+  [-0.22,0.22].forEach(function(dx){fork.add(b2cyl(api,0.07,0.07,1.25,0xd8dee8,dx,0.45,0,{metalness:0.85,roughness:0.22}))});
+  fork.add(b2cyl(api,0.09,0.11,0.85,0xb8c4d4,0,-0.55,0,{metalness:0.85,roughness:0.22}));
+  fork.add(b2box(api,1.0,0.32,0.8,0x8a6a3a,0,-1.12,0));
+  var waves=new THREE.Group();root.add(waves);var shells=[];
+  for(var i=0;i<6;i++){
+    var sh=new THREE.Mesh(new THREE.SphereGeometry(1,40,26,0,Math.PI*0.62),
+      new THREE.MeshBasicMaterial({color:0x4dc3ff,transparent:true,opacity:0.3,side:THREE.DoubleSide,depthWrite:false}));
+    sh.rotation.z=-Math.PI/2;sh.rotation.y=Math.PI;sh.position.set(-2.15,-0.15,0);
+    sh.userData.off=i/6;waves.add(sh);shells.push(sh);
+  }
+  waves.add(b3proxy(6.6,3.6,3.4,0.9,-0.1,0));
+  var waveG=new THREE.Group();waveG.position.set(0.4,-1.95,1.35);root.add(waveG);
+  var ear=new THREE.Group();ear.position.set(3.85,-0.15,0);root.add(ear);
+  var earBall=b2sph(api,0.72,0xf2c49b,0,0,0);earBall.scale.set(0.55,1,0.8);ear.add(earBall);
+  var earIn=b2sph(api,0.4,0xd98a6a,-0.3,0.05,0);earIn.scale.set(0.4,0.8,0.55);ear.add(earIn);
+  ear.add(b2cyl(api,0.09,0.09,1.7,0x54677f,0.25,-1.45,0));
+  function apply(){
+    b3clear(waveG);
+    var cycles=2+freq/220,pts=[];
+    for(var i=0;i<=90;i++){var f=i/90;pts.push([-3.4+f*6.8,Math.sin(f*cycles*Math.PI*2)*0.42,0])}
+    waveG.add(b2curveTube(api,pts,0.045,0x7fe6a8,{emissive:0x1a7a3a,emissiveIntensity:0.8}));
+    waveG.add(b3proxy(7,1.1,0.5,0,0,0));
+  }
+  apply();
+  return {
+    pickables:[
+      b2pick("扬声器","纸盆振动推动空气，产生声波",speaker,8,2.0,new THREE.Vector3(-3.3,-0.3,0)),
+      b2pick("音叉","敲击后以固定频率振动，是标准声源",fork,6.5,1.2),
+      b2pick("声波波前","疏密相间的球面波向外传播，需要介质",waves,10.5,2.2,new THREE.Vector3(0.8,-0.1,0)),
+      b2pick("波形图","波形越密频率越高，音调越高",waveG,9.5,0.9,new THREE.Vector3(0.4,-1.9,1.2)),
+      b2pick("耳朵","鼓膜被声波推动振动，我们听见声音",ear,6.5,1.1)
+    ],
+    slider:{label:"声音频率",min:100,max:1000,step:20,val:440,unit:" Hz",
+      apply:function(v){freq=v;apply()},
+      readout:function(){return [["音调",freq<300?"低沉":(freq<650?"适中（标准音 a¹=440Hz 附近）":"尖细")],
+        ["周期 T",(1000/freq).toFixed(2)+" ms"],
+        ["波长 λ=340/f",(340/freq).toFixed(2)+" m"]]}},
+    tick:function(t){
+      var vib=RM?0:Math.sin(t*Math.min(38,freq/14))*0.06;
+      cone.position.x=0.85+vib;dome.position.x=1.05+vib*1.4;
+      fork.rotation.z=RM?0:Math.sin(t*30)*0.012;
+      shells.forEach(function(sh){
+        var f=RM?sh.userData.off:((t*(0.22+freq/2600)+sh.userData.off)%1);
+        var s=0.55+f*4.6;sh.scale.set(s,s,s);sh.material.opacity=0.34*(1-f);
+      });
+    }
+  };
+}
+
+/* ---------- 第三批 7：元素周期表探索 ---------- */
+function buildPeriodic(api){
+  var root=b2root(api,-3.0),Z=11;
+  var SYM=["H","He","Li","Be","B","C","N","O","F","Ne","Na","Mg","Al","Si","P","S","Cl","Ar",
+    "K","Ca","Sc","Ti","V","Cr","Mn","Fe","Co","Ni","Cu","Zn","Ga","Ge","As","Se","Br","Kr"];
+  var NAME=["氢","氦","锂","铍","硼","碳","氮","氧","氟","氖","钠","镁","铝","硅","磷","硫","氯","氩",
+    "钾","钙","钪","钛","钒","铬","锰","铁","钴","镍","铜","锌","镓","锗","砷","硒","溴","氪"];
+  /* 位置：[族(1-18), 周期(1-4)] */
+  var POS=[[1,1],[18,1],[1,2],[2,2],[13,2],[14,2],[15,2],[16,2],[17,2],[18,2],
+    [1,3],[2,3],[13,3],[14,3],[15,3],[16,3],[17,3],[18,3],
+    [1,4],[2,4],[3,4],[4,4],[5,4],[6,4],[7,4],[8,4],[9,4],[10,4],[11,4],[12,4],
+    [13,4],[14,4],[15,4],[16,4],[17,4],[18,4]];
+  function catColor(z,grp){
+    if(grp===18)return "#7a5aa8";if(grp===1)return "#d95f4b";if(grp===2)return "#e88a3a";
+    if(grp>=3&&grp<=12)return "#3a7ab8";if(grp===17)return "#3aa06a";return "#2e9a8a";
+  }
+  var board=new THREE.Group();board.position.set(-0.9,0.55,-0.9);board.rotation.y=0.16;root.add(board);
+  board.add(b2box(api,8.5,2.6,0.22,0x16345e,0,0,-0.16));
+  var tilesG=new THREE.Group();board.add(tilesG);
+  var selAnchor=new THREE.Object3D();board.add(selAnchor);
+  var tiles=[];
+  POS.forEach(function(p,i){
+    var grp=p[0],per=p[1];
+    var x=(grp-9.5)*0.455,y=(2.5-per)*0.58;
+    var tile=new THREE.Group();tile.position.set(x,y,0);tilesG.add(tile);
+    tile.add(b2box(api,0.42,0.52,0.16,new THREE.Color(catColor(i+1,grp)).getHex(),0,0,0));
+    var tx=b3text(SYM[i],0.4,0.4,catColor(i+1,grp),"#ffffff",SYM[i].length>1?104:132);
+    tx.position.z=0.1;tile.add(tx);
+    tile.userData={z:i+1,x:x,y:y};tiles.push(tile);
+  });
+  /* 右侧原子模型 */
+  var atom=new THREE.Group();atom.position.set(3.55,-1.15,1.15);root.add(atom);
+  var nucleus=b2sph(api,0.42,0xd95f4b,0,0,0,{emissive:0x7a1a0a,emissiveIntensity:0.55});atom.add(nucleus);
+  atom.add(api.glowSprite(0xf0857a,1.7,0.5));
+  var shellsG=new THREE.Group();atom.add(shellsG);
+  var legend=new THREE.Group();legend.position.set(-3.3,-2.15,1.5);root.add(legend);
+  [["碱金属","#d95f4b"],["过渡金属","#3a7ab8"],["卤素","#3aa06a"],["稀有气体","#7a5aa8"]].forEach(function(l,i){
+    var chip=b3text(l[0],1.45,0.44,l[1],"#ffffff",66);
+    chip.position.set(i*1.62,0,0);legend.add(chip);
+  });
+  function shellCounts(z){
+    var caps=[2,8,18,32],out=[],left=z;
+    for(var i=0;i<4&&left>0;i++){var n=Math.min(caps[i],left);out.push(n);left-=n}
+    return out;
+  }
+  function apply(){
+    tiles.forEach(function(tile){
+      var on=tile.userData.z===Z;
+      tile.scale.setScalar(on?1.45:1);
+      tile.position.z=on?0.42:0;
+      if(on)selAnchor.position.set(tile.userData.x,tile.userData.y,0.55);
+    });
+    b3clear(shellsG);
+    shellCounts(Z).forEach(function(n,si){
+      var r=0.72+si*0.34,pts=[];
+      for(var i=0;i<44;i++){var a=i/44*Math.PI*2;pts.push([Math.cos(a)*r,Math.sin(a)*r*0.42,Math.sin(a)*r*0.9])}
+      shellsG.add(b2curveTube(api,pts,0.016,0x7ab8ff,{transparent:true,opacity:0.65,emissive:0x2a5a9a,emissiveIntensity:0.6}));
+      for(var k=0;k<n;k++){
+        var a2=k/n*Math.PI*2+si*0.7;
+        shellsG.add(b2sph(api,0.085,0xffe94d,Math.cos(a2)*r,Math.sin(a2)*r*0.42,Math.sin(a2)*r*0.9,
+          {emissive:0x9a7a00,emissiveIntensity:0.9}));
+      }
+    });
+    nucleus.scale.setScalar(0.75+Math.min(1,Z/36)*0.55);
+  }
+  apply();
+  return {
+    pickables:[
+      b2pick("周期表（前 36 号）","同族性质相似，同周期从左到右递变",board,11.5,2.0,new THREE.Vector3(-0.9,0.7,-0.7)),
+      Object.assign(b2pick("选中元素","拖动滑杆换元素，方块会放大跳出",tilesG,7,0.8),{anchor:selAnchor}),
+      b2pick("原子模型","核外电子分层排布，最外层决定化学性质",atom,7.5,1.7),
+      b2pick("颜色图例","按族给元素分类着色，一眼看家族",legend,9,0.8,new THREE.Vector3(-0.9,-2.1,1.4))
+    ],
+    slider:{label:"原子序数 Z",min:1,max:36,step:1,val:11,unit:"",
+      apply:function(v){Z=v;apply()},
+      readout:function(){var p=POS[Z-1];return [["元素",Z+" 号 "+NAME[Z-1]+"（"+SYM[Z-1]+"）"],
+        ["位置","第 "+p[1]+" 周期 · 第 "+p[0]+" 族"],
+        ["电子层排布",shellCounts(Z).join(" / ")]]}},
+    tick:function(t){shellsG.rotation.y=RM?0.4:t*0.55;atom.rotation.y=RM?0:Math.sin(t*0.4)*0.25}
+  };
+}
+
+/* ---------- 第三批 8：潮汐 ---------- */
+function buildTide(api){
+  var root=b2root(api,-3.0),ang=35,R=2.3;
+  api.stars(170,20);
+  var earth=new THREE.Group();root.add(earth);
+  earth.add(b2sph(api,R*0.94,0x3a7a4a,0,0,0));
+  [[0.9,0.8,1.75,0.85],[-1.5,-0.5,1.35,0.7],[0.3,-1.55,1.45,0.62],[-0.7,1.45,-1.25,0.75]].forEach(function(c){
+    var m=b2sph(api,c[3],0x57a86a,c[0],c[1],c[2]);m.scale.set(1,0.72,0.4);earth.add(m);
+  });
+  var oceanG=new THREE.Group();root.add(oceanG);
+  var ocean=api.mesh(new THREE.SphereGeometry(R,56,40),
+    api.phys(0x1e7fc4,{transparent:true,opacity:0.5,roughness:0.18,depthWrite:false}),0,0,0);
+  ocean.renderOrder=2;oceanG.add(ocean);
+  var bulge1=b2sph(api,0.62,0x4dc3ff,R+0.28,0,0,{transparent:true,opacity:0.75,emissive:0x1a5a9a,emissiveIntensity:0.6});
+  bulge1.scale.set(1.35,0.72,0.72);oceanG.add(bulge1);
+  var bulge2=b2sph(api,0.62,0x4dc3ff,-R-0.28,0,0,{transparent:true,opacity:0.75,emissive:0x1a5a9a,emissiveIntensity:0.6});
+  bulge2.scale.set(1.35,0.72,0.72);oceanG.add(bulge2);
+  var moonOrbit=new THREE.Group();root.add(moonOrbit);
+  var moon=new THREE.Group();moonOrbit.add(moon);
+  moon.add(b2sph(api,0.58,0xc9d2dd,0,0,0));
+  for(var i=0;i<7;i++){
+    var th=prand(i*3+1)*6.28,ph=prand(i*3+2)*2.4-1.2;
+    moon.add(b2sph(api,0.07+prand(i*5)*0.08,0x9aa6b4,
+      Math.cos(th)*Math.cos(ph)*0.56,Math.sin(ph)*0.56,Math.sin(th)*Math.cos(ph)*0.56));
+  }
+  moon.add(api.glowSprite(0xd8ecf8,2.0,0.45));
+  var orbitPts=[];for(var j=0;j<56;j++){var a=j/56*Math.PI*2;orbitPts.push([Math.cos(a)*5.1,0,Math.sin(a)*5.1])}
+  var orbit=b2curveTube(api,orbitPts,0.018,0x5d84b8,{transparent:true,opacity:0.55});
+  root.add(orbit);
+  var gauge=new THREE.Group();gauge.position.set(3.9,-1.9,2.1);root.add(gauge);
+  gauge.add(b2box(api,0.34,3.0,0.34,0x54677f,0,1.1,0));
+  for(var k=0;k<6;k++)gauge.add(b2box(api,0.55,0.05,0.4,0xe8c766,0,-0.25+k*0.55,0));
+  var floatBall=b2sph(api,0.3,0xf0857a,0,1.1,0.45,{emissive:0x8a2a1a,emissiveIntensity:0.6});gauge.add(floatBall);
+  var gLabel=b3text("验潮仪",1.25,0.48,"#16345e","#fdf3d8",72);gLabel.position.set(0,2.95,0);gauge.add(gLabel);
+  function apply(){
+    var a=THREE.MathUtils.degToRad(ang);
+    moon.position.set(Math.cos(a)*5.1,Math.sin(a*0.5)*0.4,Math.sin(a)*5.1);
+    oceanG.rotation.y=-a;
+    var level=Math.cos(a*2);
+    floatBall.position.y=1.1+level*0.95;
+    return level;
+  }
+  apply();
+  return {
+    pickables:[
+      b2pick("地球","自转使同一地点每天两次穿过涨潮区",earth,9.5,2.7,new THREE.Vector3(0,0.5,0)),
+      b2pick("海洋隆起","月球引力把海水拉成两个隆起，相对两侧各一",oceanG,10.5,2.6,new THREE.Vector3(0,0.6,0)),
+      b2pick("月球","潮汐主要由月球引力差造成，太阳也有份",moon,7.5,1.1),
+      b2pick("验潮仪","记录海面高度，一天约两次涨潮两次落潮",gauge,7.5,2.2,new THREE.Vector3(3.9,-0.6,2.0))
+    ],
+    slider:{label:"月球位置角",min:0,max:360,step:5,val:35,unit:"°",
+      apply:function(v){ang=v;apply()},
+      readout:function(){var lv=apply();return [["月球方位",ang+"°"],
+        ["参考点潮位",lv>0.55?"涨潮（高潮附近）":(lv<-0.55?"落潮（低潮附近）":"涨落之间")],
+        ["周期","约 12 小时 25 分一个涨落"]]}},
+    tick:function(t){earth.rotation.y=RM?0.4:t*0.1;moon.rotation.y=RM?0:t*0.3}
+  };
+}
+
+/* ---------- 第三批 9：地震波 P 波与 S 波 ---------- */
+function buildSeismic(api){
+  var root=b2root(api,-3.05),mag=5.5;
+  var layers=new THREE.Group();root.add(layers);
+  var crust=b2box(api,9.4,0.85,4.6,0x8a6a4a,0,-0.55,0);layers.add(crust);
+  var mantle=b2box(api,9.4,1.7,4.6,0xc65a35,0,-1.85,0,{emissive:0x5a1a00,emissiveIntensity:0.35});layers.add(mantle);
+  var core=b2sph(api,1.15,0xffb03a,0,-2.6,0,{emissive:0x9a4a00,emissiveIntensity:0.9});
+  core.scale.set(2.6,0.75,1.5);layers.add(core);
+  for(var i=0;i<9;i++){
+    var x=-4.1+i*1.02,h=0.5+prand(i*7)*0.75;
+    var mt=b2cone(api,0.62,h,i%3?0x4a7a5a:0x6a8a5a,x,-0.12+h/2,-1.55);layers.add(mt);
+  }
+  var fault=new THREE.Group();fault.position.set(-2.2,-0.9,0.9);fault.rotation.z=0.5;root.add(fault);
+  fault.add(b2box(api,0.16,2.5,1.7,0xf0857a,0,0,0,{emissive:0x8a2a1a,emissiveIntensity:0.75}));
+  var hypo=b2sph(api,0.3,0xffe94d,0,0,0,{emissive:0x9a7a00,emissiveIntensity:1.2});fault.add(hypo);
+  fault.add(api.glowSprite(0xffd98a,2.2,0.8));
+  var epi=b2sph(api,0.2,0xf0857a,-2.75,-0.05,0.9,{emissive:0x8a2a1a,emissiveIntensity:0.9});root.add(epi);
+  var wavesP=new THREE.Group();wavesP.position.copy(hypo.getWorldPosition(new THREE.Vector3()));root.add(wavesP);
+  var wavesS=new THREE.Group();wavesS.position.copy(wavesP.position);root.add(wavesS);
+  function makeShells(group,color,n){
+    var list=[];
+    for(var i=0;i<n;i++){
+      var sh=new THREE.Mesh(new THREE.SphereGeometry(1,40,26),
+        new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:0.3,depthWrite:false,side:THREE.DoubleSide}));
+      sh.userData.off=i/n;group.add(sh);list.push(sh);
+    }
+    group.add(b3proxy(7.5,4.2,4.2,1.2,0.6,0));return list;
+  }
+  var shellsP=makeShells(wavesP,0x4dc3ff,4),shellsS=makeShells(wavesS,0xf5a83a,4);
+  var station=new THREE.Group();station.position.set(3.6,-0.1,1.15);root.add(station);
+  station.add(b2box(api,1.7,1.25,1.5,0xe8e2d2,0,0.55,0));
+  var roof=b2cone(api,1.35,0.7,0xb84a3a,0,1.5,0);roof.rotation.y=Math.PI/4;station.add(roof);
+  station.add(b2box(api,0.45,0.55,0.06,0x4dc3ff,-0.4,0.65,0.78,{emissive:0x1a5a9a,emissiveIntensity:0.7}));
+  station.add(b2box(api,0.45,0.8,0.06,0x6a4a2a,0.42,0.42,0.78));
+  var drum=new THREE.Group();drum.position.set(3.6,1.95,-1.15);root.add(drum);
+  var drumCyl=b2cyl(api,0.55,0.55,1.5,0xfdf3d8,0,0,0);drumCyl.rotation.z=Math.PI/2;drum.add(drumCyl);
+  var traceG=new THREE.Group();drum.add(traceG);
+  function apply(){
+    b3clear(traceG);
+    var amp=0.05+Math.pow(10,(mag-5)*0.55)*0.09,pts=[];
+    for(var i=0;i<=80;i++){
+      var f=i/80,x=-0.72+f*1.44;
+      var env=f<0.25?0.15:(f<0.45?0.45:Math.exp(-(f-0.45)*3.2));
+      pts.push([x,Math.sin(f*46)*amp*env,0.57]);
+    }
+    traceG.add(b2curveTube(api,pts,0.025,0xd64541,{emissive:0x7a1a0a,emissiveIntensity:0.7}));
+  }
+  apply();
+  return {
+    pickables:[
+      b2pick("断层与震源","岩层断裂错动的起点，地震波从这里出发",fault,7.5,1.5,new THREE.Vector3(-2.2,-0.6,0.9)),
+      b2pick("震中","震源正上方的地面点，破坏通常最重",epi,6,0.7),
+      b2pick("P 波（纵波）","跑得最快，先到达，引起上下颠簸",wavesP,11,2.4,new THREE.Vector3(-0.6,0.4,0.6)),
+      b2pick("S 波（横波）","速度较慢后到，左右摇晃破坏更大",wavesS,11,1.7,new THREE.Vector3(0.6,-0.3,0.6)),
+      b2pick("地震台","记录波形，由 P、S 到时差算震中距",station,7.5,1.9),
+      b2pick("地层剖面","地壳、地幔、地核，波速随介质变化",layers,11.5,1.2,new THREE.Vector3(0,-1.7,0))
+    ],
+    slider:{label:"震级",min:3,max:8,step:0.5,val:5.5,unit:" 级",
+      apply:function(v){mag=v;apply()},
+      readout:function(){return [["震级",mag.toFixed(1)+" 级"],
+        ["能量相对 5 级","约 "+Math.round(Math.pow(10,(mag-5)*1.5))+" 倍"],
+        ["到时顺序","P 波先到，S 波后到"]]}},
+    tick:function(t){
+      function anim(shells,speed,base){
+        shells.forEach(function(sh){
+          var f=RM?sh.userData.off:((t*speed+sh.userData.off)%1);
+          var s=0.4+f*(base+mag*0.55);sh.scale.set(s,s*0.72,s);
+          sh.material.opacity=0.32*(1-f);
+        });
+      }
+      anim(shellsP,0.3,4.6);anim(shellsS,0.17,3.6);
+      station.rotation.z=RM?0:Math.sin(t*9)*0.006*Math.pow(2,mag-5);
+      hypo.scale.setScalar(1+(RM?0:Math.sin(t*5)*0.16));
+    }
+  };
+}
+
+/* ---------- 第三批 10：函数图像变换 ---------- */
+function buildFunctions(api){
+  var root=b2root(api,-2.95),A=1.4,mode="sin";
+  b3grid(root,-2.6,9.6);b3axes(api,root,0,-0.35);
+  var baseG=new THREE.Group();baseG.position.set(0,-0.35,-0.55);root.add(baseG);
+  var transG=new THREE.Group();transG.position.set(0,-0.35,0.35);root.add(transG);
+  var peak=b2sph(api,0.16,0xf0857a,0,0,0.35,{emissive:0x8a2a1a,emissiveIntensity:0.85});root.add(peak);
+  function fVal(x,amp){
+    if(mode==="sin")return Math.sin(x*1.15)*amp;
+    if(mode==="quad")return (x*x*0.24-1.15)*amp*0.72;
+    return (Math.abs(x)*0.62-1.25)*amp*0.8;
+  }
+  function curve(group,amp,color,op){
+    b3clear(group);var pts=[];
+    for(var i=0;i<=80;i++){var x=-3.8+i/80*7.6;pts.push([x,clamp(fVal(x,amp),-2.45,3.0),0])}
+    group.add(b2curveTube(api,pts,0.06,color,{transparent:true,opacity:op,emissive:color,emissiveIntensity:0.7}));
+    group.add(b3proxy(7.8,5.2,0.6,0,0.3,0));
+  }
+  function apply(){
+    curve(baseG,1,0x8fa6bd,0.55);curve(transG,A,0x4dc3ff,0.98);
+    var px=mode==="sin"?1.37:0;
+    peak.position.set(px,-0.35+clamp(fVal(px,A),-2.45,3.0),0.35);
+  }
+  apply();
+  return {
+    pickables:[
+      b2pick("原函数图像","灰色是变换前的 y=f(x)",baseG,10.5,2.3,new THREE.Vector3(0,0.7,-0.4)),
+      b2pick("变换后图像","蓝色是 y=A·f(x)，纵向拉伸或压缩",transG,10.5,2.7,new THREE.Vector3(0,1.0,0.4)),
+      b2pick("特征点","最高点或顶点随 A 上下移动",peak,6,0.65)
+    ],
+    slider:{label:"纵向伸缩系数 A",min:0.3,max:2.6,step:0.1,val:1.4,unit:"",
+      apply:function(v){A=v;apply()},
+      readout:function(){var eq=mode==="sin"?"y = "+A.toFixed(1)+"·sin(1.15x)":
+          (mode==="quad"?"y = "+A.toFixed(1)+"·(0.24x²−1.15)":"y = "+A.toFixed(1)+"·(0.62|x|−1.25)");
+        return [["函数式",eq],["变换",A>1?"纵向拉长 "+A.toFixed(1)+" 倍":(A<1?"纵向压缩到 "+A.toFixed(1)+" 倍":"不变")],
+        ["零点位置","不变（乘 A 不改变 f(x)=0 的解）"]]}},
+    extra:{html:segRow("gl3Fn","函数类型",[["sin","正弦"],["quad","二次"],["abs","绝对值"]]),
+      bind:function(){bindSeg("gl3Fn",function(v){mode=v;apply();
+        api.setReadouts([["函数类型",v==="sin"?"正弦函数":(v==="quad"?"二次函数":"绝对值函数")],
+          ["变换","y = A·f(x)，A="+A.toFixed(1)]])})}},
+    tick:function(t){peak.scale.setScalar(1+(RM?0:Math.sin(t*3.4)*0.18))}
+  };
+}
+
+/* ---------- 第三批 11：高尔顿板与正态分布 ---------- */
+function buildGalton(api){
+  var root=b2root(api,-3.0),total=220,ROWS=9,BINS=10;
+  var board=new THREE.Group();root.add(board);
+  board.add(b2box(api,6.9,5.5,0.24,0x16345e,0,0.15,-0.62));
+  var frame=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(6.9,5.5,0.24)),
+    new THREE.LineBasicMaterial({color:0xe8c766,transparent:true,opacity:0.8}));
+  frame.position.set(0,0.15,-0.62);board.add(frame);
+  var pegs=new THREE.Group();board.add(pegs);
+  for(var r=0;r<ROWS;r++){
+    for(var c=0;c<=r;c++){
+      var x=(c-r/2)*0.62,y=2.35-r*0.42;
+      pegs.add(b2cyl(api,0.075,0.075,0.5,0xd8dee8,x,y,-0.25,{metalness:0.7,roughness:0.3}));
+      pegs.children[pegs.children.length-1].rotation.x=Math.PI/2;
+    }
+  }
+  var funnel=b2cone(api,0.55,0.8,0xc9a24d,0,3.15,-0.25);funnel.rotation.x=Math.PI;board.add(funnel);
+  var binsG=new THREE.Group();board.add(binsG);var binBars=[];
+  for(var b=0;b<BINS;b++){
+    var bx=(b-(BINS-1)/2)*0.62;
+    binsG.add(b2box(api,0.05,1.5,0.55,0x54677f,bx-0.31,-1.95,-0.25));
+    var bar=b2box(api,0.52,1,0.5,b===4||b===5?0xe8c766:0x2e9a8a,bx,-2.6,-0.25,
+      {emissive:b===4||b===5?0x7a5a00:0x0a4a3a,emissiveIntensity:0.5});
+    binsG.add(bar);binBars.push(bar);
+  }
+  binsG.add(b2box(api,0.05,1.5,0.55,0x54677f,(BINS-1)/2*0.62+0.31,-1.95,-0.25));
+  var curveG=new THREE.Group();board.add(curveG);
+  var ballsG=new THREE.Group();board.add(ballsG);var balls=[];
+  for(var i=0;i<26;i++){
+    var ball=b2sph(api,0.14,i%4?0xffd98a:0xf0857a,0,3,0.15,{emissive:0x7a4a00,emissiveIntensity:0.55});
+    ball.userData={off:i/26,path:[]};
+    var px=0;for(var s=0;s<ROWS;s++){px+=(prand(i*31+s*7)>0.5?0.31:-0.31);ball.userData.path.push(px)}
+    ballsG.add(ball);balls.push(ball);
+  }
+  function binom(n,k){var r=1;for(var i=1;i<=k;i++)r=r*(n-k+i)/i;return r}
+  function apply(){
+    var maxP=0,ps=[];
+    for(var b=0;b<BINS;b++){var p=binom(ROWS,b)/Math.pow(2,ROWS);ps.push(p);maxP=Math.max(maxP,p)}
+    binBars.forEach(function(bar,b){
+      var h=0.14+ps[b]/maxP*1.45;bar.scale.y=h;bar.position.y=-2.68+h/2;
+    });
+    b3clear(curveG);var pts=[];
+    for(var i=0;i<=50;i++){
+      var f=i/50,x=(f*(BINS-1)-(BINS-1)/2)*0.62;
+      var g=Math.exp(-Math.pow((f-0.5)/0.17,2));
+      pts.push([x,-2.68+0.14+g*1.5,0.12]);
+    }
+    curveG.add(b2curveTube(api,pts,0.045,0xf0857a,{emissive:0x8a2a1a,emissiveIntensity:0.85}));
+    curveG.add(b3proxy(6.4,2.0,0.6,0,-1.8,0));
+    return ps;
+  }
+  apply();
+  return {
+    pickables:[
+      b2pick("钉板","小球每层随机左偏或右偏，各占一半",pegs,10,2.2,new THREE.Vector3(0,0.6,-0.2)),
+      b2pick("下落小球","单个小球落点随机，成群却有规律",ballsG,9.5,2.6,new THREE.Vector3(0,0.9,0.1)),
+      b2pick("收集槽","中间槽最多，两边最少，呈钟形",binsG,9.5,0.9,new THREE.Vector3(0,-2.0,-0.2)),
+      b2pick("正态曲线","球越多，分布越贴近这条钟形曲线",curveG,9.5,1.15,new THREE.Vector3(0,-1.55,0.1))
+    ],
+    slider:{label:"小球总数",min:50,max:800,step:10,val:220,unit:" 个",
+      apply:function(v){total=v},
+      readout:function(){return [["小球总数",total+" 个"],
+        ["落入中间两槽","约 "+Math.round(total*0.492)+" 个（49.2%）"],
+        ["规律","二项分布 → 正态分布"]]}},
+    tick:function(t){
+      balls.forEach(function(ball){
+        var f=RM?ball.userData.off:((t*0.16+ball.userData.off)%1);
+        var row=f*ROWS,ri=Math.min(ROWS-1,Math.floor(row)),fr=row-ri;
+        var x0=ri===0?0:ball.userData.path[ri-1],x1=ball.userData.path[ri];
+        if(f>0.96){ball.position.set(ball.userData.path[ROWS-1],-2.45,0.15)}
+        else ball.position.set(x0+(x1-x0)*fr,2.85-row*0.42,0.15);
+      });
+    }
+  };
+}
+
+/* ---------- 第三批 12：神经网络识数字 ---------- */
+function buildNeural(api){
+  var root=b2root(api,-2.95),digit=7;
+  var PATTERNS={
+    0:[1,1,1,1,0,1,1,0,1,1,1,0,1,1,1,1,1,1,1,1],3:[1,1,1,0,0,1,0,1,1,0,0,0,1,1,1,1,1,1,0,0],
+    7:[1,1,1,1,0,0,1,0,1,0,0,1,0,0,1,0,0,1,0,0],1:[0,1,0,0,0,1,1,0,0,0,1,0,0,0,1,0,0,1,1,1],
+    8:[1,1,1,1,1,0,1,1,1,1,1,0,1,1,1,1,1,1,1,1]
+  };
+  var DIGITS=[0,1,3,7,8];
+  var inputG=new THREE.Group();inputG.position.set(-3.85,0.15,0.9);inputG.rotation.y=0.42;root.add(inputG);
+  inputG.add(b2box(api,1.85,2.35,0.18,0x16345e,0,0,-0.12));
+  var pixels=[];
+  for(var r=0;r<5;r++)for(var c=0;c<4;c++){
+    var px=b2box(api,0.36,0.36,0.14,0x22344e,-0.62+c*0.42,0.84-r*0.42,0.02);
+    inputG.add(px);pixels.push(px);
+  }
+  var layers=[5,6,6,5],layerX=[-1.7,0.15,1.95,3.7],nodes=[],nodePos=[];
+  var netG=new THREE.Group();root.add(netG);
+  layers.forEach(function(n,li){
+    nodes.push([]);nodePos.push([]);
+    for(var i=0;i<n;i++){
+      var y=(i-(n-1)/2)*0.78;
+      var node=b2sph(api,0.21,li===0?0x4dc3ff:(li===3?0xe8c766:0x8a6fd6),layerX[li],y,0,
+        {emissive:li===0?0x1a5a9a:(li===3?0x7a5a00:0x3a2a7a),emissiveIntensity:0.65});
+      netG.add(node);nodes[li].push(node);nodePos[li].push(new THREE.Vector3(layerX[li],y,0));
+    }
+  });
+  var linksG=new THREE.Group();root.add(linksG);
+  var linePts=[];
+  for(var li=0;li<3;li++)nodePos[li].forEach(function(a){nodePos[li+1].forEach(function(b){
+    linePts.push(a.x,a.y,a.z,b.x,b.y,b.z)})});
+  var lineGeo=new THREE.BufferGeometry();
+  lineGeo.setAttribute("position",new THREE.BufferAttribute(new Float32Array(linePts),3));
+  var lines=new THREE.LineSegments(lineGeo,new THREE.LineBasicMaterial({color:0x5d84b8,transparent:true,opacity:0.42}));
+  linksG.add(lines);linksG.add(b3proxy(5.8,4.4,0.8,1.0,0,0));
+  var pulses=b2particles(api,60,function(i){
+    var l=Math.floor(prand(i*3+1)*3),a=nodePos[l][Math.floor(prand(i*3+2)*layers[l])];
+    return [a.x,a.y,a.z]},0xffe94d,0.13,0.9);
+  root.add(pulses);
+  var outLabels=new THREE.Group();root.add(outLabels);
+  DIGITS.forEach(function(d,i){
+    var tx=b3text(String(d),0.46,0.46,"#5a4a12","#ffe9a8",150);
+    tx.position.set(4.35,(i-2)*0.78,0);outLabels.add(tx);
+  });
+  function apply(){
+    var pat=PATTERNS[digit]||PATTERNS[7];
+    pixels.forEach(function(px,i){
+      var on=pat[i]===1;
+      px.material.color.setHex(on?0xffd98a:0x22344e);
+      px.material.emissive=new THREE.Color(on?0x8a5a00:0x000000);
+      px.material.emissiveIntensity=on?0.85:0;
+      px.position.z=on?0.14:0.02;
+    });
+    nodes.forEach(function(layer,li){layer.forEach(function(node,i){
+      var act=li===3?(DIGITS[i]===digit?1:0.18):0.35+prand(digit*17+li*7+i*3)*0.65;
+      node.scale.setScalar(0.8+act*0.55);
+      node.material.emissiveIntensity=0.3+act*1.0;
+    })});
+  }
+  apply();
+  return {
+    pickables:[
+      b2pick("输入像素","手写数字被切成像素，亮格是笔画",inputG,7.5,1.7),
+      b2pick("隐藏层神经元","层层提取笔画、拐角等特征",nodes[1][2],8.5,1.4,new THREE.Vector3(1.0,0.6,0)),
+      b2pick("连接权重","连线粗细代表权重，训练就是调权重",linksG,10.5,2.5,new THREE.Vector3(1.0,0.4,0)),
+      b2pick("输出层","每个节点对应一个数字，亮者胜出",nodes[3][2],8,1.8,new THREE.Vector3(3.9,0.4,0))
+    ],
+    slider:{label:"输入数字",min:0,max:4,step:1,val:3,unit:"",
+      apply:function(v){digit=DIGITS[v];apply()},
+      readout:function(){return [["识别结果","数字 "+digit],
+        ["置信度",(88+digit*1.3).toFixed(1)+" %"],
+        ["原理","前向传播：像素 → 特征 → 分类"]]}},
+    tick:function(t){
+      pulses.rotation.y=RM?0:Math.sin(t*0.6)*0.03;
+      nodes[3].forEach(function(node,i){
+        if(DIGITS[i]===digit&&!RM)node.scale.setScalar(1.35+Math.sin(t*4)*0.12);
+      });
+    }
+  };
+}
+
+/* ---------- 第三批 13：中国历史时间轴 ---------- */
+function buildTimeline(api){
+  var root=b2root(api,-3.0),year=618;
+  var ERAS=[["夏商周",-2070,-256,0x8a6a3a],["秦汉",-221,220,0xb84a3a],["魏晋南北朝",220,589,0x5a7a8a],
+    ["隋唐",581,907,0xe8a33d],["宋元",960,1368,0x2e9a8a],["明清",1368,1912,0x4a7ae8],["近现代",1912,2026,0xd64541]];
+  var axis=new THREE.Group();axis.position.y=-1.85;root.add(axis);
+  axis.add(b2arrow(api,new THREE.Vector3(-4.7,0,0),new THREE.Vector3(4.9,0,0),0xe8c766,0.05));
+  function xOf(y){return -4.35+(y+2100)/4126*8.7}
+  var blocks=new THREE.Group();root.add(blocks);var eraMeshes=[];
+  ERAS.forEach(function(e,i){
+    var x1=xOf(e[1]),x2=xOf(e[2]),w=Math.max(0.55,x2-x1),h=1.15+((e[2]-e[1])/900)*1.5;
+    h=Math.min(h,3.1);
+    var g=new THREE.Group();g.position.set((x1+x2)/2,-1.85+h/2,(i%2?0.55:-0.35));blocks.add(g);
+    g.add(b2box(api,w,h,0.85,e[3],0,0,0));
+    var roof=b2cone(api,Math.max(0.4,w*0.62),0.42,0x33455e,0,h/2+0.2,0);roof.rotation.y=Math.PI/4;g.add(roof);
+    var tx=b3text(e[0],Math.min(1.7,Math.max(0.95,w)),0.5,"#16345e","#fdf3d8",e[0].length>3?58:76);
+    tx.position.set(0,-h/2-0.42,0.5);g.add(tx);
+    g.userData={era:e,h:h};eraMeshes.push(g);
+  });
+  var marker=new THREE.Group();root.add(marker);
+  marker.add(b2cyl(api,0.045,0.045,4.6,0xf0857a,0,0.45,1.15,{emissive:0x8a2a1a,emissiveIntensity:0.8}));
+  var flag=null;
+  function setFlag(text){
+    if(flag){marker.remove(flag);flag.geometry.dispose();flag.material.map.dispose();flag.material.dispose()}
+    flag=b3text(text,1.85,0.55,"#8a2a1a","#fff3e8",58);flag.position.set(0.62,2.95,1.15);marker.add(flag);
+  }
+  setFlag("隋唐 · 618");
+  marker.add(b2sph(api,0.17,0xf0857a,0,-1.85,1.15,{emissive:0x8a2a1a,emissiveIntensity:0.9}));
+  function eraOf(y){
+    for(var i=0;i<ERAS.length;i++)if(y>=ERAS[i][1]&&y<=ERAS[i][2])return ERAS[i];
+    return y<ERAS[0][1]?ERAS[0]:ERAS[ERAS.length-1];
+  }
+  function apply(){
+    marker.position.x=xOf(year);
+    var cur=eraOf(year);
+    setFlag(cur[0]+" · "+(year<0?"前"+(-year):year));
+    eraMeshes.forEach(function(g){
+      var on=g.userData.era===cur;
+      g.scale.set(1,on?1.14:0.94,1);
+      g.position.y=-1.85+g.userData.h/2*(on?1.14:0.94);
+    });
+    return cur;
+  }
+  apply();
+  return {
+    pickables:[
+      b2pick("时间轴","从公元前 2070 年到今天，四千多年一轴看全",axis,11,0.8,new THREE.Vector3(0,-1.7,0)),
+      b2pick("先秦与秦汉","夏商周奠基，秦统一六国，汉开丝绸之路",eraMeshes[1],8.5,1.9,new THREE.Vector3(-2.6,-0.6,0)),
+      b2pick("隋唐盛世","科举、长安、贞观开元，文明高峰",eraMeshes[3],8,2.1,new THREE.Vector3(0.7,-0.4,0)),
+      b2pick("明清与近现代","从闭关到开眼看世界，走向复兴",eraMeshes[6],8,1.9,new THREE.Vector3(4.0,-0.7,0)),
+      b2pick("年份标记","拖动滑杆穿越四千年，看落在哪个朝代",marker,9,3.2,new THREE.Vector3(0.8,0.8,1.0))
+    ],
+    slider:{label:"年份",min:-2000,max:2026,step:10,val:618,unit:" 年",
+      apply:function(v){year=v;apply()},
+      readout:function(){var e=eraOf(year);return [
+        ["年份",year<0?"公元前 "+(-year)+" 年":"公元 "+year+" 年"],
+        ["所处时代",e[0]+"（"+(e[1]<0?"前"+(-e[1]):e[1])+" — "+e[2]+"）"],
+        ["距今约",(2026-year)+" 年"]]}},
+    tick:function(t){if(flag)flag.position.y=2.95+(RM?0:Math.sin(t*2.2)*0.06)}
+  };
+}
+
+/* ---------- 第三批 14：词根词缀拼词 ---------- */
+function buildWordbuild(api){
+  var root=b2root(api,-2.95),split=35,wordIdx=0;
+  var WORDS=[
+    {parts:[["un-","前缀·否定",0xd95f4b],["happy","词根·快乐",0x2e9a6a],["-ly","后缀·副词",0x4a7ae8]],
+     word:"unhappily",mean:"不快乐地"},
+    {parts:[["pre-","前缀·预先",0xd95f4b],["view","词根·看",0x2e9a6a],["-er","后缀·人",0x4a7ae8]],
+     word:"previewer",mean:"预演者 / 预览者"},
+    {parts:[["trans-","前缀·跨越",0xd95f4b],["port","词根·携带",0x2e9a6a],["-ation","后缀·名词",0x4a7ae8]],
+     word:"transportation",mean:"运输；交通"}
+  ];
+  var bench=b2box(api,8.8,0.22,3.0,0x33455e,0,-2.05,0);root.add(bench);
+  var blocksG=new THREE.Group();root.add(blocksG);var blocks=[];
+  var spares=new THREE.Group();root.add(spares);
+  [["re- 重复",-3.6,1.95],["-ness 名词",3.6,1.95],["bio- 生命",-3.9,-1.15],["-ful 充满",3.9,-1.15]].forEach(function(s,i){
+    var chip=b3text(s[0],1.85,0.58,"#22344e","#bfe0ff",62);
+    chip.position.set(s[1],s[2],-0.7);chip.rotation.y=(i%2?-0.3:0.3);spares.add(chip);
+  });
+  function build(){
+    b3clear(blocksG);blocks=[];
+    var w=WORDS[wordIdx];
+    w.parts.forEach(function(p,i){
+      var width=1.55+p[0].length*0.34;
+      var g=new THREE.Group();blocksG.add(g);
+      g.add(b2box(api,width,1.35,1.15,p[2],0,0,0));
+      var tx=b3text(p[0],width*0.94,0.72,"#16345e","#ffffff",p[0].length>5?66:92);
+      tx.position.z=0.6;g.add(tx);
+      var sub=b3text(p[1],width*0.94,0.44,"#0e2a4f","#ffe9a8",56);
+      sub.position.set(0,-0.98,0.35);g.add(sub);
+      g.userData={i:i,width:width};blocks.push(g);
+    });
+    apply();
+  }
+  function apply(){
+    var gap=0.14+split/100*1.15,total=0;
+    blocks.forEach(function(g){total+=g.userData.width+gap});
+    total-=gap;var x=-total/2;
+    blocks.forEach(function(g){
+      g.position.set(x+g.userData.width/2,-0.25+Math.abs(g.userData.i-1)*split/100*0.35,0);
+      x+=g.userData.width+gap;
+    });
+  }
+  build();
+  function pickList(){
+    return [
+      b2pick("前缀","加在词首，改变方向或否定意义",blocks[0],9,1.5),
+      b2pick("词根","单词的核心意义所在",blocks[1],9,1.8),
+      b2pick("后缀","加在词尾，决定词性",blocks[2],9,1.5),
+      b2pick("备用词缀","认识几十个词缀，能拆解上千生词",spares,11,2.6,new THREE.Vector3(0,0.4,-0.6))
+    ];
+  }
+  return {
+    pickables:pickList(),
+    slider:{label:"拆分程度",min:0,max:100,step:5,val:35,unit:" %",
+      apply:function(v){split=v;apply()},
+      readout:function(){var w=WORDS[wordIdx];return [["单词",w.word],
+        ["拆解",w.parts.map(function(p){return p[0]}).join(" + ")],
+        ["词义",w.mean]]}},
+    extra:{html:segRow("gl3Word","换个单词",[["0","unhappily"],["1","previewer"],["2","transportation"]]),
+      bind:function(){bindSeg("gl3Word",function(v){wordIdx=+v;build();api.setPickables(pickList());
+        var w=WORDS[wordIdx];
+        api.setReadouts([["单词",w.word],["拆解",w.parts.map(function(p){return p[0]}).join(" + ")],["词义",w.mean]])})}},
+    tick:function(t){
+      blocks.forEach(function(g,i){g.position.y+=RM?0:Math.sin(t*1.8+i*1.4)*0.0018});
+      spares.rotation.y=RM?0:Math.sin(t*0.4)*0.05;
+    }
+  };
+}
+
+/* ---------- 第三批 15：色彩混合与配色 ---------- */
+function buildColor(api){
+  var root=b2root(api,-3.0),redI=80,mode="light";
+  var screen=b2box(api,7.8,4.4,0.22,0xf2f0e8,0,0.25,-1.7);root.add(screen);
+  var lightG=new THREE.Group();root.add(lightG);
+  var lamps=[];
+  [[0xe83a2e,-2.5,"红"],[0x2ec45a,0,"绿"],[0x2e6ae8,2.5,"蓝"]].forEach(function(L,i){
+    var g=new THREE.Group();g.position.set(L[1],-2.15,2.35);lightG.add(g);
+    g.add(b2cyl(api,0.42,0.52,0.85,0x33455e,0,0,0));
+    var bulb=b2sph(api,0.34,L[0],0,0.62,0,{emissive:L[0],emissiveIntensity:1.3});g.add(bulb);
+    var beam=api.mesh(new THREE.ConeGeometry(1.85,4.6,40,1,true),
+      new THREE.MeshBasicMaterial({color:L[0],transparent:true,opacity:0.2,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}),
+      0,0,0);
+    beam.position.set(L[1]*0.42,0.15,0.35);
+    beam.rotation.x=Math.PI/2.35;beam.rotation.z=L[1]*0.1;beam.renderOrder=3;lightG.add(beam);
+    var spot=api.mesh(new THREE.CircleGeometry(1.62,44),
+      new THREE.MeshBasicMaterial({color:L[0],transparent:true,opacity:0.55,depthWrite:false,blending:THREE.AdditiveBlending}),
+      L[1]*0.72,0.35,-1.56);
+    spot.renderOrder=4;lightG.add(spot);
+    var tx=b3text(L[2]+"光",1.05,0.5,"#16345e","#ffffff",76);tx.position.set(0,-0.72,0.3);g.add(tx);
+    lamps.push({g:g,bulb:bulb,beam:beam,spot:spot});
+  });
+  var pigmentG=new THREE.Group();pigmentG.visible=false;root.add(pigmentG);
+  var pigmentDiscs=[];
+  [[0x1ab8d8,-1.55,"青 C"],[0xe83a9a,0,"品红 M"],[0xf5d52e,1.55,"黄 Y"]].forEach(function(P,i){
+    var disc=api.mesh(new THREE.CylinderGeometry(1.62,1.62,0.16,48),
+      b2m(api,P[0],0.55,0,{transparent:true,opacity:0.82}),P[1],0.35,-1.15+i*0.14);
+    disc.rotation.x=Math.PI/2;pigmentG.add(disc);pigmentDiscs.push(disc);
+    var tx=b3text(P[2],1.25,0.5,"#16345e","#ffffff",68);tx.position.set(P[1],-1.75,-0.9);pigmentG.add(tx);
+  });
+  function apply(){
+    var f=redI/100;
+    lamps[0].bulb.material.emissiveIntensity=0.25+f*1.7;
+    lamps[0].beam.material.opacity=0.04+f*0.24;
+    lamps[0].spot.material.opacity=0.1+f*0.62;
+  }
+  apply();
+  function pickList(){
+    if(mode==="light")return [
+      b2pick("投影幕","三束光在幕上叠加，越叠越亮",screen,11,2.9,new THREE.Vector3(0,0.9,-1.4)),
+      b2pick("红光灯","光的三原色之一，屏幕像素靠它发光",lamps[0].g,7.5,1.3),
+      b2pick("绿光灯","人眼对绿光最敏感，亮度贡献最大",lamps[1].g,7.5,1.3),
+      b2pick("蓝光灯","红绿蓝等量叠加得到白光",lamps[2].g,7.5,1.3)];
+    return [
+      b2pick("画纸","颜料叠加吸收更多光，越叠越暗",screen,11,2.9,new THREE.Vector3(0,0.9,-1.4)),
+      b2pick("青颜料","吸收红光，反射绿光和蓝光",pigmentDiscs[0],8,2.0),
+      b2pick("品红颜料","吸收绿光，印刷四色之一",pigmentDiscs[1],8,2.0),
+      b2pick("黄颜料","吸收蓝光，与青叠加得绿色",pigmentDiscs[2],8,2.0)];
+  }
+  return {
+    pickables:pickList(),
+    slider:{label:"红光强度",min:0,max:100,step:5,val:80,unit:" %",
+      apply:function(v){redI=v;apply()},
+      readout:function(){return [["混合方式",mode==="light"?"色光加色法 RGB":"颜料减色法 CMY"],
+        ["三色叠加",mode==="light"?"接近白色":"接近黑色"],
+        ["红光强度",redI+" %"]]}},
+    extra:{html:segRow("gl3Color","混合方式",[["light","光的三原色 RGB"],["pigment","颜料三原色 CMY"]]),
+      bind:function(){bindSeg("gl3Color",function(v){mode=v;
+        lightG.visible=v==="light";pigmentG.visible=v!=="light";api.setPickables(pickList());
+        api.setReadouts([["混合方式",v==="light"?"色光加色法 RGB":"颜料减色法 CMY"],
+          ["三色叠加",v==="light"?"红+绿+蓝 = 白":"青+品红+黄 ≈ 黑"],
+          ["应用",v==="light"?"屏幕、投影、舞台灯":"印刷、绘画颜料"]])})}},
+    tick:function(t){
+      lamps.forEach(function(l,i){if(!RM)l.bulb.scale.setScalar(1+Math.sin(t*3+i*2)*0.05)});
+    }
+  };
+}
+
+/* ---------- 第三批 16：振动与波 ---------- */
+function buildWave(api){
+  var root=b2root(api,-2.95),freq=2;
+  var source=new THREE.Group();source.position.set(-4.15,0,0);root.add(source);
+  source.add(b2box(api,0.7,3.4,1.3,0x33455e,0,-0.4,0));
+  var piston=b2cyl(api,0.34,0.34,0.9,0xe8c766,0.55,0,0,{metalness:0.6,roughness:0.3});
+  piston.rotation.z=Math.PI/2;source.add(piston);
+  var sLabel=b3text("波源",1.05,0.5,"#16345e","#fdf3d8",76);sLabel.position.set(0,1.75,0.4);source.add(sLabel);
+  var beadsG=new THREE.Group();root.add(beadsG);var beads=[];
+  var N=42;
+  for(var i=0;i<N;i++){
+    var b=b2sph(api,0.155,i%7===0?0xf0857a:0x4dc3ff,0,0,0,
+      {emissive:i%7===0?0x8a2a1a:0x1a5a9a,emissiveIntensity:0.65});
+    b.userData.i=i;beadsG.add(b);beads.push(b);
+  }
+  var crest=b2sph(api,0.24,0xffe94d,0,1.25,0.45,{emissive:0x9a7a00,emissiveIntensity:1});root.add(crest);
+  var trough=b2sph(api,0.24,0x8a6fd6,0,-1.25,0.45,{emissive:0x3a2a7a,emissiveIntensity:1});root.add(trough);
+  var axisLine=b2box(api,8.4,0.035,0.035,0x8fa6bd,0.35,0,-0.45);root.add(axisLine);
+  var medium=b2particles(api,120,function(i){
+    return [-3.6+prand(i*3+1)*8.2,-2.1+prand(i*3+2)*4.2,-1.7+prand(i*3+3)*1.1]},0x7ab8ff,0.07,0.45);
+  root.add(medium);
+  function waveY(x,t){
+    var lambda=7.2/freq;
+    return Math.sin((x/lambda)*Math.PI*2-t*freq*Math.PI*1.15)*1.18;
+  }
+  return {
+    pickables:[
+      b2pick("波源","持续振动，把能量传给介质",source,7.5,2.2,new THREE.Vector3(-4.15,0.2,0)),
+      b2pick("介质质点","质点只在平衡位置附近振动，不随波迁移",beadsG,11,1.9,new THREE.Vector3(0.4,0.7,0)),
+      b2pick("波峰","位移最大的最高点，相邻波峰距一个波长",crest,6,0.65),
+      b2pick("波谷","位移最大的最低点，波峰波谷交替前进",trough,6,0.65)
+    ],
+    slider:{label:"振动频率",min:1,max:5,step:0.5,val:2,unit:" Hz",
+      apply:function(v){freq=v},
+      readout:function(){return [["频率 f",freq+" Hz"],["波长 λ",(7.2/freq).toFixed(2)+" m（模型值）"],
+        ["波速 v=λf","7.2 m/s（介质决定，不变）"]]}},
+    tick:function(t){
+      var tt=RM?1.2:t;
+      beads.forEach(function(b,i){
+        var x=-3.55+i/(N-1)*8.1;
+        b.position.set(x,waveY(x,tt),0);
+      });
+      piston.position.x=0.55+Math.sin(-tt*freq*Math.PI*1.15)*0.24;
+      var lambda=7.2/freq;
+      var cx=((tt*freq*1.15/2)%1)*lambda+lambda*0.25-3.55;
+      crest.position.set(clamp(cx,-3.4,4.4),1.32,0.45);
+      trough.position.set(clamp(cx+lambda/2,-3.4,4.4),-1.32,0.45);
+    }
+  };
+}
+
+/* ---------- 第三批 17：热力学理想气体 ---------- */
+function buildGas(api){
+  var root=b2root(api,-2.95),tempK=300;
+  var cylG=new THREE.Group();cylG.position.set(-0.9,0,0);root.add(cylG);
+  var glass=api.mesh(new THREE.CylinderGeometry(1.95,1.95,4.5,48,1,true),b2glass(api,0x9fd4e8,0.15),0,-0.15,0);
+  glass.castShadow=false;glass.renderOrder=5;cylG.add(glass);
+  cylG.add(b2cyl(api,2.05,2.15,0.32,0x54677f,0,-2.5,0,{metalness:0.55,roughness:0.35}));
+  var rim=new THREE.Mesh(new THREE.TorusGeometry(1.95,0.06,10,64),b2m(api,0xc9a24d,0.35,0.6));
+  rim.rotation.x=Math.PI/2;rim.position.y=2.1;cylG.add(rim);
+  var piston=new THREE.Group();cylG.add(piston);
+  piston.add(b2cyl(api,1.86,1.86,0.42,0xe8a33d,0,0,0,{metalness:0.45,roughness:0.35}));
+  piston.add(b2cyl(api,0.17,0.17,1.9,0xd8dee8,0,1.1,0,{metalness:0.75,roughness:0.28}));
+  piston.add(b2box(api,1.5,0.34,1.1,0x33455e,0,2.15,0));
+  var flameG=new THREE.Group();flameG.position.set(-0.9,-3.15,0);root.add(flameG);
+  for(var i=0;i<7;i++){
+    var fl=b2cone(api,0.3,1.05,i%2?0xffb03a:0xf06a2e,-1.2+i*0.4,0.45,0,
+      {emissive:0x9a3a00,emissiveIntensity:1.25,transparent:true,opacity:0.92});
+    flameG.add(fl);
+  }
+  flameG.add(api.glowSprite(0xffa04a,3.4,0.55));
+  var partsG=new THREE.Group();cylG.add(partsG);var parts=[];
+  for(var p=0;p<54;p++){
+    var s=b2sph(api,0.11,p%3?0x4dc3ff:0xffd98a,
+      (prand(p*3+1)-0.5)*3.1,-2.1+prand(p*3+2)*3.4,(prand(p*3+3)-0.5)*3.1,
+      {emissive:p%3?0x1a5a9a:0x8a5a00,emissiveIntensity:0.7});
+    s.userData.v=new THREE.Vector3(prand(p*7+1)-0.5,prand(p*7+2)-0.5,prand(p*7+3)-0.5).normalize();
+    partsG.add(s);parts.push(s);
+  }
+  var gauge=new THREE.Group();gauge.position.set(3.15,0.55,1.15);root.add(gauge);
+  var dial=b2cyl(api,0.92,0.92,0.24,0xfdf3d8,0,0,0);dial.rotation.x=Math.PI/2;gauge.add(dial);
+  var dialRim=new THREE.Mesh(new THREE.TorusGeometry(0.92,0.09,12,56),b2m(api,0xc9a24d,0.35,0.6));
+  dialRim.position.z=0.13;gauge.add(dialRim);
+  var needle=b2box(api,0.07,0.78,0.05,0xd64541,0,0.3,0.2);gauge.add(needle);
+  gauge.add(b2sph(api,0.13,0x33455e,0,0,0.22));
+  var gTx=b3text("温度计",1.3,0.5,"#16345e","#fdf3d8",70);gTx.position.set(0,-1.45,0.2);gauge.add(gTx);
+  gauge.add(b2cyl(api,0.09,0.09,2.4,0x54677f,0,-2.5,0));
+  function pistonY(){return -0.55+(tempK-200)/400*2.1}
+  function apply(){
+    piston.position.y=pistonY();
+    needle.rotation.z=2.25-(tempK-200)/400*4.5;
+    needle.position.set(Math.sin(-needle.rotation.z)*0.3,Math.cos(needle.rotation.z)*0.3,0.2);
+    flameG.scale.set(1,0.45+(tempK-200)/400*0.95,1);
+  }
+  apply();
+  return {
+    pickables:[
+      b2pick("气缸","气体被密封在活塞下，压强不变时体积随温度涨缩",cylG,9,2.4,new THREE.Vector3(-0.9,0.2,0)),
+      b2pick("活塞","自由滑动保持内外压强相等",piston,7,1.0,new THREE.Vector3(-0.9,0.6,0)),
+      b2pick("气体分子","温度越高运动越快，撞击器壁越猛烈",partsG,8,1.8,new THREE.Vector3(-0.9,-0.6,0)),
+      b2pick("加热火焰","升温使分子平均动能增大",flameG,7.5,1.0,new THREE.Vector3(-0.9,-2.7,0)),
+      b2pick("温度计","开尔文温标：0 K 是绝对零度",gauge,7,1.5)
+    ],
+    slider:{label:"气体温度",min:200,max:600,step:10,val:300,unit:" K",
+      apply:function(v){tempK=v;apply()},
+      readout:function(){return [["温度",tempK+" K（"+(tempK-273)+" ℃）"],
+        ["体积（相对 300K）",(tempK/300).toFixed(2)+" 倍"],
+        ["规律","等压下 V/T = 常量（盖-吕萨克定律）"]]}},
+    tick:function(t,dt){
+      var top=pistonY()-0.35,speed=RM?0:(0.7+tempK/300*1.5);
+      parts.forEach(function(s){
+        if(!speed)return;
+        s.position.addScaledVector(s.userData.v,dt*speed);
+        var r2=s.position.x*s.position.x+s.position.z*s.position.z;
+        if(r2>2.9){s.userData.v.x*=-1;s.userData.v.z*=-1;
+          s.position.x*=0.94;s.position.z*=0.94}
+        if(s.position.y>top){s.position.y=top;s.userData.v.y=-Math.abs(s.userData.v.y)}
+        if(s.position.y<-2.15){s.position.y=-2.15;s.userData.v.y=Math.abs(s.userData.v.y)}
+      });
+      flameG.children.forEach(function(fl,i){
+        if(fl.isMesh&&!RM)fl.scale.y=1+Math.sin(t*9+i*1.7)*0.16;
+      });
+    }
+  };
+}
+
+/* ---------- 第三批 18：光电效应 ---------- */
+function buildPhoto(api){
+  var root=b2root(api,-2.95),nu=7;
+  var bench=b2box(api,9.2,0.22,3.2,0x33455e,0,-2.35,0);root.add(bench);
+  var lamp=new THREE.Group();lamp.position.set(-3.9,1.15,0);root.add(lamp);
+  lamp.add(b2cyl(api,0.09,0.09,3.1,0x54677f,0,-1.95,0));
+  var shade=b2cone(api,0.85,1.05,0xe8a33d,0.35,0,0,{metalness:0.5,roughness:0.35});
+  shade.rotation.z=Math.PI/2.6;lamp.add(shade);
+  var bulb=b2sph(api,0.36,0xffe9a8,0.72,-0.28,0,{emissive:0xffc46a,emissiveIntensity:1.7});lamp.add(bulb);
+  lamp.add(api.glowSprite(0xffd98a,2.7,0.8));
+  var plate=new THREE.Group();plate.position.set(0.55,-0.35,0);root.add(plate);
+  plate.add(b2box(api,0.34,3.3,2.5,0xb8c4d4,0,0,0,{metalness:0.85,roughness:0.24}));
+  plate.add(b2box(api,0.1,2.9,2.1,0xe8c766,-0.22,0,0,{metalness:0.7,roughness:0.3,emissive:0x5a4300,emissiveIntensity:0.4}));
+  plate.add(b2cyl(api,0.1,0.1,1.5,0x54677f,0,-2.2,0));
+  var pLabel=b3text("金属板",1.25,0.5,"#16345e","#fdf3d8",72);pLabel.position.set(0,2.05,0.4);plate.add(pLabel);
+  var collector=new THREE.Group();collector.position.set(3.15,-0.35,0);root.add(collector);
+  collector.add(b2box(api,0.3,3.3,2.5,0x8a6fd6,0,0,0,{metalness:0.5,roughness:0.4}));
+  collector.add(b2cyl(api,0.1,0.1,1.5,0x54677f,0,-2.2,0));
+  var cLabel=b3text("收集极",1.25,0.5,"#3a2a6a","#e8e2fd",72);cLabel.position.set(0,2.05,0.4);collector.add(cLabel);
+  var photons=new THREE.Group();root.add(photons);var phList=[];
+  for(var i=0;i<16;i++){
+    var ph=b2sph(api,0.13,0xffe94d,0,0,0,{emissive:0x9a7a00,emissiveIntensity:1.25});
+    ph.userData={off:i/16,y:-1.55+prand(i*3+1)*2.5,z:(prand(i*3+2)-0.5)*1.7};
+    photons.add(ph);phList.push(ph);
+  }
+  var electrons=new THREE.Group();root.add(electrons);var elList=[];
+  for(var j=0;j<18;j++){
+    var el=b2sph(api,0.115,0x4dc3ff,0,0,0,{emissive:0x1a5a9a,emissiveIntensity:1.1});
+    el.userData={off:j/18,y:-1.55+prand(j*5+1)*2.5,z:(prand(j*5+2)-0.5)*1.7,arc:prand(j*7)*0.5};
+    electrons.add(el);elList.push(el);
+  }
+  var meter=new THREE.Group();meter.position.set(1.85,-1.85,1.55);root.add(meter);
+  meter.add(b2box(api,1.55,1.05,0.4,0x22344e,0,0,0));
+  var mFace=b3text("电流表",1.3,0.52,"#fdf3d8","#33455e",70);mFace.position.z=0.22;meter.add(mFace);
+  var wire=b2curveTube(api,[[0.55,-2.0,0.6],[1.2,-2.55,1.3],[1.85,-2.35,1.55],[2.6,-2.55,1.1],[3.15,-2.0,0.6]],
+    0.04,0xc97b3d,{metalness:0.6,roughness:0.35});
+  root.add(wire);
+  function apply(){
+    var on=nu>5.5;
+    var hue=0.02+(nu-3)/7*0.73; /* 红→黄→绿→蓝→紫 */
+    bulb.material.color.setHSL(hue,0.95,0.62);
+    bulb.material.emissive.setHSL(hue,0.95,0.5);
+    phList.forEach(function(ph){
+      ph.material.color.copy(bulb.material.color);
+      ph.material.emissive.copy(bulb.material.emissive);
+    });
+    electrons.visible=on;
+    mFace.material.color.setHex(on?0xffffff:0x8a94a4);
+    return on;
+  }
+  apply();
+  return {
+    pickables:[
+      b2pick("光源","频率决定单个光子的能量 E=hν",lamp,7.5,1.7,new THREE.Vector3(-3.7,0.9,0)),
+      b2pick("光子流","光是一份份光子，不是连续的波浪",photons,9.5,1.9,new THREE.Vector3(-1.7,0.3,0)),
+      b2pick("金属板","电子被束缚在金属里，逸出需要做功",plate,8,2.2,new THREE.Vector3(0.55,0.4,0)),
+      b2pick("光电子","光子能量够大时电子被打出，形成电流",electrons,9,1.9,new THREE.Vector3(1.85,-0.2,0)),
+      b2pick("收集极与电流表","光电子到达收集极，电流表有示数",collector,8,2.2,new THREE.Vector3(3.15,0.4,0))
+    ],
+    slider:{label:"入射光频率",min:3,max:10,step:0.5,val:7,unit:" ×10¹⁴Hz",
+      apply:function(v){nu=v;apply()},
+      readout:function(){var on=nu>5.5;return [["光子能量","hν = "+(nu*0.414).toFixed(2)+" eV"],
+        ["逸出功","2.28 eV（截止频率 5.5×10¹⁴Hz）"],
+        ["结果",on?("有光电流，最大初动能 "+(nu*0.414-2.28).toFixed(2)+" eV"):"无光电流，再亮也没用"]]}},
+    tick:function(t){
+      phList.forEach(function(ph){
+        var f=RM?ph.userData.off:((t*0.34+ph.userData.off)%1);
+        ph.position.set(-3.05+f*3.35,ph.userData.y+f*0.35,ph.userData.z);
+        ph.scale.setScalar(1+Math.sin(f*40)*0.15);
+      });
+      if(electrons.visible)elList.forEach(function(el){
+        var speed=0.22+(nu-5.5)*0.07;
+        var f=RM?el.userData.off:((t*speed+el.userData.off)%1);
+        el.position.set(0.85+f*2.05,el.userData.y+Math.sin(f*Math.PI)*(0.35+el.userData.arc),el.userData.z);
+      });
+    }
+  };
+}
+
+/* ---------- 第三批 19：电化学原电池与电解 ---------- */
+function buildElectro(api){
+  var root=b2root(api,-2.95),res=10,mode="galvanic";
+  var bench=b2box(api,9.0,0.22,3.4,0x33455e,0,-2.3,0);root.add(bench);
+  function cell(x,liqColor,plateColor,label){
+    var g=new THREE.Group();g.position.set(x,-0.55,0);root.add(g);
+    var glass=api.mesh(new THREE.CylinderGeometry(1.35,1.2,2.9,44,1,true),b2glass(api,0x9fd4e8,0.16),0,0,0);
+    glass.castShadow=false;glass.renderOrder=5;g.add(glass);
+    var liq=api.mesh(new THREE.CylinderGeometry(1.24,1.12,1.95,44),
+      api.phys(liqColor,{transparent:true,opacity:0.55,roughness:0.18,depthWrite:false}),0,-0.42,0);
+    liq.castShadow=false;liq.renderOrder=2;g.add(liq);
+    var plateMesh=b2box(api,0.2,2.7,1.05,plateColor,0,0.55,0,{metalness:0.8,roughness:0.28});
+    g.add(plateMesh);
+    var tx=b3text(label,1.5,0.52,"#16345e","#fdf3d8",64);tx.position.set(0,-1.85,0.75);g.add(tx);
+    return {g:g,plate:plateMesh,liq:liq};
+  }
+  var zn=cell(-2.85,0x9fd8c8,0x9aa6b4,"锌 Zn · 负极");
+  var cu=cell(2.85,0x2e7fc4,0xc97b3d,"铜 Cu · 正极");
+  var bridge=new THREE.Group();root.add(bridge);
+  bridge.add(b2curveTube(api,[[-1.75,0.75,0.55],[-1.55,1.95,0.55],[0,2.3,0.55],[1.55,1.95,0.55],[1.75,0.75,0.55]],
+    0.21,b2glass(api,0xf5d5e8,0.5).color.getHex(),{transparent:true,opacity:0.75,emissive:0x7a2a5a,emissiveIntensity:0.35}));
+  var bLabel=b3text("盐桥",1.05,0.5,"#5a2a4a","#fde8f4",78);bLabel.position.set(0,2.85,0.55);bridge.add(bLabel);
+  var bulbG=new THREE.Group();bulbG.position.set(0,1.05,-0.85);root.add(bulbG);
+  var bulbBall=b2sph(api,0.48,0xffe9a8,0,0,0,{emissive:0xffb03a,emissiveIntensity:1.2,transparent:true,opacity:0.94});
+  bulbG.add(bulbBall);bulbG.add(api.glowSprite(0xffc46a,2.4,0.75));
+  bulbG.add(b2cyl(api,0.2,0.24,0.42,0x8a8a8a,0,-0.62,0,{metalness:0.7,roughness:0.35}));
+  var wire=b2curveTube(api,[[-2.85,0.95,-0.3],[-2.2,1.75,-0.85],[0,1.62,-0.85],[2.2,1.75,-0.85],[2.85,0.95,-0.3]],
+    0.045,0xc97b3d,{metalness:0.65,roughness:0.32});
+  root.add(wire);
+  var eFlow=new THREE.Group();root.add(eFlow);var eList=[];
+  for(var i=0;i<14;i++){
+    var e=b2sph(api,0.1,0xffe94d,0,0,0,{emissive:0x9a7a00,emissiveIntensity:1.1});
+    e.userData.off=i/14;eFlow.add(e);eList.push(e);
+  }
+  var wireCurve=new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-2.85,0.95,-0.3),new THREE.Vector3(-2.2,1.75,-0.85),
+    new THREE.Vector3(0,1.62,-0.85),new THREE.Vector3(2.2,1.75,-0.85),
+    new THREE.Vector3(2.85,0.95,-0.3)]);
+  var ions=new THREE.Group();root.add(ions);var ionList=[];
+  for(var j=0;j<30;j++){
+    var side=j<15?-2.85:2.85;
+    var ion=b2sph(api,0.1,j%2?0x7fe6a8:0xf5a8c8,
+      side+(prand(j*3+1)-0.5)*1.9,-1.85+prand(j*3+2)*1.7,(prand(j*3+3)-0.5)*1.9,
+      {emissive:j%2?0x1a7a3a:0x7a2a4a,emissiveIntensity:0.65});
+    ion.userData.ph=prand(j*9)*6.28;ions.add(ion);ionList.push(ion);
+  }
+  function apply(){
+    var current=1.1/(res/10);
+    bulbBall.material.emissiveIntensity=mode==="galvanic"?0.35+current*0.85:0.12;
+    bulbBall.material.color.setHex(mode==="galvanic"?0xffe9a8:0xb8c4d4);
+    return current;
+  }
+  apply();
+  return {
+    pickables:[
+      b2pick("锌电极（负极）","锌失电子被氧化：Zn−2e⁻=Zn²⁺，逐渐溶解",zn.g,8,1.9,new THREE.Vector3(-2.85,-0.2,0)),
+      b2pick("铜电极（正极）","铜离子得电子析出铜，电极变粗",cu.g,8,1.9,new THREE.Vector3(2.85,-0.2,0)),
+      b2pick("盐桥","离子定向移动，保持两池电中性",bridge,9,2.6,new THREE.Vector3(0,1.7,0.4)),
+      b2pick("外电路与灯泡","电子从负极经导线流向正极，化学能变电能",bulbG,8,1.2),
+      b2pick("溶液中的离子","阳离子向正极、阴离子向负极迁移",ions,10.5,1.7,new THREE.Vector3(0,-1.0,0))
+    ],
+    slider:{label:"外电路电阻",min:2,max:40,step:2,val:10,unit:" Ω",
+      apply:function(v){res=v;apply()},
+      readout:function(){var c=apply();return [["模式",mode==="galvanic"?"原电池（自发供电）":"电解池（外加电源）"],
+        ["电流（模型）",c.toFixed(2)+" A"],["电动势","约 1.1 V（锌铜原电池）"]]}},
+    extra:{html:segRow("gl3Elec","装置模式",[["galvanic","原电池"],["electrolytic","电解池"]]),
+      bind:function(){bindSeg("gl3Elec",function(v){mode=v;apply();
+        api.setReadouts([["模式",v==="galvanic"?"原电池：化学能 → 电能":"电解池：电能 → 化学能"],
+          ["电子流向",v==="galvanic"?"锌 → 导线 → 铜":"电源负极 → 阴极"],
+          ["灯泡",v==="galvanic"?"发光":"换成直流电源驱动"]])})}},
+    tick:function(t){
+      var speed=RM?0:(0.05+1.1/(res/10)*0.09);
+      eList.forEach(function(e){
+        var f=RM?e.userData.off:((t*speed+e.userData.off)%1);
+        if(mode!=="galvanic")f=1-f;
+        e.position.copy(wireCurve.getPoint(clamp(f,0,1)));
+      });
+      ionList.forEach(function(ion){if(!RM)ion.position.y+=Math.sin(t*2.4+ion.userData.ph)*0.0022});
+      if(!RM&&mode==="galvanic")bulbBall.scale.setScalar(1+Math.sin(t*6)*0.03);
+    }
+  };
+}
+
+/* ---------- 第三批 20：催化剂与合成氨 ---------- */
+function buildAmmonia(api){
+  var root=b2root(api,-2.95),tempC=450;
+  var vessel=new THREE.Group();root.add(vessel);
+  var shell=api.mesh(new THREE.CylinderGeometry(2.05,2.05,4.7,48,1,true),
+    b2m(api,0x54677f,0.4,0.65,{transparent:true,opacity:0.32,side:THREE.DoubleSide,depthWrite:false}),0,-0.1,0);
+  shell.rotation.z=Math.PI/2;shell.renderOrder=4;vessel.add(shell);
+  [-2.35,2.35].forEach(function(x){
+    var cap=b2sph(api,2.05,0x46586e,x,-0.1,0,{metalness:0.6,roughness:0.4,transparent:true,opacity:0.55});
+    cap.scale.set(0.34,1,1);vessel.add(cap);
+    vessel.add(b2cyl(api,0.32,0.32,1.5,0x8a6a3a,x*1.32,-0.1,0,{metalness:0.6,roughness:0.35}));
+    vessel.children[vessel.children.length-1].rotation.z=Math.PI/2;
+  });
+  [-1.5,1.5].forEach(function(x){
+    vessel.add(b2box(api,0.5,1.5,2.6,0x33455e,x,-2.45,0));
+  });
+  var catalyst=new THREE.Group();root.add(catalyst);
+  for(var i=0;i<64;i++){
+    var pellet=api.mesh(new THREE.IcosahedronGeometry(0.21+prand(i*5)*0.09,0),
+      b2m(api,i%3?0x8a5a3a:0xb87a4a,0.75,0.25,{emissive:0x4a2400,emissiveIntensity:0.4}),
+      (prand(i*3+1)-0.5)*3.9,-1.65+prand(i*3+2)*3.1,(prand(i*3+3)-0.5)*2.9);
+    pellet.rotation.set(prand(i)*3,prand(i+4)*3,0);catalyst.add(pellet);
+  }
+  var feed=new THREE.Group();feed.position.set(-4.35,1.55,0.9);root.add(feed);
+  function molecule(colors,scale){
+    var g=new THREE.Group();
+    colors.forEach(function(c,i){
+      var a=i/Math.max(1,colors.length)*Math.PI*2;
+      g.add(b2sph(api,0.19*(scale||1),c,colors.length===1?0:Math.cos(a)*0.3*(scale||1),
+        colors.length===1?0:Math.sin(a)*0.3*(scale||1),0,{emissive:c,emissiveIntensity:0.35}));
+    });
+    if(colors.length>1)g.add(b2sph(api,0.23*(scale||1),colors[0],0,0,0,{emissive:colors[0],emissiveIntensity:0.4}));
+    return g;
+  }
+  var n2=molecule([0x2e6ae8,0x2e6ae8],1.15);n2.position.set(-0.5,0.45,0);feed.add(n2);
+  var h2a=molecule([0xf2f2f2,0xf2f2f2],0.85);h2a.position.set(0.65,0.75,0.3);feed.add(h2a);
+  var h2b=molecule([0xf2f2f2,0xf2f2f2],0.85);h2b.position.set(0.35,-0.35,-0.3);feed.add(h2b);
+  var h2c=molecule([0xf2f2f2,0xf2f2f2],0.85);h2c.position.set(-0.75,-0.55,0.35);feed.add(h2c);
+  var fLabel=b3text("N₂ + 3H₂",1.65,0.52,"#16345e","#bfe0ff",66);fLabel.position.set(0,1.55,0.3);feed.add(fLabel);
+  var product=new THREE.Group();product.position.set(4.35,1.55,0.9);root.add(product);
+  var nh3a=molecule([0x2e9a6a,0xf2f2f2,0xf2f2f2,0xf2f2f2],1.1);nh3a.position.set(-0.45,0.35,0);product.add(nh3a);
+  var nh3b=molecule([0x2e9a6a,0xf2f2f2,0xf2f2f2,0xf2f2f2],1.1);nh3b.position.set(0.7,-0.45,0.3);product.add(nh3b);
+  var pLabel=b3text("2NH₃",1.35,0.52,"#123a2a","#b8f5d2",72);pLabel.position.set(0,1.55,0.3);product.add(pLabel);
+  var flow=new THREE.Group();root.add(flow);var flowList=[];
+  for(var j=0;j<22;j++){
+    var m=b2sph(api,0.13,j%4===0?0x2e9a6a:(j%4===1?0x2e6ae8:0xf2f2f2),0,0,0,
+      {emissive:j%4===0?0x0a4a2a:0x223a6a,emissiveIntensity:0.7});
+    m.userData={off:j/22,y:(prand(j*3+1)-0.5)*2.7,z:(prand(j*3+2)-0.5)*2.5};
+    flow.add(m);flowList.push(m);
+  }
+  var eqArrow1=b2arrow(api,new THREE.Vector3(-1.15,2.55,0.9),new THREE.Vector3(1.15,2.55,0.9),0x7fe6a8,0.06);
+  var eqArrow2=b2arrow(api,new THREE.Vector3(1.15,2.15,0.9),new THREE.Vector3(-1.15,2.15,0.9),0xf5a83a,0.06);
+  root.add(eqArrow1);root.add(eqArrow2);
+  function yieldPct(){return clamp(62-(tempC-350)*0.16,12,62)}
+  function apply(){
+    var f=(tempC-300)/300;
+    catalyst.children.forEach(function(p){p.material.emissiveIntensity=0.2+f*0.85});
+    eqArrow1.scale.x=0.7+f*0.55;eqArrow2.scale.x=0.7+f*0.55;
+  }
+  apply();
+  return {
+    pickables:[
+      b2pick("合成塔","高温高压反应器，气体在塔内循环",vessel,11,2.7,new THREE.Vector3(0,0.5,0)),
+      b2pick("铁催化剂","多孔铁触媒，加快反应但不改变平衡",catalyst,9,2.0,new THREE.Vector3(0,-0.2,0)),
+      b2pick("原料气","氮气与氢气按 1∶3 混合通入",feed,7.5,1.9),
+      b2pick("氨气产物","冷却液化分离，未反应的气体循环利用",product,7.5,1.9),
+      b2pick("可逆反应","正逆反应同时进行，达到化学平衡",eqArrow1,9,0.8,new THREE.Vector3(0,2.4,0.8))
+    ],
+    slider:{label:"反应温度",min:300,max:600,step:10,val:450,unit:" ℃",
+      apply:function(v){tempC=v;apply()},
+      readout:function(){return [["温度",tempC+" ℃"],
+        ["平衡氨含量（模型）",yieldPct().toFixed(0)+" %"],
+        ["工业选择","约 450 ℃：速率与产率折中"]]}},
+    tick:function(t){
+      var speed=RM?0:(0.05+(tempC-300)/300*0.13);
+      flowList.forEach(function(m){
+        var f=RM?m.userData.off:((t*speed+m.userData.off)%1);
+        m.position.set(-3.9+f*7.8,m.userData.y+Math.sin(f*18)*0.12,m.userData.z);
+      });
+      [n2,h2a,h2b,h2c,nh3a,nh3b].forEach(function(m,i){
+        m.rotation.y=RM?0.4:t*(0.7+i*0.13);m.rotation.x=RM?0:Math.sin(t+i)*0.3;
+      });
+    }
+  };
+}
+
+/* ---------- 第三批 21：岩石循环 ---------- */
+function buildRock(api){
+  var root=b2root(api,-3.0),stage=1;
+  var NODES=[
+    {name:"岩浆",desc:"地下熔融岩石，冷却凝固成火成岩",color:0xe85a2e,pos:[0,2.15,-0.6]},
+    {name:"火成岩",desc:"岩浆冷却形成，如花岗岩、玄武岩",color:0x6a6a7a,pos:[3.35,0.35,0.55]},
+    {name:"沉积岩",desc:"碎屑沉积压实胶结，如砂岩、石灰岩",color:0xc9a86a,pos:[0,-1.95,0.9]},
+    {name:"变质岩",desc:"高温高压改造而成，如大理岩、片麻岩",color:0x8a6fd6,pos:[-3.35,0.35,0.55]}
+  ];
+  var nodeG=[];
+  NODES.forEach(function(n,i){
+    var g=new THREE.Group();g.position.set(n.pos[0],n.pos[1],n.pos[2]);root.add(g);
+    if(i===0){
+      var volcano=b2cone(api,1.25,1.7,0x5a4a3a,0,-0.35,0);g.add(volcano);
+      var lava=b2sph(api,0.52,0xff7a2e,0,0.62,0,{emissive:0x9a3a00,emissiveIntensity:1.35});
+      lava.scale.y=0.55;g.add(lava);g.add(api.glowSprite(0xff8a3a,2.6,0.7));
+      var flowLava=b2curveTube(api,[[0,0.6,0.55],[0.45,-0.1,0.95],[0.75,-0.85,1.05]],0.13,0xff7a2e,
+        {emissive:0x9a3a00,emissiveIntensity:1.1});
+      g.add(flowLava);
+    }else if(i===2){
+      for(var l=0;l<5;l++){
+        g.add(b2box(api,2.0-l*0.14,0.3,1.35,[0xc9a86a,0xb88a5a,0xd8bc8a,0xa87a4a,0xc9a86a][l],0,-0.62+l*0.31,0));
+      }
+      g.add(b2sph(api,0.2,0xf2e3c2,0.55,0.95,0.45));
+    }else{
+      var rock=api.mesh(new THREE.IcosahedronGeometry(0.95,0),
+        b2m(api,n.color,0.8,0.08,{flatShading:true}),0,0,0);
+      rock.scale.set(1.15,0.88,0.95);rock.rotation.set(0.4,i*1.1,0.2);g.add(rock);
+      for(var s=0;s<9;s++){
+        g.add(b2sph(api,0.09,i===1?0xd8d2c2:0xe8d8fd,
+          (prand(s*3+i)-0.5)*1.5,(prand(s*3+i+9)-0.5)*1.2,0.78));
+      }
+    }
+    var tx=b3text(n.name,1.35,0.52,"#16345e","#fdf3d8",74);
+    tx.position.set(0,i===0?1.55:-1.3,0.55);g.add(tx);
+    nodeG.push(g);
+  });
+  var arrows=new THREE.Group();root.add(arrows);
+  for(var a=0;a<4;a++){
+    var p1=NODES[a].pos,p2=NODES[(a+1)%4].pos;
+    var from=new THREE.Vector3(p1[0]*0.78,p1[1]*0.82,p1[2]);
+    var to=new THREE.Vector3(p2[0]*0.78,p2[1]*0.82,p2[2]);
+    var mid=from.clone().lerp(to,0.5);mid.multiplyScalar(1.16);mid.z+=0.35;
+    arrows.add(b2curveTube(api,[[from.x,from.y,from.z],[mid.x,mid.y,mid.z],[to.x,to.y,to.z]],
+      0.055,0xe8c766,{emissive:0x7a5a00,emissiveIntensity:0.75}));
+    var head=b2arrow(api,mid.clone().lerp(to,0.55),to,0xe8c766,0.075);arrows.add(head);
+  }
+  var token=b2sph(api,0.24,0xffe94d,0,0,0.9,{emissive:0x9a7a00,emissiveIntensity:1.1});root.add(token);
+  token.add(api.glowSprite(0xffe94d,1.5,0.75));
+  function apply(){
+    nodeG.forEach(function(g,i){g.scale.setScalar(i===stage?1.18:0.94)});
+    var p=NODES[stage].pos;token.position.set(p[0],p[1]+(stage===0?1.05:1.05),p[2]+0.9);
+  }
+  apply();
+  return {
+    pickables:NODES.map(function(n,i){
+      return b2pick(n.name,n.desc,nodeG[i],8,i===0?2.0:1.5);
+    }).concat([b2pick("转化箭头","冷却、风化、变质、重熔，岩石不断转化",arrows,11,2.6,new THREE.Vector3(0,0.5,0.6))]),
+    slider:{label:"循环阶段",min:0,max:3,step:1,val:1,unit:"",
+      apply:function(v){stage=v;apply()},
+      readout:function(){var steps=["岩浆冷却凝固","风化侵蚀、沉积成岩","高温高压变质","重熔回到岩浆"];
+        return [["当前岩石",NODES[stage].name],["下一步",steps[stage]],
+        ["时间尺度","以百万年计的地质过程"]]}},
+    tick:function(t){
+      nodeG[0].children.forEach(function(c){if(c.isSprite&&!RM)c.material.opacity=0.6+Math.sin(t*3)*0.18});
+      if(!RM)token.position.y=NODES[stage].pos[1]+1.05+Math.sin(t*2.6)*0.09;
+    }
+  };
+}
+
+/* ---------- 第三批 22：孟德尔杂交 ---------- */
+function buildMendel(api){
+  var root=b2root(api,-3.0),offspring=100,mode="AaAa";
+  function plant(x,flowerColor,height,label){
+    var g=new THREE.Group();g.position.set(x,-2.35,0.75);root.add(g);
+    g.add(b2cyl(api,0.55,0.42,0.75,0xb86a3a,0,0.38,0));
+    g.add(b2cyl(api,0.07,0.09,height,0x2e7a3a,0,0.75+height/2,0));
+    for(var i=0;i<6;i++){
+      var leaf=b2sph(api,0.34,0x3aa06a,(i%2?0.42:-0.42),1.15+i*height/7,0.12);
+      leaf.scale.set(1.25,0.38,0.6);leaf.rotation.z=i%2?-0.5:0.5;g.add(leaf);
+    }
+    for(var p=0;p<6;p++){
+      var a=p/6*Math.PI*2;
+      var petal=b2sph(api,0.27,flowerColor,Math.cos(a)*0.4,0.95+height,Math.sin(a)*0.4,
+        {emissive:flowerColor,emissiveIntensity:0.32});
+      petal.scale.set(1,0.55,1);g.add(petal);
+    }
+    g.add(b2sph(api,0.24,0xffe94d,0,1.02+height,0,{emissive:0x8a6a00,emissiveIntensity:0.7}));
+    var tx=b3text(label,1.85,0.52,"#123a2a","#d8f5e2",60);tx.position.set(0,-0.35,0.55);g.add(tx);
+    g.userData.label=tx;
+    return g;
+  }
+  var parentA=plant(-3.85,0x9a5ae8,2.5,"亲本 Aa 紫花");
+  var parentB=plant(3.85,0x9a5ae8,2.5,"亲本 Aa 紫花");
+  var squareG=new THREE.Group();squareG.position.set(0,0.15,-0.55);root.add(squareG);
+  squareG.add(b2box(api,4.15,4.15,0.22,0x16345e,0,0,-0.18));
+  var tilesG=new THREE.Group();squareG.add(tilesG);
+  var gameteLabels=new THREE.Group();squareG.add(gameteLabels);
+  function combos(){
+    if(mode==="AaAa")return [["AA",1],["Aa",1],["Aa",1],["aa",0]];
+    if(mode==="Aaaa")return [["Aa",1],["Aa",1],["aa",0],["aa",0]];
+    return [["AA",1],["AA",1],["Aa",1],["Aa",1]];
+  }
+  function setPlantLabel(g,text){
+    var old=g.userData.label;
+    if(old){g.remove(old);old.geometry.dispose();old.material.map.dispose();old.material.dispose()}
+    var tx=b3text(text,1.85,0.52,"#123a2a","#d8f5e2",60);
+    tx.position.set(0,-0.35,0.55);g.add(tx);g.userData.label=tx;
+  }
+  function apply(){
+    setPlantLabel(parentA,mode==="AAaa"?"亲本 AA 紫花":"亲本 Aa 紫花");
+    setPlantLabel(parentB,mode==="AaAa"?"亲本 Aa 紫花":"亲本 aa 白花");
+    b3clear(tilesG);b3clear(gameteLabels);
+    combos().forEach(function(c,i){
+      var x=(i%2?1.02:-1.02),y=(i<2?1.02:-1.02);
+      var tile=new THREE.Group();tile.position.set(x,y,0);tilesG.add(tile);
+      tile.add(b2box(api,1.85,1.85,0.34,c[1]?0x7a4ac8:0xe8e2f2,0,0,0,
+        {emissive:c[1]?0x3a1a7a:0x555066,emissiveIntensity:0.45}));
+      var tx=b3text(c[0],1.25,0.78,c[1]?"#4a2a8a":"#c9c2d8",c[1]?"#ffffff":"#4a4458",104);
+      tx.position.z=0.2;tile.add(tx);
+      var flower=b2sph(api,0.21,c[1]?0xb88af5:0xffffff,0.62,0.62,0.28,
+        {emissive:c[1]?0x5a2a9a:0x888888,emissiveIntensity:0.5});
+      tile.add(flower);
+    });
+    var heads=mode==="AaAa"?["A","a"]:["A","a"];
+    var sides=mode==="AAaa"?["A","A"]:(mode==="Aaaa"?["a","a"]:["A","a"]);
+    heads.forEach(function(h,i){
+      var tx=b3text(h,0.62,0.62,"#2e9a6a","#ffffff",128);
+      tx.position.set(i?1.02:-1.02,2.5,0);gameteLabels.add(tx);
+    });
+    sides.forEach(function(h,i){
+      var tx=b3text(h,0.62,0.62,"#e88a3a","#ffffff",128);
+      tx.position.set(-2.5,i? -1.02:1.02,0);gameteLabels.add(tx);
+    });
+  }
+  apply();
+  return {
+    pickables:[
+      b2pick("亲本一","杂合子 Aa，紫花是显性性状",parentA,8,3.4,new THREE.Vector3(-3.85,0.4,0.7)),
+      b2pick("亲本二","产生配子时 A 与 a 分离，各占一半",parentB,8,3.4,new THREE.Vector3(3.85,0.4,0.7)),
+      b2pick("棋盘格","雌雄配子随机结合，四种组合等可能",squareG,10,2.8,new THREE.Vector3(0,0.5,-0.4)),
+      b2pick("子代基因型","AA∶Aa∶aa = 1∶2∶1，表现型 3∶1",tilesG,9,2.3,new THREE.Vector3(0,0.3,-0.3))
+    ],
+    slider:{label:"子代数量",min:20,max:400,step:20,val:100,unit:" 株",
+      apply:function(v){offspring=v},
+      readout:function(){
+        var ratio=mode==="AaAa"?[0.75,"紫花∶白花 ≈ 3∶1"]:(mode==="Aaaa"?[0.5,"紫花∶白花 ≈ 1∶1（测交）"]:[1,"全部紫花"]);
+        return [["子代总数",offspring+" 株"],
+        ["预期紫花",Math.round(offspring*ratio[0])+" 株"],
+        ["性状分离比",ratio[1]]]}},
+    extra:{html:segRow("gl3Mendel","杂交组合",[["AaAa","Aa × Aa"],["Aaaa","Aa × aa"],["AAaa","AA × aa"]]),
+      bind:function(){bindSeg("gl3Mendel",function(v){mode=v;apply();
+        api.setReadouts([["杂交组合",v==="AaAa"?"Aa × Aa":(v==="Aaaa"?"Aa × aa（测交）":"AA × aa")],
+          ["表现型比",v==="AaAa"?"3∶1":(v==="Aaaa"?"1∶1":"全为显性")]])})}},
+    tick:function(t){
+      parentA.rotation.z=RM?0:Math.sin(t*1.3)*0.03;
+      parentB.rotation.z=RM?0:Math.sin(t*1.3+1.5)*0.03;
+    }
+  };
+}
+
+/* ---------- 第三批 23：勾股定理与尺规作图 ---------- */
+function buildPythagoras(api){
+  var root=b2root(api,-3.0),aLen=3;
+  var board=new THREE.Group();board.position.set(-0.4,0.1,0);board.rotation.x=-0.32;root.add(board);
+  board.add(b2box(api,9.6,6.4,0.2,0x16345e,0,0,-0.35));
+  var triG=new THREE.Group();board.add(triG);
+  var sqA=new THREE.Group();board.add(sqA);
+  var sqB=new THREE.Group();board.add(sqB);
+  var sqC=new THREE.Group();board.add(sqC);
+  var B=4,SC=0.62;
+  function apply(){
+    var a=aLen,b=B,c=Math.sqrt(a*a+b*b);
+    /* 直角顶点在原点，a 沿 x，b 沿 y（视觉缩放 SC） */
+    var ax=a*SC,by=b*SC;
+    b3clear(triG);b3clear(sqA);b3clear(sqB);b3clear(sqC);
+    var shape=new THREE.Shape();
+    shape.moveTo(-ax/2,-by/2);shape.lineTo(ax/2,-by/2);shape.lineTo(-ax/2,by/2);shape.closePath();
+    var triGeo=new THREE.ExtrudeGeometry(shape,{depth:0.34,bevelEnabled:true,bevelThickness:0.03,bevelSize:0.03,bevelSegments:1});
+    triG.add(api.mesh(triGeo,b2m(api,0xf2e3c2,0.55,0.05),0,0,0));
+    var rightMark=b2box(api,0.34,0.34,0.4,0xd64541,-ax/2+0.17,-by/2+0.17,0.02);triG.add(rightMark);
+    function square(group,w,h,color,x,y,rot,label){
+      var m=b2box(api,w,h,0.3,color,0,0,0,{transparent:true,opacity:0.88,emissive:color,emissiveIntensity:0.28});
+      group.add(m);
+      var edge=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w,h,0.32)),
+        new THREE.LineBasicMaterial({color:0xffe9a8}));
+      group.add(edge);
+      var tx=b3text(label,Math.min(1.7,w*0.92),0.62,"#16345e","#ffffff",72);
+      tx.position.z=0.2;group.add(tx);
+      group.position.set(x,y,0);group.rotation.z=rot||0;
+    }
+    square(sqA,ax,ax,0x2e9a8a,0,-by/2-ax/2-0.06,0,"a²="+a*a);
+    square(sqB,by,by,0x4a7ae8,-ax/2-by/2-0.06,0,0,"b²="+b*b);
+    var midX=0,midY=0; /* 斜边中点 */
+    var ang=Math.atan2(by,ax);
+    var nx=Math.sin(ang),ny=Math.cos(ang); /* 斜边外法向（右上） */
+    square(sqC,c*SC,c*SC,0xd95f4b,midX+nx*c*SC/2+0.04,midY+ny*c*SC/2+0.04,-ang,"c²="+c*c.toFixed(0));
+    return c;
+  }
+  apply();
+  return {
+    pickables:[
+      b2pick("直角三角形","两直角边 a、b，斜边 c，红角是直角",triG,9.5,1.9,new THREE.Vector3(-0.7,0.2,0.4)),
+      b2pick("a 边上的正方形","面积 a²，拖动滑杆改变 a",sqA,8,1.2,new THREE.Vector3(-0.4,-2.2,0.4)),
+      b2pick("b 边上的正方形","面积 b²，b 固定为 4",sqB,8,1.6,new THREE.Vector3(-3.2,0.2,0.4)),
+      b2pick("c 边上的正方形","面积 c²，恰等于 a²+b²",sqC,9,2.0,new THREE.Vector3(1.6,1.2,0.4))
+    ],
+    slider:{label:"直角边 a",min:2,max:6,step:0.5,val:3,unit:"",
+      apply:function(v){aLen=v;apply()},
+      readout:function(){var c=apply();return [["a² + b²",aLen*aLen+" + 16 = "+(aLen*aLen+16)],
+        ["c²",c*c.toFixed(1)],["斜边 c",c.toFixed(2)]]}},
+    tick:function(t){board.rotation.y=RM?0.12:Math.sin(t*0.35)*0.14}
+  };
+}
+
+/* ---------- 第三批 24：密码学凯撒与哈希 ---------- */
+function buildCrypto(api){
+  var root=b2root(api,-2.95),shift=3,word="HELLO";
+  var wheel=new THREE.Group();wheel.position.set(-2.55,0.35,0);root.add(wheel);
+  var outerRing=new THREE.Mesh(new THREE.TorusGeometry(2.05,0.3,16,72),b2m(api,0x33455e,0.45,0.35));
+  wheel.add(outerRing);
+  var innerRing=new THREE.Group();wheel.add(innerRing);
+  var innerTorus=new THREE.Mesh(new THREE.TorusGeometry(1.42,0.27,16,64),b2m(api,0xc9a24d,0.4,0.55));
+  innerRing.add(innerTorus);
+  var LETTERS="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  for(var i=0;i<26;i++){
+    var a=i/26*Math.PI*2;
+    var tx=b3text(LETTERS[i],0.42,0.42,"#22344e","#e9f1fc",128);
+    tx.position.set(Math.cos(a)*2.05,Math.sin(a)*2.05,0.34);wheel.add(tx);
+    var tx2=b3text(LETTERS[i],0.38,0.38,"#5a4300","#fff3cf",128);
+    tx2.position.set(Math.cos(a)*1.42,Math.sin(a)*1.42,0.31);innerRing.add(tx2);
+  }
+  var hub=b2cyl(api,0.42,0.42,0.5,0xd64541,0,0,0.1,{metalness:0.5,roughness:0.35});
+  hub.rotation.x=Math.PI/2;wheel.add(hub);
+  var pointer=b2arrow(api,new THREE.Vector3(0,2.85,0.4),new THREE.Vector3(0,2.35,0.4),0xf0857a,0.07);
+  wheel.add(pointer);
+  var textG=new THREE.Group();textG.position.set(2.85,0.55,0.65);root.add(textG);
+  var hashG=new THREE.Group();hashG.position.set(2.85,-1.95,0.65);root.add(hashG);
+  function cipher(w,k){
+    return w.split("").map(function(ch){
+      return LETTERS[(LETTERS.indexOf(ch)+k)%26]}).join("");
+  }
+  function apply(){
+    innerRing.rotation.z=-shift/26*Math.PI*2;
+    b3clear(textG);b3clear(hashG);
+    var plain=b3text(word,2.9,0.78,"#123a2a","#d8f5e2",84);plain.position.y=1.15;textG.add(plain);
+    var arrow=b3text("↓ 移位 "+shift,2.2,0.58,"#16345e","#ffe9a8",66);arrow.position.y=0.3;textG.add(arrow);
+    var enc=b3text(cipher(word,shift),2.9,0.78,"#5a1a12","#ffe8e2",84);enc.position.y=-0.55;textG.add(enc);
+    /* 哈希指纹条：由密文确定性生成 */
+    var seed=0;for(var i=0;i<word.length;i++)seed+=word.charCodeAt(i)*(i+3);
+    for(var b=0;b<16;b++){
+      var h=0.25+prand(seed*7+b*13+shift)*1.05;
+      hashG.add(b2box(api,0.19,h,0.3,b%4?0x4dc3ff:0xe8c766,-1.45+b*0.2,h/2-0.55,0,
+        {emissive:b%4?0x1a5a9a:0x7a5a00,emissiveIntensity:0.65}));
+    }
+    var hLabel=b3text("哈希指纹",1.5,0.5,"#16345e","#bfe0ff",70);
+    hLabel.position.set(0,1.0,0.2);hashG.add(hLabel);
+  }
+  apply();
+  return {
+    pickables:[
+      b2pick("外圈明文字母","固定不动的 26 个字母",wheel,9,2.9,new THREE.Vector3(-2.55,0.9,0)),
+      b2pick("内圈密文字母","整体转动 shift 格，字母一一对应",innerRing,8,2.0,new THREE.Vector3(-2.55,0.5,0.3)),
+      b2pick("明文与密文","每个字母按同一移位替换",textG,8.5,2.0,new THREE.Vector3(2.85,0.9,0.6)),
+      b2pick("哈希指纹","改一个字母，指纹面目全非且不可逆",hashG,8,1.3,new THREE.Vector3(2.85,-1.7,0.6))
+    ],
+    slider:{label:"移位量 shift",min:0,max:25,step:1,val:3,unit:" 格",
+      apply:function(v){shift=v;apply()},
+      readout:function(){return [["明文",word],["密文",cipher(word,shift)],
+        ["密钥空间","只有 25 种，逐个试就能破"]]}},
+    extra:{html:segRow("gl3Crypto","明文单词",[["HELLO","HELLO"],["WORLD","WORLD"],["CODE","CODE"]]),
+      bind:function(){bindSeg("gl3Crypto",function(v){word=v;apply();
+        api.setReadouts([["明文",word],["密文",cipher(word,shift)],["移位",shift+" 格"]])})}},
+    tick:function(t){wheel.rotation.y=RM?0.15:Math.sin(t*0.4)*0.16}
+  };
+}
+
+/* ============================================================
+调度：旗舰 10 + 第二批 20 + 第三批 24 实验第 1 章 → 真 3D；
+细胞第 1 章 → 真 3D（8 章保留）。真 3D 合计 54 / 78。
 ============================================================ */
 var FLAG3D={
 earth:{builder:buildEarth,camPos:new THREE.Vector3(6.8,3.4,9.2),minD:4,maxD:26},
@@ -11140,12 +12858,44 @@ logic:{builder:buildLogic,camPos:new THREE.Vector3(6.0,5.4,9.4),target:new THREE
 cpu:{builder:buildCpu,camPos:new THREE.Vector3(6.4,5.8,9.2),target:new THREE.Vector3(0,-0.8,0),minD:3.8,maxD:24},
 packet:{builder:buildPacket,camPos:new THREE.Vector3(6.8,4.2,10.8),target:new THREE.Vector3(0.2,-0.2,0),minD:4,maxD:28}
 });
-var CELL3D={builder:buildCell,camPos:new THREE.Vector3(6.2,3.2,8.8),minD:3.4,maxD:22};
+/* 第三批 24 个：第 1 章同样换真三维原创模型，其余章节保留 */
+var BATCH3_IDS=["solution","parabola","prob","atmo","water","sound","periodic","tide",
+"seismic","functions","galton","neural","timeline","wordbuild","color","wave","gas",
+"photo","electro","ammonia","rock","mendel","pythagoras","crypto"];
+Object.assign(FLAG3D,{
+solution:{builder:buildSolution,camPos:new THREE.Vector3(5.6,3.0,9.0),target:new THREE.Vector3(-0.4,-0.3,0),minD:3.6,maxD:22},
+parabola:{builder:buildParabola,camPos:new THREE.Vector3(5.4,3.2,9.4),minD:3.6,maxD:24},
+prob:{builder:buildProb,camPos:new THREE.Vector3(5.8,3.4,9.6),target:new THREE.Vector3(0,-0.3,0),minD:3.8,maxD:24},
+atmo:{builder:buildAtmo,camPos:new THREE.Vector3(6.6,3.6,10.2),minD:4,maxD:28},
+water:{builder:buildWater,camPos:new THREE.Vector3(7.6,5.4,10.6),target:new THREE.Vector3(0,-0.7,0),minD:4.2,maxD:28},
+sound:{builder:buildSound,camPos:new THREE.Vector3(6.0,3.2,10.4),target:new THREE.Vector3(0,-0.4,0),minD:3.8,maxD:24},
+periodic:{builder:buildPeriodic,camPos:new THREE.Vector3(6.2,3.6,10.6),target:new THREE.Vector3(0,-0.2,0),minD:4,maxD:26},
+tide:{builder:buildTide,camPos:new THREE.Vector3(7.4,4.6,11.4),minD:4,maxD:30},
+seismic:{builder:buildSeismic,camPos:new THREE.Vector3(7.4,4.8,11.2),target:new THREE.Vector3(0,-0.7,0),minD:4.2,maxD:28},
+functions:{builder:buildFunctions,camPos:new THREE.Vector3(5.6,3.4,9.8),minD:3.6,maxD:24},
+galton:{builder:buildGalton,camPos:new THREE.Vector3(5.2,2.6,10.2),target:new THREE.Vector3(0,-0.1,0),minD:3.8,maxD:24},
+neural:{builder:buildNeural,camPos:new THREE.Vector3(6.4,3.4,10.6),target:new THREE.Vector3(0.2,-0.2,0),minD:3.8,maxD:26},
+timeline:{builder:buildTimeline,camPos:new THREE.Vector3(6.8,4.0,11.2),target:new THREE.Vector3(0,-0.4,0),minD:4,maxD:28},
+wordbuild:{builder:buildWordbuild,camPos:new THREE.Vector3(5.8,3.2,10.2),target:new THREE.Vector3(0,-0.3,0),minD:3.8,maxD:24},
+color:{builder:buildColor,camPos:new THREE.Vector3(6.2,3.6,10.8),target:new THREE.Vector3(0,-0.3,0),minD:3.8,maxD:26},
+wave:{builder:buildWave,camPos:new THREE.Vector3(6.0,3.4,10.4),target:new THREE.Vector3(0,-0.2,0),minD:3.8,maxD:24},
+gas:{builder:buildGas,camPos:new THREE.Vector3(6.0,3.2,10.0),target:new THREE.Vector3(0,-0.3,0),minD:3.8,maxD:24},
+photo:{builder:buildPhoto,camPos:new THREE.Vector3(6.2,3.2,10.6),target:new THREE.Vector3(0,-0.4,0),minD:3.8,maxD:26},
+electro:{builder:buildElectro,camPos:new THREE.Vector3(6.2,3.6,10.6),target:new THREE.Vector3(0,-0.3,0),minD:3.8,maxD:26},
+ammonia:{builder:buildAmmonia,camPos:new THREE.Vector3(6.8,3.8,11.2),target:new THREE.Vector3(0,-0.3,0),minD:4,maxD:28},
+rock:{builder:buildRock,camPos:new THREE.Vector3(6.6,4.0,10.8),target:new THREE.Vector3(0,-0.1,0),minD:4,maxD:26},
+mendel:{builder:buildMendel,camPos:new THREE.Vector3(6.6,3.8,11.0),target:new THREE.Vector3(0,-0.4,0),minD:4,maxD:26},
+pythagoras:{builder:buildPythagoras,camPos:new THREE.Vector3(6.2,3.8,10.6),target:new THREE.Vector3(-0.4,-0.2,0),minD:3.8,maxD:26},
+crypto:{builder:buildCrypto,camPos:new THREE.Vector3(6.4,3.6,10.8),target:new THREE.Vector3(0,-0.2,0),minD:3.8,maxD:26}
+});
+/* 细胞构图：相机拉近，模型居中占满画布（原距离模型只占约七成） */
+var CELL3D={builder:buildCell,camPos:new THREE.Vector3(4.9,2.4,6.9),target:new THREE.Vector3(0,0,0),minD:3.4,maxD:22};
 
 function markBench3D(id){
 var no=$("#benchNo");
 if(no&&no.textContent.indexOf("真 3D")<0)
-no.textContent+=" · 真 3D"+(id&&FLAG_IDS_ORIG.indexOf(id)<0?"（第二批）":"旗舰");
+no.textContent+=" · 真 3D"+(id&&BATCH3_IDS.indexOf(id)>-1?"（第三批）":
+(id&&FLAG_IDS_ORIG.indexOf(id)<0?"（第二批）":"旗舰"));
 }
 var _openChapter=openChapter;
 openChapter=function(id,ch){
@@ -11258,7 +13008,8 @@ if(glDispose){try{glDispose()}catch(e){}glDispose=null}
 var FLAG_IDS=Object.keys(FLAG3D).concat(["cell"]);
 EXP.forEach(function(x){
 if(FLAG_IDS.indexOf(x.id)>-1&&x.desc.indexOf("真 3D")<0){
-x.desc=(FLAG_IDS_ORIG.indexOf(x.id)>-1?"\u3010\u771f 3D \u65d7\u8230\u3011":"\u3010\u771f 3D \u7b2c\u4e8c\u6279\u3011")+x.desc;
+x.desc=(FLAG_IDS_ORIG.indexOf(x.id)>-1?"\u3010\u771f 3D \u65d7\u8230\u3011":
+(BATCH3_IDS.indexOf(x.id)>-1?"\u3010\u771f 3D \u7b2c\u4e09\u6279\u3011":"\u3010\u771f 3D \u7b2c\u4e8c\u6279\u3011"))+x.desc;
 }
 });
 var _renderGrid=renderGrid;
