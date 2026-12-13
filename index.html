@@ -25142,6 +25142,2869 @@ _openChapterPhys(id,ch);
 };
 
 
+
+/* ============================================================
+   精修第五批：地理 11 + 天文 4 全部实验第 1/2 章真 3D
+   教材写实（地形/岩层/云雨/行星纹理程序化构造）、名称标注引线、
+   点哪个哪个亮起加重、其余强淡化透明、进内部外层（大气层/岩层/
+   云层/轨道层/天球层等）自动隐藏、回全景全部恢复（全站统一逻辑）。
+   第 3 章实验台与第 4 章数据保留。原创构造，不使用教材素材图。
+   ============================================================ */
+function gxV(x,y,z){return new THREE.Vector3(x,y,z)}
+function gxPick(name,desc,obj,dist,center,labelDy,hlR,noHl){
+  return bioPick(name,desc,obj,dist,center,labelDy,hlR,noHl);
+}
+function gxRoot(api,gy,stars){
+  api.ground.position.y=gy==null?-3.55:gy;
+  api.ground.visible=gy!==null;
+  if(stars)api.stars(stars,36);
+  var root=new THREE.Group();api.scene.add(root);return root;
+}
+function gxMat(api,c,extra){
+  return api.phys(c,Object.assign({roughness:0.52,clearcoat:0.22},extra||{}));
+}
+function gxBox(api,w,h,d,c,x,y,z,extra,parent){
+  var m=api.mesh(new THREE.BoxGeometry(w,h,d),gxMat(api,c,extra),x||0,y||0,z||0);
+  if(parent)parent.add(m);return m;
+}
+function gxSph(api,r,c,x,y,z,extra,parent){
+  var m=api.mesh(new THREE.SphereGeometry(r,40,28),gxMat(api,c,extra),x||0,y||0,z||0);
+  if(parent)parent.add(m);return m;
+}
+function gxCyl(api,rt,rb,h,c,x,y,z,extra,parent,seg){
+  var m=api.mesh(new THREE.CylinderGeometry(rt,rb,h,seg||32),
+    gxMat(api,c,extra),x||0,y||0,z||0);
+  if(parent)parent.add(m);return m;
+}
+function gxCone(api,r,h,c,x,y,z,extra,parent){
+  var m=api.mesh(new THREE.ConeGeometry(r,h,36),gxMat(api,c,extra),x||0,y||0,z||0);
+  if(parent)parent.add(m);return m;
+}
+function gxPlate(api,text,w,h,bg,fg){return chemPlate(api,text,w,h,bg,fg)}
+function gxArrow(api,a,b,c,r,parent){
+  var g=b2arrow(api,gxV(a[0],a[1],a[2]),gxV(b[0],b[1],b[2]),c,r||0.05);
+  if(parent)parent.add(g);return g;
+}
+function gxTube(api,pts,r,c,extra,parent,closed){
+  var m=api.tube(pts.map(function(p){return gxV(p[0],p[1],p[2])}),r,
+    gxMat(api,c,Object.assign({roughness:0.4,clearcoat:0.4},extra||{})),closed);
+  if(parent)parent.add(m);return m;
+}
+/* 水平圆环线（纬线/轨道/波前） */
+function gxCircle(api,r,c,op,y,parent,seg){
+  var pts=[];
+  for(var i=0;i<=(seg||96);i++){
+    var a=i/(seg||96)*Math.PI*2;
+    pts.push(gxV(Math.cos(a)*r,y||0,Math.sin(a)*r));
+  }
+  var g=new THREE.BufferGeometry().setFromPoints(pts);
+  var line=new THREE.Line(g,new THREE.LineBasicMaterial({color:c,
+    transparent:true,opacity:op==null?0.75:op}));
+  line.frustumCulled=false;
+  if(parent)parent.add(line);return line;
+}
+/* 云朵：多团蓬松球 + 平底 */
+function gxCloud(api,s,color,op){
+  var g=new THREE.Group();s=s||1;g.scale.setScalar(s);
+  var mat=api.phys(color||0xf4f8fc,{transparent:true,opacity:op==null?0.92:op,
+    roughness:0.95,clearcoat:0,depthWrite:false,
+    emissive:0x8aa4c0,emissiveIntensity:0.12});
+  var puffs=[[0,0,0,0.62],[-0.55,-0.08,0.1,0.46],[0.55,-0.06,-0.05,0.5],
+    [-0.25,0.22,-0.15,0.44],[0.3,0.2,0.18,0.42],[0.85,-0.14,0.12,0.34],
+    [-0.88,-0.16,-0.08,0.32],[0.05,-0.16,0.3,0.4]];
+  puffs.forEach(function(p){
+    var m=api.mesh(new THREE.SphereGeometry(p[3],28,20),mat,p[0],p[1],p[2]);
+    m.scale.y=0.62;m.castShadow=false;m.renderOrder=5;g.add(m);
+  });
+  return g;
+}
+/* 针叶树 / 阔叶树 */
+function gxTree(api,s,pine){
+  var g=new THREE.Group();g.scale.setScalar(s||1);
+  gxCyl(api,0.045,0.07,0.42,0x6b4a2a,0,0.21,0,{roughness:0.8},g);
+  if(pine){
+    [[0.34,0.62,0.62],[0.27,0.55,0.95],[0.19,0.48,1.24]].forEach(function(c){
+      gxCone(api,c[0],c[1],0x2e6b3a,0,c[2],0,{roughness:0.75},g);
+    });
+  }else{
+    [[0,0.78,0,0.4],[-0.26,0.62,0.1,0.28],[0.27,0.66,-0.08,0.3]].forEach(function(p){
+      var m=gxSph(api,p[3],0x4a8a3f,p[0],p[1],p[2],{roughness:0.8},g);
+      m.scale.y=0.85;
+    });
+  }
+  return g;
+}
+/* 地形：高度场 + 按海拔/坡度着色（草地→林地→岩石→雪线） */
+function gxTerrain(api,w,d,seg,hFn,cFn){
+  var geo=new THREE.PlaneGeometry(w,d,seg,Math.round(seg*d/w));
+  geo.rotateX(-Math.PI/2);
+  var pos=geo.attributes.position,cols=[];
+  var cLow=new THREE.Color(0x6fae52),cMid=new THREE.Color(0x3f7d46),
+      cRock=new THREE.Color(0x8a7a68),cSnow=new THREE.Color(0xf2f6fa),
+      cSand=new THREE.Color(0xd9c48f),tmp=new THREE.Color();
+  for(var i=0;i<pos.count;i++){
+    var x=pos.getX(i),z=pos.getZ(i),h=hFn(x,z);
+    pos.setY(i,h);
+    if(cFn){tmp.copy(cFn(x,z,h))}
+    else{
+      if(h<0.12)tmp.copy(cSand).lerp(cLow,clamp(h/0.12,0,1));
+      else if(h<1.15)tmp.copy(cLow).lerp(cMid,(h-0.12)/1.03);
+      else if(h<2.05)tmp.copy(cMid).lerp(cRock,(h-1.15)/0.9);
+      else tmp.copy(cRock).lerp(cSnow,clamp((h-2.05)/0.75,0,1));
+      var n=0.92+prand(i*3+1)*0.16;
+      tmp.multiplyScalar(n);
+    }
+    cols.push(tmp.r,tmp.g,tmp.b);
+  }
+  geo.setAttribute("color",new THREE.Float32BufferAttribute(cols,3));
+  geo.computeVertexNormals();
+  var mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,
+    roughness:0.86,metalness:0.02,envMapIntensity:0.45}));
+  mesh.castShadow=true;mesh.receiveShadow=true;
+  return mesh;
+}
+/* 岩层剖面块：层理 + 斑点化石/砾石 */
+function gxStrata(api,w,h,d,colors,seed){
+  var g=new THREE.Group(),n=colors.length,lh=h/n;
+  colors.forEach(function(c,i){
+    var m=gxBox(api,w,lh*0.98,d,c,0,-h/2+lh*(i+0.5),0,{roughness:0.85},g);
+    m.receiveShadow=true;
+    for(var k=0;k<14;k++){
+      var sx=(prand((seed||7)+i*31+k*3)-0.5)*(w-0.5);
+      var sy=-h/2+lh*i+prand((seed||7)+i*17+k*5)*lh;
+      var peb=gxSph(api,0.045+prand(k+i)*0.05,c,0,0,0,{roughness:0.9},g);
+      peb.material=gxMat(api,new THREE.Color(c).multiplyScalar(0.72).getHex(),
+        {roughness:0.92});
+      peb.position.set(sx,sy,d/2+0.01);peb.scale.z=0.4;peb.castShadow=false;
+    }
+  });
+  return g;
+}
+/* 程序化行星纹理：条带 / 斑点 / 极冠 */
+function gxPlanetTex(base,bands,seed,spots){
+  var c=document.createElement("canvas");c.width=512;c.height=256;
+  var g=c.getContext("2d");
+  g.fillStyle=base;g.fillRect(0,0,512,256);
+  (bands||[]).forEach(function(b,i){
+    g.fillStyle=b[0];
+    g.globalAlpha=b[3]==null?0.55:b[3];
+    g.fillRect(0,b[1]*256,512,b[2]*256);
+  });
+  g.globalAlpha=1;
+  for(var i=0;i<(spots||160);i++){
+    var x=prand((seed||3)+i*3)*512,y=prand((seed||3)+i*3+1)*256;
+    var r=3+prand((seed||3)+i*3+2)*22;
+    g.fillStyle="rgba(255,255,255,"+(0.04+prand(i+seed)*0.1)+")";
+    g.beginPath();g.ellipse(x,y,r,r*0.42,0,0,7);g.fill();
+    g.fillStyle="rgba(0,0,0,"+(0.03+prand(i*7+seed)*0.08)+")";
+    g.beginPath();g.ellipse(x+9,y+5,r*0.8,r*0.34,0,0,7);g.fill();
+  }
+  var tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+  return tex;
+}
+function gxMoonTex(){
+  var c=document.createElement("canvas");c.width=512;c.height=256;
+  var g=c.getContext("2d");
+  g.fillStyle="#c9c4b8";g.fillRect(0,0,512,256);
+  for(var i=0;i<26;i++){ /* 月海 */
+    var x=prand(i*3+5)*512,y=40+prand(i*3+6)*176,r=18+prand(i*3+7)*46;
+    g.fillStyle="rgba(110,108,102,.5)";
+    g.beginPath();g.ellipse(x,y,r,r*0.72,prand(i)*3,0,7);g.fill();
+  }
+  for(var k=0;k<190;k++){ /* 环形山 */
+    var cx=prand(k*5+11)*512,cy=prand(k*5+12)*256,cr=2+prand(k*5+13)*9;
+    g.strokeStyle="rgba(90,88,82,.55)";g.lineWidth=1.4;
+    g.beginPath();g.arc(cx,cy,cr,0,7);g.stroke();
+    g.fillStyle="rgba(255,255,255,.16)";
+    g.beginPath();g.arc(cx-cr*0.3,cy-cr*0.3,cr*0.55,0,7);g.fill();
+  }
+  var tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+  return tex;
+}
+/* 太阳：米粒组织纹理 + 日冕辉光 + 点光源 */
+function gxSun(api,r){
+  var g=new THREE.Group();
+  var c=document.createElement("canvas");c.width=512;c.height=256;
+  var x=c.getContext("2d");
+  var gr=x.createLinearGradient(0,0,0,256);
+  gr.addColorStop(0,"#f5a623");gr.addColorStop(0.5,"#ffc93d");gr.addColorStop(1,"#f08a1d");
+  x.fillStyle=gr;x.fillRect(0,0,512,256);
+  for(var i=0;i<2600;i++){
+    x.fillStyle="rgba(255,"+(190+Math.floor(prand(i*3)*60))+",90,"+(0.12+prand(i)*0.3)+")";
+    x.beginPath();x.arc(prand(i*3+1)*512,prand(i*3+2)*256,1+prand(i*7)*3.4,0,7);x.fill();
+  }
+  for(var s=0;s<9;s++){ /* 太阳黑子 */
+    var sx=prand(s*11+3)*512,sy=70+prand(s*11+4)*116;
+    x.fillStyle="rgba(120,52,10,.75)";
+    x.beginPath();x.ellipse(sx,sy,7+prand(s)*10,4+prand(s*3)*6,0,0,7);x.fill();
+  }
+  var tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+  var ball=api.mesh(new THREE.SphereGeometry(r,56,40),
+    api.phys(0xffffff,{map:tex,roughness:0.6,clearcoat:0,
+      emissive:0xff9a1d,emissiveIntensity:0.85,emissiveMap:tex}));
+  ball.castShadow=false;g.add(ball);
+  var glow=api.glowSprite(0xffc46a,r*4.6,0.55);g.add(glow);
+  var glow2=api.glowSprite(0xff8a3d,r*7.2,0.2);g.add(glow2);
+  var light=new THREE.PointLight(0xffd9a0,60,60,1.8);g.add(light);
+  g.userData={ball:ball,glow:glow};
+  return g;
+}
+/* 地球：大陆纹理 + 云层 + 大气层辉光（外层组可被隐藏） */
+function gxEarth(api,r){
+  var g=new THREE.Group();
+  var ball=api.mesh(new THREE.SphereGeometry(r,64,44),
+    api.phys(0xffffff,{map:earthTexture(),roughness:0.5,clearcoat:0.35}));
+  g.add(ball);
+  var atmoG=new THREE.Group();g.add(atmoG);
+  var cloudC=document.createElement("canvas");cloudC.width=1024;cloudC.height=512;
+  var cg=cloudC.getContext("2d");
+  for(var i=0;i<300;i++){
+    cg.fillStyle="rgba(255,255,255,"+(0.1+prand(i*3)*0.34)+")";
+    cg.beginPath();
+    cg.ellipse(prand(i*3+1)*1024,36+prand(i*3+2)*440,
+      26+prand(i)*96,6+prand(i*7)*13,prand(i)*0.6-0.3,0,7);
+    cg.fill();
+  }
+  var cloudTex=new THREE.CanvasTexture(cloudC);
+  var clouds=new THREE.Mesh(new THREE.SphereGeometry(r*1.022,52,36),
+    new THREE.MeshStandardMaterial({map:cloudTex,transparent:true,opacity:0.85,
+      depthWrite:false,roughness:1}));
+  clouds.renderOrder=3;clouds.castShadow=false;atmoG.add(clouds);
+  var atmo=new THREE.Mesh(new THREE.SphereGeometry(r*1.085,52,36),
+    api.phys(0x6ab8f0,{transparent:true,opacity:0.16,roughness:0.1,
+      clearcoat:0.8,depthWrite:false,side:THREE.BackSide,
+      emissive:0x2a6ab5,emissiveIntensity:0.5}));
+  atmo.renderOrder=4;atmo.castShadow=false;atmoG.add(atmo);
+  g.userData={ball:ball,clouds:clouds,atmoG:atmoG,atmo:atmo};
+  return g;
+}
+/* 雨丝粒子（可调强度） */
+function gxRain(api,n,box,parent,color){
+  var pos=new Float32Array(n*3),base=[];
+  for(var i=0;i<n;i++){
+    var x=box[0]+prand(i*3+1)*box[3],y=box[1]+prand(i*3+2)*box[4],
+        z=box[2]+prand(i*3+3)*box[5];
+    base.push([x,y,z]);pos[i*3]=x;pos[i*3+1]=y;pos[i*3+2]=z;
+  }
+  var geo=new THREE.BufferGeometry();
+  geo.setAttribute("position",new THREE.BufferAttribute(pos,3));
+  var pts=new THREE.Points(geo,new THREE.PointsMaterial({size:0.11,
+    map:api.sprite,color:color||0x9adcf5,transparent:true,opacity:0.85,
+    depthWrite:false,sizeAttenuation:true}));
+  pts.frustumCulled=false;if(parent)parent.add(pts);
+  return {obj:pts,update:function(t,rate,frac){
+    var a=geo.attributes.position.array;
+    var show=Math.floor(n*clamp(frac==null?1:frac,0,1));
+    for(var i=0;i<n;i++){
+      var fall=((t*(rate||0.55)+prand(i*7+1))%1);
+      a[i*3]=base[i][0]+fall*0.35;
+      a[i*3+1]=box[1]+box[4]*(1-fall);
+      a[i*3+2]=base[i][2];
+    }
+    geo.setDrawRange(0,show);
+    geo.attributes.position.needsUpdate=true;
+  }};
+}
+/* 水面：波纹法线感圆盘/平面 */
+function gxWaterSurf(api,w,d,color,op){
+  var m=api.mesh(new THREE.PlaneGeometry(w,d,42,30),
+    api.phys(color||0x2e8fd6,{transparent:true,opacity:op==null?0.82:op,
+      roughness:0.08,clearcoat:1,depthWrite:false,envMapIntensity:1.05}));
+  m.rotation.x=-Math.PI/2;m.castShadow=false;m.renderOrder=3;
+  m.userData.base=m.geometry.attributes.position.array.slice();
+  m.userData.wave=function(t,amp){
+    var p=m.geometry.attributes.position,base=m.userData.base;
+    for(var i=0;i<p.count;i++){
+      var bx=base[i*3],by=base[i*3+1];
+      p.setZ(i,Math.sin(bx*2.1+t*2.2)*amp+Math.cos(by*2.7+t*1.7)*amp*0.7);
+    }
+    p.needsUpdate=true;m.geometry.computeVertexNormals();
+  };
+  return m;
+}
+function gxExtras(id,stages,stage,cut){return physExtras(id,stages,stage,cut)}
+function gxBindExtras(api,id,fn){physBindExtras(api,id,fn)}
+
+/* ---------- 精修第五批 地理1：等高线地形图 ---------- */
+function buildGxContour(api,ch){
+  var root=gxRoot(api,-3.55),stage=ch===2?1:0,interval=200,explodeT=0,explode=0;
+  var cut=8;
+  function hFn(x,z){
+    var peak1=2.85*Math.exp(-((x+2.1)*(x+2.1)/3.4+(z+0.7)*(z+0.7)/2.6));
+    var peak2=2.25*Math.exp(-((x-2.35)*(x-2.35)/2.9+(z-0.55)*(z-0.55)/2.3));
+    var saddle=0.85*Math.exp(-((x-0.1)*(x-0.1)/1.7+(z+0.1)*(z+0.1)/1.5));
+    var valley=-0.95*Math.exp(-Math.pow(z-1.55-0.32*Math.sin(x*0.75),2)/0.34);
+    var cliff=0.95/(1+Math.exp(-(x-3.55)*5.5))*Math.exp(-(z+1.5)*(z+1.5)/2.2);
+    var base=0.22+0.1*Math.sin(x*0.8)*Math.cos(z*0.9);
+    return Math.max(0.02,peak1+peak2+saddle+valley+cliff+base-0.35);
+  }
+  var terrainG=new THREE.Group();terrainG.position.y=-2.35;root.add(terrainG);
+  var terrain=gxTerrain(api,9.6,6.4,110,hFn);
+  terrain.material.clippingPlanes=[api.clipPlane];
+  terrainG.add(terrain);
+  var skirt=gxStrata(api,9.6,1.15,6.4,[0x8a6a4a,0xa8825c,0x77563a,0x9a7a55],13);
+  skirt.position.y=-0.6;terrainG.add(skirt);
+  /* 等高线：高度场等值线（marching squares） */
+  var contourG=new THREE.Group();terrainG.add(contourG);
+  var levelLines=[];
+  function buildContours(){
+    levelLines.forEach(function(l){contourG.remove(l);l.geometry.dispose()});
+    levelLines=[];
+    var NX=96,NZ=64,W=9.6,D=6.4,grid=[];
+    for(var j=0;j<=NZ;j++){grid.push([]);
+      for(var i=0;i<=NX;i++)grid[j].push(hFn(-W/2+W*i/NX,-D/2+D*j/NZ));}
+    var maxH=2.9,step=interval/1000*1.05;
+    for(var lv=step;lv<maxH;lv+=step){
+      var pts=[];
+      for(var jj=0;jj<NZ;jj++)for(var ii=0;ii<NX;ii++){
+        var x0=-W/2+W*ii/NX,x1=-W/2+W*(ii+1)/NX;
+        var z0=-D/2+D*jj/NZ,z1=-D/2+D*(jj+1)/NZ;
+        var v=[grid[jj][ii],grid[jj][ii+1],grid[jj+1][ii+1],grid[jj+1][ii]];
+        var cx=[x0,x1,x1,x0],cz=[z0,z0,z1,z1],cross=[];
+        for(var e=0;e<4;e++){
+          var a=v[e],b=v[(e+1)%4];
+          if((a-lv)*(b-lv)<0){
+            var f=(lv-a)/(b-a);
+            cross.push([cx[e]+(cx[(e+1)%4]-cx[e])*f,
+                        cz[e]+(cz[(e+1)%4]-cz[e])*f]);
+          }
+        }
+        if(cross.length>=2){
+          pts.push(gxV(cross[0][0],lv+0.035,cross[0][1]));
+          pts.push(gxV(cross[1][0],lv+0.035,cross[1][1]));
+          if(cross.length===4){
+            pts.push(gxV(cross[2][0],lv+0.035,cross[2][1]));
+            pts.push(gxV(cross[3][0],lv+0.035,cross[3][1]));
+          }
+        }
+      }
+      if(!pts.length)continue;
+      var index=Math.round(lv/step);
+      var major=index%5===0;
+      var geo=new THREE.BufferGeometry().setFromPoints(pts);
+      var line=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({
+        color:major?0xffe9a8:0xf7f2e2,transparent:true,
+        opacity:major?0.95:0.62}));
+      line.frustumCulled=false;contourG.add(line);levelLines.push(line);
+    }
+  }
+  buildContours();
+  /* 山谷河流 + 树木 + 山峰旗 */
+  var riverG=new THREE.Group();terrainG.add(riverG);
+  var riverPts=[];
+  for(var ri=0;ri<=16;ri++){
+    var rx=-4.6+ri*0.575,rz=1.55+0.32*Math.sin(rx*0.75);
+    riverPts.push([rx,hFn(rx,rz)+0.06,rz]);
+  }
+  gxTube(api,riverPts,0.13,0x3aa8d5,{transparent:true,opacity:0.9,
+    roughness:0.1,clearcoat:0.9,depthWrite:false},riverG);
+  var riverFlow=bioFlow(api,riverPts,26,0xbfefff,0.06,riverG);
+  var treesG=new THREE.Group();terrainG.add(treesG);
+  for(var ti=0;ti<70;ti++){
+    var tx=(prand(ti*3+21)-0.5)*9,tz=(prand(ti*3+22)-0.5)*5.9,th=hFn(tx,tz);
+    if(th<0.28||th>1.85)continue;
+    var tree=gxTree(api,0.5+prand(ti*7)*0.45,ti%3!==0);
+    tree.position.set(tx,th-0.03,tz);treesG.add(tree);
+  }
+  function peakFlag(x,z,text,color){
+    var g=new THREE.Group();var h=hFn(x,z);
+    g.position.set(x,h,z);terrainG.add(g);
+    gxCyl(api,0.03,0.03,0.85,0xd8e2ec,0,0.42,0,{metalness:0.7,roughness:0.3},g);
+    var flag=gxBox(api,0.62,0.34,0.04,color,0.33,0.68,0,{roughness:0.5},g);
+    flag.castShadow=false;
+    var plate=gxPlate(api,text,1.25,0.42,"#16345e","#ffe9a8");
+    plate.position.set(0,1.18,0);g.add(plate);
+    return g;
+  }
+  var flag1=peakFlag(-2.1,-0.7,"主峰 2860 m",0xd64541);
+  var flag2=peakFlag(2.35,0.55,"次峰 2240 m",0xe8a33d);
+  var saddlePlate=gxPlate(api,"鞍部",0.95,0.42,"#123a2a","#b8f5d2");
+  saddlePlate.position.set(0.1,hFn(0.1,-0.1)+0.75,-0.1);terrainG.add(saddlePlate);
+  var cliffPlate=gxPlate(api,"陡崖",0.95,0.42,"#4a2c08","#ffe9c8");
+  cliffPlate.position.set(3.9,hFn(3.9,-1.5)+0.8,-1.5);terrainG.add(cliffPlate);
+  var north=gxPlate(api,"N ↑ 北",0.95,0.42,"#16345e","#ffffff");
+  north.position.set(4.15,0.55,2.55);terrainG.add(north);
+  var drift=bioDrift(api,80,[-4.8,-2.4,-2.2,9.6,6,4.4],0xb8c8ff,0.055,root,71);
+  function ro(){
+    return [["等高距",interval+" m"],
+      ["等高线条数",levelLines.length+" 条（每 5 条一条计曲线加粗）"],
+      ["判读","线密坡陡、线疏坡缓；闭合线内高外低是山峰"],
+      ["阶段",["全景","山峰与鞍部","山谷与河流","陡崖判读"][stage]]];
+  }
+  return {
+    pickables:[
+      gxPick("山体岩层（地形）","地形表面与下方岩层；点里面的河流或等高线，外层山体会淡化隐藏方便观察",
+        terrainG,11.5,gxV(0,-1.2,0),1.9,3.4,true),
+      gxPick("主峰","等高线闭合、内高外低，中心就是山峰；海拔约 2860 米",
+        flag1,7.2,gxV(-2.1,1.35,-0.7),1.15,1.05),
+      gxPick("次峰","第二座山峰，海拔约 2240 米，与主峰之间是鞍部",
+        flag2,7.2,gxV(2.35,0.85,0.55),1.1,1.0),
+      gxPick("鞍部","两座山峰之间相对低洼的马鞍形部位，常是山口和交通要道",
+        saddlePlate,6.8,gxV(0.1,-0.55,-0.1),0.95,0.9),
+      gxPick("山谷河流","等高线向高处凸出是山谷，河流沿谷底流动，流向与等高线凸出方向相反",
+        riverG,9.5,gxV(0,-2.05,1.55),1.05,2.2),
+      gxPick("陡崖","等高线重叠或极密处是陡崖，坡度接近垂直，攀登危险",
+        cliffPlate,6.8,gxV(3.9,-0.9,-1.5),0.95,0.9),
+      gxPick("等高线","海拔相同点的连线；相邻两条的高差叫等高距，线越密坡越陡",
+        contourG,10.5,gxV(0,-0.9,0),1.6,2.8,true)
+    ],
+    initialSel:1,
+    slider:{label:"等高距",min:100,max:500,step:50,val:200,unit:" m",
+      apply:function(v){interval=v;buildContours()},readout:function(){return ro()}},
+    extra:{
+      html:gxExtras("gxContour",["山峰鞍部","山谷河流","陡崖判读"],stage,cut),
+      bind:function(){
+        gxBindExtras(api,"gxContour",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      contourG.position.y=explode*0.85;
+      treesG.position.y=explode*0.4;
+      riverFlow.update(t,RM?0:0.09,0.02);
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第五批 地理2：大气环流与风带 ---------- */
+function buildGxAtmo(api,ch){
+  var root=gxRoot(api,null,650),stage=ch===2?1:0,lat=30,explodeT=0,explode=0;
+  var cut=8,R=2.55;
+  var earthG=new THREE.Group();earthG.position.y=0.1;root.add(earthG);
+  var earth=gxEarth(api,R);earthG.add(earth);
+  var tiltG=new THREE.Group();tiltG.rotation.z=0.12;earthG.add(tiltG);
+  /* 气压带色带 */
+  var bandsG=new THREE.Group();tiltG.add(bandsG);
+  var bandDefs=[
+    [0,0xd64541,"赤道低气压带"],[30,0xe8a33d,"副热带高气压带"],
+    [-30,0xe8a33d,"副热带高气压带"],[60,0x3aa8d5,"副极地低气压带"],
+    [-60,0x3aa8d5,"副极地低气压带"],[84,0x9adcf5,"极地高气压带"],
+    [-84,0x9adcf5,"极地高气压带"]];
+  bandDefs.forEach(function(b){
+    var phi=THREE.MathUtils.degToRad(90-b[0]);
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(
+      Math.sin(phi)*(R+0.07),0.085,12,96),
+      gxMat(api,b[1],{transparent:true,opacity:0.78,roughness:0.35,
+        emissive:b[1],emissiveIntensity:0.35,depthWrite:false}));
+    ring.rotation.x=Math.PI/2;ring.position.y=Math.cos(phi)*(R+0.07);
+    ring.renderOrder=4;ring.castShadow=false;bandsG.add(ring);
+  });
+  /* 风带箭头：信风 / 西风 / 极地东风（贴球面弯曲箭头） */
+  function windArrows(latDeg,dir,color,parent){
+    var g=new THREE.Group();parent.add(g);
+    var phi=THREE.MathUtils.degToRad(90-latDeg);
+    for(var k=0;k<7;k++){
+      var a0=k/7*Math.PI*2,pts=[];
+      for(var s=0;s<=6;s++){
+        var a=a0+dir*s*0.085;
+        var p2=phi+(latDeg>0?-1:1)*s*0.028*(Math.abs(latDeg)<40?1:-0.6);
+        pts.push([Math.sin(p2)*Math.cos(a)*(R+0.24),
+                  Math.cos(p2)*(R+0.24),
+                  Math.sin(p2)*Math.sin(a)*(R+0.24)]);
+      }
+      gxTube(api,pts,0.045,color,{emissive:color,emissiveIntensity:0.55,
+        roughness:0.3},g);
+      var end=pts[6],prev=pts[5];
+      gxArrow(api,prev,[end[0]+(end[0]-prev[0])*1.6,
+        end[1]+(end[1]-prev[1])*1.6,end[2]+(end[2]-prev[2])*1.6],
+        color,0.075,g);
+    }
+    return g;
+  }
+  var tradeN=windArrows(15,-1,0x7ee2a8,tiltG);
+  var tradeS=windArrows(-15,-1,0x7ee2a8,tiltG);
+  var westN=windArrows(45,1,0xffe94d,tiltG);
+  var westS=windArrows(-45,1,0xffe94d,tiltG);
+  var polarN=windArrows(72,-1,0x9adcf5,tiltG);
+  var polarS=windArrows(-72,-1,0x9adcf5,tiltG);
+  /* 三圈环流剖面弧（侧面） */
+  var cellsG=new THREE.Group();cellsG.position.set(3.85,0.1,0);root.add(cellsG);
+  var cellPlate=gxPlate(api,"三圈环流",1.25,0.44,"#16345e","#ffe9a8");
+  cellPlate.position.set(0,2.95,0);cellsG.add(cellPlate);
+  [[1.55,0xd64541,"低纬环流"],[0.55,0xe8a33d,"中纬环流"],[-0.5,0x3aa8d5,"高纬环流"]]
+  .forEach(function(c,i){
+    var arcPts=[];
+    for(var s=0;s<=24;s++){
+      var a=s/24*Math.PI*2;
+      arcPts.push([Math.cos(a)*0.62,c[0]+Math.sin(a)*0.42,0]);
+    }
+    gxTube(api,arcPts,0.05,c[1],{emissive:c[1],emissiveIntensity:0.5},cellsG,true);
+    gxArrow(api,[0.62,c[0]+0.1,0],[0.5,c[0]+0.48,0],c[1],0.07,cellsG);
+    var p=gxPlate(api,c[2],1.15,0.4,"#16345e","#ffffff");
+    p.position.set(0,c[0]-0.72,0.15);cellsG.add(p);
+  });
+  gxCyl(api,0.05,0.05,4.6,0x8a97a8,0,0.35,-0.25,{metalness:0.6,roughness:0.4},cellsG);
+  /* 纬度标记环 */
+  var latRing=new THREE.Mesh(new THREE.TorusGeometry(R+0.16,0.035,10,96),
+    gxMat(api,0xffffff,{emissive:0xffffff,emissiveIntensity:0.7,roughness:0.3}));
+  latRing.rotation.x=Math.PI/2;latRing.castShadow=false;tiltG.add(latRing);
+  var latPlate=gxPlate(api,"30°N",0.95,0.42,"#5a3d00","#ffe9a8");
+  root.add(latPlate);
+  var drift=bioDrift(api,70,[-4.8,-2.8,-2.4,9.6,6.2,4.8],0xb8c8ff,0.055,root,73);
+  function beltOf(la){
+    var a=Math.abs(la);
+    if(a<8)return["赤道低气压带","上升气流，多对流雨，风力微弱（无风带）"];
+    if(a<24)return[la>0?"东北信风带":"东南信风带","信风干燥，迎风海岸多雨、背风内陆少雨"];
+    if(a<37)return["副热带高气压带","下沉气流，炎热干燥，多沙漠分布"];
+    if(a<58)return["盛行西风带","温和湿润，西欧温带海洋性气候的成因"];
+    if(a<72)return["副极地低气压带","冷暖气流交汇，多锋面气旋和降水"];
+    return["极地东风带","寒冷干燥，极地高气压控制"];
+  }
+  function apply(){
+    var phi=THREE.MathUtils.degToRad(90-lat);
+    var rr=Math.sin(phi)*(R+0.16);
+    latRing.scale.set(rr/(R+0.16),rr/(R+0.16),1);
+    latRing.position.y=Math.cos(phi)*(R+0.16);
+    latPlate.position.set(rr*0.72+0.5,0.1+Math.cos(phi)*(R+0.16)+0.55,rr*0.7);
+    var text=Math.abs(lat)+"°"+(lat>=0?"N":"S");
+    if(latPlate.userData.text!==text){
+      latPlate.userData.text=text;
+      var np=gxPlate(api,text,0.95,0.42,"#5a3d00","#ffe9a8");
+      if(latPlate.material.map)latPlate.material.map.dispose();
+      latPlate.material.dispose();latPlate.material=np.material;
+      np.geometry.dispose();
+    }
+  }
+  apply();bioApplyCut(api,cut);
+  earth.userData.ball.material.clippingPlanes=[api.clipPlane];
+  function ro(){
+    var b=beltOf(lat);
+    return [["所选纬度",Math.abs(lat)+"°"+(lat>=0?"N":"S")],
+      ["所在风带/气压带",b[0]],["气候特点",b[1]],
+      ["成因","赤道热、极地冷 + 地转偏向力，三圈环流排布"],
+      ["阶段",["全景","气压带排布","风带方向","三圈环流"][stage]]];
+  }
+  return {
+    pickables:[
+      gxPick("大气层（云层）","包围地球的大气与云层；点里面的风带或气压带，外层大气会自动隐藏",
+        earth.userData.atmoG,9.5,gxV(0,0.1,0),2.6,2.9,true),
+      gxPick("地球与纬度带","赤道受热多、极地受热少，冷热不均驱动大气环流",
+        earth.userData.ball,9.5,gxV(0,0.1,0),2.4,2.7),
+      gxPick("气压带","赤道低压、副热带高压、副极地低压、极地高压，南北对称排布",
+        bandsG,10,gxV(0,0.1,0),2.5,2.95,true),
+      gxPick("信风带","副热带高压吹向赤道低压，受地转偏向力北半球偏成东北信风",
+        tradeN,9,gxV(0,0.85,0),1.5,2.6),
+      gxPick("盛行西风带","副热带高压吹向副极地低压，中纬度盛行西风，带来温和湿润",
+        westN,9,gxV(0,1.95,0),1.3,2.2),
+      gxPick("极地东风带","极地高压吹向副极地低压，寒冷干燥",
+        polarN,8.5,gxV(0,2.75,0),1.0,1.5),
+      gxPick("三圈环流","低纬、中纬、高纬三圈环流相扣，决定全球气压带风带格局",
+        cellsG,8.5,gxV(3.85,0.65,0),1.9,1.7)
+    ],
+    initialSel:3,
+    slider:{label:"选择纬度",min:-75,max:75,step:5,val:30,unit:"°",
+      apply:function(v){lat=v;apply()},readout:function(){return ro()}},
+    extra:{
+      html:gxExtras("gxAtmo",["气压带排布","风带方向","三圈环流"],stage,cut),
+      bind:function(){
+        gxBindExtras(api,"gxAtmo",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      earthG.rotation.y=RM?0.45:t*0.07;
+      earth.userData.clouds.rotation.y=RM?0.2:t*0.1;
+      bandsG.scale.setScalar(1+explode*0.1);
+      cellsG.position.x=3.85+explode*0.55;
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第五批 地理3：水循环 ---------- */
+function buildGxWater(api,ch){
+  var root=gxRoot(api,-3.55),stage=ch===2?1:0,temp=24,explodeT=0,explode=0;
+  var cut=8;
+  var sun=gxSun(api,0.72);sun.position.set(-3.9,2.55,-1.3);root.add(sun);
+  /* 山地 + 平原地形 */
+  function hFn(x,z){
+    var mtn=2.5*Math.exp(-((x-2.9)*(x-2.9)/3.2+(z+0.9)*(z+0.9)/2.6));
+    var hill=0.9*Math.exp(-((x-0.4)*(x-0.4)/2.4+(z-1.2)*(z-1.2)/1.8));
+    return Math.max(0.03,mtn+hill+0.14+0.06*Math.sin(x*0.9)*Math.cos(z*1.1)-0.32);
+  }
+  var landG=new THREE.Group();landG.position.y=-2.15;root.add(landG);
+  var terrain=gxTerrain(api,9.8,6.2,100,hFn);
+  terrain.material.clippingPlanes=[api.clipPlane];
+  landG.add(terrain);
+  var strata=gxStrata(api,9.8,1.25,6.2,[0x9a7a55,0x7a8a6a,0x8a6a4a,0x6a7a8a],19);
+  strata.position.y=-0.65;landG.add(strata);
+  /* 海洋湖泊 */
+  var oceanG=new THREE.Group();oceanG.position.set(-3.15,-1.98,0.75);root.add(oceanG);
+  var ocean=gxWaterSurf(api,3.6,3.4,0x2e8fd6,0.85);oceanG.add(ocean);
+  var oceanBody=gxBox(api,3.55,0.5,3.35,0x1d6ab5,0,-0.28,0,
+    {transparent:true,opacity:0.75,roughness:0.15,depthWrite:false},oceanG);
+  oceanBody.castShadow=false;
+  var boat=new THREE.Group();boat.position.set(-0.6,0.06,0.5);oceanG.add(boat);
+  gxBox(api,0.85,0.2,0.34,0xa8542e,0,0.08,0,{roughness:0.6},boat);
+  gxCyl(api,0.03,0.03,0.85,0x6b4a2a,0,0.55,0,{roughness:0.7},boat);
+  var sail=gxBox(api,0.05,0.62,0.5,0xf7f2e2,0.04,0.58,0,{roughness:0.7},boat);
+  sail.rotation.z=0.12;
+  /* 云 + 雨 */
+  var cloudG=new THREE.Group();root.add(cloudG);
+  var cloud1=gxCloud(api,1.25);cloud1.position.set(-2.5,2.15,0.3);cloudG.add(cloud1);
+  var cloud2=gxCloud(api,1.5,0xe8eef5);cloud2.position.set(1.9,2.5,-0.5);cloudG.add(cloud2);
+  var cloud3=gxCloud(api,0.95);cloud3.position.set(3.6,2.2,0.9);cloudG.add(cloud3);
+  var rain=gxRain(api,340,[1.0,-1.6,-1.5,3.4,3.7,2.6],root);
+  var rain2=gxRain(api,170,[-3.6,-1.8,-0.6,2.6,3.6,2.2],root);
+  /* 蒸发上升气流 + 水汽输送 + 径流 */
+  var evapG=new THREE.Group();root.add(evapG);
+  var evapFlow=bioFlow(api,[[-3.3,-1.75,0.6],[-3.15,-0.4,0.45],[-2.8,0.9,0.35],
+    [-2.55,1.85,0.3]],30,0x9adcf5,0.075,evapG);
+  gxArrow(api,[-3.75,-1.2,0.6],[-3.75,0.5,0.6],0x9adcf5,0.055,evapG);
+  gxArrow(api,[-2.15,-1.2,0.1],[-2.15,0.5,0.1],0x9adcf5,0.055,evapG);
+  var evapPlate=gxPlate(api,"蒸发",0.9,0.42,"#0d3a5a","#bfe8ff");
+  evapPlate.position.set(-3.0,-0.55,1.05);evapG.add(evapPlate);
+  var transportG=new THREE.Group();root.add(transportG);
+  var transFlow=bioFlow(api,[[-2.2,2.3,0.2],[-0.6,2.75,-0.1],[1.1,2.65,-0.35],
+    [1.95,2.35,-0.45]],30,0xffffff,0.07,transportG);
+  gxArrow(api,[-1.3,2.95,0],[0.4,2.95,-0.2],0xffffff,0.055,transportG);
+  var transPlate=gxPlate(api,"水汽输送",1.15,0.42,"#16345e","#ffffff");
+  transPlate.position.set(-0.45,3.35,-0.1);transportG.add(transPlate);
+  var riverG=new THREE.Group();root.add(riverG);
+  var riverPts=[[3.15,-0.15,-0.35],[2.35,-1.15,0.15],[1.15,-1.72,0.75],
+    [-0.25,-1.92,0.95],[-1.65,-1.98,0.85]];
+  gxTube(api,riverPts,0.14,0x3aa8d5,{transparent:true,opacity:0.92,
+    roughness:0.1,clearcoat:0.9,depthWrite:false},riverG);
+  var riverFlow=bioFlow(api,riverPts,30,0xbfefff,0.065,riverG);
+  var runoffPlate=gxPlate(api,"地表径流",1.15,0.42,"#0d3a5a","#bfe8ff");
+  runoffPlate.position.set(0.7,-1.15,1.35);riverG.add(runoffPlate);
+  /* 地下径流（岩层内） */
+  var groundG=new THREE.Group();root.add(groundG);
+  var gwPts=[[2.7,-2.75,2.55],[1.2,-3.0,2.7],[-0.6,-3.05,2.75],[-2.4,-2.9,2.65]];
+  gxTube(api,gwPts,0.11,0x2a7ab5,{transparent:true,opacity:0.9,
+    emissive:0x1d5a8a,emissiveIntensity:0.4,depthWrite:false},groundG);
+  var gwFlow=bioFlow(api,gwPts,22,0x7ec8f2,0.06,groundG);
+  var gwPlate=gxPlate(api,"地下径流",1.15,0.42,"#123a4a","#bfefff");
+  gwPlate.position.set(0.2,-3.35,2.95);groundG.add(gwPlate);
+  /* 树木与村庄 */
+  var vegG=new THREE.Group();landG.add(vegG);
+  for(var ti=0;ti<46;ti++){
+    var tx=(prand(ti*3+31)-0.5)*9.2,tz=(prand(ti*3+32)-0.5)*5.6,th=hFn(tx,tz);
+    if(th<0.22||th>1.9||tx<-1.9)continue;
+    var tree=gxTree(api,0.5+prand(ti*7)*0.4,ti%3!==0);
+    tree.position.set(tx,th-0.03,tz);vegG.add(tree);
+  }
+  [[-0.9,1.85],[0.15,2.05]].forEach(function(p){
+    var house=new THREE.Group();
+    house.position.set(p[0],hFn(p[0],p[1])-0.02,p[1]);vegG.add(house);
+    gxBox(api,0.62,0.45,0.52,0xf2e6d2,0,0.23,0,{roughness:0.7},house);
+    var roof=gxCone(api,0.52,0.36,0xb8542e,0,0.63,0,{roughness:0.65},house);
+    roof.scale.set(1.15,1,0.95);roof.rotation.y=Math.PI/4;
+  });
+  var drift=bioDrift(api,70,[-4.8,-2.6,-2.2,9.6,6.2,4.4],0xb8c8ff,0.055,root,79);
+  function rate(){return clamp((temp+5)/45,0.12,1.25)}
+  function ro(){
+    var r=rate();
+    return [["气温",temp+" °C"],
+      ["蒸发强度",r<0.45?"弱":(r<0.8?"中等":"强")+" · 水汽源源不断上升"],
+      ["降水强度",r<0.45?"小雨":(r<0.8?"中雨":"大雨")+" · 山地迎风坡更多"],
+      ["循环意义","更新淡水、塑造地貌、调节气候"],
+      ["阶段",["全景","蒸发与凝结","降水","径流回海"][stage]]];
+  }
+  bioApplyCut(api,cut);
+  return {
+    pickables:[
+      gxPick("地下岩层","地表之下的岩层与含水层；点里面的地下径流，外层岩层会自动隐藏",
+        strata,10.5,gxV(0,-2.8,0),1.2,3.2,true),
+      gxPick("太阳（能量来源）","太阳辐射是水循环的能量来源，驱动蒸发和大气运动",
+        sun,7.5,gxV(-3.9,2.55,-1.3),1.15,1.0),
+      gxPick("蒸发","海洋湖泊和陆地水受热变成水汽上升，气温越高蒸发越强",
+        evapG,8,gxV(-2.95,-0.2,0.45),1.5,1.35),
+      gxPick("云层（凝结）","水汽上升冷却凝结成小水滴或冰晶，聚集成云",
+        cloudG,10,gxV(0.6,2.35,0.2),1.05,2.4,true),
+      gxPick("水汽输送","风把海洋上空的水汽输送到陆地上空，是陆地降水的主要来源",
+        transportG,8.5,gxV(-0.2,2.65,-0.15),0.95,1.8),
+      gxPick("降水","云中水滴增大到上升气流托不住时落下，形成雨雪",
+        rain.obj,9,gxV(2.7,0.3,-0.2),1.7,1.9,true),
+      gxPick("地表径流","雨水沿地表汇成河流，最终注入海洋，完成一圈循环",
+        riverG,9,gxV(0.8,-1.7,0.65),0.95,1.9),
+      gxPick("地下径流","下渗的水在岩层中缓慢流动，补给地下水和河流",
+        groundG,8.5,gxV(0.1,-2.95,2.7),0.8,1.7),
+      gxPick("海洋湖泊","地球上绝大部分水储存在海洋，蒸发的主要水源",
+        oceanG,8.5,gxV(-3.15,-2.0,0.75),0.95,1.8)
+    ],
+    initialSel:2,
+    slider:{label:"气温",min:-5,max:40,step:1,val:24,unit:" °C",
+      apply:function(v){temp=v},readout:function(){return ro()}},
+    extra:{
+      html:gxExtras("gxWater",["蒸发凝结","降水","径流回海"],stage,cut),
+      bind:function(){
+        gxBindExtras(api,"gxWater",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      var r=rate();
+      evapFlow.update(t,RM?0:0.05+r*0.11,0.14);
+      transFlow.update(t,RM?0:0.04+r*0.07,0.1);
+      riverFlow.update(t,RM?0:0.05+r*0.08,0.02);
+      gwFlow.update(t,RM?0:0.025,0.02);
+      rain.update(t,0.5+r*0.35,r);
+      rain2.update(t,0.45+r*0.3,r*0.65);
+      ocean.userData.wave(t,0.035);
+      boat.position.y=0.06+(RM?0:Math.sin(t*1.6)*0.045);
+      boat.rotation.z=RM?0:Math.sin(t*1.3)*0.05;
+      cloudG.position.y=explode*0.55;
+      cloud2.scale.setScalar(1.5*(0.82+r*0.28));
+      sun.userData.ball.rotation.y=RM?0:t*0.05;
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第五批 地理4：地球运动 昼夜与四季 ---------- */
+function buildGxEarth(api,ch){
+  var root=gxRoot(api,null,800),stage=ch===2?1:0,month=6,latBand=40;
+  var explodeT=0,explode=0,cut=8;
+  var sun=gxSun(api,0.82);sun.position.set(-1.6,0.55,-0.6);root.add(sun);
+  var sunPlate=gxPlate(api,"太阳",0.9,0.42,"#5a3d00","#ffe9a8");
+  sunPlate.position.set(-1.6,1.95,-0.6);root.add(sunPlate);
+  /* 公转轨道层 + 四季位置小地球 */
+  var orbitG=new THREE.Group();root.add(orbitG);
+  var orbitPts=[];
+  for(var oi=0;oi<=96;oi++){
+    var oa=oi/96*Math.PI*2;
+    orbitPts.push([-1.6+Math.cos(oa)*3.1,0.55,Math.sin(oa)*1.9-0.6]);
+  }
+  gxTube(api,orbitPts,0.028,0xe8c766,{emissive:0xe8c766,emissiveIntensity:0.55,
+    roughness:0.3},orbitG,true);
+  var seasonDefs=[[1.5,-0.6,"夏至 6月"],[-1.6,1.3,"秋分 9月"],
+    [-4.7,-0.6,"冬至 12月"],[-1.6,-2.5,"春分 3月"]];
+  var ghostG=new THREE.Group();root.add(ghostG);
+  seasonDefs.forEach(function(sd){
+    var gx2=sd[0];
+    var gz=sd[1];
+    var ghost=gxSph(api,0.34,0x3a7ab5,gx2,0.55,gz,
+      {transparent:true,opacity:0.55,roughness:0.4,depthWrite:false},ghostG);
+    ghost.castShadow=false;
+    var axis=gxCyl(api,0.022,0.022,1.05,0xffe9a8,gx2,0.55,gz,
+      {emissive:0xe8c766,emissiveIntensity:0.5},ghostG);
+    axis.rotation.z=THREE.MathUtils.degToRad(23.5);
+    var p=gxPlate(api,sd[2],1.15,0.4,"#16345e","#ffe9a8");
+    p.position.set(gx2,1.35,gz);ghostG.add(p);
+  });
+  /* 主地球：地轴倾斜 23.5°，方向全年不变 */
+  var earthWrap=new THREE.Group();root.add(earthWrap);
+  var tiltG=new THREE.Group();tiltG.rotation.z=THREE.MathUtils.degToRad(23.5);
+  earthWrap.add(tiltG);
+  var R=1.55,earth=gxEarth(api,R);tiltG.add(earth);
+  var axisG=new THREE.Group();tiltG.add(axisG);
+  var axisRod=gxCyl(api,0.035,0.035,4.5,0xffe9a8,0,0,0,
+    {emissive:0xe8c766,emissiveIntensity:0.55,metalness:0.4,roughness:0.3},axisG);
+  var nPlate=gxPlate(api,"N 北极",1.0,0.42,"#16345e","#ffe9a8");
+  nPlate.position.set(0,2.55,0);axisG.add(nPlate);
+  var sPlate=gxPlate(api,"S 南极",1.0,0.42,"#16345e","#bfe8ff");
+  sPlate.position.set(0,-2.55,0);axisG.add(sPlate);
+  var tiltPlate=gxPlate(api,"地轴倾斜 23.5°",1.5,0.44,"#5a3d00","#ffe9a8");
+  tiltPlate.position.set(1.35,2.15,0);earthWrap.add(tiltPlate);
+  /* 纬线层：赤道 / 回归线 / 极圈 */
+  var latG=new THREE.Group();tiltG.add(latG);
+  [[0,0xe8c766,"赤道"],[23.5,0xd64541,"北回归线"],[-23.5,0xd64541,"南回归线"],
+   [66.5,0x9adcf5,"北极圈"],[-66.5,0x9adcf5,"南极圈"]].forEach(function(L){
+    var phi=THREE.MathUtils.degToRad(90-L[0]);
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(
+      Math.sin(phi)*(R+0.05),L[0]===0?0.04:0.028,10,96),
+      gxMat(api,L[1],{emissive:L[1],emissiveIntensity:0.6,roughness:0.3}));
+    ring.rotation.x=Math.PI/2;ring.position.y=Math.cos(phi)*(R+0.05);
+    ring.castShadow=false;latG.add(ring);
+    var p=gxPlate(api,L[2],1.05,0.38,"#16345e","#ffffff");
+    p.position.set(Math.sin(phi)*(R+0.55),Math.cos(phi)*(R+0.05),0);
+    latG.add(p);
+  });
+  /* 晨昏线：夜半球暗罩（朝向背离太阳） */
+  var nightG=new THREE.Group();earthWrap.add(nightG);
+  var night=new THREE.Mesh(new THREE.SphereGeometry(R*1.045,48,34,0,Math.PI),
+    api.phys(0x0a1c3a,{transparent:true,opacity:0.52,roughness:0.9,
+      clearcoat:0,depthWrite:false,side:THREE.DoubleSide}));
+  night.rotation.y=Math.PI/2;night.renderOrder=4;night.castShadow=false;
+  nightG.add(night);
+  var termRing=new THREE.Mesh(new THREE.TorusGeometry(R*1.045,0.03,10,96),
+    gxMat(api,0xf0857a,{emissive:0xf0857a,emissiveIntensity:0.8,roughness:0.3}));
+  termRing.castShadow=false;nightG.add(termRing);
+  var termPlate=gxPlate(api,"晨昏线",1.0,0.42,"#4a1408","#ffd9c8");
+  termPlate.position.set(0,R+0.75,0);nightG.add(termPlate);
+  /* 阳光箭头 */
+  var rayG=new THREE.Group();root.add(rayG);
+  rayG.position.set(-1.6,0.55,-0.6);
+  [-0.85,-0.3,0.3,0.85].forEach(function(dy){
+    gxArrow(api,[0.95,dy,0],[2.15,dy*0.82,0],0xffe94d,0.05,rayG);
+  });
+  var drift=bioDrift(api,60,[-4.8,-2.8,-2.6,9.6,6.4,5.2],0xb8c8ff,0.055,root,83);
+  function seasonOf(m){
+    if(m>=3&&m<6)return"春季";if(m>=6&&m<9)return"夏季";
+    if(m>=9&&m<12)return"秋季";return"冬季";
+  }
+  function declOf(m){return -23.5*Math.cos((m-0.5)/12*Math.PI*2+0.35)}
+  function dayLen(la,m){
+    var dec=THREE.MathUtils.degToRad(declOf(m));
+    var phi=THREE.MathUtils.degToRad(la);
+    var cosH=clamp(-Math.tan(phi)*Math.tan(dec),-1,1);
+    return Math.acos(cosH)/Math.PI*24;
+  }
+  function apply(){
+    var a=(month-6)/12*Math.PI*2;
+    var ex=-1.6+3.1*Math.cos(a),ez=-0.6+1.9*Math.sin(a);
+    earthWrap.position.set(ex,0.55,ez);
+    /* 夜半球背向太阳（轨道中心），阳光箭头指向地球 */
+    var dir=Math.atan2(ez-(-0.6),ex-(-1.6));
+    nightG.rotation.y=-dir+Math.PI;
+    termRing.rotation.y=nightG.rotation.y;
+    rayG.rotation.y=-dir;
+  }
+  apply();bioApplyCut(api,cut);
+  earth.userData.ball.material.clippingPlanes=[api.clipPlane];
+  function ro(){
+    var dl=dayLen(latBand,month);
+    return [["月份",month+" 月 · 北半球"+seasonOf(month)],
+      ["太阳直射点",Math.abs(declOf(month)).toFixed(1)+"°"+
+        (declOf(month)>=0?"N":"S")],
+      [latBand+"° 纬线昼长",dl.toFixed(1)+" 小时（夜长 "+(24-dl).toFixed(1)+" 小时）"],
+      ["成因","地轴倾斜 + 公转，直射点在南北回归线间移动"],
+      ["阶段",["全景","自转与昼夜","公转与四季","直射点移动"][stage]]];
+  }
+  return {
+    pickables:[
+      gxPick("大气层（云层）","包围地球的大气与云层；点里面的地轴或纬线，外层大气会自动隐藏",
+        earth.userData.atmoG,8.5,null,2.0,1.85,true),
+      gxPick("太阳","阳光平行照射地球，照亮一半、背光一半",
+        sun,8,gxV(-1.6,0.55,-0.6),1.5,1.1),
+      gxPick("地球","自转产生昼夜交替，公转加上地轴倾斜产生四季",
+        earth.userData.ball,8,null,1.9,1.75),
+      gxPick("地轴","地轴倾斜 23.5° 且方向全年不变，是四季的根本原因",
+        axisG,8,null,2.2,1.6),
+      gxPick("晨昏线","昼夜半球的分界线，地球自转使各地轮流进入白天黑夜",
+        nightG,8,null,2.0,1.85,true),
+      gxPick("纬线层（回归线与极圈）","太阳直射点最北到北回归线、最南到南回归线，极圈内有极昼极夜",
+        latG,8.5,null,2.0,1.9,true),
+      gxPick("公转轨道层","地球绕太阳公转一周约 365 天，轨道近似圆形",
+        orbitG,12,gxV(-1.6,0.55,-0.6),1.4,3.2,true),
+      gxPick("阳光","太阳光近似平行光，照射角度决定地面受热多少",
+        rayG,8,gxV(0.2,0.55,-0.6),1.5,1.5)
+    ],
+    initialSel:3,
+    slider:{label:"月份",min:1,max:12,step:1,val:6,unit:" 月",
+      apply:function(v){month=v;apply()},readout:function(){return ro()}},
+    extra:{
+      html:segRow("gxEarthLat","观察纬度",[["40","北纬 40°"],["0","赤道"],
+        ["-40","南纬 40°"]])
+        +gxExtras("gxEarth",["自转昼夜","公转四季","直射点移动"],stage,cut),
+      bind:function(){
+        bindSeg("gxEarthLat",function(v){latBand=+v;api.setReadouts(ro())});
+        gxBindExtras(api,"gxEarth",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      earth.userData.ball.rotation.y=RM?0.4:t*0.35;
+      earth.userData.clouds.rotation.y=RM?0.2:t*0.42;
+      latG.scale.setScalar(1+explode*0.09);
+      ghostG.position.y=explode*0.35;
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第五批 地理5：潮汐 ---------- */
+function buildGxTide(api,ch){
+  var root=gxRoot(api,null,750),stage=ch===2?1:0,day=1,hour=6;
+  var explodeT=0,explode=0,cut=8;
+  var earthG=new THREE.Group();earthG.position.set(-0.7,0.25,0);root.add(earthG);
+  var R=1.85,earth=gxEarth(api,R);earthG.add(earth);
+  /* 海洋潮汐层：沿地月连线拉长的椭球水层 */
+  var oceanG=new THREE.Group();earthG.add(oceanG);
+  var ocean=new THREE.Mesh(new THREE.SphereGeometry(R*1.07,56,40),
+    api.phys(0x3aa8d5,{transparent:true,opacity:0.42,roughness:0.08,
+      clearcoat:0.9,depthWrite:false,emissive:0x1d5a8a,emissiveIntensity:0.3}));
+  ocean.scale.set(1.22,0.94,0.94);ocean.renderOrder=3;ocean.castShadow=false;
+  oceanG.add(ocean);
+  var bulge1=gxSph(api,0.62,0x7ec8f2,R*1.28,0,0,
+    {transparent:true,opacity:0.65,roughness:0.1,clearcoat:0.9,depthWrite:false,
+     emissive:0x2a7ab5,emissiveIntensity:0.45},oceanG);
+  bulge1.scale.set(1.25,0.72,0.72);bulge1.castShadow=false;
+  var bulge2=gxSph(api,0.62,0x7ec8f2,-R*1.28,0,0,
+    {transparent:true,opacity:0.65,roughness:0.1,clearcoat:0.9,depthWrite:false,
+     emissive:0x2a7ab5,emissiveIntensity:0.45},oceanG);
+  bulge2.scale.set(1.25,0.72,0.72);bulge2.castShadow=false;
+  var highPlate=gxPlate(api,"涨潮区",1.0,0.42,"#0d3a5a","#bfe8ff");
+  highPlate.position.set(R*1.45,1.05,0);oceanG.add(highPlate);
+  var lowPlate=gxPlate(api,"落潮区",1.0,0.42,"#16345e","#9db8d4");
+  lowPlate.position.set(0,-R-0.75,0);oceanG.add(lowPlate);
+  /* 月球 + 引力箭头 */
+  var moonG=new THREE.Group();root.add(moonG);
+  var moon=api.mesh(new THREE.SphereGeometry(0.62,48,34),
+    api.phys(0xffffff,{map:gxMoonTex(),roughness:0.85,clearcoat:0}));
+  moonG.add(moon);
+  var moonGlow=api.glowSprite(0xd8e2f2,2.4,0.32);moonG.add(moonGlow);
+  var moonPlate=gxPlate(api,"月球",0.9,0.42,"#27364c","#ffffff");
+  moonPlate.position.set(0,1.05,0);moonG.add(moonPlate);
+  var orbitG=new THREE.Group();orbitG.position.copy(earthG.position);root.add(orbitG);
+  gxCircle(api,4.35,0x9db8d4,0.5,0,orbitG,110);
+  var pullG=new THREE.Group();root.add(pullG);
+  gxArrow(api,[1.85,0.55,0],[3.15,0.62,0],0xffe94d,0.06,pullG);
+  gxArrow(api,[1.85,-0.05,0],[3.15,-0.02,0],0xffe94d,0.05,pullG);
+  var pullPlate=gxPlate(api,"月球引力",1.15,0.42,"#5a3d00","#ffe9a8");
+  pullPlate.position.set(2.5,1.25,0);pullG.add(pullPlate);
+  /* 太阳方向（大潮小潮） */
+  var sunDir=new THREE.Group();root.add(sunDir);
+  [-0.85,0,0.85].forEach(function(dy){
+    gxArrow(api,[-4.7,0.25+dy,0],[-3.55,0.25+dy*0.85,0],0xffb03a,0.05,sunDir);
+  });
+  var sunPlate=gxPlate(api,"太阳引力方向",1.45,0.42,"#5a3d00","#ffe9a8");
+  sunPlate.position.set(-4.15,1.85,0);sunDir.add(sunPlate);
+  /* 验潮站：标尺 + 浮标 */
+  var gaugeG=new THREE.Group();gaugeG.position.set(3.35,-2.35,1.15);root.add(gaugeG);
+  gxBox(api,1.7,0.22,1.1,0x54677f,0,-0.55,0,{roughness:0.6},gaugeG);
+  var gaugeWater=gxWaterSurf(api,1.55,0.95,0x2e8fd6,0.85);
+  gaugeWater.position.y=0;gaugeG.add(gaugeWater);
+  gxCyl(api,0.07,0.07,2.3,0xd8e2ec,-0.68,0.6,-0.3,
+    {metalness:0.6,roughness:0.35},gaugeG);
+  for(var gi=0;gi<=8;gi++){
+    gxBox(api,gi%2?0.22:0.34,0.04,0.05,gi%2?0x9db8d4:0xffe9a8,
+      -0.68,-0.35+gi*0.24,-0.2,{roughness:0.4},gaugeG).castShadow=false;
+  }
+  var buoy=gxSph(api,0.21,0xd64541,0.35,0.12,0.1,{roughness:0.4},gaugeG);
+  gxCyl(api,0.035,0.035,0.5,0xd8e2ec,0.35,0.45,0.1,{metalness:0.6},gaugeG);
+  var gaugePlate=gxPlate(api,"验潮站",1.0,0.42,"#0d3a5a","#bfe8ff");
+  gaugePlate.position.set(0,1.95,0.2);gaugeG.add(gaugePlate);
+  var drift=bioDrift(api,60,[-4.8,-2.8,-2.6,9.6,6.4,5.2],0xb8c8ff,0.055,root,89);
+  function ampOf(d){
+    var phase=Math.abs(((d-1)%14.75)/14.75-0.5)*2; /* 1=朔望大潮 */
+    return 0.45+0.85*phase;
+  }
+  function tideH(){
+    return ampOf(day)*Math.cos((hour-6)/12.42*Math.PI*2);
+  }
+  function apply(){
+    var a=(day-1)/29.5*Math.PI*2;
+    moonG.position.set(-0.7+Math.cos(a)*4.35,0.25+Math.sin(a)*0.55,
+      Math.sin(a)*2.6);
+    oceanG.rotation.y=-a*0.92;
+    pullG.rotation.y=-a*0.92;
+    pullG.position.set(-0.7,0.25,0);
+    var h=tideH();
+    gaugeWater.position.y=h*0.42;
+    buoy.position.y=0.12+h*0.42;
+  }
+  apply();bioApplyCut(api,cut);
+  earth.userData.ball.material.clippingPlanes=[api.clipPlane];
+  function ro(){
+    var h=tideH(),amp=ampOf(day);
+    var kind=amp>1.05?"大潮（朔望，日月引力叠加）":
+      (amp<0.65?"小潮（上下弦，日月引力抵消）":"中潮");
+    return [["农历日期","初"+day+" 前后 · "+kind],
+      ["时刻",hour+" 时"],
+      ["验潮站水位",(h>=0?"高出":"低于")+"平均海面 "+Math.abs(h).toFixed(2)+" m"],
+      ["规律","一天两次涨落，周期约 12 小时 25 分"],
+      ["阶段",["全景","引力拉起海水","地球自转穿过涨潮区","大潮与小潮"][stage]]];
+  }
+  return {
+    pickables:[
+      gxPick("海洋潮汐层","海水被月球引力拉成椭球，两个涨潮区相对分布；点里面的地球，外层海水会自动隐藏",
+        oceanG,9.5,gxV(-0.7,0.25,0),2.3,2.6,true),
+      gxPick("地球","地球自转使同一地点每天两次穿过涨潮区，形成两次涨潮",
+        earth.userData.ball,9,gxV(-0.7,0.25,0),2.1,2.0),
+      gxPick("大气层（云层）","包围地球的大气与云层，点内部结构时自动隐藏",
+        earth.userData.atmoG,9,gxV(-0.7,0.25,0),2.25,2.15,true),
+      gxPick("月球","月球引力是潮汐的主要成因，离月球近的一侧海水被拉起",
+        moonG,7.5,null,1.05,0.85),
+      gxPick("月球引力","近月侧引力大、远月侧引力小，海水被拉成两个隆起",
+        pullG,8.5,gxV(1.8,0.55,0),1.2,1.6),
+      gxPick("月球轨道层","月球绕地球公转约 27.3 天，涨潮区随之缓慢移动",
+        orbitG,11,gxV(-0.7,0.25,0),1.2,3.2,true),
+      gxPick("太阳引力方向","太阳引力叠加时大潮、垂直抵消时小潮",
+        sunDir,8,gxV(-4.1,0.25,0),1.7,1.4),
+      gxPick("验潮站","标尺与浮标记录水位，一天两次高潮两次低潮",
+        gaugeG,7.5,gxV(3.35,-1.6,1.15),1.6,1.15)
+    ],
+    initialSel:3,
+    slider:{label:"时刻",min:0,max:24,step:1,val:6,unit:" 时",
+      apply:function(v){hour=v;apply()},readout:function(){return ro()}},
+    extra:{
+      html:segRow("gxTideDay","农历日期",[["1","初一 大潮"],["8","初八 小潮"],
+        ["15","十五 大潮"],["23","廿三 小潮"]])
+        +gxExtras("gxTide",["引力拉海水","自转穿涨潮区","大潮小潮"],stage,cut),
+      bind:function(){
+        bindSeg("gxTideDay",function(v){day=+v;apply();api.setReadouts(ro())});
+        gxBindExtras(api,"gxTide",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      earth.userData.ball.rotation.y=RM?0.4:t*0.16;
+      earth.userData.clouds.rotation.y=RM?0.2:t*0.2;
+      moon.rotation.y=RM?0:t*0.08;
+      gaugeWater.userData.wave(t,0.03);
+      oceanG.scale.setScalar(1+explode*0.07);
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第五批 地理6：台风结构与等级 ---------- */
+function buildGxTyphoon(api,ch){
+  var root=gxRoot(api,-3.55),stage=ch===2?1:0,pressure=955;
+  var explodeT=0,explode=0,cut=8;
+  /* 海面 + 波浪 */
+  var oceanG=new THREE.Group();oceanG.position.y=-2.35;root.add(oceanG);
+  var ocean=gxWaterSurf(api,10.4,7.2,0x1d6ab5,0.88);oceanG.add(ocean);
+  gxBox(api,10.4,0.4,7.2,0x144a7a,0,-0.24,0,
+    {transparent:true,opacity:0.8,roughness:0.2,depthWrite:false},oceanG)
+    .castShadow=false;
+  for(var wi=0;wi<26;wi++){
+    var wx=(prand(wi*3+41)-0.5)*9.6,wz=(prand(wi*3+42)-0.5)*6.4;
+    if(Math.hypot(wx,wz)<2.2)continue;
+    var crest=gxSph(api,0.22+prand(wi)*0.2,0xbfe8ff,wx,0.03,wz,
+      {transparent:true,opacity:0.55,roughness:0.3,depthWrite:false},oceanG);
+    crest.scale.set(1.7,0.32,0.6);crest.castShadow=false;
+  }
+  var ship=new THREE.Group();ship.position.set(3.9,0.05,2.15);oceanG.add(ship);
+  gxBox(api,1.15,0.3,0.42,0x8a3a2e,0,0.12,0,{roughness:0.55},ship);
+  gxBox(api,0.5,0.42,0.36,0xf2f6fa,-0.12,0.45,0,{roughness:0.5},ship);
+  gxCyl(api,0.05,0.06,0.55,0x33455e,0.32,0.55,0,{roughness:0.5},ship);
+  /* 台风云系：螺旋雨带 + 眼墙 + 台风眼 */
+  var stormG=new THREE.Group();stormG.position.y=-1.55;root.add(stormG);
+  var bandsG=new THREE.Group();stormG.add(bandsG);
+  var cloudMat=api.phys(0xeef3f8,{transparent:true,opacity:0.9,roughness:0.95,
+    clearcoat:0,depthWrite:false,emissive:0x7a8aa0,emissiveIntensity:0.16});
+  var darkMat=api.phys(0xb9c6d4,{transparent:true,opacity:0.92,roughness:0.95,
+    clearcoat:0,depthWrite:false,emissive:0x5a6a80,emissiveIntensity:0.14});
+  for(var arm=0;arm<3;arm++){
+    for(var s=0;s<26;s++){
+      var f=s/26,a=arm/3*Math.PI*2+f*3.6;
+      var r=0.95+f*2.85;
+      var puff=api.mesh(new THREE.SphereGeometry(0.34+f*0.5,24,18),
+        s%3===0?darkMat:cloudMat,
+        Math.cos(a)*r,0.25+f*1.15+Math.sin(s*1.7)*0.09,Math.sin(a)*r);
+      puff.scale.set(1.45,0.55,0.95);puff.rotation.y=-a;
+      puff.castShadow=false;puff.renderOrder=5;bandsG.add(puff);
+    }
+  }
+  var eyewallG=new THREE.Group();stormG.add(eyewallG);
+  for(var e=0;e<30;e++){
+    var ea=e/30*Math.PI*2;
+    for(var lv=0;lv<3;lv++){
+      var ep=api.mesh(new THREE.SphereGeometry(0.42-lv*0.06,24,18),
+        lv===1?darkMat:cloudMat,
+        Math.cos(ea)*(0.92+lv*0.14),0.35+lv*0.72,Math.sin(ea)*(0.92+lv*0.14));
+      ep.scale.set(1.15,0.78,0.9);ep.rotation.y=-ea;
+      ep.castShadow=false;ep.renderOrder=5;eyewallG.add(ep);
+    }
+  }
+  var eyeG=new THREE.Group();stormG.add(eyeG);
+  var eyeShaft=gxCyl(api,0.78,0.62,2.5,0x9adcf5,0,1.15,0,
+    {transparent:true,opacity:0.2,roughness:0.15,clearcoat:0.7,
+     depthWrite:false,emissive:0x5aa8d5,emissiveIntensity:0.35,side:THREE.DoubleSide},
+    eyeG,44);
+  eyeShaft.castShadow=false;eyeShaft.renderOrder=4;
+  var eyePlate=gxPlate(api,"台风眼",1.0,0.42,"#0d3a5a","#bfe8ff");
+  eyePlate.position.set(0,2.95,0);eyeG.add(eyePlate);
+  gxArrow(api,[0,0.15,0],[0,-0.75,0],0x9adcf5,0.055,eyeG);
+  var downPlate=gxPlate(api,"下沉气流",1.1,0.4,"#16345e","#bfe8ff");
+  downPlate.position.set(1.05,-0.35,0);eyeG.add(downPlate);
+  /* 风向箭头（逆时针）+ 气压牌 */
+  var windG=new THREE.Group();stormG.add(windG);
+  for(var wk=0;wk<8;wk++){
+    var wa=wk/8*Math.PI*2,wr=2.15;
+    var p1=[Math.cos(wa)*wr,0.55,Math.sin(wa)*wr];
+    var p2=[Math.cos(wa+0.42)*wr,0.62,Math.sin(wa+0.42)*wr];
+    gxArrow(api,p1,p2,0xffe94d,0.06,windG);
+  }
+  var pressPlates=new THREE.Group();root.add(pressPlates);
+  [[3.3,0.4,1.6,"1005 hPa"],[2.35,0.95,0.4,"985 hPa"],[1.25,1.55,-0.5,"965 hPa"]]
+  .forEach(function(pp){
+    var plate=gxPlate(api,pp[3],1.25,0.42,"#4a1408","#ffd9c8");
+    plate.position.set(pp[0],pp[1],pp[2]);pressPlates.add(plate);
+  });
+  var rain=gxRain(api,420,[-3.4,-2.2,-3.4,6.8,3.6,6.8],root,0xbfe8ff);
+  var drift=bioDrift(api,60,[-4.8,-2.6,-2.4,9.6,6.2,4.8],0xb8c8ff,0.055,root,97);
+  function level(){
+    var wind=Math.round(28+(1010-pressure)*0.62);
+    var name=pressure>985?"热带风暴":(pressure>965?"强热带风暴":
+      (pressure>945?"台风":(pressure>925?"强台风":"超强台风")));
+    var grade=wind<25?9:(wind<33?11:(wind<42?13:(wind<51?15:17)));
+    return {wind:wind,name:name,grade:grade};
+  }
+  bioApplyCut(api,cut);
+  function ro(){
+    var L=level();
+    return [["中心气压",pressure+" hPa（越低越强）"],
+      ["等级",L.name+" · 约 "+L.grade+" 级风"],
+      ["近中心最大风速",L.wind+" m/s"],
+      ["结构","台风眼风平浪静，眼墙风雨最猛烈"],
+      ["阶段",["全景","螺旋雨带","眼墙与台风眼","等级与防御"][stage]]];
+  }
+  return {
+    pickables:[
+      gxPick("螺旋雨带云层","一圈圈螺旋云带带来阵性暴雨，离中心越远风雨越弱；点里面的台风眼，外层云带会自动隐藏",
+        bandsG,10.5,gxV(0,-0.6,0),1.9,3.0,true),
+      gxPick("眼墙云层","眼墙是风雨最猛烈的环带，狂风暴雨、破坏力最大",
+        eyewallG,8.5,gxV(0,-0.35,0),1.7,1.55,true),
+      gxPick("台风眼","中心下沉气流，风平浪静甚至可见蓝天，直径约 10–60 千米",
+        eyeG,8,gxV(0,-0.4,0),2.0,1.25),
+      gxPick("旋转风场","北半球台风逆时针旋转，风速向中心增大",
+        windG,10,gxV(0,-1.0,0),1.2,2.5,true),
+      gxPick("海面与船只","台风在暖海面获得水汽能量，登陆后摩擦增大逐渐减弱",
+        oceanG,11,gxV(0,-2.35,0),0.9,3.4,true),
+      gxPick("气压分布","中心气压最低、向外升高，气压差越大风越强",
+        pressPlates,9,gxV(2.3,0.95,0.5),1.1,1.6)
+    ],
+    initialSel:2,
+    slider:{label:"中心气压",min:905,max:1005,step:5,val:955,unit:" hPa",
+      apply:function(v){pressure=v},readout:function(){return ro()}},
+    extra:{
+      html:gxExtras("gxTyphoon",["螺旋雨带","眼墙台风眼","等级防御"],stage,cut),
+      bind:function(){
+        gxBindExtras(api,"gxTyphoon",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      var strength=clamp((1010-pressure)/105,0.15,1);
+      stormG.rotation.y=RM?0.3:t*(0.25+strength*0.85);
+      eyewallG.rotation.y=RM?0:t*0.35;
+      bandsG.scale.setScalar(0.82+strength*0.3+explode*0.06);
+      eyewallG.position.y=explode*0.5;
+      eyeG.position.y=explode*0.95;
+      rain.update(t,0.55+strength*0.5,0.35+strength*0.65);
+      ocean.userData.wave(t,0.05+strength*0.05);
+      ship.position.y=0.05+(RM?0:Math.sin(t*2.1)*0.09);
+      ship.rotation.z=RM?0:Math.sin(t*1.7)*0.09;
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第五批 地理7：地震波 P 波与 S 波 ---------- */
+function buildGxSeismic(api,ch){
+  var root=gxRoot(api,-3.55),stage=ch===2?1:0,distKm=120,mag=6.2;
+  var explodeT=0,explode=0,cut=8;
+  /* 地壳岩层剖面块 */
+  var crustG=new THREE.Group();crustG.position.y=-2.5;root.add(crustG);
+  var strata=gxStrata(api,9.8,3.1,4.6,
+    [0x6a5a7a,0x8a6a4a,0xa8825c,0x7a9a5c,0x5d8a4a],23);
+  strata.position.y=0;crustG.add(strata);
+  strata.children.forEach(function(m){
+    if(m.material)m.material.clippingPlanes=[api.clipPlane];
+  });
+  /* 地表：山丘、房屋、树木 */
+  var surfG=new THREE.Group();surfG.position.y=1.58;crustG.add(surfG);
+  [[-3.6,0.5,1.15],[-1.2,-0.7,0.8],[2.9,0.6,0.95]].forEach(function(hp){
+    var hill=gxSph(api,hp[2],0x5d9e57,hp[0],-hp[2]*0.55,hp[1],
+      {roughness:0.85},surfG);
+    hill.scale.y=0.62;
+  });
+  function house(x,z,color,tilt){
+    var g=new THREE.Group();g.position.set(x,0.02,z);g.rotation.z=tilt||0;
+    surfG.add(g);
+    gxBox(api,0.78,0.62,0.66,color,0,0.31,0,{roughness:0.7},g);
+    var roof=gxCone(api,0.66,0.44,0xa8542e,0,0.84,0,{roughness:0.65},g);
+    roof.scale.set(1.15,1,0.95);roof.rotation.y=Math.PI/4;
+    gxBox(api,0.2,0.34,0.05,0x4a3421,0,0.2,0.35,{roughness:0.7},g);
+    gxBox(api,0.22,0.22,0.05,0xbfe8ff,-0.22,0.42,0.35,
+      {emissive:0x8ac8e8,emissiveIntensity:0.4,roughness:0.2},g);
+    return g;
+  }
+  var house1=house(-2.55,1.15,0xf2e6d2,0.03);
+  var house2=house(-0.55,1.3,0xe8d8c8,-0.02);
+  var house3=house(1.35,1.2,0xf7ecd8,0.015);
+  for(var ti=0;ti<16;ti++){
+    var tx=-4.5+prand(ti*3+51)*9,tz=-1.7+prand(ti*3+52)*1.6;
+    var tree=gxTree(api,0.55+prand(ti)*0.35,ti%3!==0);
+    tree.position.set(tx,0.02,tz);surfG.add(tree);
+  }
+  /* 断层 + 震源 + 震中 */
+  var faultG=new THREE.Group();crustG.add(faultG);
+  var fault=gxBox(api,0.14,3.3,4.2,0xd64541,-1.55,0,0,
+    {transparent:true,opacity:0.55,roughness:0.4,emissive:0x8a1408,
+     emissiveIntensity:0.45,depthWrite:false},faultG);
+  fault.rotation.z=0.42;fault.castShadow=false;fault.renderOrder=3;
+  var faultPlate=gxPlate(api,"断层",0.9,0.42,"#4a1408","#ffd9c8");
+  faultPlate.position.set(-2.5,0.9,1.9);faultG.add(faultPlate);
+  var hypoG=new THREE.Group();hypoG.position.set(-1.95,-0.75,2.42);crustG.add(hypoG);
+  var hypoCore=gxSph(api,0.34,0xffd23d,0,0,0,
+    {emissive:0xff8a1d,emissiveIntensity:1.1,roughness:0.3},hypoG);
+  var hypoGlow=api.glowSprite(0xffb03a,2.3,0.65);hypoG.add(hypoGlow);
+  for(var si=0;si<8;si++){
+    var sa=si/8*Math.PI*2;
+    gxArrow(api,[Math.cos(sa)*0.42,Math.sin(sa)*0.42,0],
+      [Math.cos(sa)*0.85,Math.sin(sa)*0.85,0],0xffb03a,0.045,hypoG);
+  }
+  var hypoPlate=gxPlate(api,"震源",0.9,0.42,"#5a3d00","#ffe9a8");
+  hypoPlate.position.set(0,-0.85,0.4);hypoG.add(hypoPlate);
+  var epiG=new THREE.Group();epiG.position.set(-1.95,1.62,1.85);crustG.add(epiG);
+  var epiRing=new THREE.Mesh(new THREE.TorusGeometry(0.55,0.05,10,48),
+    gxMat(api,0xd64541,{emissive:0xd64541,emissiveIntensity:0.8,roughness:0.3}));
+  epiRing.rotation.x=Math.PI/2;epiRing.castShadow=false;epiG.add(epiRing);
+  gxCyl(api,0.03,0.03,1.5,0xffe9a8,0,-0.75,0,
+    {emissive:0xe8c766,emissiveIntensity:0.5},epiG);
+  var epiPlate=gxPlate(api,"震中",0.9,0.42,"#4a1408","#ffd9c8");
+  epiPlate.position.set(0,0.62,0);epiG.add(epiPlate);
+  /* P 波 / S 波波前（地表扩散环 + 地下球面） */
+  var pWaveG=new THREE.Group();crustG.add(pWaveG);
+  var sWaveG=new THREE.Group();crustG.add(sWaveG);
+  function waveSet(parent,color,n){
+    var rings=[];
+    for(var i=0;i<n;i++){
+      var ring=new THREE.Mesh(new THREE.TorusGeometry(1,0.035,8,72),
+        gxMat(api,color,{transparent:true,opacity:0.85,roughness:0.3,
+          emissive:color,emissiveIntensity:0.75,depthWrite:false}));
+      ring.rotation.x=Math.PI/2;ring.position.set(-1.95,1.66,1.85);
+      ring.castShadow=false;ring.renderOrder=4;parent.add(ring);rings.push(ring);
+      var shell=new THREE.Mesh(new THREE.SphereGeometry(1,36,24),
+        api.phys(color,{transparent:true,opacity:0.13,roughness:0.2,
+          depthWrite:false,side:THREE.DoubleSide,
+          emissive:color,emissiveIntensity:0.4}));
+      shell.position.set(-1.95,-0.75,2.42);shell.castShadow=false;
+      shell.renderOrder=3;parent.add(shell);rings.push(shell);
+    }
+    return rings;
+  }
+  var pRings=waveSet(pWaveG,0x7ee2ff,3);
+  var sRings=waveSet(sWaveG,0xf0857a,3);
+  var pPlate=gxPlate(api,"P 波 纵波 快",1.45,0.42,"#0d3a4a","#bfefff");
+  pPlate.position.set(1.9,2.55,1.4);crustG.add(pPlate);
+  var sPlate=gxPlate(api,"S 波 横波 慢",1.45,0.42,"#4a1408","#ffd9c8");
+  sPlate.position.set(0.4,2.15,1.7);crustG.add(sPlate);
+  /* 地震台：滚筒记录仪 */
+  var stationG=new THREE.Group();stationG.position.set(3.55,-0.85,1.35);root.add(stationG);
+  gxBox(api,1.9,0.24,1.25,0x33455e,0,-0.72,0,{roughness:0.55},stationG);
+  var drum=gxCyl(api,0.52,0.52,1.35,0xf7f2e2,0,0,0,{roughness:0.45},stationG,40);
+  drum.rotation.z=Math.PI/2;
+  [-0.72,0.72].forEach(function(x){
+    gxCyl(api,0.6,0.6,0.09,0x54677f,x,0,0,
+      {metalness:0.6,roughness:0.35},stationG,36).rotation.z=Math.PI/2;
+  });
+  var tracePts=[];
+  for(var tri=0;tri<=40;tri++){
+    var tf=tri/40;
+    var amp=tf<0.3?0.03:(tf<0.55?0.16:0.34*Math.exp(-(tf-0.55)*2.2));
+    tracePts.push([-0.62+tf*1.24,Math.sin(tf*46)*amp,0.53]);
+  }
+  gxTube(api,tracePts,0.028,0xd64541,{emissive:0xd64541,emissiveIntensity:0.5},
+    stationG);
+  gxArrow(api,[-0.95,0.75,0.3],[-0.35,0.35,0.45],0xffe94d,0.045,stationG);
+  var stationPlate=gxPlate(api,"地震台",1.05,0.42,"#16345e","#ffe9a8");
+  stationPlate.position.set(0,1.25,0.3);stationG.add(stationPlate);
+  var drift=bioDrift(api,60,[-4.8,-2.6,-2.2,9.6,6.2,4.4],0xb8c8ff,0.055,root,101);
+  bioApplyCut(api,cut);
+  function ro(){
+    var tp=distKm/6,ts=distKm/3.5;
+    return [["震级",mag.toFixed(1)+" 级"],
+      ["震中距",distKm+" km"],
+      ["P 波到时",tp.toFixed(1)+" s（约 6 km/s，先到）"],
+      ["S 波到时",ts.toFixed(1)+" s（约 3.5 km/s，后到）"],
+      ["到时差",(ts-tp).toFixed(1)+" s → 反推震中距"],
+      ["阶段",["全景","断层错动","P 波先到","S 波后到"][stage]]];
+  }
+  return {
+    pickables:[
+      gxPick("地壳岩层","地壳剖面岩层；点里面的震源或断层，外层岩层会自动隐藏看清地下",
+        strata,11,gxV(0,-2.5,0),1.7,3.4,true),
+      gxPick("震源","地下岩层断裂错动释放能量的位置，地震波从这里出发",
+        hypoG,7.5,gxV(-1.95,-3.25,2.42),0.95,0.95),
+      gxPick("震中","震源正上方的地面位置，破坏通常最严重",
+        epiG,7,gxV(-1.95,-0.88,1.85),0.95,0.85),
+      gxPick("断层","岩层受力断裂并沿断裂面错动，积累的能量瞬间释放",
+        faultG,8.5,gxV(-1.7,-1.9,0.6),1.5,1.7),
+      gxPick("P 波（纵波）","质点振动方向与传播方向一致，速度最快最先到达，破坏较小",
+        pWaveG,10,gxV(0.4,-0.7,0.9),1.3,2.4,true),
+      gxPick("S 波（横波）","质点振动方向与传播方向垂直，速度较慢但振幅大、破坏强",
+        sWaveG,10,gxV(-0.4,-0.9,0.9),1.15,2.1,true),
+      gxPick("地震台","记录 P 波 S 波到时，用到时差反推震中距离，三台定位震中",
+        stationG,7.5,gxV(3.55,-0.85,1.35),1.35,1.15),
+      gxPick("地表建筑","震中附近建筑受 S 波和面波影响最明显，抗震设防很重要",
+        surfG,10,gxV(0,-0.9,0.6),1.25,2.6,true)
+    ],
+    initialSel:1,
+    slider:{label:"震中距",min:30,max:400,step:10,val:120,unit:" km",
+      apply:function(v){distKm=v},readout:function(){return ro()}},
+    extra:{
+      html:segRow("gxSeisMag","震级",[["5","5.0 级"],["6.2","6.2 级"],["7.5","7.5 级"]])
+        +gxExtras("gxSeismic",["断层错动","P波先到","S波后到"],stage,cut),
+      bind:function(){
+        bindSeg("gxSeisMag",function(v){mag=+v;api.setReadouts(ro())});
+        gxBindExtras(api,"gxSeismic",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      var shake=RM?0:Math.sin(t*13)*0.012*(mag-4.4);
+      surfG.position.x=shake;
+      house1.rotation.z=0.03+shake*1.6;
+      house2.rotation.z=-0.02-shake*1.4;
+      var cycle=RM?0.55:(t*0.14)%1;
+      pRings.forEach(function(r,i){
+        var f=((cycle+i/3)%1);
+        var rad=0.35+f*4.6;
+        r.scale.set(rad,rad,rad);
+        if(r.material)r.material.opacity=(r.geometry.type==="TorusGeometry"?0.9:0.15)*(1-f);
+      });
+      sRings.forEach(function(r,i){
+        var f=((cycle*0.58+i/3)%1);
+        var rad=0.35+f*4.6;
+        r.scale.set(rad,rad,rad);
+        if(r.material)r.material.opacity=(r.geometry.type==="TorusGeometry"?0.9:0.15)*(1-f);
+      });
+      hypoGlow.material.opacity=0.5+(RM?0:Math.sin(t*5)*0.18);
+      drum.rotation.x=RM?0:t*0.5;
+      stationG.position.x=3.55+explode*0.5;
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第五批 地理8：流水地貌 侵蚀与沉积 ---------- */
+function buildGxFluvial(api,ch){
+  var root=gxRoot(api,-3.55),stage=ch===2?1:0,flow=60,explodeT=0,explode=0;
+  var cut=8;
+  function hFn(x,z){
+    var mtn=2.7*Math.exp(-((x+3.4)*(x+3.4)/3.4+(z+0.8)*(z+0.8)/3.0));
+    var valley=-1.05*Math.exp(-Math.pow(z-0.55*Math.sin(x*0.85+0.6),2)/0.42);
+    var plain=0.35*Math.exp(-((x-3.4)*(x-3.4)/4.5+(z-0.4)*(z-0.4)/3.5));
+    return Math.max(0.02,mtn+valley+plain+0.3+0.07*Math.sin(x*0.8)*Math.cos(z*1.0)-0.42);
+  }
+  var landG=new THREE.Group();landG.position.y=-2.3;root.add(landG);
+  var terrain=gxTerrain(api,10,6.4,110,hFn);
+  terrain.material.clippingPlanes=[api.clipPlane];
+  landG.add(terrain);
+  var strata=gxStrata(api,10,1.15,6.4,[0x8a6a4a,0xa8825c,0x77563a,0x9a7a55],29);
+  strata.position.y=-0.6;landG.add(strata);
+  /* 河流：上游 V 谷 → 中游曲流 → 下游三角洲 */
+  var riverG=new THREE.Group();landG.add(riverG);
+  var riverPts=[];
+  for(var ri=0;ri<=28;ri++){
+    var rx=-4.7+ri*(9.4/28),rz=0.55*Math.sin(rx*0.85+0.6);
+    riverPts.push([rx,hFn(rx,rz)+0.09,rz]);
+  }
+  var river=gxTube(api,riverPts,0.16,0x3aa8d5,{transparent:true,opacity:0.92,
+    roughness:0.1,clearcoat:0.9,depthWrite:false},riverG);
+  var riverFlow=bioFlow(api,riverPts,44,0xbfefff,0.07,riverG);
+  var sedFlow=bioFlow(api,riverPts,30,0xd9b878,0.06,riverG);
+  /* 瀑布 */
+  var fallG=new THREE.Group();fallG.position.set(-3.15,0,0.28);landG.add(fallG);
+  var fallH=hFn(-3.15,0.28);
+  var fall=gxBox(api,0.55,1.25,0.14,0x9adcf5,0,fallH-0.45,0,
+    {transparent:true,opacity:0.75,roughness:0.1,clearcoat:0.9,depthWrite:false},
+    fallG);
+  fall.castShadow=false;fall.renderOrder=4;
+  var fallRain=gxRain(api,120,[-0.35,fallH-1.15,-0.2,0.7,1.15,0.4],fallG,0xbfe8ff);
+  var pool=gxWaterSurf(api,1.15,0.95,0x2e8fd6,0.85);
+  pool.position.set(0.25,fallH-1.12,0);fallG.add(pool);
+  var fallPlate=gxPlate(api,"瀑布",0.9,0.42,"#0d3a5a","#bfe8ff");
+  fallPlate.position.set(0,fallH+0.75,0.3);fallG.add(fallPlate);
+  /* 冲积扇 + 三角洲 + 湖泊 */
+  var fanG=new THREE.Group();fanG.position.set(-0.9,0,1.65);landG.add(fanG);
+  var fan=gxCone(api,1.35,0.42,0xd9c48f,0,hFn(-0.9,1.65)+0.08,0,
+    {roughness:0.9},fanG);
+  fan.scale.set(1.25,1,0.85);
+  for(var fi=0;fi<5;fi++){
+    var fa=-0.7+fi*0.35;
+    gxTube(api,[[0,hFn(-0.9,1.65)+0.32,0],
+      [Math.sin(fa)*1.25,hFn(-0.9,1.65)+0.12,Math.cos(fa)*0.95]],
+      0.05,0x3aa8d5,{transparent:true,opacity:0.85,depthWrite:false},fanG);
+  }
+  var fanPlate=gxPlate(api,"冲积扇",1.05,0.42,"#4a3a08","#ffe9c8");
+  fanPlate.position.set(0,hFn(-0.9,1.65)+0.95,0.3);fanG.add(fanPlate);
+  var deltaG=new THREE.Group();deltaG.position.set(3.95,0,0.35);landG.add(deltaG);
+  var lake=gxWaterSurf(api,2.5,2.9,0x2e8fd6,0.86);
+  lake.position.set(0.75,0.16,0);deltaG.add(lake);
+  var delta=gxCone(api,1.05,0.34,0xcbb27a,-0.45,0.22,0,{roughness:0.9},deltaG);
+  delta.scale.set(1.35,1,1.0);
+  [[-0.5,0.55],[-0.35,0],[-0.5,-0.55]].forEach(function(dp){
+    gxTube(api,[[-1.15,0.38,0],[dp[0],0.3,dp[1]],[0.65,0.2,dp[1]*1.5]],
+      0.07,0x3aa8d5,{transparent:true,opacity:0.9,depthWrite:false},deltaG);
+  });
+  var deltaPlate=gxPlate(api,"三角洲",1.05,0.42,"#123a2a","#b8f5d2");
+  deltaPlate.position.set(0.1,1.05,0.4);deltaG.add(deltaPlate);
+  /* V 形谷 / 曲流标注牌 + 树木村庄 */
+  var vPlate=gxPlate(api,"V 形谷",1.05,0.42,"#123a2a","#b8f5d2");
+  vPlate.position.set(-2.5,hFn(-2.5,-0.6)+1.05,-1.15);landG.add(vPlate);
+  var meanderPlate=gxPlate(api,"曲流河",1.05,0.42,"#0d3a5a","#bfe8ff");
+  meanderPlate.position.set(1.15,hFn(1.15,1.3)+0.95,1.65);landG.add(meanderPlate);
+  var vegG=new THREE.Group();landG.add(vegG);
+  for(var ti=0;ti<58;ti++){
+    var tx=(prand(ti*3+61)-0.5)*9.4,tz=(prand(ti*3+62)-0.5)*5.9,th=hFn(tx,tz);
+    if(th<0.2||th>1.95)continue;
+    if(Math.abs(tz-0.55*Math.sin(tx*0.85+0.6))<0.42)continue;
+    var tree=gxTree(api,0.5+prand(ti*7)*0.4,ti%3!==0);
+    tree.position.set(tx,th-0.03,tz);vegG.add(tree);
+  }
+  [[2.3,-1.75],[3.05,-1.95]].forEach(function(p){
+    var house=new THREE.Group();
+    house.position.set(p[0],hFn(p[0],p[1])-0.02,p[1]);vegG.add(house);
+    gxBox(api,0.6,0.44,0.5,0xf2e6d2,0,0.22,0,{roughness:0.7},house);
+    var roof=gxCone(api,0.5,0.35,0xb8542e,0,0.61,0,{roughness:0.65},house);
+    roof.scale.set(1.15,1,0.95);roof.rotation.y=Math.PI/4;
+  });
+  var drift=bioDrift(api,70,[-4.8,-2.6,-2.2,9.6,6.2,4.4],0xb8c8ff,0.055,root,103);
+  bioApplyCut(api,cut);
+  function ro(){
+    return [["流量",flow+" m³/s"],
+      ["上游","落差大、流速快，以下切侵蚀为主，形成 V 形谷和瀑布"],
+      ["中游","侧蚀为主，河道弯曲成曲流，凸岸沉积凹岸侵蚀"],
+      ["下游","流速慢，泥沙沉积形成冲积扇、三角洲和平原"],
+      ["阶段",["全景","上游侵蚀","中游曲流","下游沉积"][stage]]];
+  }
+  return {
+    pickables:[
+      gxPick("山体岩层","地形与下方岩层；点里面的河流，外层山体会淡化隐藏",
+        landG,11.5,gxV(0,-1.4,0),1.8,3.4,true),
+      gxPick("河流（流水作用）","流水侵蚀、搬运、沉积，塑造从 V 形谷到三角洲的地貌",
+        riverG,10.5,gxV(0,-1.75,0.2),1.1,2.8),
+      gxPick("瀑布","河流流经陡崖跌落，溯源侵蚀使瀑布不断后退",
+        fallG,7.5,gxV(-3.15,-0.55,0.28),1.25,1.05),
+      gxPick("V 形谷","上游下切侵蚀强，河谷深而窄，呈 V 字形",
+        vPlate,7,gxV(-2.5,-0.35,-1.15),0.95,0.9),
+      gxPick("曲流河","中游侧蚀使河道弯曲，凹岸侵蚀、凸岸沉积，弯曲不断加大",
+        meanderPlate,7.5,gxV(1.15,-1.35,1.65),0.95,0.95),
+      gxPick("冲积扇","河流出山口流速骤减，泥沙在山前堆积成扇形",
+        fanG,8,gxV(-0.9,-1.7,1.65),1.05,1.25),
+      gxPick("三角洲","河流入海入湖流速减慢，泥沙沉积成三角形陆地",
+        deltaG,8.5,gxV(4.1,-2.0,0.35),1.05,1.4)
+    ],
+    initialSel:1,
+    slider:{label:"河流流量",min:10,max:160,step:5,val:60,unit:" m³/s",
+      apply:function(v){flow=v},readout:function(){return ro()}},
+    extra:{
+      html:gxExtras("gxFluvial",["上游侵蚀","中游曲流","下游沉积"],stage,cut),
+      bind:function(){
+        gxBindExtras(api,"gxFluvial",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      var k=clamp(flow/160,0.1,1);
+      river.scale.set(1,0.75+k*0.55,1);
+      riverFlow.update(t,RM?0:0.03+k*0.1,0.03);
+      sedFlow.update(t,RM?0:0.02+k*0.07,0.08);
+      fallRain.update(t,0.75,0.35+k*0.65);
+      pool.userData.wave(t,0.03);
+      lake.userData.wave(t,0.028);
+      vegG.position.y=explode*0.35;
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第五批 地理9：喀斯特地貌 ---------- */
+function buildGxKarst(api,ch){
+  var root=gxRoot(api,-3.55),stage=ch===2?1:0,years=40,explodeT=0,explode=0;
+  var cut=8;
+  /* 地表峰林 */
+  var surfG=new THREE.Group();surfG.position.y=0.55;root.add(surfG);
+  var peaks=[[-3.5,-0.7,1.05,2.5],[-1.7,0.55,0.85,1.95],[0.15,-0.85,1.15,2.75],
+    [1.95,0.45,0.8,1.8],[3.6,-0.6,0.95,2.3]];
+  peaks.forEach(function(p,i){
+    var peak=gxCone(api,p[2],p[3],i%2?0x7a9a6a:0x6a8a5f,p[0],p[3]/2-0.15,p[1],
+      {roughness:0.85},surfG);
+    peak.scale.z=0.82;
+    for(var ti=0;ti<7;ti++){
+      var ta=prand(i*17+ti*3)*Math.PI*2,tr=p[2]*(0.35+prand(ti+i)*0.5);
+      var tree=gxTree(api,0.42+prand(ti*7+i)*0.3,ti%3!==0);
+      tree.position.set(p[0]+Math.cos(ta)*tr,
+        p[3]*(1-tr/p[2])-0.28,p[1]+Math.sin(ta)*tr*0.82);
+      surfG.add(tree);
+    }
+  });
+  var groundTop=gxBox(api,9.8,0.32,5.6,0x6fae52,0,-0.16,0,{roughness:0.85},surfG);
+  groundTop.material.clippingPlanes=[api.clipPlane];
+  var sinkG=new THREE.Group();sinkG.position.set(-0.85,0.62,1.55);root.add(sinkG);
+  var sink=gxCone(api,0.85,0.62,0x8a7a5c,0,0,0,{roughness:0.9},sinkG);
+  sink.rotation.x=Math.PI;sink.scale.z=0.85;
+  var sinkPlate=gxPlate(api,"落水洞",1.05,0.42,"#4a3a08","#ffe9c8");
+  sinkPlate.position.set(0,0.78,0.3);sinkG.add(sinkPlate);
+  var rain=gxRain(api,260,[-4.4,0.7,-2.2,8.8,3.1,4.4],root);
+  var cloud=gxCloud(api,1.45,0xdfe8f2);cloud.position.set(-1.4,3.35,-0.5);root.add(cloud);
+  var cloud2=gxCloud(api,1.1,0xe8eef5);cloud2.position.set(2.6,3.15,0.6);root.add(cloud2);
+  /* 地下石灰岩层剖面 + 溶洞 */
+  var rockG=new THREE.Group();rockG.position.y=-1.85;root.add(rockG);
+  var limestone=gxStrata(api,9.8,2.9,4.9,
+    [0xb8a888,0xc9bda0,0xa89a7c,0xbfb096,0x9a8a6e],37);
+  rockG.add(limestone);
+  limestone.children.forEach(function(m){
+    if(m.material)m.material.clippingPlanes=[api.clipPlane];
+  });
+  var caveG=new THREE.Group();caveG.position.set(0.1,-0.15,2.02);rockG.add(caveG);
+  var caveShell=new THREE.Mesh(new THREE.SphereGeometry(1.85,44,30),
+    api.phys(0x4a3f30,{transparent:true,opacity:0.5,roughness:0.95,
+      clearcoat:0,depthWrite:false,side:THREE.DoubleSide}));
+  caveShell.scale.set(1.55,0.78,0.72);caveShell.renderOrder=2;
+  caveShell.castShadow=false;caveG.add(caveShell);
+  var cavePlate=gxPlate(api,"溶洞",0.9,0.42,"#2c2114","#ffe9c8");
+  cavePlate.position.set(-2.35,0.95,0.6);caveG.add(cavePlate);
+  /* 石钟乳 / 石笋 / 石柱（随时间生长） */
+  var stalactiteG=new THREE.Group();caveG.add(stalactiteG);
+  var stalagmiteG=new THREE.Group();caveG.add(stalagmiteG);
+  var pillarG=new THREE.Group();caveG.add(pillarG);
+  var dripPts=[];
+  function formation(parent,x,z,len,r,down,color){
+    var g=new THREE.Group();g.position.set(x,down?1.18:-1.18,z);parent.add(g);
+    var cone=gxCone(api,r,len,color||0xe3d3ae,0,down?-len/2:len/2,0,
+      {roughness:0.55,clearcoat:0.35},g);
+    if(down)cone.rotation.x=Math.PI;
+    for(var ring=0;ring<4;ring++){
+      var rr=r*(0.82-ring*0.17);
+      var torus=new THREE.Mesh(new THREE.TorusGeometry(rr,0.028,8,28),
+        gxMat(api,0xcbb27a,{roughness:0.6}));
+      torus.rotation.x=Math.PI/2;
+      torus.position.y=(down?-1:1)*len*(0.22+ring*0.2);
+      torus.castShadow=false;g.add(torus);
+    }
+    g.userData.len=len;g.userData.down=down;
+    return g;
+  }
+  var formations=[];
+  formations.push(formation(stalactiteG,-1.55,0.25,1.25,0.3,true));
+  formations.push(formation(stalactiteG,-0.55,-0.3,0.95,0.24,true));
+  formations.push(formation(stalactiteG,1.45,0.35,1.4,0.34,true));
+  formations.push(formation(stalactiteG,2.15,-0.25,0.85,0.22,true));
+  formations.push(formation(stalagmiteG,-1.5,0.3,0.95,0.36,false));
+  formations.push(formation(stalagmiteG,1.5,0.4,1.05,0.4,false));
+  formations.push(formation(stalagmiteG,2.2,-0.2,0.65,0.3,false));
+  var pillarTop=formation(pillarG,0.45,0.1,1.18,0.3,true,0xdcc49a);
+  var pillarBot=formation(pillarG,0.45,0.1,1.18,0.38,false,0xdcc49a);
+  formations.push(pillarTop);formations.push(pillarBot);
+  var pillarPlate=gxPlate(api,"石柱",0.9,0.42,"#4a3a08","#ffe9c8");
+  pillarPlate.position.set(0.45,1.62,0.55);caveG.add(pillarPlate);
+  var stalPlate=gxPlate(api,"石钟乳",1.05,0.42,"#4a3a08","#ffe9c8");
+  stalPlate.position.set(-1.55,1.68,0.6);caveG.add(stalPlate);
+  var stagPlate=gxPlate(api,"石笋",0.9,0.42,"#4a3a08","#ffe9c8");
+  stagPlate.position.set(1.55,-1.72,0.7);caveG.add(stagPlate);
+  /* 地下河 + 滴水 */
+  var riverG=new THREE.Group();caveG.add(riverG);
+  var riverPts=[[-2.7,-1.28,0.15],[-1.2,-1.38,0.45],[0.5,-1.34,0.3],[2.6,-1.26,0.55]];
+  gxTube(api,riverPts,0.17,0x2a9ad5,{transparent:true,opacity:0.9,
+    roughness:0.1,clearcoat:0.9,depthWrite:false,
+    emissive:0x1d6a9a,emissiveIntensity:0.35},riverG);
+  var riverFlow=bioFlow(api,riverPts,26,0xbfefff,0.065,riverG);
+  var riverPlate=gxPlate(api,"地下河",1.05,0.42,"#0d3a5a","#bfe8ff");
+  riverPlate.position.set(-0.4,-1.85,0.85);riverG.add(riverPlate);
+  var drips=[];
+  [[-1.55,0.25],[1.45,0.35],[0.45,0.1]].forEach(function(dp){
+    var drop=gxSph(api,0.07,0x9adcf5,dp[0],0,dp[1],
+      {transparent:true,opacity:0.92,roughness:0.08,clearcoat:0.9,
+       depthWrite:false,emissive:0x2a7ab5,emissiveIntensity:0.45},caveG);
+    drop.scale.y=1.6;drop.castShadow=false;drips.push(drop);
+  });
+  var chemPlate=gxPlate(api,"CaCO₃ + CO₂ + H₂O",1.95,0.44,"#123a2a","#b8f5d2");
+  chemPlate.position.set(3.35,2.55,0.4);root.add(chemPlate);
+  var drift=bioDrift(api,60,[-4.8,-2.8,-2.2,9.6,6.4,4.4],0xb8c8ff,0.055,root,107);
+  bioApplyCut(api,cut);
+  function growK(){return 0.35+clamp(years/100,0,1)*0.75}
+  function ro(){
+    return [["演化时间",years+" 万年"],
+      ["地表","峰林、落水洞——石灰岩被含 CO₂ 的水溶蚀"],
+      ["地下","溶洞、石钟乳、石笋、地下河，沉积与溶蚀同时进行"],
+      ["反应","CaCO₃+CO₂+H₂O ⇌ Ca(HCO₃)₂"],
+      ["阶段",["全景","地表溶蚀","溶洞形成","钟乳石生长"][stage]]];
+  }
+  return {
+    pickables:[
+      gxPick("石灰岩层","地下石灰岩层剖面；点里面的石钟乳或地下河，外层岩层会自动隐藏露出溶洞",
+        limestone,11,gxV(0,-1.85,0),1.6,3.3,true),
+      gxPick("峰林（地表）","石灰岩被溶蚀成峰林地貌，桂林山水就是典型代表",
+        surfG,10.5,gxV(0,1.55,-0.2),1.9,3.0,true),
+      gxPick("落水洞","地表水沿裂隙下渗的入口，连接地表与地下溶洞",
+        sinkG,7,gxV(-0.85,0.62,1.55),0.95,0.9),
+      gxPick("溶洞","地下水沿裂隙溶蚀石灰岩，洞穴不断扩大",
+        caveG,9.5,gxV(0.1,-2.0,2.02),1.35,2.4,true),
+      gxPick("石钟乳","含碳酸钙的水滴在洞顶沉积，向下生长成钟乳石",
+        stalactiteG,8,gxV(-0.4,-1.45,2.2),1.15,1.9),
+      gxPick("石笋","水滴落在洞底沉积，向上生长成石笋",
+        stalagmiteG,8,gxV(0.6,-2.85,2.3),0.95,1.8),
+      gxPick("石柱","石钟乳与石笋相连，形成贯通洞顶洞底的石柱",
+        pillarG,7.5,gxV(0.55,-2.0,2.12),1.35,1.15),
+      gxPick("地下河","地下水汇成暗河，继续溶蚀和搬运，是溶洞扩大的动力",
+        riverG,8.5,gxV(0.1,-3.35,2.4),0.85,1.9)
+    ],
+    initialSel:4,
+    slider:{label:"演化时间",min:5,max:100,step:5,val:40,unit:" 万年",
+      apply:function(v){years=v},readout:function(){return ro()}},
+    extra:{
+      html:gxExtras("gxKarst",["地表溶蚀","溶洞形成","钟乳石生长"],stage,cut),
+      bind:function(){
+        gxBindExtras(api,"gxKarst",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      var k=growK();
+      formations.forEach(function(f){
+        f.scale.y=k;
+        f.scale.x=f.scale.z=0.7+k*0.4;
+      });
+      drips.forEach(function(d,i){
+        var fall=RM?0.5:((t*0.55+i*0.37)%1);
+        d.position.y=0.15-fall*1.15*k;
+        d.material.opacity=fall>0.92?0:0.92;
+      });
+      riverFlow.update(t,RM?0:0.07,0.02);
+      rain.update(t,0.6,0.75);
+      surfG.position.y=0.55+explode*0.55;
+      cloud.position.x=-1.4+(RM?0:Math.sin(t*0.24)*0.35);
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第五批 地理10：岩石循环 ---------- */
+function buildGxRock(api,ch){
+  var root=gxRoot(api,-3.55),stage=ch===2?1:0,temp=900,explodeT=0,explode=0;
+  var cut=8;
+  /* 地壳剖面基底 */
+  var crustG=new THREE.Group();crustG.position.y=-2.95;root.add(crustG);
+  var strata=gxStrata(api,10,1.5,5.2,[0x6a5a7a,0x8a6a4a,0xa8825c],41);
+  crustG.add(strata);
+  strata.children.forEach(function(m){
+    if(m.material)m.material.clippingPlanes=[api.clipPlane];
+  });
+  /* 岩浆房 + 火山 */
+  var magmaG=new THREE.Group();magmaG.position.set(-3.35,-2.15,0.3);root.add(magmaG);
+  var magma=gxSph(api,1.05,0xf07818,0,0,0,
+    {emissive:0xc94a08,emissiveIntensity:0.95,roughness:0.35},magmaG);
+  magma.scale.set(1.35,0.72,0.95);
+  var magmaCore=gxSph(api,0.62,0xffc93d,0,0.08,0.25,
+    {emissive:0xff9a1d,emissiveIntensity:1.1,roughness:0.3},magmaG);
+  magmaCore.scale.set(1.3,0.7,0.9);
+  var magmaGlow=api.glowSprite(0xff8a3d,3.6,0.5);magmaG.add(magmaGlow);
+  var magmaPlate=gxPlate(api,"岩浆",0.9,0.42,"#4a1408","#ffd9c8");
+  magmaPlate.position.set(0,-1.05,0.7);magmaG.add(magmaPlate);
+  var volcanoG=new THREE.Group();volcanoG.position.set(-3.35,-2.2,0.3);root.add(volcanoG);
+  var cone=gxCone(api,1.65,2.9,0x6a5a4f,0,1.45,0,{roughness:0.9},volcanoG);
+  cone.scale.z=0.85;
+  var crater=gxCyl(api,0.52,0.34,0.34,0x4a3a30,0,2.92,0,{roughness:0.9},volcanoG,36);
+  var lavaTop=gxCyl(api,0.44,0.44,0.1,0xf07818,0,3.08,0,
+    {emissive:0xc94a08,emissiveIntensity:1.0,roughness:0.35},volcanoG,36);
+  var lavaFlow=gxTube(api,[[0.3,3.05,0.25],[0.95,2.2,0.55],[1.35,1.15,0.7],
+    [1.55,0.25,0.8]],0.14,0xf07818,{emissive:0xc94a08,emissiveIntensity:0.9,
+    roughness:0.35},volcanoG);
+  var smoke=gxCloud(api,0.85,0x9aa8b8,0.75);
+  smoke.position.set(0.25,3.75,0);volcanoG.add(smoke);
+  var ash=bioDrift(api,90,[-4.3,0.6,-0.7,2.2,2.6,2.0],0xffb03a,0.07,root,43);
+  /* 火成岩（花岗岩晶体块） */
+  var igneousG=new THREE.Group();igneousG.position.set(-0.95,-1.55,1.15);root.add(igneousG);
+  var igRock=api.mesh(new THREE.DodecahedronGeometry(0.95,1),
+    gxMat(api,0xb8a8a0,{roughness:0.75,flatShading:true}),0,0,0);
+  igRock.scale.set(1.15,0.92,0.95);igneousG.add(igRock);
+  for(var ci=0;ci<42;ci++){
+    var ca=prand(ci*3+71)*Math.PI*2,cp=Math.acos(2*prand(ci*3+72)-1);
+    var crystal=gxSph(api,0.07+prand(ci)*0.07,
+      [0xf2e6d2,0x3a3a42,0xe8b8a8][ci%3],
+      Math.sin(cp)*Math.cos(ca)*1.02,Math.cos(cp)*0.86,
+      Math.sin(cp)*Math.sin(ca)*0.92,{roughness:0.5},igneousG);
+    crystal.castShadow=false;
+  }
+  var igPlate=gxPlate(api,"火成岩",1.05,0.42,"#4a3421","#ffe9c8");
+  igPlate.position.set(0,1.35,0.4);igneousG.add(igPlate);
+  gxCyl(api,0.55,0.7,0.32,0x54677f,0,-0.98,0,{roughness:0.6},igneousG,32);
+  /* 沉积物 → 沉积岩层 */
+  var sedG=new THREE.Group();sedG.position.set(1.55,-2.2,0.9);root.add(sedG);
+  var sedLayers=gxStrata(api,2.5,1.7,1.9,
+    [0xd9c48f,0xc9a86a,0xb8875a,0xd9b878,0xa87a4f],47);
+  sedLayers.position.y=0.85;sedG.add(sedLayers);
+  /* 化石贝壳 */
+  for(var fi=0;fi<6;fi++){
+    var fossil=new THREE.Mesh(new THREE.TorusGeometry(0.14,0.05,10,24,Math.PI*1.5),
+      gxMat(api,0xf7f2e2,{roughness:0.55}));
+    fossil.position.set(-0.9+prand(fi*3+81)*1.8,0.35+prand(fi*3+82)*1.15,0.97);
+    fossil.rotation.z=prand(fi)*3;fossil.castShadow=false;sedG.add(fossil);
+  }
+  var sedPlate=gxPlate(api,"沉积岩层",1.2,0.42,"#4a3a08","#ffe9c8");
+  sedPlate.position.set(0,2.25,0.4);sedG.add(sedPlate);
+  var sedRain=gxRain(api,130,[0.55,-0.2,0.1,2.1,2.6,1.7],root,0xd9c48f);
+  /* 变质岩（片理波纹） */
+  var metaG=new THREE.Group();metaG.position.set(3.85,-1.5,0.75);root.add(metaG);
+  var metaRock=api.mesh(new THREE.DodecahedronGeometry(0.92,1),
+    gxMat(api,0x7a6a8a,{roughness:0.6,flatShading:true}),0,0,0);
+  metaRock.scale.set(1.05,1.15,0.9);metaG.add(metaRock);
+  for(var mi=0;mi<7;mi++){
+    var bandPts=[];
+    for(var ms=0;ms<=12;ms++){
+      var mf=ms/12;
+      bandPts.push([-0.85+mf*1.7,-0.72+mi*0.24+Math.sin(mf*6+mi)*0.09,0.78]);
+    }
+    gxTube(api,bandPts,0.045,mi%2?0xd8c8e8:0x4a3a5f,{roughness:0.5},metaG);
+  }
+  var metaPlate=gxPlate(api,"变质岩",1.05,0.42,"#2c2140","#e3d3ff");
+  metaPlate.position.set(0,1.5,0.4);metaG.add(metaPlate);
+  gxCyl(api,0.55,0.7,0.32,0x54677f,0,-1.12,0,{roughness:0.6},metaG,32);
+  gxArrow(api,[3.85,0.55,0.75],[3.85,-0.15,0.75],0xf0857a,0.06,root);
+  var pressPlate=gxPlate(api,"高温高压",1.15,0.42,"#4a1408","#ffd9c8");
+  pressPlate.position.set(3.85,1.05,0.95);root.add(pressPlate);
+  /* 循环箭头 + 流动粒子 */
+  var cycleG=new THREE.Group();root.add(cycleG);
+  var cyclePts=[[-3.35,1.35,0.3],[-2.1,0.55,1.0],[-0.95,-0.15,1.35],
+    [0.35,0.35,1.25],[1.55,0.35,1.1],[2.75,0.45,0.95],[3.85,0.1,0.85],
+    [3.1,-2.6,0.6],[0.6,-3.15,0.5],[-1.9,-3.0,0.4],[-3.35,-2.5,0.3]];
+  var cycleFlow=bioFlow(api,cyclePts,52,0xffe94d,0.075,cycleG);
+  [[-2.1,0.72,1.0,-0.6],[-0.95,0.02,1.35,0.15],[1.55,0.52,1.1,0.1],
+   [2.75,0.62,0.95,0.05],[0.6,-2.98,0.5,3.05]].forEach(function(ap){
+    var arrow=gxArrow(api,[ap[0]-0.4,ap[1],ap[2]],[ap[0]+0.45,ap[1]+ap[3]*0.2,ap[2]],
+      0xffe94d,0.06,cycleG);
+    if(ap[3]>3)arrow.rotation.z=Math.PI;
+  });
+  var cyclePlate=gxPlate(api,"岩石循环",1.2,0.44,"#16345e","#ffe9a8");
+  cyclePlate.position.set(0.25,1.75,0.6);cycleG.add(cyclePlate);
+  var drift=bioDrift(api,60,[-4.8,-2.8,-2.2,9.6,6.4,4.4],0xb8c8ff,0.055,root,109);
+  bioApplyCut(api,cut);
+  function ro(){
+    var state=temp<600?"沉积岩受热变质中":(temp<1000?"变质作用明显，矿物重结晶":
+      "岩石熔融成岩浆，循环重新开始");
+    return [["地下温度",temp+" °C · "+state],
+      ["岩浆→火成岩","岩浆冷却凝固，花岗岩、玄武岩"],
+      ["火成岩→沉积岩","风化侵蚀、搬运沉积、压实固结，含化石"],
+      ["沉积岩→变质岩","高温高压变质，大理岩、片麻岩"],
+      ["阶段",["全景","岩浆凝固","风化沉积","变质熔融"][stage]]];
+  }
+  return {
+    pickables:[
+      gxPick("地壳岩层","地壳剖面基底；点里面的岩浆，外层岩层会自动隐藏",
+        strata,11,gxV(0,-2.95,0),1.15,3.3,true),
+      gxPick("岩浆","地下熔融岩石，冷却凝固形成火成岩，喷出地表形成火山",
+        magmaG,8,gxV(-3.35,-2.15,0.3),1.05,1.45),
+      gxPick("火山","岩浆沿裂隙喷出，熔岩流和火山灰堆积成火山锥",
+        volcanoG,8.5,gxV(-3.35,-0.55,0.3),2.2,1.7),
+      gxPick("火成岩","岩浆冷却凝固形成，矿物晶体颗粒可见，如花岗岩",
+        igneousG,7.5,gxV(-0.95,-1.55,1.15),1.45,1.15),
+      gxPick("沉积岩层","碎屑沉积压实固结，层理明显，常含化石，如砂岩石灰岩",
+        sedG,8,gxV(1.55,-1.35,0.9),1.55,1.45),
+      gxPick("变质岩","高温高压下矿物重结晶，片理波纹明显，如大理岩片麻岩",
+        metaG,7.5,gxV(3.85,-1.5,0.75),1.6,1.15),
+      gxPick("岩石循环","三大类岩石在内外力作用下相互转化，循环往复",
+        cycleG,11,gxV(0.25,-0.6,0.7),2.1,3.0,true)
+    ],
+    initialSel:1,
+    slider:{label:"地下温度",min:200,max:1400,step:50,val:900,unit:" °C",
+      apply:function(v){temp=v},readout:function(){return ro()}},
+    extra:{
+      html:gxExtras("gxRock",["岩浆凝固","风化沉积","变质熔融"],stage,cut),
+      bind:function(){
+        gxBindExtras(api,"gxRock",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      var heat=clamp((temp-200)/1200,0.08,1);
+      magma.material.emissiveIntensity=0.45+heat*0.85;
+      magma.scale.set(1.35,0.72*(0.85+heat*0.3),0.95);
+      magmaGlow.material.opacity=0.28+heat*0.45;
+      lavaTop.material.emissiveIntensity=0.5+heat*0.8;
+      smoke.position.y=3.75+(RM?0:Math.sin(t*0.9)*0.12);
+      smoke.scale.setScalar(0.85*(0.8+heat*0.45));
+      cycleFlow.update(t,RM?0:0.035+heat*0.05,0.03);
+      sedRain.update(t,0.4,0.55);
+      ash.update(t,0.16);
+      igneousG.position.y=-1.55+explode*0.4;
+      metaG.position.y=-1.5+explode*0.4;
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第五批 地理11：板块运动 ---------- */
+function buildGxPlate(api,ch){
+  var root=gxRoot(api,-3.55),stage=ch===2?1:0,mode="subduct",years=30;
+  var explodeT=0,explode=0,cut=8;
+  /* 地幔层 + 对流 */
+  var mantleG=new THREE.Group();mantleG.position.y=-2.85;root.add(mantleG);
+  var mantle=gxBox(api,10,1.7,5.4,0xd96c2c,0,0,0,
+    {emissive:0x8a3405,emissiveIntensity:0.42,roughness:0.6},mantleG);
+  mantle.material.clippingPlanes=[api.clipPlane];
+  for(var mi=0;mi<30;mi++){
+    var blob=gxSph(api,0.16+prand(mi)*0.22,mi%2?0xf07818:0xb84a12,
+      (prand(mi*3+91)-0.5)*9.2,(prand(mi*3+92)-0.5)*1.25,2.72,
+      {emissive:0x8a3405,emissiveIntensity:0.5,roughness:0.5},mantleG);
+    blob.scale.z=0.35;blob.castShadow=false;
+  }
+  var convG=new THREE.Group();mantleG.add(convG);
+  [[-2.6,1],[2.6,-1]].forEach(function(cv){
+    var pts=[];
+    for(var s=0;s<=26;s++){
+      var a=s/26*Math.PI*2;
+      pts.push([cv[0]+Math.cos(a)*1.55,Math.sin(a)*0.55,2.85]);
+    }
+    gxTube(api,pts,0.055,0xffe94d,{emissive:0xe8a33d,emissiveIntensity:0.6},
+      convG,true);
+    gxArrow(api,[cv[0]+1.55,0.12,2.85],[cv[0]+1.35,0.52*cv[1],2.85],
+      0xffe94d,0.07,convG);
+  });
+  var mantlePlate=gxPlate(api,"地幔层 · 对流",1.55,0.44,"#4a2408","#ffd9a8");
+  mantlePlate.position.set(0,-0.15,3.0);mantleG.add(mantlePlate);
+  /* 四种边界模式组 */
+  var modeGroups={},modeParts={};
+  function plateBlock(w,h,d,color,x,y,z,parent){
+    var g=new THREE.Group();g.position.set(x,y,z);parent.add(g);
+    var layers=gxStrata(api,w,h,d,[color,0x8a6a4a,0x6a7a5a],53);
+    g.add(layers);
+    return g;
+  }
+  function mountain(parent,x,z,s){
+    var g=new THREE.Group();g.position.set(x,0,z);parent.add(g);
+    [[0,0,1],[0.75,0.35,0.72],[-0.7,-0.3,0.8],[0.3,-0.65,0.6]].forEach(function(p){
+      var peak=gxCone(api,0.85*p[2]*s,1.7*p[2]*s,0x7a8a7a,p[0]*s,0.85*p[2]*s,p[1]*s,
+        {roughness:0.85},g);
+      peak.scale.z=0.8;
+      var snow=gxCone(api,0.34*p[2]*s,0.62*p[2]*s,0xf2f6fa,
+        p[0]*s,1.42*p[2]*s,p[1]*s,{roughness:0.7},g);
+      snow.scale.z=0.8;
+    });
+    return g;
+  }
+  function volcano(parent,x,z,s){
+    var g=new THREE.Group();g.position.set(x,0,z);parent.add(g);
+    gxCone(api,0.95*s,1.65*s,0x6a5a4f,0,0.82*s,0,{roughness:0.9},g).scale.z=0.85;
+    gxCyl(api,0.3*s,0.3*s,0.12*s,0xf07818,0,1.66*s,0,
+      {emissive:0xc94a08,emissiveIntensity:0.95,roughness:0.35},g,28);
+    var smoke=gxCloud(api,0.55*s,0x9aa8b8,0.75);
+    smoke.position.set(0.15,2.15*s,0);g.add(smoke);
+    return g;
+  }
+  function oceanTop(parent,x,w){
+    var surf=gxWaterSurf(api,w,4.6,0x2e8fd6,0.86);
+    surf.position.set(x,0.42,0);parent.add(surf);return surf;
+  }
+  /* 俯冲：大洋板块插入大陆下，海沟 + 火山弧 */
+  (function(){
+    var g=new THREE.Group();root.add(g);modeGroups.subduct=g;
+    var oceanPlate=plateBlock(4.6,0.85,4.9,0x3a6a8a,-2.7,-1.55,0,g);
+    var slab=plateBlock(3.6,0.7,4.7,0x2c5578,0.55,-2.35,0,g);
+    slab.rotation.z=-0.52;
+    var contPlate=plateBlock(4.4,1.15,4.9,0x7a9a5c,2.75,-1.4,0,g);
+    var surf=oceanTop(g,-2.7,4.6);
+    var trench=gxBox(api,0.5,0.9,4.7,0x144a7a,-0.35,-1.5,0,
+      {transparent:true,opacity:0.85,roughness:0.2,depthWrite:false},g);
+    trench.rotation.z=0.3;
+    var volc=volcano(g,2.15,-0.85,-0.82+1.82);
+    volc.position.y=-0.82;
+    var mtn=mountain(g,3.55,0.75,0.85);mtn.position.y=-0.82;
+    var magmaUp=gxTube(api,[[0.9,-2.7,0.4],[1.6,-1.7,0.1],[2.15,-0.85,-0.6]],
+      0.13,0xf07818,{emissive:0xc94a08,emissiveIntensity:0.9},g);
+    gxArrow(api,[-3.9,-0.75,1.6],[-1.5,-0.75,1.6],0xffe94d,0.07,g);
+    gxArrow(api,[4.2,-0.55,1.6],[2.4,-0.55,1.6],0xffe94d,0.07,g);
+    var p1=gxPlate(api,"大洋板块",1.2,0.42,"#0d3a5a","#bfe8ff");
+    p1.position.set(-2.9,0.05,1.7);g.add(p1);
+    var p2=gxPlate(api,"海沟",0.9,0.42,"#0d2a4a","#9adcf5");
+    p2.position.set(-0.35,-0.35,1.9);g.add(p2);
+    var p3=gxPlate(api,"火山弧",1.05,0.42,"#4a1408","#ffd9c8");
+    p3.position.set(2.15,1.55,-0.85);g.add(p3);
+    modeParts.subduct={oceanPlate:oceanPlate,slab:slab,contPlate:contPlate,
+      trench:trench,volc:volc,surf:surf};
+  })();
+  /* 碰撞：两大陆挤压隆起高山 */
+  (function(){
+    var g=new THREE.Group();root.add(g);modeGroups.collide=g;
+    var left=plateBlock(4.7,1.15,4.9,0x7a9a5c,-2.65,-1.4,0,g);
+    var right=plateBlock(4.7,1.15,4.9,0x9a8a5c,2.65,-1.4,0,g);
+    var mtn=mountain(g,0,0,1.35);mtn.position.y=-0.82;
+    var fold=gxTube(api,[[-1.3,-0.95,1.9],[-0.5,-0.45,1.95],[0.3,-0.95,1.9],
+      [1.1,-0.45,1.95]],0.09,0xe8c766,{emissive:0xe8a33d,emissiveIntensity:0.5},g);
+    gxArrow(api,[-4.3,-0.5,1.6],[-1.9,-0.5,1.6],0xffe94d,0.07,g);
+    gxArrow(api,[4.3,-0.5,1.6],[1.9,-0.5,1.6],0xffe94d,0.07,g);
+    var p=gxPlate(api,"褶皱山脉",1.2,0.42,"#123a2a","#b8f5d2");
+    p.position.set(0,2.15,0.4);g.add(p);
+    modeParts.collide={left:left,right:right,mtn:mtn};
+  })();
+  /* 张裂：裂谷 + 新洋壳 */
+  (function(){
+    var g=new THREE.Group();root.add(g);modeGroups.rift=g;
+    var left=plateBlock(3.9,1.1,4.9,0x7a9a5c,-3.05,-1.42,0,g);
+    var right=plateBlock(3.9,1.1,4.9,0x7a9a5c,3.05,-1.42,0,g);
+    var newCrust=plateBlock(2.3,0.62,4.7,0x3a3a42,0,-1.72,0,g);
+    var surf=oceanTop(g,0,2.5);
+    var ridge=gxTube(api,[[0,-1.35,-2.1],[0.12,-1.22,0],[0,-1.35,2.1]],
+      0.16,0xf07818,{emissive:0xc94a08,emissiveIntensity:0.9},g);
+    var volc=volcano(g,0,-1.35,0.62);volc.position.y=-1.35;
+    gxArrow(api,[-1.9,-0.5,1.6],[-4.2,-0.5,1.6],0xffe94d,0.07,g);
+    gxArrow(api,[1.9,-0.5,1.6],[4.2,-0.5,1.6],0xffe94d,0.07,g);
+    var p=gxPlate(api,"裂谷 · 洋中脊",1.55,0.42,"#4a1408","#ffd9c8");
+    p.position.set(0,0.35,1.8);g.add(p);
+    modeParts.rift={left:left,right:right,newCrust:newCrust,surf:surf};
+  })();
+  /* 平移：断层错动 */
+  (function(){
+    var g=new THREE.Group();root.add(g);modeGroups.transform=g;
+    var front=plateBlock(9.6,1.1,2.35,0x8a9a5c,0,-1.42,1.28,g);
+    var back=plateBlock(9.6,1.1,2.35,0x6a8a6f,0,-1.42,-1.28,g);
+    var faultLine=gxBox(api,9.7,0.16,0.2,0xd64541,0,-0.82,0,
+      {emissive:0x8a1408,emissiveIntensity:0.6,roughness:0.4},g);
+    var riverPts=[[-1.2,-0.72,-2.2],[-1.05,-0.72,-0.25],[0.55,-0.72,0.25],
+      [0.75,-0.72,2.2]];
+    gxTube(api,riverPts,0.13,0x3aa8d5,{transparent:true,opacity:0.9,
+      depthWrite:false},g);
+    gxArrow(api,[-3.6,-0.35,1.55],[-0.9,-0.35,1.55],0xffe94d,0.07,g);
+    gxArrow(api,[3.6,-0.35,-1.55],[0.9,-0.35,-1.55],0xffe94d,0.07,g);
+    var p=gxPlate(api,"转换断层",1.2,0.42,"#4a1408","#ffd9c8");
+    p.position.set(2.9,0.15,0.3);g.add(p);
+    var p2=gxPlate(api,"河流被错断",1.3,0.42,"#0d3a5a","#bfe8ff");
+    p2.position.set(-0.2,0.25,1.9);g.add(p2);
+    modeParts.transform={front:front,back:back};
+  })();
+  var drift=bioDrift(api,60,[-4.8,-2.8,-2.2,9.6,6.4,4.4],0xb8c8ff,0.055,root,113);
+  bioApplyCut(api,cut);
+  var modeNames={subduct:"俯冲边界",collide:"碰撞边界",rift:"张裂边界",
+    transform:"平移边界"};
+  var modeDesc={
+    subduct:"大洋板块俯冲入地幔，形成海沟、火山弧和岛弧，如日本群岛",
+    collide:"两大陆板块碰撞挤压，地壳褶皱隆起成高山，如喜马拉雅山",
+    rift:"板块张裂形成裂谷，岩浆上涌形成新洋壳和洋中脊，如大西洋",
+    transform:"板块水平错动，常引发地震，如圣安德列斯断层"};
+  function picksFor(){
+    var g=modeGroups[mode];
+    var list=[
+      gxPick("地幔层","地幔对流拖动岩石圈板块缓慢移动，每年几厘米；点里面的板块，外层地幔会淡化",
+        mantleG,11,gxV(0,-2.85,0),1.15,3.3,true)
+    ];
+    if(mode==="subduct"){
+      list.push(
+        gxPick("大洋板块","密度大、位置低，俯冲插入大陆板块之下重熔",
+          modeParts.subduct.oceanPlate,9,gxV(-2.7,-1.55,0),1.25,1.9),
+        gxPick("海沟","俯冲处形成的深海沟槽，海洋最深处多在此",
+          modeParts.subduct.trench,7.5,gxV(-0.35,-1.5,0.6),0.95,1.1),
+        gxPick("火山弧","俯冲板块熔融的岩浆上升喷出，形成火山链",
+          modeParts.subduct.volc,8,gxV(2.15,0.35,-0.85),1.45,1.15));
+    }else if(mode==="collide"){
+      list.push(
+        gxPick("大陆板块（左）","两大陆板块相向运动，边缘挤压变形",
+          modeParts.collide.left,9,gxV(-2.65,-1.4,0),1.25,1.9),
+        gxPick("褶皱山脉","地壳受挤压褶皱隆起，喜马拉雅山至今仍在升高",
+          modeParts.collide.mtn,8.5,gxV(0,0.55,0),1.9,1.6),
+        gxPick("大陆板块（右）","碰撞带地震频繁，地壳不断增厚",
+          modeParts.collide.right,9,gxV(2.65,-1.4,0),1.25,1.9));
+    }else if(mode==="rift"){
+      list.push(
+        gxPick("张裂板块（左）","板块背离运动，地壳拉张变薄",
+          modeParts.rift.left,9,gxV(-3.05,-1.42,0),1.25,1.8),
+        gxPick("新洋壳","岩浆上涌凝固形成新洋壳，海底不断扩张",
+          modeParts.rift.newCrust,8,gxV(0,-1.72,0),1.05,1.35),
+        gxPick("张裂板块（右）","裂谷扩大成海洋，如东非大裂谷的未来",
+          modeParts.rift.right,9,gxV(3.05,-1.42,0),1.25,1.8));
+    }else{
+      list.push(
+        gxPick("前侧板块","沿断层水平错动，河流道路被错断是直接证据",
+          modeParts.transform.front,10,gxV(0,-1.42,1.28),1.25,2.6),
+        gxPick("后侧板块","错动积累应力，突然释放引发地震",
+          modeParts.transform.back,10,gxV(0,-1.42,-1.28),1.25,2.6));
+    }
+    return list;
+  }
+  function applyMode(){
+    Object.keys(modeGroups).forEach(function(k){
+      modeGroups[k].visible=k===mode;
+    });
+    api.setPickables(picksFor());
+  }
+  function ro(){
+    return [["边界类型",modeNames[mode]],
+      ["地貌结果",modeDesc[mode]],
+      ["运动时间",years+" 百万年（板块约移动 "+(years*4)+" km）"],
+      ["动力","地幔对流，速度每年 2–10 厘米"],
+      ["阶段",["全景","地幔对流","板块移动","地貌形成"][stage]]];
+  }
+  return {
+    pickables:picksFor(),
+    initialSel:1,
+    slider:{label:"运动时间",min:0,max:100,step:5,val:30,unit:" 百万年",
+      apply:function(v){years=v},readout:function(){return ro()}},
+    extra:{
+      html:segRow("gxPlateMode","边界类型",[["subduct","俯冲"],["collide","碰撞"],
+        ["rift","张裂"],["transform","平移"]])
+        +gxExtras("gxPlate",["地幔对流","板块移动","地貌形成"],stage,cut),
+      bind:function(){
+        bindSeg("gxPlateMode",function(v){
+          mode=v;applyMode();api.setReadouts(ro());
+          toast(modeNames[v]+"："+modeDesc[v]);
+        });
+        gxBindExtras(api,"gxPlate",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});
+        applyMode();
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      var k=years/100;
+      if(mode==="subduct"){
+        modeParts.subduct.oceanPlate.position.x=-2.7+k*0.85;
+        modeParts.subduct.slab.position.x=0.55+k*0.5;
+        modeParts.subduct.slab.position.y=-2.35-k*0.35;
+        if(modeParts.subduct.surf)modeParts.subduct.surf.userData.wave(t,0.03);
+      }else if(mode==="collide"){
+        modeParts.collide.left.position.x=-2.65+k*0.55;
+        modeParts.collide.right.position.x=2.65-k*0.55;
+        modeParts.collide.mtn.scale.y=0.72+k*0.55;
+      }else if(mode==="rift"){
+        modeParts.rift.left.position.x=-3.05-k*0.7;
+        modeParts.rift.right.position.x=3.05+k*0.7;
+        modeParts.rift.newCrust.scale.x=0.65+k*0.8;
+        if(modeParts.rift.surf)modeParts.rift.surf.userData.wave(t,0.03);
+      }else{
+        modeParts.transform.front.position.x=k*1.15;
+        modeParts.transform.back.position.x=-k*1.15;
+      }
+      convG.rotation.z=RM?0:Math.sin(t*0.6)*0.03;
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第五批 天文1：太阳系行星轨道 ---------- */
+function buildGxSolar(api,ch){
+  var root=gxRoot(api,null,900),stage=ch===2?1:0,years=2,explodeT=0,explode=0;
+  var cut=8;
+  var sun=gxSun(api,1.12);sun.position.set(0,0.25,0);root.add(sun);
+  var sunPlate=gxPlate(api,"太阳",0.95,0.42,"#5a3d00","#ffe9a8");
+  sunPlate.position.set(0,1.95,0);root.add(sunPlate);
+  /* 八大行星：距离/周期真实比例（对数压缩距离便于观察） */
+  var planetDefs=[
+    ["水星",0.39,0.24,0.21,"#9a8a7a",null,40],
+    ["金星",0.72,0.62,0.34,"#e8c88a",[["#d9a85c",0.3,0.18,0.5],["#f2dcb0",0.55,0.16,0.5]],90],
+    ["地球",1,1,0.36,"#3a9ad8",null,0],
+    ["火星",1.52,1.88,0.28,"#c95a3a",[["#8a3a24",0.35,0.2,0.55],["#e8a87a",0.62,0.14,0.5]],120],
+    ["木星",5.2,11.86,0.78,"#d9b88a",[["#b8875a",0.22,0.13,0.65],["#f2e0c0",0.4,0.12,0.6],
+      ["#c96a3a",0.56,0.1,0.55],["#e8d0a8",0.72,0.13,0.6]],200],
+    ["土星",9.5,29.4,0.66,"#e3d0a0",[["#c9b078",0.3,0.14,0.55],["#f2e8c8",0.55,0.15,0.55]],160],
+    ["天王星",19.2,84,0.48,"#9ad8dc",[["#6ab8c0",0.4,0.2,0.45]],60],
+    ["海王星",30.1,164.8,0.47,"#4a7ae8",[["#2c56c9",0.35,0.18,0.55],["#7ea8f2",0.6,0.12,0.5]],80]
+  ];
+  var orbitG=new THREE.Group();orbitG.position.y=0.25;root.add(orbitG);
+  var planets=[];
+  planetDefs.forEach(function(pd,i){
+    var orbitR=1.75+i*0.62+(i>3?0.35:0);
+    var ring=gxCircle(api,orbitR,i===2?0x7ec8f2:0x8aa4c0,i===2?0.9:0.42,0,orbitG,110);
+    var g=new THREE.Group();root.add(g);
+    var tex=pd[0]==="地球"?earthTexture():
+      gxPlanetTex(pd[4],pd[5],pd[6],pd[0]==="水星"?260:150);
+    var ball=api.mesh(new THREE.SphereGeometry(pd[3],48,34),
+      api.phys(0xffffff,{map:tex,roughness:pd[0]==="地球"?0.5:0.68,
+        clearcoat:pd[0]==="地球"?0.35:0.08}));
+    g.add(ball);
+    if(pd[0]==="土星"){
+      var ringMesh=new THREE.Mesh(new THREE.RingGeometry(pd[3]*1.35,pd[3]*2.25,72),
+        api.phys(0xe3d0a0,{transparent:true,opacity:0.82,roughness:0.55,
+          side:THREE.DoubleSide,depthWrite:false,
+          emissive:0x8a7a4a,emissiveIntensity:0.25}));
+      ringMesh.rotation.x=Math.PI/2-0.42;ringMesh.renderOrder=4;
+      ringMesh.castShadow=false;g.add(ringMesh);
+      var ring2=new THREE.Mesh(new THREE.RingGeometry(pd[3]*1.55,pd[3]*1.8,72),
+        api.phys(0xc9b078,{transparent:true,opacity:0.55,roughness:0.6,
+          side:THREE.DoubleSide,depthWrite:false}));
+      ring2.rotation.x=Math.PI/2-0.42;ring2.renderOrder=4;g.add(ring2);
+    }
+    if(pd[0]==="地球"){
+      var moonBall=api.mesh(new THREE.SphereGeometry(0.1,28,20),
+        api.phys(0xffffff,{map:gxMoonTex(),roughness:0.85,clearcoat:0}),
+        0.62,0.18,0);
+      g.add(moonBall);g.userData.moon=moonBall;
+      var atmo=new THREE.Mesh(new THREE.SphereGeometry(pd[3]*1.09,40,28),
+        api.phys(0x6ab8f0,{transparent:true,opacity:0.18,roughness:0.1,
+          depthWrite:false,side:THREE.BackSide,
+          emissive:0x2a6ab5,emissiveIntensity:0.5}));
+      atmo.renderOrder=4;atmo.castShadow=false;g.add(atmo);
+    }
+    if(pd[0]==="木星"){
+      var spot=gxSph(api,0.17,0xd64541,0.55,-0.22,0.5,
+        {emissive:0x8a2418,emissiveIntensity:0.5,roughness:0.55},g);
+      spot.scale.set(1.5,0.75,0.45);
+    }
+    var plate=gxPlate(api,pd[0],0.92,0.4,"#16345e","#ffffff");
+    plate.position.set(0,pd[3]+0.52,0);g.add(plate);
+    planets.push({g:g,ball:ball,orbitR:orbitR,def:pd,
+      phase:prand(i*13+3)*Math.PI*2});
+  });
+  /* 小行星带 */
+  var beltG=new THREE.Group();beltG.position.y=0.25;root.add(beltG);
+  var beltPos=new Float32Array(900*3);
+  for(var bi=0;bi<900;bi++){
+    var ba=prand(bi*3+121)*Math.PI*2;
+    var br=4.32+(prand(bi*3+122)-0.5)*0.55;
+    beltPos[bi*3]=Math.cos(ba)*br;
+    beltPos[bi*3+1]=(prand(bi*3+123)-0.5)*0.34;
+    beltPos[bi*3+2]=Math.sin(ba)*br;
+  }
+  var beltGeo=new THREE.BufferGeometry();
+  beltGeo.setAttribute("position",new THREE.BufferAttribute(beltPos,3));
+  var belt=new THREE.Points(beltGeo,new THREE.PointsMaterial({size:0.075,
+    map:api.sprite,color:0xc9b8a0,transparent:true,opacity:0.9,
+    depthWrite:false,sizeAttenuation:true}));
+  belt.frustumCulled=false;beltG.add(belt);
+  var beltPlate=gxPlate(api,"小行星带",1.15,0.42,"#3a3428","#ffe9c8");
+  beltPlate.position.set(-3.1,0.95,3.1);root.add(beltPlate);
+  /* 彗星 */
+  var cometG=new THREE.Group();root.add(cometG);
+  var cometHead=gxSph(api,0.2,0xbfe8ff,0,0,0,
+    {emissive:0x7ec8f2,emissiveIntensity:0.8,roughness:0.3},cometG);
+  var cometGlow=api.glowSprite(0x9adcf5,1.5,0.55);cometG.add(cometGlow);
+  var tailPts=[];
+  for(var ti=0;ti<8;ti++)tailPts.push([ti*0.32,ti*0.1,-ti*0.06]);
+  gxTube(api,tailPts,0.09,0x9adcf5,{transparent:true,opacity:0.45,
+    emissive:0x5aa8d5,emissiveIntensity:0.6,depthWrite:false},cometG);
+  var cometPlate=gxPlate(api,"彗星",0.85,0.4,"#0d3a4a","#bfefff");
+  cometPlate.position.set(0,0.62,0);cometG.add(cometPlate);
+  var drift=bioDrift(api,50,[-5,-3,-3,10,6.5,6],0xb8c8ff,0.055,root,127);
+  bioApplyCut(api,cut);
+  function placePlanets(t){
+    planets.forEach(function(p,i){
+      var speed=2*Math.PI/Math.max(0.24,p.def[2]);
+      var a=p.phase+(RM?0:years*speed*0.32)+t*(RM?0:0.018/Math.sqrt(p.def[1]));
+      p.g.position.set(Math.cos(a)*p.orbitR,0.25,Math.sin(a)*p.orbitR);
+      p.ball.rotation.y=RM?0.4:t*(0.5-i*0.04);
+      if(p.g.userData.moon){
+        var ma=t*1.4;
+        p.g.userData.moon.position.set(Math.cos(ma)*0.62,0.18,Math.sin(ma)*0.62);
+      }
+    });
+    var ca=2.4+(RM?0:t*0.045);
+    cometG.position.set(Math.cos(ca)*5.6,1.55+Math.sin(t*0.4)*0.25,
+      Math.sin(ca)*4.4);
+    cometG.rotation.y=-ca+2.6;
+  }
+  placePlanets(0);
+  function ro(){
+    return [["模拟时间",years.toFixed(1)+" 年"],
+      ["开普勒第三定律","周期² ∝ 距离³，离太阳越远转得越慢"],
+      ["地球","1 天文单位，公转 1 年；海王星 30 天文单位，165 年"],
+      ["阶段",["全景","内行星","外行星与土星环","小行星带与彗星"][stage]]];
+  }
+  var pickList=[
+    gxPick("太阳","太阳占太阳系总质量 99.86%，引力束缚八大行星",
+      sun,9,gxV(0,0.25,0),1.85,1.45),
+    gxPick("行星轨道层","八大行星近圆轨道共面同向，点任意行星轨道层自动隐藏",
+      orbitG,13,gxV(0,0.25,0),1.3,4.2,true)
+  ];
+  planets.forEach(function(p){
+    pickList.push(gxPick(p.def[0],
+      "距太阳 "+p.def[1]+" 天文单位，公转周期 "+p.def[2]+" 年",
+      p.g,7,null,p.def[3]+0.85,Math.max(0.55,p.def[3]*1.5)));
+  });
+  pickList.push(
+    gxPick("小行星带","火星与木星之间数十万颗小行星，是未能形成行星的残余",
+      beltG,11,gxV(0,0.25,0),1.0,3.4,true),
+    gxPick("彗星","冰尘天体沿扁长轨道运行，靠近太阳长出彗尾",
+      cometG,7.5,null,0.85,0.85));
+  return {
+    pickables:pickList,
+    initialSel:4,
+    slider:{label:"模拟时间",min:0,max:30,step:0.5,val:2,unit:" 年",
+      apply:function(v){years=v;placePlanets(0)},readout:function(){return ro()}},
+    extra:{
+      html:gxExtras("gxSolar",["内行星","外行星土星环","小行星带彗星"],stage,cut),
+      bind:function(){
+        gxBindExtras(api,"gxSolar",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      sun.userData.ball.rotation.y=RM?0:t*0.04;
+      beltG.rotation.y=RM?0:t*0.02;
+      placePlanets(t);
+      orbitG.scale.setScalar(1+explode*0.05);
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第五批 天文2：星座与四季星空 ---------- */
+function buildGxConstellation(api,ch){
+  var root=gxRoot(api,-3.55,500),stage=ch===2?1:0,month=12,explodeT=0,explode=0;
+  var cut=8;
+  /* 地平地面 + 方位 */
+  var groundG=new THREE.Group();groundG.position.y=-2.6;root.add(groundG);
+  var disc=new THREE.Mesh(new THREE.CircleGeometry(5.6,72),
+    gxMat(api,0x1d3a2e,{roughness:0.9}));
+  disc.rotation.x=-Math.PI/2;disc.receiveShadow=true;groundG.add(disc);
+  gxCircle(api,5.6,0xe8c766,0.85,0.02,groundG,96);
+  gxCircle(api,3.6,0x5a8a6a,0.55,0.02,groundG,80);
+  [["N 北",0,-5.15],["S 南",0,5.15],["E 东",5.15,0],["W 西",-5.15,0]].forEach(function(d){
+    var p=gxPlate(api,d[0],0.95,0.42,"#123a2a","#b8f5d2");
+    p.position.set(d[1],0.42,d[2]);groundG.add(p);
+  });
+  /* 观测者 + 望远镜 */
+  var obsG=new THREE.Group();obsG.position.set(0,-2.6,1.6);root.add(obsG);
+  gxCyl(api,0.16,0.2,0.85,0x2c5a8a,0,0.62,0,{roughness:0.6},obsG);
+  gxSph(api,0.21,0xf2c8a0,0,1.28,0,{roughness:0.55},obsG);
+  gxCyl(api,0.05,0.05,0.72,0x2c5a8a,-0.3,0.78,0.12,{roughness:0.6},obsG)
+    .rotation.z=0.75;
+  gxCyl(api,0.05,0.05,0.72,0x2c5a8a,0.3,0.78,0.12,{roughness:0.6},obsG)
+    .rotation.z=-0.75;
+  var scope=new THREE.Group();scope.position.set(1.05,0,0.25);obsG.add(scope);
+  [[-0.32,0.28],[0.32,0.28],[0,-0.38]].forEach(function(lp){
+    var leg=gxCyl(api,0.035,0.035,1.05,0x8a97a8,lp[0]*0.55,0.5,lp[1]*0.55,
+      {metalness:0.65,roughness:0.35},scope);
+    leg.rotation.z=lp[0]*0.55;leg.rotation.x=-lp[1]*0.55;
+  });
+  var tube=gxCyl(api,0.16,0.19,1.25,0x27364c,0,1.25,0,
+    {metalness:0.45,roughness:0.35},scope,32);
+  tube.rotation.z=-0.85;
+  gxCyl(api,0.2,0.2,0.14,0xe8c766,0.52,1.62,0,
+    {metalness:0.7,roughness:0.3},scope,32).rotation.z=-0.85;
+  /* 天球层 */
+  var domeG=new THREE.Group();domeG.position.y=-2.45;root.add(domeG);
+  var dome=new THREE.Mesh(new THREE.SphereGeometry(6.3,48,30,0,Math.PI*2,0,Math.PI/2),
+    api.phys(0x2c56a8,{transparent:true,opacity:0.1,roughness:0.15,
+      clearcoat:0.6,depthWrite:false,side:THREE.DoubleSide,
+      emissive:0x1d3a7a,emissiveIntensity:0.35}));
+  dome.renderOrder=2;dome.castShadow=false;domeG.add(dome);
+  for(var latI=1;latI<=3;latI++){
+    var phi=latI*Math.PI/8;
+    gxCircle(api,Math.sin(phi)*6.3,0x5a8ac9,0.35,Math.cos(phi)*6.3,domeG,80);
+  }
+  /* 星座构造：星点 + 连线 */
+  function constellation(name,pts,center,scale,color,plateBg){
+    var g=new THREE.Group();g.position.copy(center);g.scale.setScalar(scale);
+    root.add(g);
+    var starMat=gxMat(api,0xffffff,{emissive:color,emissiveIntensity:1.0,
+      roughness:0.25});
+    pts.forEach(function(p,i){
+      var star=api.mesh(new THREE.SphereGeometry(i%3===0?0.11:0.085,20,14),
+        starMat,p[0],p[1],p[2]||0);
+      star.castShadow=false;g.add(star);
+      var glow=api.glowSprite(color,0.62,0.55);
+      glow.position.set(p[0],p[1],p[2]||0);g.add(glow);
+    });
+    for(var i=0;i<pts.length-1;i++){
+      var a=pts[i],b=pts[i+1];
+      if(a[3]||b[3])continue;
+      var line=api.cylBetween(gxV(a[0],a[1],a[2]||0),gxV(b[0],b[1],b[2]||0),
+        0.022,gxMat(api,color,{transparent:true,opacity:0.75,roughness:0.3,
+          emissive:color,emissiveIntensity:0.65,depthWrite:false}));
+      line.castShadow=false;g.add(line);
+    }
+    var plate=gxPlate(api,name,1.25,0.42,plateBg||"#16345e","#ffffff");
+    plate.position.set(0,1.05,0.25);g.add(plate);
+    return g;
+  }
+  var dipper=constellation("北斗七星",
+    [[-1.25,0.25,0],[-0.8,0.38,0],[-0.35,0.42,0],[0.05,0.28,0],
+     [0.32,-0.18,0],[0.85,-0.22,0],[0.88,0.32,0],[0.32,-0.18,0,1]],
+    gxV(-3.15,2.55,-2.2),1.05,0xffe9a8,"#5a3d00");
+  var polarisG=new THREE.Group();polarisG.position.set(-1.55,3.35,-2.6);root.add(polarisG);
+  var polaris=gxSph(api,0.17,0xffffff,0,0,0,
+    {emissive:0xffe9a8,emissiveIntensity:1.15,roughness:0.25},polarisG);
+  polaris.castShadow=false;
+  var polarisGlow=api.glowSprite(0xffe9a8,1.35,0.65);polarisG.add(polarisGlow);
+  var polarisPlate=gxPlate(api,"北极星",1.05,0.42,"#5a3d00","#ffe9a8");
+  polarisPlate.position.set(0,0.62,0.2);polarisG.add(polarisPlate);
+  gxArrow(api,[-1.55,3.1,-2.6],[-1.55,-2.45,-2.6],0xe8c766,0.035,root);
+  var orion=constellation("猎户座",
+    [[-0.55,0.75,0],[0.55,0.68,0],[0.18,0.05,0],[0,-0.02,0],[-0.18,-0.1,0],
+     [-0.5,-0.85,0],[0.62,-0.78,0]],
+    gxV(0.55,1.75,-3.1),1.2,0x9adcf5,"#0d3a4a");
+  var cass=constellation("仙后座",
+    [[-1.0,0.35,0],[-0.5,-0.15,0],[0,0.32,0],[0.5,-0.12,0],[1.0,0.38,0]],
+    gxV(3.35,2.85,-2.1),1.0,0xf2b8d8,"#4a1d3a");
+  var scorpius=constellation("天蝎座",
+    [[-1.05,0.55,0],[-0.75,0.3,0],[-0.45,0.05,0],[-0.1,-0.18,0],
+     [0.3,-0.32,0],[0.68,-0.3,0],[0.95,-0.05,0],[1.05,0.35,0]],
+    gxV(3.15,0.55,-2.9),1.05,0xf0857a,"#4a1408");
+  var leo=constellation("狮子座",
+    [[-0.95,-0.35,0],[-0.55,0.15,0],[-0.35,0.62,0],[0.05,0.72,0],
+     [0.45,0.35,0],[0.95,0.42,0],[1.05,-0.25,0]],
+    gxV(-3.35,0.65,-2.9),1.0,0x7ee2a8,"#123a2a");
+  /* 银河带 */
+  var milkyG=new THREE.Group();root.add(milkyG);
+  var milkyPos=new Float32Array(1100*3);
+  for(var mi=0;mi<1100;mi++){
+    var mf=prand(mi*3+131),ma=-2.4+mf*4.8;
+    var spread=(prand(mi*3+132)-0.5)*0.85;
+    milkyPos[mi*3]=Math.cos(ma)*5.4+spread;
+    milkyPos[mi*3+1]=0.4+Math.sin(mf*Math.PI)*3.1+spread*0.7;
+    milkyPos[mi*3+2]=-3.4-Math.abs(spread)*0.6;
+  }
+  var milkyGeo=new THREE.BufferGeometry();
+  milkyGeo.setAttribute("position",new THREE.BufferAttribute(milkyPos,3));
+  var milky=new THREE.Points(milkyGeo,new THREE.PointsMaterial({size:0.07,
+    map:api.sprite,color:0xd8e2f8,transparent:true,opacity:0.75,
+    depthWrite:false,sizeAttenuation:true}));
+  milky.frustumCulled=false;milkyG.add(milky);
+  var milkyPlate=gxPlate(api,"银河",0.9,0.42,"#27364c","#d8e2f8");
+  milkyPlate.position.set(-4.15,2.9,-3.2);root.add(milkyPlate);
+  var drift=bioDrift(api,50,[-4.8,-2.6,-2.6,9.6,6.4,5.2],0xb8c8ff,0.055,root,131);
+  bioApplyCut(api,cut);
+  function seasonSky(m){
+    if(m>=3&&m<6)return["春季","狮子座当空，北斗斗柄指东"];
+    if(m>=6&&m<9)return["夏季","天蝎座与银河最壮观，斗柄指南"];
+    if(m>=9&&m<12)return["秋季","仙后座醒目，斗柄指西"];
+    return["冬季","猎户座当空，参宿四与天狼星闪耀，斗柄指北"];
+  }
+  function apply(){
+    var rot=(month-12)/12*Math.PI*2;
+    [orion,scorpius,leo,cass].forEach(function(g,i){
+      g.position.x=g.userData.baseX==null?g.position.x:g.userData.baseX;
+    });
+    orion.position.y=1.75+Math.cos(rot)*0.55;
+    scorpius.position.y=0.55-Math.cos(rot)*0.75;
+    leo.position.y=0.65+Math.sin(rot)*0.65;
+    cass.position.y=2.85-Math.sin(rot)*0.35;
+    dipper.rotation.z=rot*0.85;
+    milkyG.rotation.z=Math.sin(rot)*0.14;
+  }
+  [orion,scorpius,leo,cass].forEach(function(g){g.userData.baseX=g.position.x});
+  apply();
+  function ro(){
+    var s=seasonSky(month);
+    return [["月份",month+" 月 · "+s[0]+"星空"],
+      ["当季看点",s[1]],
+      ["北斗七星","斗口两星连线延长 5 倍找北极星，全年可见"],
+      ["成因","地球公转使夜晚朝向的宇宙方向随季节改变"],
+      ["阶段",["全景","北斗与北极星","四季星座轮换","银河与观测"][stage]]];
+  }
+  return {
+    pickables:[
+      gxPick("天球层","假想的天球穹顶，星座都投影在上面；点任意星座，天球层自动隐藏",
+        domeG,13,gxV(0,0.4,-0.6),2.6,4.6,true),
+      gxPick("北斗七星","大熊座的一部分，斗柄指向随季节旋转：春东夏南秋西冬北",
+        dipper,8.5,gxV(-3.15,2.55,-2.2),1.25,1.55),
+      gxPick("北极星","几乎正对地轴北端，整夜位置不变，是天然的指北针",
+        polarisG,7.5,gxV(-1.55,3.35,-2.6),0.85,0.8),
+      gxPick("猎户座","冬季星座之王，腰带三星排成一线，参宿四是红超巨星",
+        orion,8.5,null,1.35,1.5),
+      gxPick("仙后座","W 形五星，秋季北方天空的标志，与北斗隔北极星相望",
+        cass,8.5,null,1.2,1.45),
+      gxPick("天蝎座","夏季南方星座，心宿二红光闪耀，蝎尾高高翘起",
+        scorpius,8.5,null,1.2,1.5),
+      gxPick("狮子座","春季星座，镰刀形星群加亮星轩辕十四",
+        leo,8.5,null,1.15,1.45),
+      gxPick("银河","银河系盘面在天球上的投影，夏季最壮观",
+        milkyG,12,gxV(0,1.9,-3.4),1.6,3.4,true),
+      gxPick("观测者与望远镜","面朝南方观测四季星座，北方看北斗与北极星",
+        obsG,7.5,gxV(0.3,-1.6,1.7),1.35,1.2)
+    ],
+    initialSel:1,
+    slider:{label:"月份",min:1,max:12,step:1,val:12,unit:" 月",
+      apply:function(v){month=v;apply()},readout:function(){return ro()}},
+    extra:{
+      html:gxExtras("gxConstellation",["北斗北极星","四季轮换","银河观测"],stage,cut),
+      bind:function(){
+        gxBindExtras(api,"gxConstellation",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      domeG.scale.setScalar(1+explode*0.05);
+      polarisGlow.material.opacity=0.55+(RM?0:Math.sin(t*2.4)*0.16);
+      milky.material.opacity=0.65+(RM?0:Math.sin(t*0.8)*0.14);
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第五批 天文3：月相与日月食 ---------- */
+function buildGxMoonphase(api,ch){
+  var root=gxRoot(api,null,850),stage=ch===2?1:0,day=15,mode="phase";
+  var explodeT=0,explode=0,cut=8;
+  var sun=gxSun(api,0.95);sun.position.set(-4.55,0.65,-0.8);root.add(sun);
+  var rayG=new THREE.Group();root.add(rayG);
+  [-1.05,-0.35,0.35,1.05].forEach(function(dy){
+    gxArrow(api,[-3.55,0.65+dy,-0.8],[-2.15,0.65+dy*0.85,-0.45],
+      0xffe94d,0.05,rayG);
+  });
+  var earthG=new THREE.Group();earthG.position.set(-0.55,0.45,0);root.add(earthG);
+  var R=1.35,earth=gxEarth(api,R);earthG.add(earth);
+  var earthPlate=gxPlate(api,"地球",0.9,0.42,"#0d3a5a","#bfe8ff");
+  earthPlate.position.set(0,R+0.85,0);earthG.add(earthPlate);
+  /* 月球轨道层 + 八个月相小月亮 */
+  var orbitG=new THREE.Group();orbitG.position.copy(earthG.position);root.add(orbitG);
+  gxCircle(api,3.05,0x9db8d4,0.65,0,orbitG,110);
+  var phaseNames=["朔（新月）","娥眉月","上弦月","盈凸月","望（满月）",
+    "亏凸月","下弦月","残月"];
+  var phaseMoons=[];
+  for(var pi=0;pi<8;pi++){
+    var pa=pi/8*Math.PI*2+Math.PI;
+    var pg=new THREE.Group();
+    pg.position.set(Math.cos(pa)*3.05,0,Math.sin(pa)*3.05);
+    orbitG.add(pg);
+    var dark=api.mesh(new THREE.SphereGeometry(0.3,32,22),
+      gxMat(api,0x3a4250,{roughness:0.9}));
+    pg.add(dark);
+    var litFrac=pi/8;
+    var lit=new THREE.Mesh(new THREE.SphereGeometry(0.305,32,22,0,
+      Math.PI*(pi<=4?pi/4:2-pi/4)),
+      api.phys(0xf2ecd8,{map:gxMoonTex(),roughness:0.8,clearcoat:0,
+        emissive:0x8a8262,emissiveIntensity:0.35}));
+    lit.rotation.y=Math.PI/2+pa;
+    lit.castShadow=false;pg.add(lit);
+    var plate=gxPlate(api,phaseNames[pi],1.05,0.38,"#27364c","#ffffff");
+    plate.position.set(0,0.62,0);pg.add(plate);
+    phaseMoons.push(pg);
+  }
+  /* 主月球（随日期移动，亮面朝太阳） */
+  var moonG=new THREE.Group();root.add(moonG);
+  var moonDark=api.mesh(new THREE.SphereGeometry(0.58,48,34),
+    gxMat(api,0x424a58,{roughness:0.92}));
+  moonG.add(moonDark);
+  var moonLit=new THREE.Mesh(new THREE.SphereGeometry(0.59,48,34,0,Math.PI),
+    api.phys(0xffffff,{map:gxMoonTex(),roughness:0.82,clearcoat:0,
+      emissive:0x6a6248,emissiveIntensity:0.32}));
+  moonLit.castShadow=false;moonG.add(moonLit);
+  var moonGlow=api.glowSprite(0xd8e2f2,2.2,0.3);moonG.add(moonGlow);
+  var moonPlate=gxPlate(api,"月球",0.9,0.42,"#27364c","#ffffff");
+  moonPlate.position.set(0,1.05,0);moonG.add(moonPlate);
+  /* 影锥（日食/月食） */
+  var shadowG=new THREE.Group();root.add(shadowG);
+  var umbra=new THREE.Mesh(new THREE.ConeGeometry(0.85,3.4,40,1,true),
+    api.phys(0x1d2c42,{transparent:true,opacity:0.5,roughness:0.9,
+      clearcoat:0,depthWrite:false,side:THREE.DoubleSide}));
+  umbra.renderOrder=3;umbra.castShadow=false;shadowG.add(umbra);
+  var penumbra=new THREE.Mesh(new THREE.ConeGeometry(1.5,3.4,40,1,true),
+    api.phys(0x54677f,{transparent:true,opacity:0.22,roughness:0.9,
+      clearcoat:0,depthWrite:false,side:THREE.DoubleSide}));
+  penumbra.renderOrder=3;penumbra.castShadow=false;shadowG.add(penumbra);
+  var shadowPlate=gxPlate(api,"本影锥",1.05,0.42,"#1d2c42","#d8e2f2");
+  shadowG.add(shadowPlate);
+  shadowG.visible=false;
+  /* 地面观测者看月亮 */
+  var obsG=new THREE.Group();obsG.position.set(3.55,-2.55,1.7);root.add(obsG);
+  gxBox(api,1.9,0.22,1.3,0x2c4a3a,0,-0.12,0,{roughness:0.85},obsG);
+  gxCyl(api,0.15,0.19,0.8,0x8a4a7a,0,0.42,0,{roughness:0.6},obsG);
+  gxSph(api,0.2,0xf2c8a0,0,1.05,0,{roughness:0.55},obsG);
+  var obsPlate=gxPlate(api,"地面观测",1.1,0.42,"#123a2a","#b8f5d2");
+  obsPlate.position.set(0,1.72,0.25);obsG.add(obsPlate);
+  var drift=bioDrift(api,50,[-4.8,-2.8,-2.6,9.6,6.4,5.2],0xb8c8ff,0.055,root,137);
+  bioApplyCut(api,cut);
+  earth.userData.ball.material.clippingPlanes=[api.clipPlane];
+  function phaseNameOf(d){
+    if(d<=1||d>=30)return"朔（新月）";
+    if(d<7)return"娥眉月";if(d<=8)return"上弦月";
+    if(d<14)return"盈凸月";if(d<=16)return"望（满月）";
+    if(d<22)return"亏凸月";if(d<=23)return"下弦月";return"残月";
+  }
+  function apply(){
+    var a=Math.PI+(day-1)/29.5*Math.PI*2;
+    if(mode==="solar")a=Math.PI;
+    if(mode==="lunar")a=0;
+    var mx=-0.55+Math.cos(a)*3.05,mz=Math.sin(a)*3.05;
+    moonG.position.set(mx,0.45,mz);
+    moonLit.rotation.y=Math.PI/2+Math.atan2(mz,mx+4.55)+Math.PI;
+    moonDark.rotation.y=RM?0.3:day*0.2;
+    phaseMoons.forEach(function(pg,i){
+      var idx=Math.round((day-1)/29.5*8)%8;
+      pg.scale.setScalar(i===idx?1.35:0.9);
+    });
+    shadowG.visible=mode!=="phase";
+    if(mode==="solar"){
+      shadowG.position.set(mx+1.7,0.45,mz*0.55);
+      umbra.rotation.z=Math.PI/2;penumbra.rotation.z=Math.PI/2;
+      shadowPlate.position.set(0.4,1.25,0);
+    }else if(mode==="lunar"){
+      shadowG.position.set(0.95,0.45,0);
+      umbra.rotation.z=Math.PI/2;penumbra.rotation.z=Math.PI/2;
+      shadowPlate.position.set(0.2,1.35,0);
+      moonLit.material.emissive.setHex(0x8a2a18);
+      moonLit.material.color.setHex(0xd88a72);
+    }
+    if(mode!=="lunar"){
+      moonLit.material.emissive.setHex(0x6a6248);
+      moonLit.material.color.setHex(0xffffff);
+    }
+  }
+  apply();
+  function ro(){
+    var lit=Math.round((1-Math.cos((day-1)/29.5*Math.PI*2))/2*100);
+    var phenomenon=mode==="solar"?"日全食（朔，月球影子落到地球）":
+      (mode==="lunar"?"月全食（望，月球进入地影，呈暗红色血月）":
+       phaseNameOf(day));
+    return [["农历日期","初"+day+" 前后"],
+      ["现象",phenomenon],
+      ["月面照亮比例",lit+"%（从地球看）"],
+      ["原理","月球不发光，反射太阳光；日地月相对位置决定月相"],
+      ["阶段",["全景","月相变化","日食","月食"][stage]]];
+  }
+  return {
+    pickables:[
+      gxPick("太阳","阳光照亮月球一半，月相是我们在地球上看到的亮面形状",
+        sun,8,gxV(-4.55,0.65,-0.8),1.6,1.25),
+      gxPick("大气层（云层）","包围地球的大气与云层，点内部结构时自动隐藏",
+        earth.userData.atmoG,8.5,gxV(-0.55,0.45,0),1.95,1.6,true),
+      gxPick("地球","我们在地球上看月亮；月食时地球影子遮住月球",
+        earth.userData.ball,8.5,gxV(-0.55,0.45,0),1.85,1.5),
+      gxPick("月球","绕地球公转约 29.5 天一个朔望月，亮面永远朝向太阳",
+        moonG,7.5,null,1.15,0.85),
+      gxPick("月球轨道层","八个位置对应八种月相，朔在日地之间、望在地球外侧",
+        orbitG,11,gxV(-0.55,0.45,0),1.1,3.0,true),
+      gxPick("本影锥","日食时月影落到地球，月食时月球钻进地影",
+        shadowG,9,gxV(0.9,0.45,0),1.45,1.7,true),
+      gxPick("地面观测","上弦月傍晚在西方、满月整夜可见、下弦月后半夜升起",
+        obsG,7.5,gxV(3.55,-1.9,1.7),1.35,1.05)
+    ],
+    initialSel:3,
+    slider:{label:"农历日期",min:1,max:30,step:1,val:15,unit:" 日",
+      apply:function(v){day=v;if(mode!=="phase")mode="phase";apply()},
+      readout:function(){return ro()}},
+    extra:{
+      html:segRow("gxMoonMode","现象",[["phase","月相"],["solar","日全食"],
+        ["lunar","月全食（血月）"]])
+        +gxExtras("gxMoonphase",["月相变化","日食","月食"],stage,cut),
+      bind:function(){
+        bindSeg("gxMoonMode",function(v){
+          mode=v;apply();api.setReadouts(ro());
+          toast(v==="solar"?"日全食：切勿直视太阳，用专用观测镜":
+            (v==="lunar"?"月全食：月亮呈暗红色，可直接观看":"拖动农历日期看月相"));
+        });
+        gxBindExtras(api,"gxMoonphase",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      earth.userData.ball.rotation.y=RM?0.4:t*0.14;
+      earth.userData.clouds.rotation.y=RM?0.2:t*0.18;
+      sun.userData.ball.rotation.y=RM?0:t*0.04;
+      orbitG.scale.setScalar(1+explode*0.05);
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第五批 天文4：恒星的一生 ---------- */
+function buildGxStellar(api,ch){
+  var root=gxRoot(api,null,950),stage=ch===2?1:0,mass=8,life=55;
+  var explodeT=0,explode=0,cut=8;
+  /* 星云 */
+  var nebulaG=new THREE.Group();nebulaG.position.set(-3.85,1.15,-0.9);root.add(nebulaG);
+  var nebPos=new Float32Array(1500*3),nebCol=new Float32Array(1500*3);
+  var nebColors=[new THREE.Color(0x7a5ae8),new THREE.Color(0xe85a9a),
+    new THREE.Color(0x4a9ae8),new THREE.Color(0xffb03a)];
+  for(var ni=0;ni<1500;ni++){
+    var na=prand(ni*3+141)*Math.PI*2,nr=Math.pow(prand(ni*3+142),0.6)*1.45;
+    nebPos[ni*3]=Math.cos(na)*nr;
+    nebPos[ni*3+1]=(prand(ni*3+143)-0.5)*1.5*(1-nr/2.2);
+    nebPos[ni*3+2]=Math.sin(na)*nr*0.72;
+    var nc=nebColors[ni%4];
+    nebCol[ni*3]=nc.r;nebCol[ni*3+1]=nc.g;nebCol[ni*3+2]=nc.b;
+  }
+  var nebGeo=new THREE.BufferGeometry();
+  nebGeo.setAttribute("position",new THREE.BufferAttribute(nebPos,3));
+  nebGeo.setAttribute("color",new THREE.BufferAttribute(nebCol,3));
+  var nebula=new THREE.Points(nebGeo,new THREE.PointsMaterial({size:0.11,
+    map:api.sprite,vertexColors:true,transparent:true,opacity:0.85,
+    depthWrite:false,sizeAttenuation:true,
+    blending:THREE.AdditiveBlending}));
+  nebula.frustumCulled=false;nebulaG.add(nebula);
+  var nebGlow=api.glowSprite(0x9a6ae8,4.2,0.3);nebulaG.add(nebGlow);
+  var nebPlate=gxPlate(api,"星云",0.9,0.42,"#2c2140","#e3d3ff");
+  nebPlate.position.set(0,1.85,0.3);nebulaG.add(nebPlate);
+  /* 原恒星（带吸积盘与喷流） */
+  var protoG=new THREE.Group();protoG.position.set(-1.95,-0.95,0.75);root.add(protoG);
+  var proto=gxSph(api,0.52,0xffb03a,0,0,0,
+    {emissive:0xd96c08,emissiveIntensity:0.9,roughness:0.45},protoG);
+  var protoGlow=api.glowSprite(0xffb03a,2.6,0.55);protoG.add(protoGlow);
+  var protoDisk=new THREE.Mesh(new THREE.RingGeometry(0.72,1.45,64),
+    api.phys(0xd9a85c,{transparent:true,opacity:0.72,roughness:0.6,
+      side:THREE.DoubleSide,depthWrite:false,
+      emissive:0x8a5a18,emissiveIntensity:0.4}));
+  protoDisk.rotation.x=Math.PI/2-0.38;protoDisk.renderOrder=4;
+  protoDisk.castShadow=false;protoG.add(protoDisk);
+  gxArrow(api,[0,0.55,0],[0,1.65,0],0x9adcf5,0.05,protoG);
+  gxArrow(api,[0,-0.55,0],[0,-1.65,0],0x9adcf5,0.05,protoG);
+  var protoPlate=gxPlate(api,"原恒星",1.05,0.42,"#4a2c08","#ffe9c8");
+  protoPlate.position.set(0,1.15,0.45);protoG.add(protoPlate);
+  /* 主序星 */
+  var mainG=new THREE.Group();mainG.position.set(0.15,1.05,-0.35);root.add(mainG);
+  var mainStar=gxSun(api,0.82);mainG.add(mainStar);
+  var mainPlate=gxPlate(api,"主序星",1.05,0.42,"#5a3d00","#ffe9a8");
+  mainPlate.position.set(0,1.65,0.3);mainG.add(mainPlate);
+  var fusionPlate=gxPlate(api,"氢核聚变",1.2,0.42,"#4a1408","#ffd9c8");
+  fusionPlate.position.set(0,-1.55,0.45);mainG.add(fusionPlate);
+  /* 红巨星 */
+  var giantG=new THREE.Group();giantG.position.set(2.35,0.75,-0.85);root.add(giantG);
+  var giantTex=gxPlanetTex("#c94a2e",[["#8a2a18",0.3,0.2,0.6],
+    ["#e87a4a",0.55,0.18,0.55],["#a83a24",0.75,0.14,0.5]],210,220);
+  var giant=api.mesh(new THREE.SphereGeometry(1.28,52,38),
+    api.phys(0xffffff,{map:giantTex,roughness:0.7,clearcoat:0,
+      emissive:0x8a2a08,emissiveIntensity:0.62,emissiveMap:giantTex}));
+  giant.castShadow=false;giantG.add(giant);
+  var giantGlow=api.glowSprite(0xe85a2e,5.4,0.42);giantG.add(giantGlow);
+  var giantPlate=gxPlate(api,"红巨星",1.05,0.42,"#4a1408","#ffd9c8");
+  giantPlate.position.set(0,1.95,0.3);giantG.add(giantPlate);
+  /* 白矮星 + 行星状星云壳 */
+  var dwarfG=new THREE.Group();dwarfG.position.set(3.95,-1.55,0.95);root.add(dwarfG);
+  var shellG=new THREE.Group();dwarfG.add(shellG);
+  var shell=new THREE.Mesh(new THREE.SphereGeometry(1.05,44,30),
+    api.phys(0x7ee2c8,{transparent:true,opacity:0.24,roughness:0.3,
+      clearcoat:0.4,depthWrite:false,side:THREE.DoubleSide,
+      emissive:0x2a8a72,emissiveIntensity:0.5}));
+  shell.renderOrder=3;shell.castShadow=false;shellG.add(shell);
+  var shell2=new THREE.Mesh(new THREE.TorusGeometry(1.0,0.16,14,64),
+    api.phys(0xe85a9a,{transparent:true,opacity:0.4,roughness:0.4,
+      depthWrite:false,emissive:0x8a2a5a,emissiveIntensity:0.5}));
+  shell2.rotation.x=Math.PI/2-0.4;shell2.renderOrder=3;
+  shell2.castShadow=false;shellG.add(shell2);
+  var dwarf=gxSph(api,0.34,0xeaf2ff,0,0,0,
+    {emissive:0x9ac4f2,emissiveIntensity:1.05,roughness:0.3},dwarfG);
+  dwarf.castShadow=false;
+  var dwarfGlow=api.glowSprite(0xbfe0ff,2.2,0.6);dwarfG.add(dwarfGlow);
+  var dwarfPlate=gxPlate(api,"白矮星",1.05,0.42,"#16345e","#d8ecff");
+  dwarfPlate.position.set(0,1.55,0.35);dwarfG.add(dwarfPlate);
+  /* 超新星遗迹层 + 中子星/黑洞 */
+  var remnantG=new THREE.Group();remnantG.position.set(1.15,-1.85,1.15);root.add(remnantG);
+  var remShellG=new THREE.Group();remnantG.add(remShellG);
+  var remPos=new Float32Array(900*3),remCol=new Float32Array(900*3);
+  var remColors=[new THREE.Color(0xff8a3d),new THREE.Color(0xe84a3a),
+    new THREE.Color(0xffd23d),new THREE.Color(0x9adcf5)];
+  for(var ri2=0;ri2<900;ri2++){
+    var ra=prand(ri2*3+151)*Math.PI*2,rp=Math.acos(2*prand(ri2*3+152)-1);
+    var rr2=1.02+prand(ri2*3+153)*0.34;
+    remPos[ri2*3]=rr2*Math.sin(rp)*Math.cos(ra);
+    remPos[ri2*3+1]=rr2*Math.cos(rp)*0.82;
+    remPos[ri2*3+2]=rr2*Math.sin(rp)*Math.sin(ra);
+    var rc=remColors[ri2%4];
+    remCol[ri2*3]=rc.r;remCol[ri2*3+1]=rc.g;remCol[ri2*3+2]=rc.b;
+  }
+  var remGeo=new THREE.BufferGeometry();
+  remGeo.setAttribute("position",new THREE.BufferAttribute(remPos,3));
+  remGeo.setAttribute("color",new THREE.BufferAttribute(remCol,3));
+  var remnant=new THREE.Points(remGeo,new THREE.PointsMaterial({size:0.1,
+    map:api.sprite,vertexColors:true,transparent:true,opacity:0.9,
+    depthWrite:false,sizeAttenuation:true,
+    blending:THREE.AdditiveBlending}));
+  remnant.frustumCulled=false;remShellG.add(remnant);
+  var remPlate=gxPlate(api,"超新星遗迹层",1.45,0.42,"#4a1408","#ffd9c8");
+  remPlate.position.set(0,1.72,0.35);remShellG.add(remPlate);
+  var compactG=new THREE.Group();remnantG.add(compactG);
+  var neutron=gxSph(api,0.3,0xd8ecff,0,0,0,
+    {emissive:0x7ea8f2,emissiveIntensity:1.1,roughness:0.25},compactG);
+  neutron.castShadow=false;
+  var blackHole=gxSph(api,0.42,0x05070c,0,0,0,
+    {roughness:0.15,clearcoat:1},compactG);
+  blackHole.castShadow=false;
+  var accretion=new THREE.Mesh(new THREE.RingGeometry(0.58,1.25,72),
+    api.phys(0xffb03a,{transparent:true,opacity:0.88,roughness:0.35,
+      side:THREE.DoubleSide,depthWrite:false,
+      emissive:0xd96c08,emissiveIntensity:0.85}));
+  accretion.rotation.x=Math.PI/2-0.45;accretion.renderOrder=4;
+  accretion.castShadow=false;compactG.add(accretion);
+  var jetG=new THREE.Group();compactG.add(jetG);
+  gxArrow(api,[0,0.5,0],[0,1.7,0],0x9adcf5,0.055,jetG);
+  gxArrow(api,[0,-0.5,0],[0,-1.7,0],0x9adcf5,0.055,jetG);
+  var compactPlate=gxPlate(api,"中子星",1.05,0.42,"#16345e","#d8ecff");
+  compactPlate.position.set(0,-1.35,0.5);compactG.add(compactPlate);
+  /* 演化箭头链 */
+  var chainG=new THREE.Group();root.add(chainG);
+  var chainPts=[[-3.85,0.15,-0.7],[-2.6,-0.35,0.1],[-1.2,0.35,0.35],
+    [0.15,0.1,-0.1],[1.3,0.55,-0.6],[2.35,0.15,-0.7]];
+  var chainFlow=bioFlow(api,chainPts,36,0xffe94d,0.07,chainG);
+  gxArrow(api,[-3.1,0.05,-0.35],[-2.45,-0.25,0.35],0xffe94d,0.055,chainG);
+  gxArrow(api,[-1.25,0.25,0.3],[-0.55,0.75,0.05],0xffe94d,0.055,chainG);
+  gxArrow(api,[1.05,0.95,-0.45],[1.75,0.95,-0.7],0xffe94d,0.055,chainG);
+  var drift=bioDrift(api,50,[-5,-3,-3,10,6.5,6],0xb8c8ff,0.055,root,139);
+  bioApplyCut(api,cut);
+  function fate(){
+    if(mass<8)return["白矮星","红巨星抛出行星状星云，核心冷却成白矮星，如太阳的未来"];
+    if(mass<25)return["中子星","超新星爆发后核心坍缩成中子星，密度极大、快速自转"];
+    return["黑洞","超新星后核心坍缩成黑洞，吸积盘与喷流格外醒目"];
+  }
+  function apply(){
+    var f=fate();
+    neutron.visible=mass>=8&&mass<25;
+    blackHole.visible=mass>=25;
+    accretion.visible=mass>=25;
+    jetG.visible=mass>=8;
+    var text=f[0];
+    if(compactPlate.userData.text!==text){
+      compactPlate.userData.text=text;
+      var np=gxPlate(api,text,1.05,0.42,"#16345e","#d8ecff");
+      if(compactPlate.material.map)compactPlate.material.map.dispose();
+      compactPlate.material.dispose();compactPlate.material=np.material;
+      np.geometry.dispose();
+    }
+    dwarfG.visible=mass<8;
+    remnantG.visible=mass>=8;
+  }
+  apply();
+  function ro(){
+    var f=fate();
+    var phase=life<18?"星云坍缩、原恒星形成":(life<62?"主序星阶段，氢核聚变最稳定":
+      (life<86?"红巨星阶段，外层膨胀冷却":"终局："+f[0]));
+    return [["初始质量",mass+" 倍太阳质量"],
+      ["演化进度",life+"% · "+phase],
+      ["最终命运",f[0]+" — "+f[1]],
+      ["规律","质量决定命运：越大活得越短、死得越壮烈"],
+      ["阶段",["全景","星云与原恒星","主序与红巨星","终局命运"][stage]]];
+  }
+  return {
+    pickables:[
+      gxPick("星云","气体尘埃云在引力下坍缩，是恒星的诞生地",
+        nebulaG,9,gxV(-3.85,1.15,-0.9),1.95,1.65),
+      gxPick("原恒星","坍缩核心升温，吸积盘旋转、两极喷流，尚未开始核聚变",
+        protoG,8,gxV(-1.95,-0.95,0.75),1.35,1.35),
+      gxPick("主序星","核心氢核聚变成氦，辐射压与引力平衡，寿命最长最稳定",
+        mainG,8.5,gxV(0.15,1.05,-0.35),1.8,1.25),
+      gxPick("红巨星","氢耗尽后核心收缩、外层膨胀冷却变红，吞没近处行星",
+        giantG,9,gxV(2.35,0.75,-0.85),2.05,1.6),
+      gxPick("行星状星云壳","红巨星抛出的外层气体壳；点里面的白矮星，外壳自动隐藏",
+        shellG,8,gxV(3.95,-1.55,0.95),1.45,1.25,true),
+      gxPick("白矮星","小质量恒星的终局，地球大小却有太阳质量，慢慢冷却",
+        dwarf,7,gxV(3.95,-1.55,0.95),0.75,0.65),
+      gxPick("超新星遗迹层","大质量恒星爆发抛出的气体壳，重元素由此散布宇宙；点里面的致密天体，外层自动隐藏",
+        remShellG,8.5,gxV(1.15,-1.85,1.15),1.8,1.45,true),
+      gxPick("致密天体（中子星/黑洞）","超新星后留下的核心：中子星或黑洞，由初始质量决定",
+        compactG,7.5,gxV(1.15,-1.85,1.15),1.15,0.95)
+    ],
+    initialSel:2,
+    slider:{label:"初始质量",min:1,max:40,step:1,val:8,unit:" 倍太阳",
+      apply:function(v){mass=v;apply()},readout:function(){return ro()}},
+    extra:{
+      html:rangeRow("gxStellarLife","演化进度",0,100,1,55," %")
+        +gxExtras("gxStellar",["星云原恒星","主序红巨星","终局命运"],stage,cut),
+      bind:function(){
+        bindRange("gxStellarLife"," %",function(v){
+          life=v;api.setReadouts(ro());
+        });
+        gxBindExtras(api,"gxStellar",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      var k=life/100;
+      nebulaG.rotation.y=RM?0:t*0.05;
+      nebulaG.scale.setScalar(1.08-k*0.25);
+      protoDisk.rotation.z=RM?0:t*0.7;
+      proto.scale.setScalar(0.8+k*0.45);
+      mainStar.userData.ball.rotation.y=RM?0:t*0.05;
+      mainG.scale.setScalar(0.85+Math.sin(clamp(k,0,1)*Math.PI)*0.3);
+      giant.scale.setScalar(0.72+clamp((k-0.45)/0.55,0,1)*0.5);
+      giant.rotation.y=RM?0:t*0.03;
+      shellG.scale.setScalar(0.8+clamp((k-0.7)/0.3,0,1)*0.45+explode*0.12);
+      remShellG.scale.setScalar(0.78+clamp((k-0.7)/0.3,0,1)*0.5+explode*0.12);
+      accretion.rotation.z=RM?0:t*1.1;
+      chainFlow.update(t,RM?0:0.06,0.03);
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第五批调度：地理 11 + 天文 4 第 1/2 章真 3D ---------- */
+var GX3D={
+contour:{builder:buildGxContour,camPos:new THREE.Vector3(7.6,5.8,10.6),target:new THREE.Vector3(0,-1.1,0),minD:4,maxD:28,
+p1:"<b>第 1 章 · 模型全景（精修第五批真 3D）：</b>双峰、鞍部、山谷河流、陡崖地形与真实等高线（高度场等值线）俱全。拖等高距，线条疏密实时变化。<b>点任意结构</b>名称标注、颜色加重、其余淡化；点河流或等高线，外层山体自动隐藏。",
+p2:"<b>第 2 章 · 判读机制（真 3D）：</b>等高线是海拔相同点的连线，<b>线密坡陡、线疏坡缓</b>；闭合内高外低是山峰，向高处凸出是山谷、向低处凸出是山脊，重叠处是陡崖。"},
+atmo:{builder:buildGxAtmo,camPos:new THREE.Vector3(6.8,3.6,10.8),target:new THREE.Vector3(0.4,0.2,0),minD:4,maxD:28,
+p1:"<b>第 1 章 · 模型全景（精修第五批真 3D）：</b>地球云层大气、七个气压带色环、信风西风极地东风箭头、三圈环流剖面俱全。拖纬度标记环，看当地吹什么风。<b>点风带</b>外层大气自动隐藏，点任意结构名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 环流机制（真 3D）：</b>赤道热上升、极地冷下沉，加上<b>地转偏向力</b>，形成三圈环流与七个气压带、六个风带，南北对称排布，决定全球气候格局。"},
+water:{builder:buildGxWater,camPos:new THREE.Vector3(7.8,5.2,10.8),target:new THREE.Vector3(0,-0.8,0),minD:4,maxD:28,
+p1:"<b>第 1 章 · 模型全景（精修第五批真 3D）：</b>太阳、海洋、蒸发气流、云层、降水、河流径流、地下岩层俱全。拖气温，蒸发与降水强度同步变化。<b>点地下径流</b>外层岩层自动隐藏，点任意结构名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 循环机制（真 3D）：</b>太阳辐射驱动<b>蒸发—凝结—降水—径流</b>循环，海陆间大循环更新陆地淡水，塑造地貌、调节气候。"},
+earth:{builder:buildGxEarth,camPos:new THREE.Vector3(6.8,5.0,13.2),target:new THREE.Vector3(-1.3,0.4,-0.4),minD:4,maxD:32,
+p1:"<b>第 1 章 · 模型全景（精修第五批真 3D）：</b>太阳阳光、地轴倾斜 23.5°、晨昏线夜半球、回归线极圈、四季位置俱全。拖月份地球公转，切换纬度看昼长。<b>点地轴或纬线</b>外层大气自动隐藏，点任意结构名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 运动机制（真 3D）：</b>自转产生昼夜交替；<b>地轴倾斜 + 公转</b>使太阳直射点在南北回归线间移动，产生四季与昼夜长短变化。"},
+tide:{builder:buildGxTide,camPos:new THREE.Vector3(7.6,4.4,11.4),target:new THREE.Vector3(0,-0.2,0),minD:4,maxD:30,
+p1:"<b>第 1 章 · 模型全景（精修第五批真 3D）：</b>地球、椭球潮汐层双涨潮区、月球引力箭头、太阳引力方向、验潮站浮标俱全。切换农历日期看大潮小潮，拖时刻看水位涨落。<b>点地球</b>外层海水自动隐藏，点任意结构名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 引潮机制（真 3D）：</b>月球引力把海水拉成椭球，<b>自转使同一地点每天两次穿过涨潮区</b>；朔望日月引力叠加大潮，上下弦抵消小潮。"},
+typhoon:{builder:buildGxTyphoon,camPos:new THREE.Vector3(7.8,6.2,10.2),target:new THREE.Vector3(0,-1.0,0),minD:4,maxD:28,
+p1:"<b>第 1 章 · 模型全景（精修第五批真 3D）：</b>螺旋雨带云系、眼墙、台风眼下沉气流、旋转风场、气压牌、海面船只俱全。压低中心气压，旋转加快、风力升级。<b>点台风眼</b>外层云带自动隐藏，点任意结构名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 结构机制（真 3D）：</b>暖海面水汽上升凝结释放热量维持台风；<b>眼墙风雨最猛、台风眼风平浪静</b>，中心气压越低风力越强。"},
+seismic:{builder:buildGxSeismic,camPos:new THREE.Vector3(7.6,4.8,11.2),target:new THREE.Vector3(0,-1.2,0),minD:4,maxD:28,
+p1:"<b>第 1 章 · 模型全景（精修第五批真 3D）：</b>地壳岩层剖面、断层、震源震中、P 波 S 波扩散波前、地震台滚筒俱全。拖震中距看两种波到时差。<b>点震源</b>外层岩层自动隐藏，点任意结构名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 传播机制（真 3D）：</b><b>P 波纵波快先到、S 波横波慢破坏强</b>；用到时差反推震中距，三个地震台交汇定位震中。"},
+fluvial:{builder:buildGxFluvial,camPos:new THREE.Vector3(7.8,5.6,10.8),target:new THREE.Vector3(0,-1.2,0),minD:4,maxD:28,
+p1:"<b>第 1 章 · 模型全景（精修第五批真 3D）：</b>上游 V 形谷瀑布、中游曲流、下游冲积扇三角洲与湖泊俱全。拖流量，河水与泥沙搬运同步变化。<b>点河流</b>外层山体自动隐藏，点任意结构名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 作用机制（真 3D）：</b>流水<b>侵蚀—搬运—沉积</b>：上游下切成 V 谷，中游侧蚀成曲流，下游沉积成冲积扇、三角洲与平原。"},
+karst:{builder:buildGxKarst,camPos:new THREE.Vector3(8.4,3.4,13.4),target:new THREE.Vector3(0,-0.9,0),minD:4,maxD:30,
+p1:"<b>第 1 章 · 模型全景（精修第五批真 3D）：</b>地表峰林落水洞、地下石灰岩层、溶洞、石钟乳石笋石柱、地下河俱全。拖演化时间，钟乳石慢慢生长。<b>点石钟乳</b>外层石灰岩自动隐藏露出溶洞，点任意结构名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 溶蚀机制（真 3D）：</b>含 CO₂ 的水溶蚀石灰岩 <b>CaCO₃+CO₂+H₂O ⇌ Ca(HCO₃)₂</b>，溶蚀成洞、沉积成钟乳石，桂林山水由此而来。"},
+rock:{builder:buildGxRock,camPos:new THREE.Vector3(7.2,3.8,11.2),target:new THREE.Vector3(0,-0.7,0),minD:4,maxD:28,
+p1:"<b>第 1 章 · 模型全景（精修第五批真 3D）：</b>岩浆房、火山、晶体火成岩、含化石沉积岩层、片理变质岩、循环箭头俱全。拖地下温度看熔融程度。<b>点岩浆</b>外层地壳自动隐藏，点任意结构名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 循环机制（真 3D）：</b>岩浆凝固成火成岩，风化沉积成沉积岩，高温高压变质成变质岩，熔融再成岩浆——<b>三大类岩石循环转化</b>。"},
+plate:{builder:buildGxPlate,camPos:new THREE.Vector3(7.8,5.0,11.2),target:new THREE.Vector3(0,-1.0,0),minD:4,maxD:28,
+p1:"<b>第 1 章 · 模型全景（精修第五批真 3D）：</b>地幔对流、俯冲海沟火山弧、碰撞褶皱山脉、张裂裂谷、平移断层四种边界俱全。切换边界、拖百万年时间看地貌形成。<b>点板块</b>外层地幔淡化，点任意结构名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 动力机制（真 3D）：</b><b>地幔对流</b>拖动岩石圈板块每年移动几厘米，碰撞隆山、俯冲成沟、张裂成海、平移致震。"},
+solar:{builder:buildGxSolar,camPos:new THREE.Vector3(8.6,7.6,12.6),target:new THREE.Vector3(0,0.1,0),minD:3.6,maxD:34,
+p1:"<b>第 1 章 · 模型全景（精修第五批真 3D）：</b>太阳、八大行星纹理与轨道、土星环、木星大红斑、小行星带、彗星俱全。拖模拟时间看行星公转快慢。<b>点任意行星</b>轨道层自动隐藏、该行星亮起加重，其余淡化，名称标注保留。",
+p2:"<b>第 2 章 · 轨道机制（真 3D）：</b><b>开普勒第三定律：周期² ∝ 距离³</b>，离太阳越远公转越慢；行星同向共面近圆轨道运行。"},
+constellation:{builder:buildGxConstellation,camPos:new THREE.Vector3(7.2,4.6,11.6),target:new THREE.Vector3(0,0.7,-0.8),minD:4,maxD:30,
+p1:"<b>第 1 章 · 模型全景（精修第五批真 3D）：</b>天球穹顶、北斗七星、北极星、猎户仙后天蝎狮子四季星座、银河带、观测者望远镜俱全。拖月份看星座轮换。<b>点任意星座</b>天球层自动隐藏、该星座亮起加重，其余淡化。",
+p2:"<b>第 2 章 · 轮换机制（真 3D）：</b>地球公转使夜晚朝向随季节改变，<b>四季星座轮换登场</b>；北极星正对地轴，北斗整年绕它旋转指北。"},
+moonphase:{builder:buildGxMoonphase,camPos:new THREE.Vector3(7.4,4.6,11.6),target:new THREE.Vector3(-0.4,0.2,0),minD:4,maxD:30,
+p1:"<b>第 1 章 · 模型全景（精修第五批真 3D）：</b>太阳阳光、地球大气层、月球轨道八个月相、本影锥、地面观测俱全。拖农历日期看阴晴圆缺，切换日全食与血月。<b>点月球</b>轨道层自动隐藏、月球亮起加重，其余淡化，名称标注保留。",
+p2:"<b>第 2 章 · 成因机制（真 3D）：</b>月球不发光只反射阳光，<b>日地月相对位置</b>决定月相；朔时月影落地球成日食，望时月球入地影成月食。"},
+stellar:{builder:buildGxStellar,camPos:new THREE.Vector3(7.6,4.4,11.8),target:new THREE.Vector3(0,0,0),minD:4,maxD:30,
+p1:"<b>第 1 章 · 模型全景（精修第五批真 3D）：</b>星云、原恒星吸积盘、主序星、红巨星、白矮星与行星状星云、超新星遗迹与中子星黑洞俱全。拖初始质量决定命运，拖演化进度看一生。<b>点致密天体</b>外层遗迹自动隐藏，点任意结构名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 演化机制（真 3D）：</b><b>质量决定命运</b>：小质量变白矮星，大质量超新星爆发留中子星或黑洞；重元素在恒星内部与爆发中诞生。"}
+};
+var GX_IDS=Object.keys(GX3D);
+GX_IDS.forEach(function(id){
+var x=EXP.filter(function(e){return e.id===id})[0];
+if(x&&x.desc.indexOf("精修第五批")<0){
+x.desc=""+x.desc
++" 第 1/2 章精细真 3D：教材写实模型、名称标注、点选颜色加重其余淡化、进内部隐藏外层、回全景全部恢复、粒子动画与参数联动。";
+x.time="约 10 分钟";
+}
+});
+var _openChapterGx=openChapter;
+openChapter=function(id,ch){
+if(GX3D[id]&&(ch===1||ch===2)){
+var D=CHAPTERED[id],cfg=GX3D[id];
+if(chState.id!==id){
+chState={id:id,ch:ch,sel:0,cut:58,yaw:0,pitch:0,zoom:1,zoomT:1,
+focus:{x:360,y:250},focusT:{x:360,y:250},stage:1,speed:5,
+x:D.chart.xVal,app:0,roCache:""};
+}
+chState.ch=ch;chState.roCache="";
+renderChapterBar(id);
+var no=$("#benchNo");
+if(no&&no.textContent.indexOf("精修第五批")<0)
+no.textContent+=" · 精修第五批真 3D";
+var stageEl=$("#stage");
+if(stageEl)stageEl.innerHTML='<div class="glWrap"><div class="glLoading">'
++'<div class="spin"></div><div>正在搭建 3D 模型…</div>'
++'<div style="font-size:12.5px;color:#9db8d4;font-weight:600">地形、岩层、天体与粒子动画准备中</div></div></div>';
+var buildToken=(window.__bioBuildToken=(window.__bioBuildToken||0)+1);
+setTimeout(function(){
+if(window.__bioBuildToken!==buildToken)return;
+var ok=false;
+try{
+ok=open3D({
+title:D.title+" · 第 "+ch+" 章 "+(ch===1?"模型全景":"机制原理"),
+principle:ch===1?cfg.p1:cfg.p2,
+builder:function(api){
+api.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
+return cfg.builder(api,ch);
+},
+camPos:cfg.camPos,target:cfg.target,minD:cfg.minD,maxD:cfg.maxD,
+summary:function(p){
+return "读数：第"+ch+"章"+(ch===1?"模型全景":"机制原理")
++"（精修第五批真3D）「"+D.title+"」"
++(p?"，选中「"+p.name+"」："+p.desc:"");
+}
+});
+}catch(e){ok=false;if(window.console)console.error("gx3d chapter failed",id,ch,e)}
+if(ok){stageAnim();return}
+_openChapterGx(id,ch);stageAnim();
+},40);
+return;
+}
+_openChapterGx(id,ch);
+};
+
+
 /* 卡片「真3D」徽章 + 说明 */
 var FLAG_IDS=Object.keys(FLAG3D).concat(["cell"]);
 EXP.forEach(function(x){
