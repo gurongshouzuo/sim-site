@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
 <title>虚拟实验室 · 大学生成长实验室</title>
-<meta name="description" content="十大学科虚拟实验室：物理、化学、生物、地理、数学、信息技术、历史、英语、天文、美术共 78 个实验目录，29 个已上线可交互——电路、元素周期表、DNA、逻辑门、神经网络、潮汐、台风等，动手调参数看变化。">
+<meta name="description" content="十大学科虚拟实验室：物理、化学、生物、地理、数学、信息技术、历史、英语、天文、美术共 78 个实验目录，45 个已上线可交互——电场磁场、光电效应、电子云、合成氨、板块运动、孟德尔杂交、食物网等，动手调参数看变化。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -172,7 +172,7 @@ footer a{color:var(--gold2);text-decoration:none;font-weight:700;padding:6px 4px
 <div class="stats">
 <div class="stat"><b id="statTotal">78</b><span>实验目录</span></div>
 <div class="stat"><b>10</b><span>学科分类</span></div>
-<div class="stat"><b id="statLive">29</b><span>已上线可交互</span></div>
+<div class="stat"><b id="statLive">45</b><span>已上线可交互</span></div>
 <div class="stat"><b id="statDone">0</b><span>已完成盖章</span></div>
 <div class="stat"><b id="statLog">0</b><span>记录本条目</span></div>
 </div></div>
@@ -295,7 +295,23 @@ galton:'<circle cx="12" cy="4" r="1.2" fill="currentColor"/><circle cx="9" cy="8
 timeline:'<path d="M3 12h18M6 12V7M11 12v-3M16 12V6M20 12v-3"/><circle cx="6" cy="16" r="1.4"/><circle cx="16" cy="16" r="1.4"/>',
 word:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>',
 solar:'<circle cx="12" cy="12" r="3.4"/><ellipse cx="12" cy="12" rx="10" ry="4.6" transform="rotate(-16 12 12)"/><circle cx="20" cy="8.6" r="1.5" fill="currentColor"/>',
-color:'<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="9" r="1.6"/><circle cx="15.5" cy="9" r="1.6"/><circle cx="9" cy="15.5" r="1.6"/><path d="M12 21c5 0 9-4 9-9"/>'};
+color:'<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="9" r="1.6"/><circle cx="15.5" cy="9" r="1.6"/><circle cx="9" cy="15.5" r="1.6"/><path d="M12 21c5 0 9-4 9-9"/>',
+field:'<circle cx="7" cy="12" r="3"/><circle cx="17" cy="12" r="3"/><path d="M7 5c3-2 7-2 10 0M7 19c3 2 7 2 10 0M10 12h4"/>',
+wave:'<path d="M2 12c2.5-6 5-6 7.5 0s5 6 7.5 0 3.5-4 5-2"/><path d="M2 19h20" stroke-dasharray="2 3"/>',
+gas:'<rect x="4" y="6" width="13" height="12" rx="1"/><path d="M17 9h4M17 15h4M8 10h.01M12 14h.01M8 15h.01M13 9h.01"/>',
+photo:'<path d="M3 5l6 5M3 12h7M3 19l6-5"/><path d="M13 4v16M18 8l3 4-3 4"/>',
+spectrum:'<path d="M4 4v16M8 4v16M12 4v16M17 4v16M21 4v16"/>',
+vsepr:'<circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="20" r="2"/><path d="M10 10L6.5 7.5M14 10l3.5-2.5M12 15v3"/>',
+orbital:'<circle cx="12" cy="12" r="1.6" fill="currentColor"/><ellipse cx="12" cy="12" rx="10" ry="4.2"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(120 12 12)"/>',
+electro:'<path d="M6 4v10M18 4v10M4 14h16v6H4z"/><path d="M6 9h.01M18 9h.01M9 17h6"/>',
+ammonia:'<path d="M9 3h6M10 3v5l-4 10a2 2 0 0 0 1.9 3h8.2A2 2 0 0 0 18 18l-4-10V3"/><path d="M8 15h8M11 18h.01M14 16.5h.01"/>',
+fluvial:'<path d="M3 5c5 1 6 5 4 8s-1 5 3 6 8 1 11-1"/><path d="M3 20h18M14 5l6-2M17 8l4-1"/>',
+karst:'<path d="M3 6h18M5 6l2 6 2-6M13 6l2 8 2-8"/><path d="M4 20c3-4 6-4 8 0s5 4 8 0"/>',
+rock:'<path d="M12 4a8 8 0 0 1 7 4M20 12a8 8 0 0 1-4 7M12 20a8 8 0 0 1-7-4M4 12a8 8 0 0 1 4-7"/><path d="M19 3v5h-5M5 21v-5h5"/>',
+plate:'<path d="M2 15h7l3-6 3 6h7M2 20h20"/><path d="M6 10l-2-3M18 10l2-3"/>',
+mendel:'<circle cx="8" cy="8" r="4"/><circle cx="16" cy="8" r="4"/><circle cx="8" cy="16" r="4"/><circle cx="16" cy="16" r="4"/>',
+immune:'<path d="M12 21v-8M12 13L6 6M12 13l6-7"/><circle cx="6" cy="5" r="1.6"/><circle cx="18" cy="5" r="1.6"/>',
+foodweb:'<circle cx="6" cy="18" r="2.6"/><circle cx="12" cy="9" r="2.6"/><circle cx="19" cy="16" r="2.6"/><path d="M8 16l2.5-4.5M14 10.5l3 3.5M8.5 18h8"/>'};
 function icon(k){return '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+ICONS[k]+'</svg>'}
 var EXP=[
 {id:"circuit",subj:"物理",icon:"circuit",title:"电路实验：串联与并联",desc:"接通开关，调电源电压和两个灯泡的电阻，看串并联时电压、电流怎么分，灯泡谁更亮。",diff:"入门",time:"约 5 分钟"},
@@ -311,45 +327,46 @@ var EXP=[
 {id:"water",subj:"地理",icon:"water",title:"水循环",desc:"蒸发、凝结、降水、径流连成一圈，调温度和风速，看循环转得多快。",diff:"入门",time:"约 4 分钟"},
 {id:"earth",subj:"地理",icon:"earth",title:"地球运动：昼夜与四季",desc:"拖动月份绕太阳公转，配合纬度滑杆，看昼夜长短和四季为什么轮换。",diff:"进阶",time:"约 6 分钟"},
 {id:"cell",subj:"生物",icon:"cell",title:"细胞结构探索",desc:"点细胞里的各个结构看它干什么，动物细胞与植物细胞一键切换对比。",diff:"入门",time:"约 5 分钟"},
-{id:"optics",subj:"物理",icon:"optics",isNew:1,title:"凸透镜成像",desc:"移动蜡烛、换焦距，看像的大小、正倒和虚实在光屏上怎么变，找到成像规律的分界点。",diff:"进阶",time:"约 6 分钟"},
-{id:"sound",subj:"物理",icon:"sound",isNew:1,title:"声现象：音调、响度与音色",desc:"调频率听音调高低，调振幅看波形胖瘦，换波形分辨音色，还能真的播放出来听。",diff:"入门",time:"约 4 分钟"},
-{id:"periodic",subj:"化学",icon:"periodic",isNew:1,title:"元素周期表探索",desc:"前 36 号元素按周期和族排开，点任意元素看原子序数、相对原子质量、类别和电子层排布。",diff:"入门",time:"约 6 分钟"},
-{id:"dna",subj:"生物",icon:"dna",isNew:1,title:"DNA 双螺旋与碱基配对",desc:"旋转的双螺旋，A 配 T、C 配 G 一一对应；点一次随机突变，看一个碱基换掉会发生什么。",diff:"进阶",time:"约 5 分钟"},
-{id:"tide",subj:"地理",icon:"tide",isNew:1,title:"潮汐：月亮牵着海水走",desc:"拖农历日期和时刻，看海水一天两次涨落，初一十五为什么是大潮、初八廿三为什么是小潮。",diff:"进阶",time:"约 5 分钟"},
-{id:"typhoon",subj:"地理",icon:"typhoon",isNew:1,title:"台风结构与等级",desc:"压低中心气压，螺旋雨带转起来、风力升级，看台风眼为什么反而风平浪静。",diff:"进阶",time:"约 5 分钟"},
-{id:"seismic",subj:"地理",icon:"seismic",isNew:1,title:"地震波：P 波与 S 波",desc:"触发一次地震，看纵波横波谁先到地震台，用到时差反推震中距离。",diff:"进阶",time:"约 5 分钟"},
-{id:"conic",subj:"数学",icon:"conic",isNew:1,title:"圆锥曲线：椭圆、双曲线、抛物线",desc:"调 a、b 切换三种曲线，看焦点、离心率和渐近线，理解它们为什么是一家人。",diff:"进阶",time:"约 6 分钟"},
-{id:"functions",subj:"数学",icon:"func",isNew:1,title:"函数图像变换",desc:"正弦、指数、对数、反比例四种函数，拖振幅、频率和平移，看图像怎样伸缩搬家。",diff:"进阶",time:"约 6 分钟"},
-{id:"galton",subj:"数学",icon:"galton",isNew:1,title:"高尔顿板与正态分布",desc:"小球一颗颗撞钉子落进格子，落得越多，堆出的形状越接近钟形曲线。",diff:"入门",time:"约 5 分钟"},
-{id:"logic",subj:"信息技术",icon:"logic",isNew:1,title:"逻辑门电路",desc:"拨动输入开关，看与、或、非、异或、与非五种逻辑门的输出和真值表。",diff:"入门",time:"约 5 分钟"},
-{id:"neural",subj:"信息技术",icon:"neural",isNew:1,title:"神经网络识数字",desc:"在画板上亲手写一个数字，小型神经网络实时打分猜测，看它最像 0–9 里的谁。",diff:"进阶",time:"约 5 分钟"},
-{id:"timeline",subj:"历史",icon:"timeline",isNew:1,title:"中国历史时间轴",desc:"拖动年份从春秋走到今天，看朝代更替和大事件落在时间轴的什么位置。",diff:"入门",time:"约 5 分钟"},
-{id:"wordbuild",subj:"英语",icon:"word",isNew:1,title:"词根词缀拼词",desc:"前缀＋词根＋后缀拼出新单词，拼对了看词义和例句，背单词从认零件开始。",diff:"入门",time:"约 5 分钟"},
-{id:"solar",subj:"天文",icon:"solar",isNew:1,title:"太阳系行星轨道",desc:"八大行星绕太阳转，点选一颗看它的距离、公转周期，验证开普勒第三定律。",diff:"入门",time:"约 5 分钟"},
-{id:"color",subj:"美术",icon:"color",isNew:1,title:"色彩混合与配色",desc:"调 R、G、B 三个滑杆混出任意颜色，再按互补、类似、三角色生成一组配色。",diff:"入门",time:"约 4 分钟"}];
+{id:"optics",subj:"物理",icon:"optics",title:"凸透镜成像",desc:"移动蜡烛、换焦距，看像的大小、正倒和虚实在光屏上怎么变，找到成像规律的分界点。",diff:"进阶",time:"约 6 分钟"},
+{id:"sound",subj:"物理",icon:"sound",title:"声现象：音调、响度与音色",desc:"调频率听音调高低，调振幅看波形胖瘦，换波形分辨音色，还能真的播放出来听。",diff:"入门",time:"约 4 分钟"},
+{id:"periodic",subj:"化学",icon:"periodic",title:"元素周期表探索",desc:"前 36 号元素按周期和族排开，点任意元素看原子序数、相对原子质量、类别和电子层排布。",diff:"入门",time:"约 6 分钟"},
+{id:"dna",subj:"生物",icon:"dna",title:"DNA 双螺旋与碱基配对",desc:"旋转的双螺旋，A 配 T、C 配 G 一一对应；点一次随机突变，看一个碱基换掉会发生什么。",diff:"进阶",time:"约 5 分钟"},
+{id:"tide",subj:"地理",icon:"tide",title:"潮汐：月亮牵着海水走",desc:"拖农历日期和时刻，看海水一天两次涨落，初一十五为什么是大潮、初八廿三为什么是小潮。",diff:"进阶",time:"约 5 分钟"},
+{id:"typhoon",subj:"地理",icon:"typhoon",title:"台风结构与等级",desc:"压低中心气压，螺旋雨带转起来、风力升级，看台风眼为什么反而风平浪静。",diff:"进阶",time:"约 5 分钟"},
+{id:"seismic",subj:"地理",icon:"seismic",title:"地震波：P 波与 S 波",desc:"触发一次地震，看纵波横波谁先到地震台，用到时差反推震中距离。",diff:"进阶",time:"约 5 分钟"},
+{id:"conic",subj:"数学",icon:"conic",title:"圆锥曲线：椭圆、双曲线、抛物线",desc:"调 a、b 切换三种曲线，看焦点、离心率和渐近线，理解它们为什么是一家人。",diff:"进阶",time:"约 6 分钟"},
+{id:"functions",subj:"数学",icon:"func",title:"函数图像变换",desc:"正弦、指数、对数、反比例四种函数，拖振幅、频率和平移，看图像怎样伸缩搬家。",diff:"进阶",time:"约 6 分钟"},
+{id:"galton",subj:"数学",icon:"galton",title:"高尔顿板与正态分布",desc:"小球一颗颗撞钉子落进格子，落得越多，堆出的形状越接近钟形曲线。",diff:"入门",time:"约 5 分钟"},
+{id:"logic",subj:"信息技术",icon:"logic",title:"逻辑门电路",desc:"拨动输入开关，看与、或、非、异或、与非五种逻辑门的输出和真值表。",diff:"入门",time:"约 5 分钟"},
+{id:"neural",subj:"信息技术",icon:"neural",title:"神经网络识数字",desc:"在画板上亲手写一个数字，小型神经网络实时打分猜测，看它最像 0–9 里的谁。",diff:"进阶",time:"约 5 分钟"},
+{id:"timeline",subj:"历史",icon:"timeline",title:"中国历史时间轴",desc:"拖动年份从春秋走到今天，看朝代更替和大事件落在时间轴的什么位置。",diff:"入门",time:"约 5 分钟"},
+{id:"wordbuild",subj:"英语",icon:"word",title:"词根词缀拼词",desc:"前缀＋词根＋后缀拼出新单词，拼对了看词义和例句，背单词从认零件开始。",diff:"入门",time:"约 5 分钟"},
+{id:"solar",subj:"天文",icon:"solar",title:"太阳系行星轨道",desc:"八大行星绕太阳转，点选一颗看它的距离、公转周期，验证开普勒第三定律。",diff:"入门",time:"约 5 分钟"},
+{id:"color",subj:"美术",icon:"color",title:"色彩混合与配色",desc:"调 R、G、B 三个滑杆混出任意颜色，再按互补、类似、三角色生成一组配色。",diff:"入门",time:"约 4 分钟"},
+{id:"field",subj:"物理",icon:"field",isNew:1,title:"电场与磁场",desc:"拖动正负电荷（或条形磁铁两极）和探针，场线箭头实时重排，探针处场强和受力立刻算出。",diff:"进阶",time:"约 6 分钟"},
+{id:"wave",subj:"物理",icon:"wave",isNew:1,title:"振动与波",desc:"横波纵波切换，调振幅、频率、波长，看质点只振动不迁移，验证波速 v＝fλ。",diff:"进阶",time:"约 5 分钟"},
+{id:"gas",subj:"物理",icon:"gas",isNew:1,title:"热力学：理想气体",desc:"拖动活塞压缩气体，调温度和物质的量，分子快慢、压强表与 pV＝nRT 实时对应。",diff:"进阶",time:"约 6 分钟"},
+{id:"photo",subj:"物理",icon:"photo",isNew:1,title:"光电效应",desc:"换金属、调波长和光强：光子能量不够时光再强也没电子逸出，亲手验证爱因斯坦光子说。",diff:"进阶",time:"约 6 分钟"},
+{id:"spectrum",subj:"化学",icon:"spectrum",isNew:1,title:"原子结构与光谱",desc:"激发氢、氦、钠原子让电子跃迁发光，对比三种元素的特征谱线指纹。",diff:"进阶",time:"约 5 分钟"},
+{id:"vsepr",subj:"化学",icon:"vsepr",isNew:1,title:"分子构型 VSEPR",desc:"CH₄、NH₃、H₂O、CO₂、BF₃ 五种分子拖动旋转、缩放，看孤对电子怎样挤小键角。",diff:"进阶",time:"约 6 分钟"},
+{id:"orbital",subj:"化学",icon:"orbital",isNew:1,title:"原子轨道与电子云",desc:"s、p、d 电子云拖动旋转、剖开一半，点越密电子出现概率越大。",diff:"进阶",time:"约 6 分钟"},
+{id:"electro",subj:"化学",icon:"electro",isNew:1,title:"电化学：原电池与电解",desc:"锌铜原电池放电与外加电源电解反向驱动，电子流向、电极质量变化实时可见。",diff:"进阶",time:"约 6 分钟"},
+{id:"ammonia",subj:"化学",icon:"ammonia",isNew:1,title:"催化剂与合成氨",desc:"调温度、压强和铁触媒，在产率与速率之间找工业合成氨的折中点。",diff:"进阶",time:"约 6 分钟"},
+{id:"fluvial",subj:"地理",icon:"fluvial",isNew:1,title:"流水地貌：侵蚀与沉积",desc:"调流量、坡度和万年时间尺度，看 V 形谷、曲流河与三角洲演化，还可剖开看河谷横剖面。",diff:"进阶",time:"约 6 分钟"},
+{id:"karst",subj:"地理",icon:"karst",isNew:1,title:"喀斯特地貌",desc:"剖开石灰岩地下：调降雨、CO₂ 与时间，溶洞、石钟乳、石笋和地下河慢慢生长。",diff:"进阶",time:"约 6 分钟"},
+{id:"rock",subj:"地理",icon:"rock",isNew:1,title:"岩石循环",desc:"点节点或推进一步，沿岩浆—火成岩—沉积岩—变质岩的循环走一圈。",diff:"入门",time:"约 5 分钟"},
+{id:"plate",subj:"地理",icon:"plate",isNew:1,title:"板块运动",desc:"碰撞、俯冲、张裂、平移四种边界，拖动百万年时间看山脉、海沟、裂谷形成。",diff:"进阶",time:"约 6 分钟"},
+{id:"mendel",subj:"生物",icon:"mendel",isNew:1,title:"孟德尔杂交",desc:"三种杂交组合配棋盘法，后代数量拉到 400 株，看实际比例逼近 3∶1。",diff:"进阶",time:"约 6 分钟"},
+{id:"immune",subj:"生物",icon:"immune",isNew:1,title:"体液免疫",desc:"初次与二次免疫抗体曲线对比，播放 30 天看抗体怎样清除病原体，理解疫苗原理。",diff:"进阶",time:"约 6 分钟"},
+{id:"foodweb",subj:"生物",icon:"foodweb",isNew:1,title:"生态系统食物网",desc:"依次移除草、兔、狐、鹰，看种群连锁震动——谁的缺席最致命。",diff:"进阶",time:"约 6 分钟"}];
 /* 筹备中目录：[学科, 标题, 简介, 难度]，分批上线 */
 var PREP=[
-["物理","热传导与保温","不同材料导热快慢对比，给热水杯选保温方案。","入门"],
 ["物理","压强与液体压强","针尖、雪鞋与深海水压，压强随深度和受力面积变化。","入门"],
-["物理","摩擦力与运动","换接触面、加压力，看静摩擦与滑动摩擦怎样拉住木块。","入门"],
-["物理","电磁感应发电机","摇动磁铁穿过线圈，看感应电流方向和大小。","进阶"],
-["物理","机械能守恒","过山车高低起伏中动能与势能互相转化。","进阶"],
 ["物理","密度测量","天平加量筒测不规则石块的密度，练读数与误差。","入门"],
-["化学","原子结构与离子","增减质子、中子、电子，看元素身份与带电情况。","入门"],
-["化学","化学反应速率","温度、浓度、催化剂怎样让反应加速或变慢。","进阶"],
-["化学","金属活动性顺序","金属条插进盐溶液，置换反应排座次。","进阶"],
 ["化学","燃烧与灭火","控制可燃物、氧气和温度，选对灭火方法。","入门"],
-["化学","氧化还原与电子转移","电子得失动画，看化合价为什么升降。","进阶"],
-["化学","气体制备","制氧气与二氧化碳的装置选择、收集与验满。","进阶"],
 ["生物","光合作用与呼吸作用","调光照和二氧化碳，看植物产氧与耗氧的平衡点。","进阶"],
-["生物","遗传与孟德尔豌豆","杂交一代二代的性状比例，亲手种出 3∶1。","进阶"],
-["生物","生态系统食物网","抽掉一个物种，看整张食物网怎样连锁震动。","进阶"],
-["生物","人体血液循环","体循环与肺循环双回路，心脏泵血动画。","进阶"],
 ["生物","神经反射弧","缩手反射的信号通路，感受器到效应器全程。","入门"],
 ["生物","微生物发酵","温度与糖分影响酵母产气，面团为什么发起来。","入门"],
-["地理","板块构造与火山","板块漂移、碰撞与俯冲，火山地震带为什么成串。","进阶"],
-["地理","季风与气候类型","海陆热力差异吹出冬夏季风，对照气候图判读。","进阶"],
-["地理","河流地貌","侵蚀、搬运、沉积塑造 V 形谷与冲积扇。","进阶"],
 ["数学","三角函数与单位圆","角在单位圆上转，正弦余弦曲线同步画出。","进阶"],
 ["数学","立体几何三视图","旋转几何体，主视图左视图俯视图实时对应。","进阶"],
 ["数学","数列与递推","等差等比数列逐项生成，看通项与求和。","进阶"],
@@ -357,7 +374,6 @@ var PREP=[
 ["信息技术","二进制与编码","开关阵列表示数字和字符，理解 0 和 1。","入门"],
 ["信息技术","排序算法可视化","冒泡、选择、快速排序同台竞速比步数。","进阶"],
 ["信息技术","网络数据包旅行","数据包分片、路由、重组的全过程动画。","进阶"],
-["信息技术","数据库查询","用条件筛选数据表，理解表、字段与记录。","入门"],
 ["信息技术","图像像素与编码","放大图片看像素格，调分辨率与色深算文件大小。","入门"],
 ["信息技术","加密与哈希","凯撒密码到哈希摘要，信息怎样保密与防篡改。","进阶"],
 ["历史","丝绸之路","驼队从长安到罗马，沿途驿站与货物交换。","入门"],
@@ -1395,6 +1411,533 @@ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeT
 else toast(hx)});
 bindRange("r","",function(v){st.r=v;draw()});bindRange("g","",function(v){st.g=v;draw()});bindRange("b","",function(v){st.b=v;draw()});
 bindSeg("harmony",function(v){st.harmony=v;draw()});draw()};
+/* ---------- 第二批新增实验（16 个） ---------- */
+function b2txt(ctx,s,x,y,size,color,align,weight){ctx.fillStyle=color||"#fdf3d8";ctx.font=(weight||700)+" "+(size||15)+"px 'Noto Sans SC'";ctx.textAlign=align||"left";ctx.fillText(s,x,y);ctx.textAlign="left"}
+function b2arrow(ctx,x1,y1,x2,y2,color,w){var a=Math.atan2(y2-y1,x2-x1);ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=w||2.4;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-Math.cos(a-0.42)*11,y2-Math.sin(a-0.42)*11);ctx.lineTo(x2-Math.cos(a+0.42)*11,y2-Math.sin(a+0.42)*11);ctx.closePath();ctx.fill()}
+function b2pos(cv,e,W,H){var r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
+function b2rotate(cv,st){cv.style.touchAction="none";cv.style.cursor="grab";var drag=null;
+cv.addEventListener("pointerdown",function(e){drag={x:e.clientX,y:e.clientY};cv.setPointerCapture&&cv.setPointerCapture(e.pointerId)});
+cv.addEventListener("pointermove",function(e){if(!drag)return;st.yaw+=(e.clientX-drag.x)*0.012;st.pitch=Math.max(-1.2,Math.min(1.2,st.pitch+(e.clientY-drag.y)*0.012));drag={x:e.clientX,y:e.clientY}});
+cv.addEventListener("pointerup",function(){drag=null});cv.addEventListener("pointercancel",function(){drag=null})}
+function b2proj(p,yaw,pitch,cx,cy,scale){var cy1=Math.cos(yaw),sy1=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+var x=p[0]*cy1+p[2]*sy1,z=-p[0]*sy1+p[2]*cy1,y=p[1]*cp-z*sp,z2=p[1]*sp+z*cp;
+return{x:cx+x*scale,y:cy-y*scale,z:z2}}
+
+SIMS.field=function(){
+$("#principle").innerHTML="<b>原理：</b>电场线从正电荷出发、终止于负电荷，磁感线从 N 极出发回到 S 极；场越密的地方场强越大。探针处的场强是两个源叠加的结果（E＝kQ/r²）。<b>直接拖动画布上的正电荷、负电荷和探针</b>，看箭头怎样重新排布。";
+$("#controls").innerHTML=segRow("fmode","场类型",[["elec","电场（±电荷）"],["mag","磁场（条形磁铁）"]])+rangeRow("fq","源强度 Q",1,5,0.5,2.5," μC")+rangeRow("ftest","探针电荷 q",0.5,4,0.5,1," μC")+'<div class="stageNote" style="color:#7a6a3f">提示：可拖动画面中的三个圆点</div>';
+var st={mode:"elec",q:2.5,test:1,p1:{x:220,y:220},p2:{x:500,y:220},probe:{x:360,y:110}};
+var cv=canvasStage(720,440),ctx=cv.getContext("2d");cv.style.touchAction="none";cv.style.cursor="grab";
+function fieldAt(x,y){var ex=0,ey=0;[[st.p1,1],[st.p2,-1]].forEach(function(s){var dx=x-s[0].x,dy=y-s[0].y,r2=Math.max(900,dx*dx+dy*dy),r=Math.sqrt(r2);var m=s[1]*st.q/r2;ex+=m*dx/r;ey+=m*dy/r});return{x:ex,y:ey,m:Math.sqrt(ex*ex+ey*ey)}}
+function draw(t){ctx.clearRect(0,0,720,440);
+for(var gx=45;gx<720;gx+=45)for(var gy=40;gy<440;gy+=45){var f=fieldAt(gx,gy);if(f.m<1e-7)continue;var len=9+Math.min(17,Math.log10(f.m*1e5+1)*7);var ux=f.x/f.m,uy=f.y/f.m;
+b2arrow(ctx,gx-ux*len/2,gy-uy*len/2,gx+ux*len/2,gy+uy*len/2,st.mode==="elec"?"rgba(159,216,245,.75)":"rgba(126,226,168,.75)",1.8)}
+if(st.mode==="mag"){ctx.save();ctx.translate((st.p1.x+st.p2.x)/2,(st.p1.y+st.p2.y)/2);ctx.rotate(Math.atan2(st.p2.y-st.p1.y,st.p2.x-st.p1.x));
+var d=Math.hypot(st.p2.x-st.p1.x,st.p2.y-st.p1.y);ctx.fillStyle="#b93a2e";ctx.fillRect(-d/2,-17,d/2,34);ctx.fillStyle="#2456a6";ctx.fillRect(0,-17,d/2,34);
+b2txt(ctx,"N",-d/4,7,20,"#fff","center",900);b2txt(ctx,"S",d/4,7,20,"#fff","center",900);ctx.restore()}
+else{[[st.p1,"#f0857a","+"],[st.p2,"#6ab8e8","−"]].forEach(function(s){ctx.fillStyle=s[1];ctx.beginPath();ctx.arc(s[0].x,s[0].y,25,0,7);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2.4;ctx.stroke();b2txt(ctx,s[2],s[0].x,s[0].y+9,26,"#0d1c30","center",900)})}
+var fp=fieldAt(st.probe.x,st.probe.y);var E=fp.m*90000;var ang=Math.atan2(fp.y,fp.x);
+ctx.fillStyle="#e8c766";ctx.beginPath();ctx.arc(st.probe.x,st.probe.y,13+Math.sin(t*4)*1.6,0,7);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2.4;ctx.stroke();
+b2txt(ctx,"探针",st.probe.x,st.probe.y-24,14,"#e8c766","center",900);
+if(fp.m>0)b2arrow(ctx,st.probe.x,st.probe.y,st.probe.x+Math.cos(ang)*64,st.probe.y+Math.sin(ang)*64,"#e8c766",4);
+b2txt(ctx,st.mode==="elec"?"电场线方向：正 → 负":"磁感线方向：N → S",360,34,17,"#e8c766","center",900);
+var dist=Math.hypot(st.p2.x-st.p1.x,st.p2.y-st.p1.y)/90;
+setRO([["探针处场强 E",fmt(E,0)+" N/C"],["探针受力 F=qE",fmt(E*st.test/1000,2)+" mN"],["两源间距",fmt(dist,2)+" m"],["场方向角",fmt(-ang*180/Math.PI,0)+"°"]]);
+curSummary="读数："+(st.mode==="elec"?"电场":"磁场")+"，源强度 "+st.q+"μC，两源间距 "+fmt(dist,2)+"m，探针处场强 "+fmt(E,0)+"N/C，受力 "+fmt(E*st.test/1000,2)+"mN。"}
+var dragKey=null;
+cv.addEventListener("pointerdown",function(e){var p=b2pos(cv,e,720,440);var best=1e9;["p1","p2","probe"].forEach(function(k){var d=Math.hypot(p.x-st[k].x,p.y-st[k].y);if(d<best){best=d;dragKey=k}});if(best>90)dragKey=null;cv.setPointerCapture&&cv.setPointerCapture(e.pointerId)});
+cv.addEventListener("pointermove",function(e){if(!dragKey)return;var p=b2pos(cv,e,720,440);st[dragKey].x=Math.max(35,Math.min(685,p.x));st[dragKey].y=Math.max(45,Math.min(405,p.y))});
+cv.addEventListener("pointerup",function(){dragKey=null});
+bindSeg("fmode",function(v){st.mode=v});bindRange("fq"," μC",function(v){st.q=v});bindRange("ftest"," μC",function(v){st.test=v});
+loop(draw)};
+
+SIMS.wave=function(){
+$("#principle").innerHTML="<b>原理：</b>振动在介质中传播就形成波，介质质点只在平衡位置附近振动、并不随波迁移。波速 v＝fλ：频率越高、波长越长，波跑得越快。切换横波/纵波，看质点振动方向与传播方向是垂直还是平行。";
+$("#controls").innerHTML=segRow("wmode","波的类型",[["trans","横波"],["long","纵波"]])+rangeRow("wamp","振幅 A",10,80,5,45," cm")+rangeRow("wfreq","频率 f",0.5,3,0.25,1.25," Hz")+rangeRow("wlam","波长 λ",80,320,10,200," cm");
+var st={mode:"trans",amp:45,freq:1.25,lam:200};var cv=canvasStage(720,440),ctx=cv.getContext("2d");
+function draw(t){ctx.clearRect(0,0,720,440);var cy=210,k=2*Math.PI/(st.lam*1.9),om=2*Math.PI*st.freq;
+ctx.strokeStyle="rgba(185,198,218,.4)";ctx.setLineDash([5,6]);ctx.beginPath();ctx.moveTo(30,cy);ctx.lineTo(690,cy);ctx.stroke();ctx.setLineDash([]);
+b2txt(ctx,"平衡位置",36,cy-12,13,"#8fa2bc");
+if(st.mode==="trans"){ctx.strokeStyle="#6ab8e8";ctx.lineWidth=3.4;ctx.beginPath();
+for(var x=30;x<=690;x+=4){var y=cy+st.amp*1.35*Math.sin(k*(x-30)-om*t);x===30?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke();
+for(var i=0;i<26;i++){var px=45+i*25.5,py=cy+st.amp*1.35*Math.sin(k*(px-30)-om*t);
+ctx.strokeStyle="rgba(232,199,102,.45)";ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(px,cy);ctx.lineTo(px,py);ctx.stroke();
+ctx.fillStyle=i===0?"#f0857a":"#e8c766";ctx.beginPath();ctx.arc(px,py,i===0?9:6.5,0,7);ctx.fill()}
+b2txt(ctx,"红点只上下振动，不随波前进 →",360,392,15,"#fdf3d8","center",700)}
+else{for(var j=0;j<44;j++){var bx=45+j*15;var off=st.amp*0.55*Math.sin(k*(bx-30)-om*t);
+var dense=0.5+0.5*Math.cos(k*(bx-30)-om*t);ctx.fillStyle="rgba(106,184,232,"+(0.35+dense*0.6)+")";
+for(var row=0;row<5;row++){ctx.beginPath();ctx.arc(bx+off,cy-72+row*36,6,0,7);ctx.fill()}}
+b2txt(ctx,"疏部",150,cy-118,15,"#9fd8f5","center",900);b2txt(ctx,"密部",150+st.lam*0.95,cy-118,15,"#9fd8f5","center",900);
+b2txt(ctx,"质点沿传播方向来回振动，形成疏密相间的纵波 →",360,392,15,"#fdf3d8","center",700)}
+b2arrow(ctx,560,58,660,58,"#7ee2a8",3.4);b2txt(ctx,"传播方向",610,44,14,"#7ee2a8","center",900);
+var v=st.freq*st.lam;
+setRO([["波速 v=fλ",fmt(v,0)+" cm/s"],["周期 T=1/f",fmt(1/st.freq,2)+" s"],["振幅 A",st.amp+" cm"],["波长 λ",st.lam+" cm"]]);
+curSummary="读数："+(st.mode==="trans"?"横波":"纵波")+"，振幅 "+st.amp+"cm，频率 "+st.freq+"Hz，波长 "+st.lam+"cm，波速 "+fmt(v,0)+"cm/s，周期 "+fmt(1/st.freq,2)+"s。"}
+bindSeg("wmode",function(v){st.mode=v});bindRange("wamp"," cm",function(v){st.amp=v});bindRange("wfreq"," Hz",function(v){st.freq=v});bindRange("wlam"," cm",function(v){st.lam=v});
+loop(draw)};
+
+SIMS.gas=function(){
+$("#principle").innerHTML="<b>原理：</b>理想气体状态方程 pV＝nRT。温度决定分子平均动能（跑多快），体积越小、分子越多，撞壁越频繁，压强越大。<b>可以直接拖动活塞</b>压缩气体，看压强表怎么跳。";
+$("#controls").innerHTML=rangeRow("gtemp","温度 T",200,600,10,300," K")+rangeRow("gvol","体积 V（也可拖活塞）",10,50,1,30," L")+rangeRow("gn","物质的量 n",0.5,3,0.25,1," mol");
+var st={T:300,V:30,n:1};var cv=canvasStage(720,440),ctx=cv.getContext("2d");cv.style.touchAction="none";cv.style.cursor="ew-resize";
+var parts=[];for(var i=0;i<90;i++)parts.push({x:Math.random(),y:Math.random(),a:Math.random()*6.28});
+function draw(t){ctx.clearRect(0,0,720,440);var x0=90,y0=70,h=300,wMax=470,w=wMax*(0.25+0.75*(st.V-10)/40),px=x0+w;
+ctx.strokeStyle="#9fc2ea";ctx.lineWidth=4;ctx.strokeRect(x0,y0,wMax,h);
+ctx.fillStyle="rgba(70,150,230,.13)";ctx.fillRect(x0,y0,w,h);
+var speed=0.0016*Math.sqrt(st.T/300);var count=Math.round(st.n*30);
+for(var i=0;i<count;i++){var p=parts[i];p.x+=Math.cos(p.a)*speed;p.y+=Math.sin(p.a)*speed;
+if(p.x<0.02||p.x>0.98)p.a=Math.PI-p.a;if(p.y<0.03||p.y>0.97)p.a=-p.a;p.x=Math.max(0.01,Math.min(0.99,p.x));p.y=Math.max(0.02,Math.min(0.98,p.y));
+var hue=210-(st.T-200)/400*190;ctx.fillStyle="hsl("+hue+",85%,65%)";ctx.beginPath();ctx.arc(x0+p.x*w,y0+p.y*h,6,0,7);ctx.fill()}
+ctx.fillStyle="#c98a3d";ctx.fillRect(px,y0-6,22,h+12);ctx.strokeStyle="#8a5a1e";ctx.lineWidth=2.5;ctx.strokeRect(px,y0-6,22,h+12);
+ctx.fillStyle="#8a5a1e";ctx.fillRect(px+22,y0+h/2-9,86,18);b2txt(ctx,"活塞（可拖）",px+11,y0-18,14,"#e8c766","center",900);
+var press=st.n*8.314*st.T/st.V;
+var gx=648,gy=150;ctx.strokeStyle="#e8c766";ctx.lineWidth=3;ctx.beginPath();ctx.arc(gx,gy,52,0,7);ctx.stroke();
+var na=Math.PI*0.75+Math.min(1,press/600)*Math.PI*1.5;b2arrow(ctx,gx,gy,gx+Math.cos(na)*40,gy+Math.sin(na)*40,"#f0857a",3.6);
+b2txt(ctx,"压强表",gx,gy+78,14,"#b9c6da","center",700);b2txt(ctx,fmt(press,0)+" kPa",gx,gy+102,17,"#e8c766","center",900);
+b2txt(ctx,"温度越高分子越快（颜色越红）",90,412,14.5,"#b9c6da");
+setRO([["压强 p=nRT/V",fmt(press,1)+" kPa"],["温度",st.T+" K（"+(st.T-273)+"℃）"],["体积 / 物质的量",st.V+" L / "+st.n+" mol"],["分子平均动能 ∝T",fmt(st.T/300,2)+" 倍（相对300K）"]]);
+curSummary="读数：理想气体 T="+st.T+"K，V="+st.V+"L，n="+st.n+"mol，压强 p="+fmt(press,1)+"kPa。"}
+var dragging=false;
+function pistonTo(e){var p=b2pos(cv,e,720,440);var frac=Math.max(0,Math.min(1,((p.x-90)/470-0.25)/0.75));st.V=Math.round(10+frac*40);
+$("#r-gvol").value=st.V;$("#o-gvol").textContent=st.V+" L"}
+cv.addEventListener("pointerdown",function(e){var p=b2pos(cv,e,720,440);var px=90+470*(0.25+0.75*(st.V-10)/40);if(Math.abs(p.x-px)>80)return;dragging=true;pistonTo(e);cv.setPointerCapture&&cv.setPointerCapture(e.pointerId)});
+cv.addEventListener("pointermove",function(e){if(dragging)pistonTo(e)});cv.addEventListener("pointerup",function(){dragging=false});
+bindRange("gtemp"," K",function(v){st.T=v});bindRange("gvol"," L",function(v){st.V=v});bindRange("gn"," mol",function(v){st.n=v});
+loop(draw)};
+
+SIMS.photo=function(){
+$("#principle").innerHTML="<b>原理：</b>光由一份份光子组成，能量 E＝hν＝1240/λ（eV）。只有光子能量超过金属逸出功 W，才有电子逸出，最大初动能 E<sub>k</sub>＝hν−W；光强只决定逸出电子的多少（光电流大小），不决定能不能逸出——这正是经典波动说解释不了、爱因斯坦光子说解决的问题。";
+$("#controls").innerHTML=segRow("pmetal","金属阴极",[["na","钠 W=2.3eV"],["zn","锌 W=4.3eV"],["pt","铂 W=6.35eV"]])+rangeRow("plam","入射光波长 λ",120,700,10,400," nm")+rangeRow("pint","光强（光子数）",1,10,1,5,"")+rangeRow("pvolt","阳极电压 U",-3,3,0.25,1," V");
+var W={na:2.3,zn:4.3,pt:6.35},MN={na:"钠",zn:"锌",pt:"铂"};
+var st={metal:"na",lam:400,inten:5,volt:1};var cv=canvasStage(720,440),ctx=cv.getContext("2d");
+function lamColor(l){if(l<380)return"#b48ce8";if(l<450)return"#7a6ae8";if(l<495)return"#4a9ae8";if(l<570)return"#4ac86a";if(l<590)return"#e8d84a";if(l<620)return"#e89a3a";return"#e84a3a"}
+function draw(t){ctx.clearRect(0,0,720,440);var E=1240/st.lam,Ek=E-W[st.metal],emit=Ek>0;
+ctx.strokeStyle="#9fc2ea";ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(120,80,480,270,60);ctx.stroke();
+ctx.fillStyle="#c98a3d";ctx.fillRect(190,140,16,150);b2txt(ctx,MN[st.metal]+"阴极 K",198,322,15,"#e8c766","center",900);
+ctx.fillStyle="#8fa2bc";ctx.fillRect(514,140,16,150);b2txt(ctx,"阳极 A",522,322,15,"#b9c6da","center",900);
+var col=lamColor(st.lam);
+for(var i=0;i<st.inten*2;i++){var ph=((t*0.55+i/(st.inten*2))%1);var x=40+ph*150,y=110+(i%6)*38+Math.sin(ph*20)*4;
+ctx.strokeStyle=col;ctx.lineWidth=2.6;ctx.beginPath();for(var s=0;s<=26;s+=3){var xx=x+s,yy=y+Math.sin(s/26*6.28)*5;s===0?ctx.moveTo(xx,yy):ctx.lineTo(xx,yy)}ctx.stroke();
+ctx.fillStyle=col;ctx.beginPath();ctx.arc(x+30,y,3.6,0,7);ctx.fill()}
+b2txt(ctx,"入射光 λ="+st.lam+"nm",105,64,15,col,"center",900);
+var reach=emit&&st.volt>-Ek;
+if(emit){for(var j=0;j<st.inten*2;j++){var p2=((t*(0.35+Ek*0.16)+j/(st.inten*2))%1);
+var ex=212+p2*(reach?300:Math.min(280,60+Ek*70));var ey=155+(j%6)*24+Math.sin(p2*9+j)*7;
+ctx.fillStyle="#9fd8f5";ctx.beginPath();ctx.arc(ex,ey,5.5,0,7);ctx.fill();b2txt(ctx,"−",ex,ey+4,11,"#0d1c30","center",900)}}
+var cur=reach?st.inten*0.42*Math.min(1,(st.volt+Ek)/2):0;
+ctx.strokeStyle="#e8c766";ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(198,350);ctx.lineTo(198,392);ctx.lineTo(522,392);ctx.lineTo(522,350);ctx.stroke();
+ctx.fillStyle="#0d2547";ctx.strokeStyle="#e8c766";ctx.beginPath();ctx.roundRect(318,372,84,40,9);ctx.fill();ctx.stroke();
+b2txt(ctx,"μA "+fmt(cur,2),360,398,16,"#e8c766","center",900);
+b2txt(ctx,emit?(reach?"有光电流！电子飞向阳极":"电子逸出了，但被反向电压挡回"):"光子能量不够，没有电子逸出",360,34,18,emit?"#7ee2a8":"#f0857a","center",900);
+setRO([["光子能量 hν",fmt(E,2)+" eV"],["逸出功 W",fmt(W[st.metal],2)+" eV"],["最大初动能 Ek",emit?fmt(Ek,2)+" eV":"—（不逸出）"],["光电流 I",fmt(cur,2)+" μA"]]);
+curSummary="读数："+MN[st.metal]+"阴极（W="+W[st.metal]+"eV），λ="+st.lam+"nm，光子能量 "+fmt(E,2)+"eV，"+(emit?"Ek="+fmt(Ek,2)+"eV，光电流 "+fmt(cur,2)+"μA":"无光电效应")+"。"}
+bindSeg("pmetal",function(v){st.metal=v});bindRange("plam"," nm",function(v){st.lam=v});bindRange("pint","",function(v){st.inten=v});bindRange("pvolt"," V",function(v){st.volt=v});
+loop(draw)};
+
+SIMS.spectrum=function(){
+$("#principle").innerHTML="<b>原理：</b>原子中的电子只能处在分立的能级上。电子从高能级跳回低能级时，把多余能量以光子形式放出，光子能量等于两能级之差——所以每种元素只发出特定波长的光，形成独一无二的「光谱指纹」，天文学家靠它读出恒星的成分。";
+$("#controls").innerHTML=segRow("selem","元素",[["h","氢 H"],["he","氦 He"],["na","钠 Na"]])+rangeRow("slevel","电子被激发的能级 n",2,6,1,3,"")+rangeRow("sexcite","激发强度",1,10,1,6,"")+'<button class="bigbtn" id="sJump" type="button">让电子跃迁发光</button>';
+var LINES={h:[[656,"红 Hα"],[486,"蓝绿 Hβ"],[434,"蓝紫 Hγ"],[410,"紫 Hδ"]],he:[[588,"黄"],[501,"绿"],[447,"蓝"],[402,"紫"]],na:[[589,"黄（双线）"],[568,"黄绿"],[498,"绿"],[330,"紫外"]]};
+var EN={h:"氢",he:"氦",na:"钠"};
+var st={elem:"h",n:3,excite:6,burst:-9};var cv=canvasStage(720,440),ctx=cv.getContext("2d");
+function lamColor(l){if(l<380)return"#b48ce8";if(l<450)return"#7a6ae8";if(l<495)return"#4a9ae8";if(l<570)return"#4ac86a";if(l<590)return"#e8d84a";if(l<620)return"#e89a3a";return"#e84a3a"}
+$("#sJump").addEventListener("click",function(){st.burst=performance.now()/1000;toast(EN[st.elem]+"原子发出特征光！")});
+function draw(t){ctx.clearRect(0,0,720,440);var cx=215,cy=185;
+for(var n=1;n<=6;n++){var r=24+n*n*4.6;ctx.strokeStyle=n===st.n?"rgba(232,199,102,.95)":"rgba(159,194,234,.35)";ctx.lineWidth=n===st.n?2.8:1.6;
+ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.stroke();b2txt(ctx,"n="+n,cx+r+5,cy+4,12,n===st.n?"#e8c766":"#8fa2bc")}
+ctx.fillStyle="#f0857a";ctx.beginPath();ctx.arc(cx,cy,17,0,7);ctx.fill();b2txt(ctx,"+",cx,cy+6,17,"#0d1c30","center",900);
+b2txt(ctx,EN[st.elem]+"原子核",cx,cy+196,14,"#b9c6da","center",700);
+var since=t-(st.burst-(performance.now()/1000-t));var bt=(performance.now()/1000)-st.burst;
+var curN=st.n;if(bt>=0&&bt<1.1)curN=st.n-(st.n-1)*Math.min(1,bt/1.1);
+var er=24+curN*curN*4.6,ea=t*2.4;var ex=cx+Math.cos(ea)*er,ey=cy+Math.sin(ea)*er;
+ctx.fillStyle="#9fd8f5";ctx.beginPath();ctx.arc(ex,ey,8,0,7);ctx.fill();b2txt(ctx,"e⁻",ex+14,ey+4,13,"#9fd8f5","left",900);
+var lines=LINES[st.elem];
+if(bt>=0&&bt<1.6){lines.forEach(function(L,i){var ph=Math.min(1,bt/1.2);var px=ex+ph*(430-ex),py=ey+(96+i*52-ey)*ph;
+ctx.fillStyle=lamColor(L[0]);ctx.beginPath();ctx.arc(px,py,6,0,7);ctx.fill();
+ctx.strokeStyle=lamColor(L[0]);ctx.lineWidth=2.2;ctx.beginPath();for(var s=0;s<=30;s+=3){var xx=px-34+s,yy=py+Math.sin(s/30*6.28)*4;s===0?ctx.moveTo(xx,yy):ctx.lineTo(xx,yy)}ctx.stroke()})}
+b2txt(ctx,"发射光谱（指纹）",545,58,16,"#e8c766","center",900);
+ctx.fillStyle="#050d1c";ctx.strokeStyle="rgba(232,199,102,.5)";ctx.beginPath();ctx.roundRect(425,72,255,196,10);ctx.fill();ctx.stroke();
+lines.forEach(function(L,i){var x=445+(L[0]-330)/(700-330)*215;var bright=0.35+st.excite/10*0.65;
+ctx.fillStyle=lamColor(L[0]);ctx.globalAlpha=bright;ctx.fillRect(x-2.5,84,5,150);ctx.globalAlpha=1;
+b2txt(ctx,L[0]+"nm",x,254,11.5,"#b9c6da","center",700)});
+b2txt(ctx,"330nm",445,288,11,"#8fa2bc","center");b2txt(ctx,"700nm",660,288,11,"#8fa2bc","center");
+b2txt(ctx,"特征线："+lines.map(function(L){return L[1]+" "+L[0]+"nm"}).join(" · "),360,420,14,"#fdf3d8","center",700);
+var dE=st.elem==="h"?13.6*(1/4-1/(st.n*st.n)):null;
+setRO([["元素",EN[st.elem]],["激发能级","n = "+st.n],["跃迁光子能量（氢 n→2）",dE?fmt(dE,2)+" eV":"特征线见光谱"],["最强特征线",lines[0][0]+" nm（"+lines[0][1]+"）"]]);
+curSummary="读数："+EN[st.elem]+"原子，电子激发到 n="+st.n+"，特征谱线 "+lines.map(function(L){return L[0]+"nm"}).join("、")+"。"}
+bindSeg("selem",function(v){st.elem=v});bindRange("slevel","",function(v){st.n=v});bindRange("sexcite","",function(v){st.excite=v});
+loop(draw)};
+
+SIMS.vsepr=function(){
+$("#principle").innerHTML="<b>原理：</b>价层电子对（成键对＋孤对）彼此排斥，尽量离得最远——这就是 VSEPR 模型。孤对电子排斥更强，会把键角「挤」小：CH₄ 109.5° → NH₃ 107° → H₂O 104.5°。<b>拖动画布旋转分子</b>，滑杆缩放，看看三维构型。";
+$("#controls").innerHTML=segRow("vmol","分子",[["ch4","甲烷 CH₄"],["nh3","氨 NH₃"],["h2o","水 H₂O"],["co2","CO₂"],["bf3","BF₃"]])+rangeRow("vzoom","缩放",60,160,5,105," %")+segRow("vlone","孤对电子",[["show","显示"],["hide","隐藏"]]);
+var MOLS={
+ch4:{name:"甲烷 CH₄",center:["C","#43536a"],geo:"正四面体",angle:"109.5°",polar:"非极性",atoms:[["H",1,1,1],["H",1,-1,-1],["H",-1,1,-1],["H",-1,-1,1]],lone:[]},
+nh3:{name:"氨 NH₃",center:["N","#4a7ae8"],geo:"三角锥形",angle:"107°",polar:"极性",atoms:[["H",1,-0.55,0.35],["H",-0.5,-0.55,0.9],["H",-0.5,-0.55,-0.9]],lone:[[0,1.15,0]]},
+h2o:{name:"水 H₂O",center:["O","#e84a3a"],geo:"V 形（弯曲形）",angle:"104.5°",polar:"极性",atoms:[["H",0.95,-0.62,0],["H",-0.95,-0.62,0]],lone:[[0.55,0.95,0.35],[-0.55,0.95,-0.35]]},
+co2:{name:"二氧化碳 CO₂",center:["C","#43536a"],geo:"直线形",angle:"180°",polar:"非极性",atoms:[["O",1.5,0,0],["O",-1.5,0,0]],lone:[]},
+bf3:{name:"三氟化硼 BF₃",center:["B","#e8a3c8"],geo:"平面三角形",angle:"120°",polar:"非极性",atoms:[["F",1.25,0,0],["F",-0.62,0,1.08],["F",-0.62,0,-1.08]],lone:[]}};
+var ACOL={H:"#f2f2f2",O:"#e84a3a",F:"#7ee2a8"};
+var st={mol:"ch4",zoom:105,lone:"show",yaw:0.6,pitch:0.35};var cv=canvasStage(720,440),ctx=cv.getContext("2d");b2rotate(cv,st);
+function draw(t){ctx.clearRect(0,0,720,440);var m=MOLS[st.mol];var yaw=st.yaw+Math.sin(t*0.4)*0.04,scale=st.zoom*1.5;
+var c=b2proj([0,0,0],yaw,st.pitch,360,215,scale);
+var items=m.atoms.map(function(a){var p=b2proj([a[1],a[2],a[3]],yaw,st.pitch,360,215,scale);return{label:a[0],p:p,r:a[0]==="H"?21:27,col:ACOL[a[0]]||"#ccc"}});
+items.forEach(function(it){ctx.strokeStyle="rgba(253,243,216,.75)";ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(c.x,c.y);ctx.lineTo(it.p.x,it.p.y);ctx.stroke()});
+if(st.lone==="show")m.lone.forEach(function(L){var p=b2proj(L,yaw,st.pitch,360,215,scale);
+ctx.fillStyle="rgba(232,199,102,.35)";ctx.beginPath();ctx.ellipse(p.x,p.y,26,17,Math.atan2(p.y-c.y,p.x-c.x),0,7);ctx.fill();
+ctx.fillStyle="#e8c766";[-8,8].forEach(function(off){ctx.beginPath();ctx.arc(p.x+off,p.y,4.5,0,7);ctx.fill()});
+b2txt(ctx,"孤对",p.x,p.y-26,13,"#e8c766","center",900)});
+var all=items.concat([{label:m.center[0],p:c,r:34,col:m.center[1]}]).sort(function(a,b){return a.p.z-b.p.z});
+all.forEach(function(it){var g=ctx.createRadialGradient(it.p.x-it.r*0.35,it.p.y-it.r*0.35,4,it.p.x,it.p.y,it.r);
+g.addColorStop(0,"#ffffff");g.addColorStop(0.35,it.col);g.addColorStop(1,it.col);ctx.fillStyle=g;
+ctx.beginPath();ctx.arc(it.p.x,it.p.y,it.r,0,7);ctx.fill();ctx.strokeStyle="rgba(255,255,255,.5)";ctx.lineWidth=1.6;ctx.stroke();
+b2txt(ctx,it.label,it.p.x,it.p.y+6,17,it.label==="H"?"#33465e":"#fff","center",900)});
+b2txt(ctx,m.name+" · "+m.geo,360,40,20,"#e8c766","center",900);
+b2txt(ctx,"拖动旋转 · 滑杆缩放",360,414,14,"#8fa2bc","center",700);
+setRO([["分子构型",m.geo],["键角",m.angle],["孤对电子",m.lone.length+" 对"],["分子极性",m.polar]]);
+curSummary="读数："+m.name+" 为"+m.geo+"，键角 "+m.angle+"，孤对电子 "+m.lone.length+" 对，"+m.polar+"分子。"}
+bindSeg("vmol",function(v){st.mol=v});bindRange("vzoom"," %",function(v){st.zoom=v});bindSeg("vlone",function(v){st.lone=v});
+loop(draw)};
+
+SIMS.orbital=function(){
+$("#principle").innerHTML="<b>原理：</b>电子云不是电子的轨道轨迹，而是电子在各处出现的概率密度——点越密，电子越常在那里出现。s 轨道球形、p 轨道哑铃形、d 轨道花瓣形。<b>拖动旋转、滑杆缩放</b>，切到「剖开」看内部疏密。";
+$("#controls").innerHTML=segRow("otype","轨道类型",[["s","1s 球形"],["p","2p 哑铃形"],["d","3d 花瓣形"]])+rangeRow("ozoom","缩放",60,170,5,105," %")+rangeRow("odots","采样点数",400,4000,200,2000,"")+segRow("ocut","剖开视图",[["full","完整"],["cut","剖开一半"]]);
+var st={type:"s",zoom:105,dots:2000,cut:"full",yaw:0.5,pitch:0.3};var cv=canvasStage(720,440),ctx=cv.getContext("2d");b2rotate(cv,st);
+function gen(type){var pts=[];var guard=0;
+while(pts.length<4200&&guard++<600000){var x=(Math.random()*2-1)*1.7,y=(Math.random()*2-1)*1.7,z=(Math.random()*2-1)*1.7;var r2=x*x+y*y+z*z;var prob=0;
+if(type==="s")prob=Math.exp(-r2*1.5);
+else if(type==="p")prob=(x*x)*Math.exp(-r2*1.25);
+else prob=(x*x*y*y)*Math.exp(-r2*1.45)*2.4;
+if(Math.random()<prob)pts.push([x,y,z])}
+return pts}
+var cache={s:gen("s"),p:gen("p"),d:gen("d")};
+var INFO={s:["球形","无节面","1 个轨道，最多 2 个电子"],p:["哑铃形（沿 x 轴）","1 个节面","3 个轨道（px/py/pz），最多 6 个电子"],d:["四瓣花瓣形","2 个节面","5 个轨道，最多 10 个电子"]};
+function draw(t){ctx.clearRect(0,0,720,440);var pts=cache[st.type].slice(0,st.dots);var scale=st.zoom*1.25;
+ctx.strokeStyle="rgba(185,198,218,.3)";ctx.lineWidth=1.4;
+[[1.8,0,0,"x"],[0,1.8,0,"y"],[0,0,1.8,"z"]].forEach(function(ax){var p=b2proj([ax[0],ax[1],ax[2]],st.yaw,st.pitch,360,218,scale);
+ctx.beginPath();ctx.moveTo(360,218);ctx.lineTo(p.x,p.y);ctx.stroke();b2txt(ctx,ax[3],p.x,p.y,13,"#8fa2bc","center",700)});
+var proj=[];
+for(var i=0;i<pts.length;i++){var q=pts[i];if(st.cut==="cut"&&q[0]>0.02)continue;
+var p2=b2proj(q,st.yaw,st.pitch,360,218,scale);proj.push(p2)}
+proj.sort(function(a,b){return a.z-b.z});
+proj.forEach(function(p){var a=0.25+Math.max(0,Math.min(1,(p.z+1.6)/3.2))*0.7;
+ctx.fillStyle=st.type==="s"?"rgba(106,184,232,"+a+")":st.type==="p"?"rgba(126,226,168,"+a+")":"rgba(232,163,200,"+a+")";
+ctx.beginPath();ctx.arc(p.x,p.y,2.1,0,7);ctx.fill()});
+ctx.fillStyle="#f0857a";ctx.beginPath();ctx.arc(360,218,9,0,7);ctx.fill();b2txt(ctx,"原子核",360,248,13,"#f0857a","center",900);
+b2txt(ctx,(st.type==="s"?"1s":st.type==="p"?"2p":"3d")+" 电子云 · "+INFO[st.type][0],360,40,20,"#e8c766","center",900);
+b2txt(ctx,"拖动旋转 · 点越密概率越大"+(st.cut==="cut"?" · 已剖开右半":""),360,414,14,"#8fa2bc","center",700);
+setRO([["轨道形状",INFO[st.type][0]],["节面",INFO[st.type][1]],["容纳电子",INFO[st.type][2]],["显示点数",proj.length+""]]);
+curSummary="读数："+st.type+" 轨道电子云为"+INFO[st.type][0]+"，"+INFO[st.type][1]+"，"+INFO[st.type][2]+"。"}
+bindSeg("otype",function(v){st.type=v});bindRange("ozoom"," %",function(v){st.zoom=v});bindRange("odots","",function(v){st.dots=v});bindSeg("ocut",function(v){st.cut=v});
+loop(draw)};
+
+SIMS.electro=function(){
+$("#principle").innerHTML="<b>原理：</b>原电池把化学能变电能：锌比铜活泼，锌失电子（负极）溶解，电子经导线流向铜极，溶液中 Cu²⁺ 得电子析出铜，电动势约 1.10V。接上外加电源反向驱动就是电解——外加电压必须超过 1.10V 才能把反应「推回去」。";
+$("#controls").innerHTML=segRow("emode","工作模式",[["galv","原电池（放电）"],["elec","电解（充电）"]])+rangeRow("evolt","外加电压（电解时）",0,3,0.1,2," V")+rangeRow("econc","CuSO₄ 浓度",0.2,2,0.1,1," mol/L")+'<button class="ghostbtn" id="eReset" type="button">重置电极质量</button>';
+var st={mode:"galv",volt:2,conc:1,mZn:10,mCu:10};var cv=canvasStage(720,440),ctx=cv.getContext("2d");
+$("#eReset").addEventListener("click",function(){st.mZn=10;st.mCu=10;toast("电极质量已重置")});
+function draw(t){ctx.clearRect(0,0,720,440);var galv=st.mode==="galv";var driving=galv||st.volt>1.1;
+var rate=driving?(galv?0.006:0.004*(st.volt-1.1))*st.conc:0;
+if(galv){st.mZn=Math.max(6,st.mZn-rate);st.mCu=Math.min(14,st.mCu+rate)}else if(driving){st.mZn=Math.min(14,st.mZn+rate);st.mCu=Math.max(6,st.mCu-rate)}
+ctx.fillStyle="rgba(70,150,230,"+(0.16+st.conc*0.13)+")";ctx.fillRect(150,210,420,170);
+ctx.strokeStyle="#9fc2ea";ctx.lineWidth=3.4;ctx.strokeRect(150,190,420,190);
+b2txt(ctx,"CuSO₄ 溶液 "+st.conc+" mol/L",360,368,14.5,"#b9c6da","center",700);
+var znW=16+(st.mZn-6)*3,cuW=16+(st.mCu-6)*3;
+ctx.fillStyle="#b9c6da";ctx.fillRect(225-znW/2,120,znW,215);b2txt(ctx,"Zn 锌片",225,104,16,"#fdf3d8","center",900);
+ctx.fillStyle="#e08a4a";ctx.fillRect(495-cuW/2,120,cuW,215);b2txt(ctx,"Cu 铜片",495,104,16,"#fdf3d8","center",900);
+b2txt(ctx,galv?"负极（氧化）":"阴极（还原）",225,356,13.5,galv?"#f0857a":"#7ee2a8","center",900);
+b2txt(ctx,galv?"正极（还原）":"阳极（氧化）",495,356,13.5,galv?"#7ee2a8":"#f0857a","center",900);
+ctx.strokeStyle="#e8c766";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(225,120);ctx.lineTo(225,66);ctx.lineTo(495,66);ctx.lineTo(495,120);ctx.stroke();
+ctx.fillStyle="#0d2547";ctx.strokeStyle="#e8c766";ctx.beginPath();ctx.roundRect(308,44,104,44,10);ctx.fill();ctx.stroke();
+b2txt(ctx,galv?"灯泡（亮）":"电源 "+fmt(st.volt,1)+"V",360,72,15,"#e8c766","center",900);
+if(driving){for(var i=0;i<10;i++){var ph=((t*0.32+i/10)%1);var ex,ey;
+var seg=ph*3;if(seg<1){ex=225;ey=120-seg*54}else if(seg<2){ex=225+(seg-1)*270;ey=66}else{ex=495;ey=66+(seg-2)*54}
+if(!galv){ex=720-ex}
+ctx.fillStyle="#9fd8f5";ctx.beginPath();ctx.arc(ex,ey,5.5,0,7);ctx.fill();b2txt(ctx,"−",ex,ey+4,11,"#0d1c30","center",900)}
+b2txt(ctx,galv?"电子流：Zn → Cu":"电子流：电源推回 Zn",360,32,16,"#9fd8f5","center",900)}
+else b2txt(ctx,"外加电压不足 1.10V，电解推不动！",360,32,17,"#f0857a","center",900);
+for(var j=0;j<22;j++){var ix=180+((j*67)%370),iy=228+((j*43+Math.floor(t*22*(j%3+1)))%120);
+ctx.fillStyle=j%2?"rgba(106,184,232,.85)":"rgba(240,133,122,.8)";ctx.beginPath();ctx.arc(ix,iy,4.6,0,7);ctx.fill()}
+b2txt(ctx,"蓝点 Cu²⁺ · 红点 SO₄²⁻",360,404,13.5,"#8fa2bc","center",700);
+setRO([["模式",galv?"原电池放电":"电解充电"],["电动势 / 外加电压",galv?"1.10 V":fmt(st.volt,1)+" V"],["锌片质量",fmt(st.mZn,2)+" g"],["铜片质量",fmt(st.mCu,2)+" g"]]);
+curSummary="读数："+(galv?"原电池（Zn 负极、Cu 正极，1.10V）":"电解（外加 "+fmt(st.volt,1)+"V）")+"，CuSO₄ "+st.conc+"mol/L，锌片 "+fmt(st.mZn,2)+"g，铜片 "+fmt(st.mCu,2)+"g。"}
+bindSeg("emode",function(v){st.mode=v});bindRange("evolt"," V",function(v){st.volt=v});bindRange("econc"," mol/L",function(v){st.conc=v});
+loop(draw)};
+
+SIMS.ammonia=function(){
+$("#principle").innerHTML="<b>原理：</b>N₂＋3H₂ ⇌ 2NH₃ 是放热、气体体积缩小的可逆反应。勒夏特列原理：加压、降温有利于氨的生成；但温度太低反应太慢，所以工业上选约 450℃、高压、铁触媒——催化剂只加快到达平衡，不改变平衡产率。拖动温度压力找最佳折中点。";
+$("#controls").innerHTML=rangeRow("atemp","温度",300,550,10,450," ℃")+rangeRow("apress","压强",5,30,1,20," MPa")+segRow("acat","催化剂",[["fe","铁触媒"],["none","无催化剂"]]);
+var st={T:450,P:20,cat:"fe"};var cv=canvasStage(720,440),ctx=cv.getContext("2d");
+function calc(){var y=74*Math.pow(st.P/30,0.5)*Math.exp(-(st.T-320)/300);y=Math.max(3,Math.min(82,y));
+var rate=Math.exp((st.T-450)/95)*(st.cat==="fe"?6:1)*Math.pow(st.P/20,0.6);return{yield:y,rate:rate}}
+function draw(t){ctx.clearRect(0,0,720,440);var c=calc();
+ctx.strokeStyle="#9fc2ea";ctx.lineWidth=3.4;ctx.beginPath();ctx.roundRect(70,80,430,270,26);ctx.stroke();
+ctx.fillStyle="rgba(199,154,46,.12)";ctx.fillRect(72,82,426,266);
+b2txt(ctx,"合成塔（示意）",285,64,16,"#e8c766","center",900);
+if(st.cat==="fe"){ctx.fillStyle="rgba(185,58,46,.5)";ctx.fillRect(90,238,390,52);b2txt(ctx,"铁触媒床层",285,270,14.5,"#ffd9d2","center",900)}
+var nNH3=Math.round(c.yield/100*26),nN2=Math.max(2,Math.round((100-c.yield)/100*10)),nH2=nN2*2;
+function mol(x,y,label,col,r){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();b2txt(ctx,label,x,y+4.5,11,"#0d1c30","center",900)}
+var idx=0;var total=nNH3+nN2+nH2;
+for(var i=0;i<total;i++){var seed=i*137.5;var x=105+((seed+t*(14+st.T/22)*(1+i%3))%380);var y=112+((seed*1.7)%205);
+if(i<nNH3)mol(x,y,"NH₃","#7ee2a8",15);else if(i<nNH3+nN2)mol(x,y,"N₂","#6ab8e8",13);else mol(x,y,"H₂","#f2f2f2",10.5);idx++}
+b2txt(ctx,"绿 NH₃ · 蓝 N₂ · 白 H₂",285,378,14,"#b9c6da","center",700);
+var bx=545,bw=130;b2txt(ctx,"平衡产率",bx+bw/2,104,15,"#b9c6da","center",900);
+ctx.strokeStyle="rgba(232,199,102,.55)";ctx.strokeRect(bx,118,bw,190);
+ctx.fillStyle="#7ee2a8";ctx.fillRect(bx,118+190*(1-c.yield/100),bw,190*c.yield/100);
+b2txt(ctx,fmt(c.yield,0)+"%",bx+bw/2,338,24,"#7ee2a8","center",900);
+var verdict=st.T<380?"产率高但太慢":st.T>500?"快但产率低":st.P<10?"压强太低":"接近工业折中点";
+b2txt(ctx,verdict,610,378,15,"#e8c766","center",900);
+setRO([["平衡氨产率",fmt(c.yield,1)+" %"],["相对反应速率",fmt(c.rate,1)+" 倍"],["条件",st.T+"℃ / "+st.P+"MPa"],["催化剂",st.cat==="fe"?"铁触媒（加速）":"无（很慢）"]]);
+curSummary="读数：合成氨 "+st.T+"℃、"+st.P+"MPa、"+(st.cat==="fe"?"铁触媒":"无催化剂")+"，平衡产率约 "+fmt(c.yield,1)+"%，相对速率 "+fmt(c.rate,1)+" 倍，评价「"+verdict+"」。"}
+bindRange("atemp"," ℃",function(v){st.T=v});bindRange("apress"," MPa",function(v){st.P=v});bindSeg("acat",function(v){st.cat=v});
+loop(draw)};
+
+SIMS.fluvial=function(){
+$("#principle").innerHTML="<b>原理：</b>流水会侵蚀、搬运、沉积。上游坡陡流急，下切成 V 形谷和峡谷；中游坡缓，侧蚀形成弯曲河道与河漫滩；下游流速骤降，泥沙沉积成冲积平原和三角洲。拖动时间，看地貌在万年尺度上怎样演化。";
+$("#controls").innerHTML=rangeRow("fflow","流量 / 流速",1,10,0.5,5,"")+rangeRow("fslope","上游坡度",5,45,1,25," °")+rangeRow("ftime","演化时间",0,100,2,40," 万年")+segRow("fview","剖开视角",[["scene","地貌全景"],["section","河谷横剖面"]]);
+var st={flow:5,slope:25,time:40,view:"scene"};var cv=canvasStage(720,440),ctx=cv.getContext("2d");
+function draw(t){ctx.clearRect(0,0,720,440);var ero=Math.min(1,st.flow*st.slope*st.time/9000);var dep=Math.min(1,st.flow*st.time/650);
+if(st.view==="section"){var depth=40+ero*190,width=90+ero*230;
+ctx.fillStyle="#8a6a45";ctx.beginPath();ctx.moveTo(40,90);ctx.lineTo(360-width/2,90);ctx.lineTo(360,90+depth);ctx.lineTo(360+width/2,90);ctx.lineTo(680,90);ctx.lineTo(680,400);ctx.lineTo(40,400);ctx.closePath();ctx.fill();
+ctx.strokeStyle="rgba(60,40,18,.5)";for(var ly=130;ly<400;ly+=44){ctx.beginPath();ctx.moveTo(40,ly);ctx.lineTo(680,ly);ctx.stroke()}
+ctx.fillStyle="#4a9ae8";ctx.beginPath();ctx.ellipse(360,90+depth-8,34+ero*40,13,0,0,7);ctx.fill();
+b2txt(ctx,ero<0.35?"V 形谷：下切为主":ero<0.7?"谷底展宽，侧蚀加强":"宽谷 + 河漫滩形成",360,52,19,"#e8c766","center",900);
+b2arrow(ctx,360+width/2+40,90,360+width/2+40,90+depth,"#f0857a",3);b2txt(ctx,"下切深度",360+width/2+52,90+depth/2,14,"#f0857a","left",900);
+setRO([["演化时间",st.time+" 万年"],["侵蚀强度",fmt(ero*100,0)+" %"],["谷形",ero<0.35?"V 形谷":ero<0.7?"展宽中":"宽谷河漫滩"],["主导作用",ero<0.6?"下切侵蚀":"侧蚀 + 沉积"]]);
+curSummary="读数：流水地貌横剖面，流量 "+st.flow+"，坡度 "+st.slope+"°，演化 "+st.time+"万年，侵蚀强度 "+fmt(ero*100,0)+"%。";return}
+ctx.fillStyle="#2e6e4e";ctx.beginPath();ctx.moveTo(0,330);ctx.lineTo(0,120);ctx.lineTo(120,70+ero*30);ctx.lineTo(230,170);ctx.lineTo(360,235);ctx.lineTo(520,285);ctx.lineTo(720,300);ctx.lineTo(720,330);ctx.closePath();ctx.fill();
+ctx.fillStyle="#2456a6";ctx.fillRect(0,330,720,110);b2txt(ctx,"海",668,392,20,"#bfe0ff","center",900);
+var delta=dep*150;ctx.fillStyle="#c9b078";ctx.beginPath();ctx.moveTo(520,330);ctx.lineTo(560+delta,330);ctx.lineTo(545+delta*0.7,368+dep*26);ctx.lineTo(520,356);ctx.closePath();ctx.fill();
+ctx.strokeStyle="#6ab8e8";ctx.lineWidth=7+st.flow*1.1;ctx.lineCap="round";ctx.beginPath();
+ctx.moveTo(96,96+ero*26);ctx.quadraticCurveTo(180,190,255,222);
+var meander=18+ero*38;ctx.quadraticCurveTo(320,222+meander,385,252-meander*0.6);ctx.quadraticCurveTo(450,282+meander*0.5,545+delta*0.75,338);ctx.stroke();
+for(var i=0;i<16;i++){var ph=((t*(0.05+st.flow*0.016)+i/16)%1);var x=96+ph*470,y=100+ph*235+Math.sin(ph*12)*meander*0.5*ph;
+ctx.fillStyle="rgba(255,255,255,.85)";ctx.beginPath();ctx.arc(x,y,3.4,0,7);ctx.fill()}
+b2txt(ctx,"上游 V 形谷",118,58,15,"#fdf3d8","center",900);b2txt(ctx,"中游曲流河",360,196,15,"#fdf3d8","center",900);
+b2txt(ctx,"下游三角洲",545+delta*0.55,300,15,"#3a2c10","center",900);
+b2txt(ctx,"侵蚀 → 搬运 → 沉积",360,34,17,"#e8c766","center",900);
+setRO([["演化时间",st.time+" 万年"],["上游侵蚀",fmt(ero*100,0)+" %"],["三角洲规模",fmt(dep*100,0)+" %"],["曲流摆幅",fmt(meander,0)+"（相对）"]]);
+curSummary="读数：流水地貌全景，流量 "+st.flow+"，上游坡度 "+st.slope+"°，演化 "+st.time+"万年，三角洲规模 "+fmt(dep*100,0)+"%。"}
+bindRange("fflow","",function(v){st.flow=v});bindRange("fslope"," °",function(v){st.slope=v});bindRange("ftime"," 万年",function(v){st.time=v});bindSeg("fview",function(v){st.view=v});
+loop(draw)};
+
+SIMS.karst=function(){
+$("#principle").innerHTML="<b>原理：</b>含 CO₂ 的雨水呈弱酸性，能溶解石灰岩：CaCO₃＋CO₂＋H₂O ⇌ Ca(HCO₃)₂。地下溶出溶洞和地下河，洞顶滴水释放 CO₂ 又析出 CaCO₃，长年累月堆成石钟乳、石笋。画面是剖开的地下剖面，拖动时间看它们生长。";
+$("#controls").innerHTML=rangeRow("krain","年降雨量",400,2400,100,1400," mm")+rangeRow("kco2","水中 CO₂ 含量",1,10,0.5,5,"")+rangeRow("ktime","演化时间",0,100,2,45," 万年");
+var st={rain:1400,co2:5,time:45};var cv=canvasStage(720,440),ctx=cv.getContext("2d");
+function draw(t){ctx.clearRect(0,0,720,440);var rate=st.rain/1400*st.co2/5;var grow=Math.min(1,rate*st.time/55);
+ctx.fillStyle="#7a9a5a";ctx.fillRect(0,58,720,26);b2txt(ctx,"地表（石灰岩地区）",90,48,14.5,"#bfe0a8","left",900);
+ctx.fillStyle="#9a8a72";ctx.fillRect(0,84,720,356);
+ctx.strokeStyle="rgba(70,58,40,.55)";ctx.lineWidth=2;for(var ly=126;ly<440;ly+=42){ctx.beginPath();ctx.moveTo(0,ly);ctx.lineTo(720,ly+Math.sin(ly)*6);ctx.stroke()}
+var sink=grow*46;ctx.fillStyle="#5c4a32";ctx.beginPath();ctx.ellipse(150,86,52+sink,10+sink*0.32,0,0,7);ctx.fill();
+b2txt(ctx,"溶蚀洼地",150,124+sink*0.3,13.5,"#3a2c18","center",900);
+var caveW=170+grow*300,caveH=54+grow*128,cx=400,cy=282;
+ctx.fillStyle="#14100a";ctx.beginPath();ctx.ellipse(cx,cy,caveW/2,caveH/2,0,0,7);ctx.fill();
+ctx.strokeStyle="#d8c9a8";ctx.lineWidth=2.4;ctx.stroke();
+b2txt(ctx,"溶洞",cx-caveW/2+36,cy-caveH/2+24,15,"#e8c766","center",900);
+var stal=grow*(caveH/2-16);
+for(var i=0;i<7;i++){var x=cx-caveW/2+44+i*(caveW-88)/6;var len=stal*(0.55+((i*37)%10)/16);
+ctx.fillStyle="#e6d9b8";ctx.beginPath();ctx.moveTo(x-11,cy-caveH/2+6);ctx.lineTo(x+11,cy-caveH/2+6);ctx.lineTo(x,cy-caveH/2+6+len);ctx.closePath();ctx.fill();
+var drip=((t*0.7+i*0.23)%1);if(grow>0.08){ctx.fillStyle="#9fd8f5";ctx.beginPath();ctx.arc(x,cy-caveH/2+8+len+drip*(caveH-len*1.7),3.2,0,7);ctx.fill()}
+ctx.fillStyle="#dcc9a0";ctx.beginPath();ctx.moveTo(x-13,cy+caveH/2-4);ctx.lineTo(x+13,cy+caveH/2-4);ctx.lineTo(x,cy+caveH/2-4-len*0.78);ctx.closePath();ctx.fill()}
+b2txt(ctx,"石钟乳",cx+caveW/2-52,cy-caveH/2+24,13.5,"#e6d9b8","center",900);
+b2txt(ctx,"石笋",cx+caveW/2-40,cy+caveH/2-14,13.5,"#e6d9b8","center",900);
+ctx.strokeStyle="#4a9ae8";ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(30,414);ctx.quadraticCurveTo(260,398,470,412);ctx.quadraticCurveTo(600,420,700,408);ctx.stroke();
+for(var j=0;j<12;j++){var px=((t*46+j*63)%700)+10;ctx.fillStyle="rgba(255,255,255,.8)";ctx.beginPath();ctx.arc(px,410+Math.sin(px/40)*4,3,0,7);ctx.fill()}
+b2txt(ctx,"地下河",70,398,14,"#9fd8f5","center",900);
+var rainN=Math.round(st.rain/160);
+ctx.strokeStyle="rgba(159,216,245,.75)";ctx.lineWidth=2;
+for(var r=0;r<rainN;r++){var rx=((r*97+t*30)%720),ry=((r*53+t*190)%56);ctx.beginPath();ctx.moveTo(rx,ry);ctx.lineTo(rx-4,ry+13);ctx.stroke()}
+setRO([["溶蚀速率（相对）",fmt(rate,2)+" 倍"],["溶洞高度",fmt(caveH/4.2,1)+" m（示意）"],["石笋高度",fmt(stal*0.78/9,1)+" cm/万年累计"],["演化时间",st.time+" 万年"]]);
+curSummary="读数：喀斯特剖面，降雨 "+st.rain+"mm，CO₂ "+st.co2+"，演化 "+st.time+"万年，溶蚀速率相对 "+fmt(rate,2)+" 倍。"}
+bindRange("krain"," mm",function(v){st.rain=v});bindRange("kco2","",function(v){st.co2=v});bindRange("ktime"," 万年",function(v){st.time=v});
+loop(draw)};
+
+SIMS.rock=function(){
+$("#principle").innerHTML="<b>原理：</b>岩石不是一成不变的：岩浆冷却成火成岩，风化沉积成沉积岩，高温高压变质成变质岩，熔融后又回到岩浆——这就是岩石循环，驱动力是地球内部热量和太阳能。<b>点画面中的节点</b>或点「推进一步」沿循环走。";
+$("#controls").innerHTML=segRow("rstart","从哪种岩石出发",[["magma","岩浆"],["igneous","火成岩"],["sed","沉积岩"],["meta","变质岩"]])+rangeRow("rtemp","温度 / 压力条件",1,10,1,6,"")+'<button class="bigbtn" id="rStep" type="button">推进一步 →</button>';
+var NODES={magma:{x:360,y:352,label:"岩浆",col:"#e84a3a",desc:"地下熔融物质"},igneous:{x:150,y:190,label:"火成岩",col:"#8a6ae8",desc:"岩浆冷却凝固"},sed:{x:360,y:78,label:"沉积岩",col:"#c9a86a",desc:"沉积物压实固结"},meta:{x:570,y:190,label:"变质岩",col:"#4a9a7a",desc:"高温高压改造"}};
+var NEXT={magma:["igneous","冷却凝固"],igneous:["sed","风化→侵蚀→沉积→固结"],sed:["meta","高温高压变质"],meta:["magma","熔融"]};
+var st={cur:"magma",cond:6,steps:0};var cv=canvasStage(720,440),ctx=cv.getContext("2d");cv.style.cursor="pointer";
+function go(k){st.cur=k}
+$("#rStep").addEventListener("click",function(){var nx=NEXT[st.cur];toast(NODES[st.cur].label+" 经「"+nx[1]+"」变成 "+NODES[nx[0]].label);st.cur=nx[0];st.steps++;
+$$("#seg-rstart button").forEach(function(b){b.classList.toggle("on",b.dataset.v===st.cur)})});
+cv.addEventListener("click",function(e){var p=b2pos(cv,e,720,440);Object.keys(NODES).forEach(function(k){if(Math.hypot(p.x-NODES[k].x,p.y-NODES[k].y)<62){go(k);
+$$("#seg-rstart button").forEach(function(b){b.classList.toggle("on",b.dataset.v===k)})}})});
+function draw(t){ctx.clearRect(0,0,720,440);var order=["magma","igneous","sed","meta"];
+order.forEach(function(k,i){var a=NODES[k],b=NODES[NEXT[k][0]];var mx=(a.x+b.x)/2+(360-(a.x+b.x)/2)*0.24,my=(a.y+b.y)/2+(215-(a.y+b.y)/2)*0.24;
+ctx.strokeStyle=st.cur===k?"#e8c766":"rgba(185,198,218,.5)";ctx.lineWidth=st.cur===k?4:2.4;
+ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.quadraticCurveTo(mx,my,b.x,b.y);ctx.stroke();
+var ang=Math.atan2(b.y-my,b.x-mx);b2arrow(ctx,b.x-Math.cos(ang)*58,b.y-Math.sin(ang)*58,b.x-Math.cos(ang)*40,b.y-Math.sin(ang)*40,st.cur===k?"#e8c766":"rgba(185,198,218,.7)",3);
+b2txt(ctx,NEXT[k][1],mx,my-8,13.5,st.cur===k?"#e8c766":"#b9c6da","center",900);
+if(st.cur===k){var ph=(t*0.45)%1;var qx=(1-ph)*(1-ph)*a.x+2*(1-ph)*ph*mx+ph*ph*b.x;var qy=(1-ph)*(1-ph)*a.y+2*(1-ph)*ph*my+ph*ph*b.y;
+ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(qx,qy,6,0,7);ctx.fill()}});
+order.forEach(function(k){var n=NODES[k],on=st.cur===k;
+ctx.fillStyle=n.col;ctx.globalAlpha=on?1:0.55;ctx.beginPath();ctx.arc(n.x,n.y,on?54+Math.sin(t*3.4)*2.5:46,0,7);ctx.fill();ctx.globalAlpha=1;
+ctx.strokeStyle=on?"#fff":"rgba(255,255,255,.4)";ctx.lineWidth=on?3.4:1.8;ctx.stroke();
+b2txt(ctx,n.label,n.x,n.y+2,19,"#fff","center",900);b2txt(ctx,n.desc,n.x,n.y+24,12,"rgba(255,255,255,.9)","center",700)});
+b2txt(ctx,"岩石循环",360,222,20,"#e8c766","center",900);
+var condTxt=st.cond<=3?"地表常温常压：风化沉积为主":st.cond<=7?"深埋增温增压：变质作用":st.cond<=9?"接近熔点：部分熔融":"完全熔融：回到岩浆";
+setRO([["当前岩石",NODES[st.cur].label],["下一步过程",NEXT[st.cur][1]],["将变成",NODES[NEXT[st.cur][0]].label],["温压条件判读",condTxt]]);
+curSummary="读数：岩石循环当前在「"+NODES[st.cur].label+"」，经「"+NEXT[st.cur][1]+"」将变成 "+NODES[NEXT[st.cur][0]].label+"，已推进 "+st.steps+" 步。"}
+bindSeg("rstart",function(v){st.cur=v});bindRange("rtemp","",function(v){st.cond=v});
+loop(draw)};
+
+SIMS.plate=function(){
+$("#principle").innerHTML="<b>原理：</b>岩石圈分成若干板块，在软流圈上缓慢漂移（每年几厘米）。板块碰撞挤压隆起山脉、俯冲形成海沟与火山岛弧、张裂形成裂谷与新洋壳、错动引发地震。拖动时间，把百万年压缩成几秒看。";
+$("#controls").innerHTML=segRow("pmode","板块边界类型",[["collide","碰撞挤压"],["subduct","俯冲"],["rift","张裂"],["fault","平移错动"]])+rangeRow("pspeed","移动速度",1,10,0.5,5," cm/年")+rangeRow("ptime","时间",0,50,1,20," 百万年");
+var INFO={collide:["褶皱山脉隆起","喜马拉雅山脉"],subduct:["海沟 + 火山岛弧","马里亚纳海沟 / 日本列岛"],rift:["裂谷 → 新海洋","东非大裂谷 / 大西洋中脊"],fault:["断层错动，多地震","圣安德烈斯断层"]};
+var st={mode:"collide",speed:5,time:20};var cv=canvasStage(720,440),ctx=cv.getContext("2d");
+function draw(t){ctx.clearRect(0,0,720,440);var prog=Math.min(1,st.speed*st.time/220);var disp=st.speed*st.time*10;
+ctx.fillStyle="#7a4a28";ctx.fillRect(0,300,720,140);b2txt(ctx,"软流圈（可缓慢流动）",360,404,14.5,"#f0c9a0","center",700);
+for(var i=0;i<8;i++){var x=((i*113+t*16)%720);ctx.strokeStyle="rgba(240,160,90,.55)";ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(x,352+(i%3)*26,13,0.2,2.6);ctx.stroke()}
+if(st.mode==="collide"){var lift=prog*118;
+ctx.fillStyle="#8a6a45";ctx.beginPath();ctx.moveTo(30,300);ctx.lineTo(250+prog*40,300);ctx.lineTo(330,300-lift);ctx.lineTo(390,300-lift*0.72);ctx.lineTo(470-prog*40,300);ctx.lineTo(690,300);ctx.lineTo(690,330);ctx.lineTo(30,330);ctx.closePath();ctx.fill();
+ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(306,300-lift*0.82);ctx.lineTo(330,300-lift);ctx.lineTo(354,300-lift*0.82);ctx.lineTo(340,300-lift*0.74);ctx.lineTo(330,300-lift*0.82);ctx.lineTo(318,300-lift*0.74);ctx.closePath();ctx.fill();
+b2arrow(ctx,120,262,205,262,"#f0857a",4);b2arrow(ctx,600,262,515,262,"#f0857a",4);
+b2txt(ctx,"大陆板块",130,238,15,"#fdf3d8","center",900);b2txt(ctx,"大陆板块",590,238,15,"#fdf3d8","center",900)}
+else if(st.mode==="subduct"){var sink=prog*150;
+ctx.fillStyle="#4a7a9a";ctx.beginPath();ctx.moveTo(30,268);ctx.lineTo(330,268);ctx.lineTo(430+sink*0.4,268+sink);ctx.lineTo(470+sink*0.4,268+sink);ctx.lineTo(360,292);ctx.lineTo(30,292);ctx.closePath();ctx.fill();
+ctx.fillStyle="#8a6a45";ctx.beginPath();ctx.moveTo(420,300);ctx.lineTo(500,300-prog*86);ctx.lineTo(545,300-prog*58);ctx.lineTo(600,300);ctx.lineTo(690,300);ctx.lineTo(690,330);ctx.lineTo(420,330);ctx.closePath();ctx.fill();
+ctx.fillStyle="#2456a6";ctx.fillRect(0,232,400,36);b2txt(ctx,"海洋",110,222,15,"#9fd8f5","center",900);
+b2arrow(ctx,150,312,245,312,"#f0857a",4);b2txt(ctx,"大洋板块俯冲",170,340,14.5,"#fdf3d8","center",900);
+if(prog>0.25){ctx.fillStyle="#e84a3a";ctx.beginPath();ctx.arc(500,300-prog*86-8-Math.sin(t*5)*3,8,0,7);ctx.fill();b2txt(ctx,"火山",500,300-prog*86-30,14,"#f0857a","center",900)}
+b2txt(ctx,"海沟",392,256,14.5,"#9fd8f5","center",900)}
+else if(st.mode==="rift"){var gap=30+prog*190;
+ctx.fillStyle="#8a6a45";ctx.fillRect(30,238,330-gap/2,92);ctx.fillRect(390+gap/2,238,300-gap/2,92);
+ctx.fillStyle="#5c4630";ctx.beginPath();ctx.moveTo(360-gap/2,330);ctx.lineTo(360,292);ctx.lineTo(360+gap/2,330);ctx.closePath();ctx.fill();
+ctx.fillStyle="#e84a3a";ctx.beginPath();ctx.moveTo(344,330);ctx.lineTo(360,282-Math.sin(t*4)*5);ctx.lineTo(376,330);ctx.closePath();ctx.fill();
+b2txt(ctx,"岩浆上涌形成新地壳",360,262,14.5,"#f0a090","center",900);
+b2arrow(ctx,215,210,130,210,"#7ee2a8",4);b2arrow(ctx,505,210,590,210,"#7ee2a8",4);
+b2txt(ctx,"板块张裂",360,196,16,"#7ee2a8","center",900)}
+else{var off=prog*150;
+ctx.fillStyle="#8a6a45";ctx.fillRect(30,210,660,64);ctx.fillStyle="#6e5638";ctx.fillRect(30,274,660,56);
+ctx.strokeStyle="#f0857a";ctx.lineWidth=4;ctx.setLineDash([9,7]);ctx.beginPath();ctx.moveTo(360,196);ctx.lineTo(360,344);ctx.stroke();ctx.setLineDash([]);
+ctx.fillStyle="#4a9ae8";ctx.fillRect(120+off,228,120,16);ctx.fillRect(480-off,292,120,16);
+b2txt(ctx,"同一条河流被错断",360,182,15.5,"#9fd8f5","center",900);
+b2arrow(ctx,180,196,280,196,"#f0857a",4);b2arrow(ctx,540,352,440,352,"#f0857a",4);
+b2txt(ctx,"断层线",392,270,14,"#f0857a","left",900)}
+b2txt(ctx,INFO[st.mode][0]+" · 例："+INFO[st.mode][1],360,42,18,"#e8c766","center",900);
+setRO([["边界类型",INFO[st.mode][0]],["累计位移",fmt(disp,0)+" km"],["速度 / 时间",st.speed+" cm/年 · "+st.time+" 百万年"],["典型例子",INFO[st.mode][1]]]);
+curSummary="读数：板块"+INFO[st.mode][0]+"，速度 "+st.speed+"cm/年，"+st.time+"百万年累计位移 "+fmt(disp,0)+"km，例："+INFO[st.mode][1]+"。"}
+bindSeg("pmode",function(v){st.mode=v});bindRange("pspeed"," cm/年",function(v){st.speed=v});bindRange("ptime"," 百万年",function(v){st.time=v});
+loop(draw)};
+
+SIMS.mendel=function(){
+$("#principle").innerHTML="<b>原理：</b>孟德尔用豌豆杂交发现：性状由成对的遗传因子决定，形成配子时彼此分离，雌雄配子随机结合。Aa×Aa 后代基因型 1AA∶2Aa∶1aa，表现型显性∶隐性＝3∶1。样本越大，实际比例越接近理论值——拖动后代数量验证。";
+$("#controls").innerHTML=segRow("mcross","杂交组合",[["aa_aa","Aa × Aa"],["aa_a","Aa × aa"],["AA_aa","AA × aa"]])+rangeRow("mn","后代数量",20,400,10,120," 株")+'<button class="bigbtn" id="mAgain" type="button">重新杂交一批</button>';
+var CROSSES={aa_aa:{label:"Aa × Aa",p1:["A","a"],p2:["A","a"]},aa_a:{label:"Aa × aa",p1:["A","a"],p2:["a","a"]},AA_aa:{label:"AA × aa",p1:["A","A"],p2:["a","a"]}};
+var st={cross:"aa_aa",n:120,sample:[]};
+function resample(){var c=CROSSES[st.cross];st.sample=[];for(var i=0;i<400;i++){var g1=c.p1[Math.random()<0.5?0:1],g2=c.p2[Math.random()<0.5?0:1];
+var g=(g1==="A"||g2==="A")?(g1==="A"&&g2==="A"?"AA":"Aa"):"aa";st.sample.push(g)}}
+resample();
+var cv=canvasStage(720,440),ctx=cv.getContext("2d");
+$("#mAgain").addEventListener("click",function(){resample();toast("新一批后代已产生")});
+function draw(t){ctx.clearRect(0,0,720,440);var c=CROSSES[st.cross];
+b2txt(ctx,"亲本 "+c.label+"（A 高茎显性 · a 矮茎隐性）",360,36,17,"#e8c766","center",900);
+var gx=92,gy=78,cell=104;
+b2txt(ctx,"配子",gx-38,gy-16,14,"#b9c6da","center",900);
+c.p2.forEach(function(g,i){b2txt(ctx,g,gx+cell/2+i*cell,gy-16,20,"#9fd8f5","center",900)});
+c.p1.forEach(function(g,i){b2txt(ctx,g,gx-38,gy+cell/2+i*cell+7,20,"#f0a090","center",900)});
+for(var r=0;r<2;r++)for(var col=0;col<2;col++){var a=c.p1[r],b=c.p2[col];
+var geno=(a==="A"||b==="A")?(a==="A"&&b==="A"?"AA":"Aa"):"aa";var tall=geno!=="aa";
+ctx.fillStyle=tall?"rgba(74,124,47,.75)":"rgba(201,138,61,.75)";ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=2;
+ctx.beginPath();ctx.roundRect(gx+col*cell+4,gy+r*cell+4,cell-8,cell-8,12);ctx.fill();ctx.stroke();
+b2txt(ctx,geno,gx+col*cell+cell/2,gy+r*cell+46,24,"#fff","center",900);
+b2txt(ctx,tall?"高茎":"矮茎",gx+col*cell+cell/2,gy+r*cell+76,14.5,"#fff","center",700)}
+b2txt(ctx,"棋盘法（理论）",gx+cell,gy+2*cell+30,14,"#b9c6da","center",700);
+var sub=st.sample.slice(0,st.n);var cnt={AA:0,Aa:0,aa:0};sub.forEach(function(g){cnt[g]++});
+var tallN=cnt.AA+cnt.Aa;
+var bx=408,bw=250;b2txt(ctx,"实际后代统计（"+st.n+" 株）",bx+bw/2,78,15.5,"#fdf3d8","center",900);
+[["高茎（AA+Aa）",tallN,"#7ee2a8"],["矮茎（aa）",cnt.aa,"#e8a34a"]].forEach(function(row,i){var y=104+i*76;
+b2txt(ctx,row[0],bx,y,14.5,"#b9c6da");ctx.fillStyle="rgba(255,255,255,.14)";ctx.fillRect(bx,y+10,bw,30);
+ctx.fillStyle=row[2];ctx.fillRect(bx,y+10,bw*(st.n?row[1]/st.n:0),30);
+b2txt(ctx,row[1]+" 株 · "+fmt(row[1]/st.n*100,1)+"%",bx+bw/2,y+31,15,"#0d1c30","center",900)});
+var expTall=st.cross==="aa_aa"?"3∶1（75% 高）":st.cross==="aa_a"?"1∶1（50% 高）":"全部高茎（100%）";
+b2txt(ctx,"理论表现型比："+expTall,bx+bw/2,292,15,"#e8c766","center",900);
+b2txt(ctx,"基因型 AA "+cnt.AA+" · Aa "+cnt.Aa+" · aa "+cnt.aa,bx+bw/2,322,14.5,"#b9c6da","center",700);
+for(var i=0;i<Math.min(40,st.n);i++){var g2=sub[i];var x=70+(i%20)*32,y=392+Math.floor(i/20)*30;var h=g2==="aa"?13:23;
+ctx.strokeStyle=g2==="aa"?"#e8a34a":"#7ee2a8";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-h);ctx.stroke();
+ctx.fillStyle=g2==="aa"?"#e8a34a":"#7ee2a8";ctx.beginPath();ctx.arc(x,y-h,5,0,7);ctx.fill()}
+setRO([["杂交组合",c.label],["高茎 : 矮茎",tallN+" : "+cnt.aa],["高茎占比",fmt(tallN/st.n*100,1)+" %"],["理论比",expTall]]);
+curSummary="读数：孟德尔杂交 "+c.label+"，后代 "+st.n+" 株，高茎 "+tallN+"、矮茎 "+cnt.aa+"（"+fmt(tallN/st.n*100,1)+"% 高），理论 "+expTall+"。"}
+bindSeg("mcross",function(v){st.cross=v;resample()});bindRange("mn"," 株",function(v){st.n=v});
+loop(draw)};
+
+SIMS.immune=function(){
+$("#principle").innerHTML="<b>原理：</b>病原体入侵后，B 细胞被激活、增殖分化为浆细胞，分泌抗体与抗原结合；同时留下记忆细胞。二次感染时记忆细胞迅速响应，抗体来得更快、更多、更强——这就是疫苗的原理。拖动时间或点播放，看抗体曲线。";
+$("#controls").innerHTML=segRow("imode","免疫类型",[["first","初次免疫"],["second","二次免疫（疫苗后）"]])+rangeRow("idose","抗原入侵量",1,10,1,5,"")+rangeRow("iday","感染后天数",0,30,0.5,8," 天")+'<button class="bigbtn" id="iPlay" type="button">▶ 播放 30 天过程</button>';
+var st={mode:"first",dose:5,day:8,playing:false};var cv=canvasStage(720,440),ctx=cv.getContext("2d");
+$("#iPlay").addEventListener("click",function(){st.playing=!st.playing;if(st.playing&&st.day>=30)st.day=0;this.textContent=st.playing?"⏸ 暂停":"▶ 播放 30 天过程"});
+function antibody(day){var lag=st.mode==="first"?6:2,peak=st.mode==="first"?42:100,rise=st.mode==="first"?0.55:1.15;
+if(day<lag)return 2;var x=day-lag;var v=peak*(1-Math.exp(-rise*x))*Math.exp(-Math.max(0,x-11)*0.045);return Math.max(2,v)*(0.55+st.dose/11)}
+function pathogen(day){var ab=antibody(day);return Math.max(0,st.dose*11*Math.exp(day*0.16)/(1+Math.exp((ab-26)/7)*14))}
+function draw(t){ctx.clearRect(0,0,720,440);
+if(st.playing){st.day=Math.min(30,st.day+0.055);$("#r-iday").value=st.day;$("#o-iday").textContent=fmt(st.day,1)+" 天";
+if(st.day>=30){st.playing=false;$("#iPlay").textContent="▶ 播放 30 天过程"}}
+var gx=70,gy=64,gw=400,gh=250;
+ctx.strokeStyle="rgba(232,199,102,.5)";ctx.lineWidth=1.8;ctx.strokeRect(gx,gy,gw,gh);
+b2txt(ctx,"抗体浓度曲线",gx+gw/2,gy-14,15.5,"#e8c766","center",900);
+[["first","rgba(159,216,245,.45)","初次"],["second","rgba(126,226,168,.45)","二次"]].forEach(function(m){var save=st.mode;st.mode=m[0];
+ctx.strokeStyle=m[1];ctx.lineWidth=2.2;ctx.beginPath();
+for(var d=0;d<=30;d+=0.4){var x=gx+d/30*gw,y=gy+gh-Math.min(112,antibody(d))/112*gh;d===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke();st.mode=save});
+ctx.strokeStyle=st.mode==="first"?"#9fd8f5":"#7ee2a8";ctx.lineWidth=3.6;ctx.beginPath();
+for(var d2=0;d2<=st.day;d2+=0.3){var x2=gx+d2/30*gw,y2=gy+gh-Math.min(112,antibody(d2))/112*gh;d2===0?ctx.moveTo(x2,y2):ctx.lineTo(x2,y2)}ctx.stroke();
+var ab=antibody(st.day),path=pathogen(st.day);
+var mx=gx+st.day/30*gw,my=gy+gh-Math.min(112,ab)/112*gh;
+ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(mx,my,6.5,0,7);ctx.fill();
+b2txt(ctx,"第 "+fmt(st.day,0)+" 天",mx,gy+gh+24,13.5,"#fdf3d8","center",900);
+b2txt(ctx,"0",gx,gy+gh+24,12,"#8fa2bc","center");b2txt(ctx,"30 天",gx+gw,gy+gh+24,12,"#8fa2bc","center");
+var sx=585,sy=150;b2txt(ctx,"战场示意",sx,64,15.5,"#e8c766","center",900);
+var nPath=Math.round(Math.min(16,path/4));
+for(var i=0;i<nPath;i++){var px=sx-62+((i*47+t*13)%124),py=92+((i*61)%118);
+ctx.fillStyle="#e84a3a";ctx.beginPath();ctx.arc(px,py,9,0,7);ctx.fill();
+ctx.strokeStyle="#f0857a";ctx.lineWidth=2.4;for(var s=0;s<8;s++){var a=s/8*6.28+t;ctx.beginPath();ctx.moveTo(px+Math.cos(a)*9,py+Math.sin(a)*9);ctx.lineTo(px+Math.cos(a)*15,py+Math.sin(a)*15);ctx.stroke()}}
+var nAb=Math.round(Math.min(20,ab/5));
+for(var j=0;j<nAb;j++){var ax=sx-66+((j*53+t*20)%132),ay=96+((j*71)%126);
+ctx.strokeStyle="#7ee2a8";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(ax,ay+9);ctx.lineTo(ax,ay);ctx.lineTo(ax-7,ay-8);ctx.moveTo(ax,ay);ctx.lineTo(ax+7,ay-8);ctx.stroke()}
+b2txt(ctx,"红 病原体 · 绿 Y 形抗体",sx,238,13,"#b9c6da","center",700);
+var phase=path>26?"病原体占上风（潜伏/发病）":ab>55?"抗体压制，病原体清除中":ab>18?"免疫系统动员中":"抗原刚入侵，识别阶段";
+ctx.fillStyle="rgba(255,247,224,.09)";ctx.beginPath();ctx.roundRect(70,352,580,52,12);ctx.fill();
+b2txt(ctx,phase,360,385,17,"#fdf3d8","center",900);
+setRO([["免疫类型",st.mode==="first"?"初次免疫":"二次免疫"],["当前天数","第 "+fmt(st.day,1)+" 天"],["抗体浓度（相对）",fmt(ab,0)],["病原体载量（相对）",fmt(path,0)]]);
+curSummary="读数："+(st.mode==="first"?"初次":"二次")+"免疫，抗原量 "+st.dose+"，第 "+fmt(st.day,1)+" 天抗体浓度 "+fmt(ab,0)+"，病原体载量 "+fmt(path,0)+"，阶段「"+phase+"」。"}
+bindSeg("imode",function(v){st.mode=v});bindRange("idose","",function(v){st.dose=v});bindRange("iday"," 天",function(v){st.day=v;st.playing=false;$("#iPlay").textContent="▶ 播放 30 天过程"});
+loop(draw)};
+
+SIMS.foodweb=function(){
+$("#principle").innerHTML="<b>原理：</b>食物网中箭头指向捕食者（能量流动方向）。抽掉一个物种，影响会沿食物链连锁放大：天敌没了猎物暴增，食物没了捕食者饿死。物种越丰富，生态系统越能缓冲冲击。试着依次移除草、兔、狐，看谁的缺席最致命。";
+$("#controls").innerHTML=segRow("fremove","移除一个物种",[["none","不移除"],["grass","移除草"],["rabbit","移除兔"],["fox","移除狐"],["eagle","移除鹰"]])+rangeRow("frain","降雨量（影响草生长）",200,1600,100,900," mm");
+var st={remove:"none",rain:900};var cv=canvasStage(720,440),ctx=cv.getContext("2d");
+var NODES2={grass:{x:110,y:330,label:"草",col:"#5aa84a"},hopper:{x:250,y:238,label:"蚱蜢",col:"#a8c84a"},rabbit:{x:250,y:352,label:"兔",col:"#c9b8a8"},mouse:{x:110,y:150,label:"鼠",col:"#a89a8a"},snake:{x:410,y:190,label:"蛇",col:"#4a9a7a"},fox:{x:430,y:340,label:"狐",col:"#e08a4a"},eagle:{x:585,y:130,label:"鹰",col:"#8a6ae8"}};
+var EDGES=[["grass","hopper"],["grass","rabbit"],["grass","mouse"],["hopper","snake"],["mouse","snake"],["mouse","eagle"],["rabbit","fox"],["rabbit","eagle"],["snake","eagle"],["fox","eagle"]];
+function pops(){var rainF=st.rain/900;var p={grass:100*rainF,hopper:60*rainF,rabbit:55*rainF,mouse:58*rainF,snake:34,fox:30,eagle:20};
+if(st.remove==="grass"){p.grass=0;p.hopper=4;p.rabbit=5;p.mouse=6;p.snake=8;p.fox=6;p.eagle=5}
+if(st.remove==="rabbit"){p.rabbit=0;p.grass*=1.45;p.hopper*=1.3;p.fox=9;p.eagle=11;p.mouse*=1.25}
+if(st.remove==="fox"){p.fox=0;p.rabbit*=2.1;p.grass*=0.55;p.hopper*=0.7;p.eagle*=1.35}
+if(st.remove==="eagle"){p.eagle=0;p.snake*=1.8;p.fox*=1.5;p.rabbit*=0.62;p.mouse*=0.55;p.hopper*=0.8}
+Object.keys(p).forEach(function(k){p[k]=Math.round(Math.min(160,p[k]))});return p}
+var CASCADE={none:"食物网完整，种群相对稳定",grass:"生产者没了：整张网崩溃",rabbit:"狐和鹰失去主食，草被吃得更少反而疯长",fox:"兔失去天敌暴增，把草啃光",eagle:"蛇狐失去天敌增多，鼠兔被压制"};
+function draw(t){ctx.clearRect(0,0,720,440);var p=pops();
+EDGES.forEach(function(e,ei){var a=NODES2[e[0]],b=NODES2[e[1]];var dead=st.remove===e[0]||st.remove===e[1]||p[e[0]]<8||p[e[1]]<8;
+ctx.strokeStyle=dead?"rgba(240,133,122,.28)":"rgba(185,198,218,.55)";ctx.lineWidth=2;
+ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+var ang=Math.atan2(b.y-a.y,b.x-a.x);b2arrow(ctx,b.x-Math.cos(ang)*44,b.y-Math.sin(ang)*44,b.x-Math.cos(ang)*30,b.y-Math.sin(ang)*30,dead?"rgba(240,133,122,.4)":"rgba(232,199,102,.85)",2.4);
+if(!dead){var ph=((t*0.4+ei*0.17)%1);ctx.fillStyle="#ffe9a8";ctx.beginPath();ctx.arc(a.x+(b.x-a.x)*ph,a.y+(b.y-a.y)*ph,3.6,0,7);ctx.fill()}});
+Object.keys(NODES2).forEach(function(k){var n=NODES2[k],removed=st.remove===k;var r=removed?26:24+Math.min(20,p[k]/7);
+ctx.fillStyle=removed?"#43536a":n.col;ctx.globalAlpha=removed?0.55:0.92;ctx.beginPath();ctx.arc(n.x,n.y,r,0,7);ctx.fill();ctx.globalAlpha=1;
+ctx.strokeStyle=removed?"#f0857a":"rgba(255,255,255,.55)";ctx.lineWidth=removed?3:1.8;ctx.stroke();
+if(removed){ctx.strokeStyle="#f0857a";ctx.lineWidth=3.4;ctx.beginPath();ctx.moveTo(n.x-15,n.y-15);ctx.lineTo(n.x+15,n.y+15);ctx.moveTo(n.x+15,n.y-15);ctx.lineTo(n.x-15,n.y+15);ctx.stroke()}
+b2txt(ctx,n.label,n.x,n.y+2,17,"#fff","center",900);b2txt(ctx,removed?"已移除":"种群 "+p[k],n.x,n.y+20,11.5,"rgba(255,255,255,.92)","center",700)});
+b2txt(ctx,"箭头 = 能量流动（被吃 → 吃者）· 圆越大种群越多",360,36,15,"#e8c766","center",900);
+ctx.fillStyle="rgba(255,247,224,.09)";ctx.beginPath();ctx.roundRect(90,392,540,38,11);ctx.fill();
+b2txt(ctx,CASCADE[st.remove],360,417,15.5,"#fdf3d8","center",900);
+var alive=Object.keys(p).filter(function(k){return p[k]>=12}).length;
+setRO([["移除物种",st.remove==="none"?"无":NODES2[st.remove].label],["草 / 兔 / 狐种群",p.grass+" / "+p.rabbit+" / "+p.fox],["健康物种数",alive+" / 7"],["连锁效应",CASCADE[st.remove]]]);
+curSummary="读数：食物网"+(st.remove==="none"?"完整":"移除"+NODES2[st.remove].label)+"，降雨 "+st.rain+"mm，草/兔/狐种群 "+p.grass+"/"+p.rabbit+"/"+p.fox+"，"+CASCADE[st.remove]+"。"}
+bindSeg("fremove",function(v){st.remove=v});bindRange("frain"," mm",function(v){st.rain=v});
+loop(draw)};
+
 /* ---------- 统一登录（Supabase，跨子域名 cookie） ---------- */
 var SUPA_URL="https://fhbbrhetptutemajtdxx.supabase.co";
 var SUPA_KEY="sb_publishable_r9FZ7vBBRMABHw7zjDdjew_8XXw71d6";
