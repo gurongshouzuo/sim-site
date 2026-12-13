@@ -7690,8 +7690,8 @@ function open3D(opts){
     +'<div class="glTip" id="glTip"></div>'
     +'<div class="glInfo" id="glInfo"><button type="button" id="glInfoX" aria-label="关闭说明">×</button>'
     +'<b id="glInfoName"></b><span id="glInfoDesc"></span></div>'
-    +'<div class="glGuide" id="glGuide">点任意结构看名称 · 拖动旋转 · 双指缩放</div>'
-    +'<div class="glHint">拖动旋转 · 滚轮 / 双指缩放 · 悬停或点结构看名称</div></div>';
+    +'<div class="glGuide" id="glGuide">点结构看名称并突出 · 点空白恢复全景</div>'
+    +'<div class="glHint">点结构：名称标注 + 颜色加重，其余淡化 · 点空白恢复 · 拖动旋转 · 双指缩放</div></div>';
   stageAnim();
   var wrap=$("#glWrap");
   var renderer;
@@ -7774,9 +7774,11 @@ function open3D(opts){
   var clipPlane=new THREE.Plane(new THREE.Vector3(-1,0,-0.35).normalize(),99);
 
   var pickables=[],labels=[],sel=-1,tween=null,followPrev=null;
+  var dimmedMats=[],dimmedClones=[],deepenedMats=[],dimActive=false;
+  var dimSelectedObj=null,dimSelectedMats=new Set(),dimShellObjs=[];
   var labelsOn=true,hoverIdx=-1,infoPinned=false;
-  var hl=new THREE.Mesh(new THREE.SphereGeometry(1,28,18),
-    new THREE.MeshBasicMaterial({color:0xf0857a,wireframe:true,transparent:true,opacity:0.26,depthWrite:false}));
+  var hl=new THREE.Mesh(new THREE.SphereGeometry(1,18,12),
+    new THREE.MeshBasicMaterial({color:0xf0857a,wireframe:true,transparent:true,opacity:0.13,depthWrite:false}));
   hl.visible=false;scene.add(hl);
 
   var api={
@@ -7828,9 +7830,12 @@ function open3D(opts){
         transparent:true,opacity:0.85,depthWrite:false,sizeAttenuation:true}));
       scene.add(p);return p;
     },
-    setPickables:function(list){restoreDim();pickables=list||[];renderPickBtns();renderLabels();
+    setPickables:function(list){restoreDim();pickables=list||[];
+      if(typeof linesSvg!=="undefined"&&linesSvg){renderPickBtns();renderLabels()}
       if(sel>=pickables.length)sel=-1;},
     select:function(i,fly){select(i,fly!==false,false)},
+    selectFocus:function(i){select(i,true,true)},
+    isDimmed:function(){return !!dimActive},
     getSel:function(){return sel},
     setReadouts:function(extra){
       var p=pickables[sel];
@@ -7909,9 +7914,9 @@ function open3D(opts){
   function controlsHTML(){
     var h=opts.controlsPrefix||"";
     h+='<div class="ctl"><label>点选结构（也可直接点画面）</label><div class="seg" id="glSel"></div></div>';
-    if(built.extra&&built.extra.html)h+=built.extra.html;
     if(sliderDef)h+=rangeRow("glSlider",sliderDef.label,sliderDef.min,sliderDef.max,
       sliderDef.step,sliderDef.val,sliderDef.unit||"");
+    if(built.extra&&built.extra.html)h+=built.extra.html;
     h+='<button class="ghostbtn" id="glReset" type="button">回到全景视角</button>';
     return h;
   }
@@ -7987,16 +7992,21 @@ function open3D(opts){
   /* ---------- 选中 / 聚焦动画 ---------- */
   var emissiveSaved=[];
   function clearEmissive(){
-    emissiveSaved.forEach(function(s){s.m.emissiveIntensity=s.v});
+    emissiveSaved.forEach(function(s){
+      s.m.emissiveIntensity=s.v;
+      if(s.hex!=null&&s.m.emissive)s.m.emissive.setHex(s.hex);
+    });
     emissiveSaved=[];
   }
   function boostEmissive(obj){
     clearEmissive();
     obj.traverse(function(o){
-      if(o.isMesh&&o.material&&o.material.emissive&&!emissiveSaved.some(function(x){return x.m===o.material})){
-        emissiveSaved.push({m:o.material,v:o.material.emissiveIntensity});
-        if(o.material.emissive.getHex()===0)o.material.emissive.setHex(0x442200);
-        o.material.emissiveIntensity=Math.min(1.6,(o.material.emissiveIntensity||0)+0.38);
+      if((o.isMesh||o.isPoints)&&o.material&&o.material.emissive&&!emissiveSaved.some(function(x){return x.m===o.material})){
+        emissiveSaved.push({m:o.material,v:o.material.emissiveIntensity,
+          hex:o.material.emissive.getHex()});
+        if(o.material.emissive.getHex()===0&&o.material.color)
+          o.material.emissive.copy(o.material.color).multiplyScalar(0.62);
+        o.material.emissiveIntensity=Math.min(2.25,(o.material.emissiveIntensity||0)+0.9);
       }
     });
   }
@@ -8018,77 +8028,177 @@ function open3D(opts){
       fromC:camera.position.clone(),toC:target.clone().addScaledVector(dir,dist)};
     controls.enabled=false;
   }
-  /* 点选聚焦对比：选中颜色加重高亮，其余淡化透明；点空白恢复 */
-  var dimmedMats=[],dimmedClones=[],deepenedMats=[],dimActive=false;
+  /* 点选聚焦对比（全站统一）：选中颜色加重 + 自发光提升 + 透明件变实；
+     其余结构强淡化——透明度降到约 12%、去饱和变暗、自发光熄灭，
+     连线条/粒子/精灵/地面一并处理，模型本体层叠也不会显得没淡。
+     动画每帧改透明度/颜色/自发光的材质，在渲染前重新压制；
+     选中后新建/重建的部件定期扫描补淡。点空白恢复。 */
+  function dimIsTarget(ob){return !!(ob&&(ob.isMesh||ob.isPoints||ob.isSprite||ob.isLine))}
+  function dimIn(obj,root){var o=obj;while(o){if(o===root)return true;o=o.parent}return false}
+  function dimColorApply(d){
+    if(!d.m.color||d.hex==null)return;
+    var c=new THREE.Color(d.hex),hsl={};c.getHSL(hsl);
+    var strong=d.factor<0.2;
+    c.setHSL(hsl.h,hsl.s*(strong?0.3:0.6),
+      clamp(hsl.l*(strong?0.66:0.85),0.02,0.92));
+    d.m.color.copy(c);d.appliedHex=c.getHex();
+  }
+  function deepenColorApply(d){
+    if(!d.m.color||d.hex==null)return;
+    var c=new THREE.Color(d.hex),hsl={};c.getHSL(hsl);
+    c.setHSL(hsl.h,clamp(hsl.s*1.45+0.07,0,1),
+      clamp(hsl.l>0.62?hsl.l*0.9:hsl.l*1.05,0.04,0.94));
+    d.m.color.copy(c);d.appliedHex=c.getHex();
+  }
   function restoreDim(){
     dimmedClones.forEach(function(c){
-      if(c.mesh.material&&c.mesh.material!==c.orig)c.mesh.material.dispose();
+      if(c.mesh.material&&c.mesh.material!==c.orig){
+        (Array.isArray(c.mesh.material)?c.mesh.material:[c.mesh.material])
+          .forEach(function(m){m.dispose()});
+      }
       c.mesh.material=c.orig;
     });
     dimmedClones=[];
     dimmedMats.forEach(function(d){
       d.m.opacity=d.opacity;d.m.transparent=d.transparent;
       d.m.depthWrite=d.depthWrite;
+      if(d.m.color&&d.hex!=null)d.m.color.setHex(d.hex);
+      if(d.emissiveIntensity!=null&&d.m.emissiveIntensity!=null)
+        d.m.emissiveIntensity=d.emissiveIntensity;
     });
     dimmedMats=[];
     deepenedMats.forEach(function(d){
       if(d.m.color&&d.hex!=null)d.m.color.setHex(d.hex);
-    });
-    deepenedMats=[];
-    dimActive=false;
-  }
-  function applyDim(selectedObj){
-    restoreDim();
-    var selectedMeshes=new Set();
-    selectedObj.traverse(function(o){if(o.isMesh||o.isPoints||o.isSprite)selectedMeshes.add(o)});
-    var selectedMats=new Set();
-    selectedMeshes.forEach(function(o){
-      (Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){
-        if(m)selectedMats.add(m);
-      });
-    });
-    /* 选中：颜色加重（饱和度提升、明度微降） */
-    selectedMats.forEach(function(m){
-      if(m.color&&m.isMeshStandardMaterial){
-        deepenedMats.push({m:m,hex:m.color.getHex()});
-        var hsl={};m.color.getHSL(hsl);
-        m.color.setHSL(hsl.h,clamp(hsl.s*1.3+0.06,0,1),clamp(hsl.l*0.94,0.04,0.92));
+      if(d.appliedOpacity!=null){
+        d.m.opacity=d.opacity;d.m.transparent=d.transparent;
       }
     });
-    var groundSet=new Set(),dimSeen=new Set();
-    ground.traverse(function(o){groundSet.add(o)});
+    deepenedMats=[];
+    dimActive=false;dimSelectedObj=null;dimSelectedMats=new Set();dimShellObjs=[];
+  }
+  function deepenOne(m){
+    if(!m||deepenedMats.some(function(d){return d.m===m}))return;
+    var d={m:m,hex:m.color?m.color.getHex():null,
+      opacity:m.opacity==null?1:m.opacity,transparent:!!m.transparent,
+      appliedHex:null,appliedOpacity:null};
+    deepenedMats.push(d);
+    deepenColorApply(d);
+    if(d.transparent&&d.opacity<0.92&&d.opacity>0.001){
+      d.appliedOpacity=clamp(d.opacity+0.3,0,0.94);
+      m.opacity=d.appliedOpacity;
+    }
+  }
+  function dimOneMaterial(m,factor,seen){
+    if(!m||seen.has(m)||m.isShadowMaterial)return;
+    seen.add(m);
+    var base=m.opacity==null?1:m.opacity;
+    if(base<=0.001)return; /* 隐形点选代理保持隐形 */
+    var d={m:m,opacity:base,transparent:!!m.transparent,
+      depthWrite:m.depthWrite,hex:m.color?m.color.getHex():null,
+      emissiveIntensity:m.emissiveIntensity!=null?m.emissiveIntensity:null,
+      factor:factor,applied:base*factor,appliedHex:null,appliedEmissive:null};
+    dimmedMats.push(d);
+    m.transparent=true;m.opacity=d.applied;m.depthWrite=false;
+    dimColorApply(d);
+    if(d.emissiveIntensity!=null){
+      d.appliedEmissive=d.emissiveIntensity*0.08;
+      m.emissiveIntensity=d.appliedEmissive;
+    }
+  }
+  function dimScan(){
+    var seen=new Set(dimmedMats.map(function(d){return d.m}));
     scene.traverse(function(ob){
-      if(!(ob.isMesh||ob.isPoints||ob.isSprite)||!ob.material)return;
-      if(selectedMeshes.has(ob)||groundSet.has(ob)||ob===hl||ob===hoverBox)return;
+      if(!dimIsTarget(ob)||!ob.material)return;
+      if(ob===hl||ob===hoverBox)return;
       var mats=Array.isArray(ob.material)?ob.material:[ob.material];
-      var needsClone=mats.some(function(m){return selectedMats.has(m)});
+      if(dimSelectedObj&&dimIn(ob,dimSelectedObj)){
+        mats.forEach(deepenOne);return;
+      }
+      var factor=dimShellObjs.some(function(sh){return dimIn(ob,sh)})?0.03:
+        (dimIn(ob,ground)?0.42:0.12);
+      var needsClone=mats.some(function(m){return dimSelectedMats.has(m)});
       if(needsClone){
         var orig=ob.material;
-        ob.material=Array.isArray(orig)?orig.map(function(m){return m.clone()}):orig.clone();
+        var cloneOne=function(m){
+          var c=m.clone();c.userData.realDone=true;return c;
+        };
+        ob.material=Array.isArray(orig)?orig.map(cloneOne):cloneOne(orig);
         dimmedClones.push({mesh:ob,orig:orig});
         mats=Array.isArray(ob.material)?ob.material:[ob.material];
       }
-      mats.forEach(function(m){
-        if(!m||dimSeen.has(m))return;dimSeen.add(m);
-        var base=m.opacity==null?1:m.opacity;
-        var d={m:m,opacity:base,transparent:!!m.transparent,
-          depthWrite:m.depthWrite,applied:base*0.26};
-        dimmedMats.push(d);
-        m.transparent=true;m.opacity=d.applied;m.depthWrite=false;
-      });
+      mats.forEach(function(m){dimOneMaterial(m,factor,seen)});
     });
+  }
+  var SHELL_RE=/膜|壁|壳|罩|囊|幔|表皮|外层|包被|被膜|瓶|杯|塔|罐|槽|池|管|云|轨道|桥|箱|盒|层|皮/;
+  function applyDim(selectedObj,selectedPick){
+    restoreDim();
+    dimSelectedObj=selectedObj;
+    /* 进入内部：包住选中结构的外层（细胞壁/外膜/核膜/玻璃罩/容器等）
+       自动极淡隐藏，露出内部；回全景 restoreDim 全部恢复 */
+    try{
+      var sBox=new THREE.Box3().setFromObject(selectedObj);
+      var sC=new THREE.Vector3();sBox.getCenter(sC);
+      var sR=sBox.getBoundingSphere(new THREE.Sphere()).radius;
+      dimShellObjs=pickables.filter(function(q){
+        if(!q||!q.obj||q.obj===selectedObj)return false;
+        if(dimIn(q.obj,selectedObj))return false;
+        if(!SHELL_RE.test(q.name||""))return false;
+        var b=new THREE.Box3().setFromObject(q.obj);
+        if(b.isEmpty()||!b.containsPoint(sC))return false;
+        return b.getBoundingSphere(new THREE.Sphere()).radius>sR*1.12;
+      }).map(function(q){return q.obj});
+    }catch(e){dimShellObjs=[]}
+    dimSelectedMats=new Set();
+    selectedObj.traverse(function(o){
+      if(dimIsTarget(o)&&o.material)
+        (Array.isArray(o.material)?o.material:[o.material])
+          .forEach(function(m){if(m)dimSelectedMats.add(m)});
+    });
+    dimScan();
     dimActive=true;
+  }
+  function enforceDim(){
+    if(!dimActive)return;
+    dimmedMats.forEach(function(d){
+      var cur=d.m.opacity==null?1:d.m.opacity;
+      if(Math.abs(cur-d.applied)>0.012){
+        d.opacity=cur;d.applied=cur*d.factor;
+      }
+      d.m.transparent=true;d.m.opacity=d.applied;d.m.depthWrite=false;
+      if(d.m.color&&d.appliedHex!=null&&d.m.color.getHex()!==d.appliedHex){
+        d.hex=d.m.color.getHex();dimColorApply(d);
+      }
+      if(d.emissiveIntensity!=null&&d.m.emissiveIntensity!=null&&
+         d.appliedEmissive!=null&&
+         Math.abs(d.m.emissiveIntensity-d.appliedEmissive)>0.02){
+        d.emissiveIntensity=d.m.emissiveIntensity;
+        d.appliedEmissive=d.emissiveIntensity*0.08;
+        d.m.emissiveIntensity=d.appliedEmissive;
+      }
+    });
+    deepenedMats.forEach(function(d){
+      if(d.appliedOpacity!=null){
+        var cur=d.m.opacity==null?1:d.m.opacity;
+        if(Math.abs(cur-d.appliedOpacity)>0.012){
+          d.opacity=cur;d.appliedOpacity=clamp(cur+0.3,0,0.94);
+        }
+        d.m.opacity=d.appliedOpacity;
+      }
+      if(d.m.color&&d.appliedHex!=null&&d.m.color.getHex()!==d.appliedHex){
+        d.hex=d.m.color.getHex();deepenColorApply(d);
+      }
+    });
   }
   function select(i,fly,dim){
     if(!pickables[i])return;
     sel=i;renderPickBtns();renderLabels();
     var p=pickables[i];
-    if(dim)applyDim(p.obj);else restoreDim();
+    if(dim)applyDim(p.obj,p);else restoreDim();
     boostEmissive(p.obj);
     var c=pickCenter(p);
     var box=new THREE.Box3().setFromObject(p.obj);
     var sphere=box.getBoundingSphere(new THREE.Sphere());
-    hl.visible=!p.noHl;hl.position.copy(sphere.center);
+    hl.visible=false;hl.position.copy(sphere.center);
     hl.userData.r=p.hlR||Math.max(0.32,sphere.radius*1.05);
     followPrev=(p.follow&&fly)?c.clone():null;
     if(fly)flyTo(c,p.dist||Math.max(3.4,sphere.radius*3.4));
@@ -8105,6 +8215,17 @@ function open3D(opts){
     api.setReadouts(sliderDef&&sliderDef.readout?sliderDef.readout(sliderDef.val):null);
   }
   $("#glHome").addEventListener("click",goHome);
+  renderer.domElement.tabIndex=0;
+  renderer.domElement.setAttribute("aria-label",
+    "3D 模型：拖动旋转，点结构看名称并突出，点空白或按 Esc 恢复全景，左右方向键切换结构");
+  renderer.domElement.addEventListener("keydown",function(e){
+    if(e.key==="Escape"){goHome()}
+    else if((e.key==="ArrowRight"||e.key==="ArrowLeft")&&pickables.length){
+      e.preventDefault();
+      var next=(sel+(e.key==="ArrowRight"?1:-1)+pickables.length)%pickables.length;
+      select(next,true,true);
+    }
+  });
   var autoBtn=$("#glAuto");
   function syncAuto(){autoBtn.classList.toggle("on",controls.autoRotate&&autoWanted)}
   var autoWanted=!RM;
@@ -8132,13 +8253,16 @@ function open3D(opts){
     var ndc=new THREE.Vector2(((clientX-rect.left)/rect.width)*2-1,
       -((clientY-rect.top)/rect.height)*2+1);
     ray.setFromCamera(ndc,camera);
-    var objs=pickables.map(function(p){return p.obj});
+    var cand=pickables.map(function(p,i){return{p:p,i:i}}).filter(function(x){
+      return !(dimActive&&dimShellObjs.indexOf(x.p.obj)>-1);
+    });
+    var objs=cand.map(function(x){return x.p.obj});
     var hits=ray.intersectObjects(objs,true);
     for(var i=0;i<hits.length;i++){
       var o=hits[i].object;
       while(o){
         var idx=objs.indexOf(o);
-        if(idx>-1)return idx;
+        if(idx>-1)return cand[idx].i;
         o=o.parent;
       }
     }
@@ -8159,7 +8283,7 @@ function open3D(opts){
         if(idx!==hoverIdx){
           hoverIdx=idx;renderLabels();
           hoverBox.setFromObject(pickables[idx].obj);
-          hoverBox.visible=true;
+          hoverBox.visible=false;
           tipEl.innerHTML="";
           var tn=document.createElement("span");
           tn.textContent=pickables[idx].name;
@@ -8194,7 +8318,7 @@ function open3D(opts){
     downPos={x:e.clientX,y:e.clientY};downT=performance.now();dismissGuide();
     var idx=pickAt(e.clientX,e.clientY);
     if(idx>-1&&pickables[idx]&&!pickables[idx].noHl){
-      hoverBox.setFromObject(pickables[idx].obj);hoverBox.visible=true;
+      hoverBox.setFromObject(pickables[idx].obj);hoverBox.visible=false;
     }
   });
   renderer.domElement.addEventListener("pointerup",function(e){
@@ -8254,6 +8378,8 @@ function open3D(opts){
       hl.scale.set(s,s,s);hl.rotation.y=elapsed*0.35;hl.rotation.x=elapsed*0.14;
     }
     controls.update();
+    if(dimActive&&frameCount%24===0)dimScan();
+    enforceDim();
     renderer.render(scene,camera);
     /* 标签投影：钳制防裁切 + 互相避让防重叠 + 引线指向结构锚点 */
     var w=wrap.clientWidth,h=wrap.clientHeight;
@@ -8280,7 +8406,8 @@ function open3D(opts){
         placed.push({el:l.el,line:l.line,dot:l.dot,x:lx,y:ly,ax:ax,ay:ay,w:lw,h:lh,
           sel:i===sel,hover:i===hoverIdx,
           op:(i===sel||i===hoverIdx)?"1":
-            String(clamp(1.35-dist/24,0.3,0.94)*(dimActive?0.38:1))});
+            String(clamp(1.35-dist/24,0.3,0.94)*(dimActive?
+              (dimShellObjs.indexOf(l.p.obj)>-1?0.05:0.2):1))});
       }
     });
     placed.sort(function(a,b){return ((b.sel||b.hover)-(a.sel||a.hover))||(a.y-b.y)});
@@ -8309,12 +8436,6 @@ function open3D(opts){
       A.dot.setAttribute("opacity",A.op);
     });
     if(hoverBox.visible&&hoverIdx>-1)hoverBox.update();
-    if(dimActive)dimmedMats.forEach(function(d){
-      if(Math.abs(d.m.opacity-d.applied)>0.012){
-        d.opacity=d.m.opacity;d.applied=d.opacity*0.26;
-        d.m.opacity=d.applied;d.m.transparent=true;d.m.depthWrite=false;
-      }
-    });
   }
   frame();
   if(pickables.length)select(built.initialSel||0,false);
@@ -11606,7 +11727,7 @@ function buildAcid(api){
   var phCols=[0xe84b3a,0xf08a3a,0xf5d13a,0x8ac44a,0x3aa88a,0x3a7bd5,0x7a4ab5];
   phCols.forEach(function(c,i){card.add(b2box(api,1.3,0.32,0.06,c,0,1.15-i*0.38,0.08))});
   function ph(){return 1+12/(1+Math.exp(-(vol-20)*0.85))}
-  var cAcid=new THREE.Color(0xf7f2df),cMid=new THREE.Color(0xf9c8d8),cBase=new THREE.Color(0xe84b8a);
+  var cAcid=new THREE.Color(0xeef4f8),cMid=new THREE.Color(0xf9c8d8),cBase=new THREE.Color(0xe84b8a);
   function apply(){
     var h=3.6-vol/30*2.4;
     alkali.scale.y=h;alkali.position.y=2.85-h/2;
@@ -17944,10 +18065,10 @@ function buildBioDNA(api,ch){
       ["当前温度",temp+" ℃ · 解链约 "+Math.round(meltFrac()*100)+" %"],
       ["阶段",["全景","解旋","碱基配对","延伸成链"][stage]]];
   }
-  var atSample=pairObjs.filter(function(p){return p.isAT})[4];
-  var cgSample=pairObjs.filter(function(p){return !p.isAT})[4];
-  return {
-    pickables:[
+  function makePicks(){
+    var atSample=pairObjs.filter(function(p){return p.isAT})[4];
+    var cgSample=pairObjs.filter(function(p){return !p.isAT})[4];
+    return [
       bioPick("磷酸—脱氧核糖骨架","两条链反向平行盘绕，每圈约 10.5 个碱基对；磷酸（橙）与脱氧核糖五边形（黄）交替连接，大沟小沟交替出现",
         backboneG,11.5,bioV(-0.7,1.6,0),1.35,1.7,true),
       bioPick("A—T 碱基对","腺嘌呤（绿，双环）配胸腺嘧啶（红，单环），2 条氢键相连",
@@ -17960,7 +18081,15 @@ function buildBioDNA(api,ch){
         forkG,7.5,bioV(-0.7,2.6,0),1.3,1.5),
       bioPick("核小体","DNA 缠绕组蛋白八聚体约 1.7 圈形成核小体，串珠再螺旋折叠成染色质",
         nucleosome,6.2,bioV(3.15,-1.95,-0.85),1.05,1.05)
-    ],
+    ];
+  }
+  function refreshPicks(){
+    var sel0=api.getSel(),wasDim=api.isDimmed();
+    api.setPickables(makePicks());
+    if(wasDim&&sel0>-1)api.selectFocus(sel0);
+  }
+  return {
+    pickables:makePicks(),
     initialSel:0,
     slider:{label:"温度（加热解链）",min:20,max:100,step:1,val:37,unit:" ℃",
       apply:function(v){temp=v;applyTemp()},
@@ -17973,16 +18102,16 @@ function buildBioDNA(api,ch){
         +'<button type="button" id="bioDnaReset">恢复原序列</button></div>',
       bind:function(){
         bioBindStage("bioDnaStage",function(v){stage=v;api.setReadouts(ro())});
-        bindRange("bioDnaGC"," %",function(v){gc=v;rebuild();applyTemp();api.setReadouts(ro())});
+        bindRange("bioDnaGC"," %",function(v){gc=v;rebuild();applyTemp();refreshPicks();api.setReadouts(ro())});
         bindRange("bioDnaCut"," %",function(v){cut=v;bioApplyCut(api,v)});
         bindRange("bioDnaExp"," %",function(v){explodeT=v/100});
         $("#bioDnaMut").addEventListener("click",function(){
-          mutated=Math.floor(Math.random()*PAIRS);rebuild();applyTemp();
+          mutated=Math.floor(Math.random()*PAIRS);rebuild();applyTemp();refreshPicks();
           toast("第 "+(mutated+1)+" 对碱基发生突变（粉色放大）——一个碱基换掉，蛋白质可能就变了");
           api.setReadouts(ro());
         });
         $("#bioDnaReset").addEventListener("click",function(){
-          mutated=-1;rebuild();applyTemp();toast("已恢复原序列");api.setReadouts(ro());
+          mutated=-1;rebuild();applyTemp();refreshPicks();toast("已恢复原序列");api.setReadouts(ro());
         });
       }
     },
@@ -20170,6 +20299,2538 @@ return;
 }
 _openChapterBio(id,ch);
 };
+
+
+/* ============================================================
+   精修第三批：化学 10 个实验（酸碱滴定 / 溶液浓度 / 元素周期表 /
+   原子光谱 / 分子构型 / 原子轨道 / 电化学 / 合成氨 / 气体与晶体 /
+   燃烧与灭火）第 1 章模型全景 + 第 2 章微观机制全部真 3D 精细建模。
+   课本图鉴式写实：玻璃器皿车削剖面 + 刻度弯月面、液体折射感、
+   金属铁架台/电极、火焰三层、晶体晶面、CPK 配色分子球棍、
+   离子/电子/气体粒子流、剖切与展开、点选名称标注 + 颜色加重 +
+   其余强淡化（全站统一逻辑）。第 3 章实验台与第 4 章数据保留。
+   原创构造，不使用教材素材图。
+   ============================================================ */
+function chemV(x,y,z){return new THREE.Vector3(x,y,z)}
+function chemMat(api,c,extra){
+  return api.phys(c,Object.assign({roughness:0.34,clearcoat:0.45},extra||{}));
+}
+function chemGlass(api,op){
+  return api.phys(0xd9eef7,{transparent:true,opacity:op==null?0.16:op,
+    roughness:0.06,metalness:0,clearcoat:1,clearcoatRoughness:0.08,
+    side:THREE.DoubleSide,depthWrite:false,envMapIntensity:1.2});
+}
+function chemMetal(api,c,rough){
+  return api.mat(c==null?0x9aa8b8:c,rough==null?0.3:rough,0.88,
+    {envMapIntensity:1.05});
+}
+function chemLathe(api,pts,mat,seg){
+  var v=pts.map(function(p){return new THREE.Vector2(Math.max(0.001,p[0]),p[1])});
+  var m=api.mesh(new THREE.LatheGeometry(v,seg||56),mat);
+  return m;
+}
+function chemTextSprite(text,scale,fg,bg){
+  var c=document.createElement("canvas");c.width=256;c.height=128;
+  var x=c.getContext("2d");
+  if(bg){x.fillStyle=bg;
+    x.beginPath();x.roundRect(28,24,200,80,40);x.fill();
+    x.strokeStyle="rgba(255,233,168,.8)";x.lineWidth=5;x.stroke();}
+  x.fillStyle=fg||"#ffffff";x.textAlign="center";x.textBaseline="middle";
+  x.font="900 "+(text.length>3?52:text.length>2?64:78)+"px 'Noto Sans SC',sans-serif";
+  x.fillText(text,128,68);
+  var tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+  var s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,
+    depthWrite:false}));
+  s.scale.set(scale||0.6,(scale||0.6)/2,1);s.renderOrder=8;return s;
+}
+function chemPlate(api,text,w,h,bg,fg){
+  text=String(text==null?"":text);
+  return b3text(text,w,h,bg||"#16345e",fg||"#fdf3d8",
+    text.length>7?52:text.length>5?62:76);
+}
+function chemBench(api,root,w,d){
+  var g=new THREE.Group();root.add(g);
+  var top=api.mesh(new THREE.BoxGeometry(w||8.6,0.28,d||4.4),
+    api.mat(0x2c3e55,0.62,0.12,{envMapIntensity:0.45}),0,-2.74,0);
+  top.receiveShadow=true;g.add(top);
+  var edge=api.mesh(new THREE.BoxGeometry((w||8.6)+0.06,0.07,(d||4.4)+0.06),
+    chemMetal(api,0x6b7d92,0.42),0,-2.62,0);
+  g.add(edge);
+  [-1,1].forEach(function(sx){[-1,1].forEach(function(sz){
+    g.add(api.mesh(new THREE.BoxGeometry(0.34,0.75,0.34),
+      api.mat(0x1d2c42,0.7,0.2),sx*((w||8.6)/2-0.55),-3.22,sz*((d||4.4)/2-0.5)));
+  })});
+  return g;
+}
+function chemMarks(api,g,r,y0,y1,n,color){
+  for(var i=0;i<n;i++){
+    var y=y0+(y1-y0)*i/Math.max(1,n-1),long=i%2===0;
+    var m=api.mesh(new THREE.BoxGeometry(long?0.3:0.18,0.032,0.03),
+      api.mat(color||0x2c4568,0.5,0.1),r*0.72,y,r*0.7);
+    m.rotation.y=Math.PI/4;m.castShadow=false;g.add(m);
+  }
+}
+function chemLiquid(api,r,h,color,op,rTop){
+  var g=new THREE.Group();
+  var mat=api.phys(color,{transparent:true,opacity:op==null?0.78:op,
+    roughness:0.12,clearcoat:0.7,depthWrite:false,envMapIntensity:0.9});
+  var body=api.mesh(new THREE.CylinderGeometry(rTop==null?r:rTop,r*0.97,h,48),mat,0,h/2,0);
+  body.castShadow=false;body.renderOrder=2;g.add(body);
+  var top=api.mesh(new THREE.CircleGeometry(rTop==null?r:rTop,48),
+    api.phys(color,{transparent:true,opacity:Math.min(0.95,(op==null?0.78:op)+0.14),
+      roughness:0.05,clearcoat:1,depthWrite:false}),0,h+0.005,0);
+  top.rotation.x=-Math.PI/2;top.castShadow=false;top.renderOrder=3;g.add(top);
+  var men=api.mesh(new THREE.TorusGeometry((rTop==null?r:rTop)*0.99,0.022,10,56),
+    api.phys(0xffffff,{transparent:true,opacity:0.5,roughness:0.1,
+      depthWrite:false}),0,h,0);
+  men.rotation.x=Math.PI/2;men.castShadow=false;men.renderOrder=3;g.add(men);
+  g.userData={body:body,top:top,men:men,mat:mat,h:h};
+  g.userData.setH=function(nh){
+    body.scale.y=nh/h;body.position.y=nh/2;
+    top.position.y=nh+0.005;men.position.y=nh;g.userData.h=nh;
+  };
+  return g;
+}
+function chemBeaker(api,r,h,liqColor,liqFrac){
+  var g=new THREE.Group();
+  var glass=chemLathe(api,[[0.02,0.03],[r*0.86,0.03],[r*0.97,0.12],[r,h*0.96],
+    [r*1.03,h]],chemGlass(api,0.15));
+  glass.castShadow=false;glass.renderOrder=6;g.add(glass);
+  var rim=api.mesh(new THREE.TorusGeometry(r*1.01,0.035,12,64),
+    chemGlass(api,0.42),0,h,0);
+  rim.rotation.x=Math.PI/2;rim.castShadow=false;rim.renderOrder=6;g.add(rim);
+  var spout=api.mesh(new THREE.ConeGeometry(r*0.22,r*0.42,24),
+    chemGlass(api,0.35),r*1.02,h+0.02,0);
+  spout.scale.set(1,0.55,0.7);spout.rotation.z=-1.15;
+  spout.castShadow=false;spout.renderOrder=6;g.add(spout);
+  chemMarks(api,g,r,h*0.25,h*0.85,7);
+  var liq=null;
+  if(liqColor!=null){
+    liq=chemLiquid(api,r*0.93,h*(liqFrac==null?0.55:liqFrac),liqColor,0.72);
+    liq.position.y=0.07;g.add(liq);
+  }
+  g.userData={glass:glass,liquid:liq,r:r,h:h};
+  return g;
+}
+function chemFlask(api,R,H,liqColor,liqFrac){
+  var g=new THREE.Group(),neckR=R*0.34,shoulder=H*0.62;
+  var glass=chemLathe(api,[[0.02,0.03],[R*0.9,0.03],[R,0.14],
+    [neckR,shoulder],[neckR,H*0.97],[neckR*1.12,H]],chemGlass(api,0.15));
+  glass.castShadow=false;glass.renderOrder=6;g.add(glass);
+  var rim=api.mesh(new THREE.TorusGeometry(neckR*1.08,0.04,12,48),
+    chemGlass(api,0.42),0,H,0);
+  rim.rotation.x=Math.PI/2;rim.castShadow=false;rim.renderOrder=6;g.add(rim);
+  var liq=null;
+  if(liqColor!=null){
+    var lh=H*(liqFrac==null?0.3:liqFrac);
+    var lr=R-(R-neckR)*(lh/shoulder);
+    liq=chemLiquid(api,R*0.93,lh,liqColor,0.66,lr*0.94);
+    liq.position.y=0.07;g.add(liq);
+  }
+  g.userData={glass:glass,liquid:liq,R:R,H:H,neckR:neckR};
+  return g;
+}
+function chemRoundFlask(api,R,neckH,liqColor,liqFrac){
+  var g=new THREE.Group();
+  var ball=api.mesh(new THREE.SphereGeometry(R,52,38),chemGlass(api,0.14),0,R,0);
+  ball.castShadow=false;ball.renderOrder=6;g.add(ball);
+  var neck=api.mesh(new THREE.CylinderGeometry(R*0.34,R*0.38,neckH,40,1,true),
+    chemGlass(api,0.18),0,R*1.82+neckH/2,0);
+  neck.castShadow=false;neck.renderOrder=6;g.add(neck);
+  var rim=api.mesh(new THREE.TorusGeometry(R*0.36,0.04,12,44),
+    chemGlass(api,0.42),0,R*1.82+neckH,0);
+  rim.rotation.x=Math.PI/2;rim.renderOrder=6;g.add(rim);
+  var liq=null;
+  if(liqColor!=null){
+    liq=chemLiquid(api,R*0.82,R*2*(liqFrac==null?0.34:liqFrac),liqColor,0.8);
+    liq.position.y=R*0.22;g.add(liq);
+  }
+  g.userData={glass:ball,liquid:liq,R:R,topY:R*1.82+neckH};
+  return g;
+}
+function chemTube(api,r,h,liqColor,liqFrac){
+  var g=new THREE.Group();
+  var glass=chemLathe(api,[[0.02,0.02],[r*0.7,0.04],[r,r*0.75],[r,h*0.97],
+    [r*1.1,h]],chemGlass(api,0.16),44);
+  glass.castShadow=false;glass.renderOrder=6;g.add(glass);
+  var rim=api.mesh(new THREE.TorusGeometry(r*1.05,0.03,10,44),
+    chemGlass(api,0.42),0,h,0);
+  rim.rotation.x=Math.PI/2;rim.renderOrder=6;g.add(rim);
+  var liq=null;
+  if(liqColor!=null){
+    liq=chemLiquid(api,r*0.86,h*(liqFrac==null?0.45:liqFrac),liqColor,0.82);
+    liq.position.y=r*0.35;g.add(liq);
+  }
+  g.userData={glass:glass,liquid:liq,r:r,h:h};
+  return g;
+}
+function chemStand(api,h){
+  var g=new THREE.Group();
+  var base=api.mesh(new THREE.BoxGeometry(2.5,0.2,1.65),
+    api.mat(0x27364c,0.55,0.45),0,0.1,0);
+  g.add(base);
+  var foot=api.mesh(new THREE.BoxGeometry(2.62,0.08,1.77),
+    chemMetal(api,0x54677f,0.45),0,0.04,0);
+  g.add(foot);
+  var rod=api.mesh(new THREE.CylinderGeometry(0.07,0.07,h,24),
+    chemMetal(api,0xb8c4d2,0.22),-0.95,h/2+0.18,0);
+  g.add(rod);
+  var boss=api.mesh(new THREE.BoxGeometry(0.34,0.34,0.34),
+    chemMetal(api,0x54677f,0.4),-0.95,h*0.78,0);
+  g.add(boss);
+  var screw=api.mesh(new THREE.CylinderGeometry(0.09,0.09,0.42,20),
+    chemMetal(api,0x8a97a8,0.35),-0.95,h*0.78,0.34);
+  screw.rotation.x=Math.PI/2;g.add(screw);
+  var arm=api.mesh(new THREE.CylinderGeometry(0.055,0.055,1.9,20),
+    chemMetal(api,0xaab8c8,0.28),0,h*0.78,0);
+  arm.rotation.z=Math.PI/2;g.add(arm);
+  var jaw=api.mesh(new THREE.TorusGeometry(0.34,0.06,12,36,Math.PI*1.55),
+    chemMetal(api,0x8a97a8,0.35),0.95,h*0.78,0);
+  jaw.rotation.x=Math.PI/2;jaw.rotation.z=0.7;g.add(jaw);
+  g.userData={rod:rod,arm:arm,jaw:jaw,clampY:h*0.78,clampX:0.95};
+  return g;
+}
+function chemFlame(api,s){
+  var g=new THREE.Group();
+  function layer(r,h,c,op,ei){
+    var m=api.mesh(new THREE.ConeGeometry(r,h,36),
+      api.phys(c,{transparent:true,opacity:op,roughness:0.2,depthWrite:false,
+        emissive:c,emissiveIntensity:ei}),0,h/2,0);
+    m.castShadow=false;m.renderOrder=7;g.add(m);return m;
+  }
+  var outer=layer(0.34,1.25,0xf07818,0.5,1.15);
+  var inner=layer(0.22,0.92,0xffb03a,0.72,1.35);
+  var core=layer(0.12,0.58,0xffe9a8,0.9,1.5);
+  var blue=layer(0.17,0.34,0x3a7bd5,0.65,1.1);
+  blue.position.y=0.17;
+  var glow=api.glowSprite(0xffa03a,2.4,0.55);glow.position.y=0.55;g.add(glow);
+  var light=new THREE.PointLight(0xff9a3a,7,9,1.8);
+  light.position.y=0.7;g.add(light);
+  g.scale.setScalar(s||1);
+  g.userData={outer:outer,inner:inner,core:core,blue:blue,glow:glow,light:light,
+    flicker:function(t,k){
+      k=k==null?1:k;
+      var f=RM?1:1+Math.sin(t*11)*0.07+Math.sin(t*23+1.3)*0.05;
+      outer.scale.set(f,k*(RM?1:1+Math.sin(t*9+0.6)*0.1),f);
+      inner.scale.set(2-f>0?1/Math.sqrt(f):1,k*(RM?1:1+Math.cos(t*13)*0.09),1);
+      core.scale.set(1,k,1);blue.scale.set(1,Math.max(0.25,k),1);
+      glow.material.opacity=0.5*k;light.intensity=7*k*(RM?1:0.92+Math.sin(t*17)*0.12);
+      g.rotation.z=RM?0:Math.sin(t*3.1)*0.045;
+    }};
+  return g;
+}
+function chemAlcoholLamp(api){
+  var g=new THREE.Group();
+  var body=chemLathe(api,[[0.02,0.02],[0.52,0.02],[0.62,0.18],[0.58,0.62],
+    [0.34,0.82],[0.3,0.92]],chemGlass(api,0.3),44);
+  body.renderOrder=5;g.add(body);
+  var fuel=chemLiquid(api,0.5,0.42,0xf5c86a,0.75);
+  fuel.position.y=0.06;g.add(fuel);
+  var collar=api.mesh(new THREE.CylinderGeometry(0.3,0.34,0.22,36),
+    chemMetal(api,0xb87333,0.38),0,0.98,0);
+  g.add(collar);
+  var wick=api.mesh(new THREE.CylinderGeometry(0.11,0.13,0.3,24),
+    api.mat(0x3a2c1c,0.9,0),0,1.18,0);
+  g.add(wick);
+  var flame=chemFlame(api,0.82);flame.position.y=1.3;g.add(flame);
+  var cap=api.mesh(new THREE.CylinderGeometry(0.4,0.44,0.55,36,1,true),
+    chemGlass(api,0.3),0.95,0.3,0.35);
+  cap.renderOrder=5;g.add(cap);
+  g.userData={flame:flame,body:body,fuel:fuel};
+  return g;
+}
+var CHEM_CPK={H:[0xf4f7fa,"#33455e"],C:[0x33465e,"#ffffff"],N:[0x2b5fd9,"#ffffff"],
+  O:[0xd64541,"#ffffff"],F:[0x6fce7e,"#123a1c"],Cl:[0x2ea85a,"#ffffff"],
+  S:[0xf5c81e,"#4a3a00"],P:[0xe87818,"#ffffff"],Na:[0x8a5fd6,"#ffffff"],
+  K:[0x7a4ab5,"#ffffff"],Cu:[0xc97b3d,"#ffffff"],Zn:[0x8fa6bd,"#16283f"],
+  Fe:[0xb87333,"#ffffff"],B:[0xe8a3c0,"#5a2438"],Ca:[0x9aa8b8,"#16283f"]};
+function chemAtom(api,sym,r,x,y,z,parent,label){
+  var cpk=CHEM_CPK[sym]||[0xb8c4d2,"#16283f"];
+  var g=new THREE.Group();g.position.set(x||0,y||0,z||0);
+  var sph=api.mesh(new THREE.SphereGeometry(r,44,32),
+    chemMat(api,cpk[0],{roughness:0.26,clearcoat:0.65,
+      emissive:cpk[0],emissiveIntensity:0.12}));
+  g.add(sph);
+  if(label!==false){
+    var tx=chemTextSprite(sym,r*1.25,cpk[1],null);
+    tx.position.set(0,0,r*0.92);g.add(tx);
+  }
+  g.userData={sphere:sph,sym:sym,r:r};
+  if(parent)parent.add(g);
+  return g;
+}
+function chemBond(api,a,b,r,parent,double,mat){
+  var g=new THREE.Group();
+  var m=mat||chemMat(api,0xb9c6da,{roughness:0.32,metalness:0.35});
+  if(double){
+    var dir=chemV(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize();
+    var side=Math.abs(dir.y)<0.85?chemV(0,1,0):chemV(1,0,0);
+    var off=new THREE.Vector3().crossVectors(dir,side).normalize()
+      .multiplyScalar((r||0.09)*1.25);
+    [1,-1].forEach(function(s){
+      g.add(api.cylBetween(
+        chemV(a[0]+off.x*s,a[1]+off.y*s,a[2]+off.z*s),
+        chemV(b[0]+off.x*s,b[1]+off.y*s,b[2]+off.z*s),(r||0.09)*0.72,m));
+    });
+  }else{
+    g.add(api.cylBetween(chemV(a[0],a[1],a[2]),chemV(b[0],b[1],b[2]),r||0.09,m));
+  }
+  if(parent)parent.add(g);
+  return g;
+}
+function chemIon(api,label,color,r,x,y,z,parent){
+  var g=new THREE.Group();g.position.set(x||0,y||0,z||0);
+  var sph=api.mesh(new THREE.SphereGeometry(r,40,30),
+    chemMat(api,color,{roughness:0.24,clearcoat:0.7,
+      emissive:color,emissiveIntensity:0.28}));
+  g.add(sph);
+  var tx=chemTextSprite(label,r*1.9,"#ffffff","rgba(8,26,51,.72)");
+  tx.position.set(0,0,r*0.95);g.add(tx);
+  g.userData={sphere:sph};
+  if(parent)parent.add(g);
+  return g;
+}
+function chemWaterMol(api,s){
+  var g=new THREE.Group();s=s||1;
+  chemAtom(api,"O",0.3*s,0,0,0,g);
+  chemAtom(api,"H",0.19*s,0.42*s,-0.3*s,0,g);
+  chemAtom(api,"H",0.19*s,-0.42*s,-0.3*s,0,g);
+  chemBond(api,[0,0,0],[0.42*s,-0.3*s,0],0.07*s,g);
+  chemBond(api,[0,0,0],[-0.42*s,-0.3*s,0],0.07*s,g);
+  return g;
+}
+function chemCrystalCluster(api,color,n,spread,seed){
+  var g=new THREE.Group();
+  var mat=api.phys(color,{roughness:0.1,clearcoat:0.95,transparent:true,
+    opacity:0.95,emissive:color,emissiveIntensity:0.16,flatShading:true});
+  var list=[];
+  for(var i=0;i<n;i++){
+    var a=prand(seed+i*3+1)*Math.PI*2,rr=Math.sqrt(prand(seed+i*3+2))*spread;
+    var c=api.mesh(new THREE.OctahedronGeometry(0.3,0),mat,
+      Math.cos(a)*rr,0.12+prand(seed+i*3+3)*0.42,Math.sin(a)*rr);
+    c.rotation.set(prand(seed+i+9)*0.6-0.3,prand(seed+i+19)*3,
+      prand(seed+i+29)*0.6-0.3);
+    c.userData.s=0.35+prand(seed+i*7)*1.05;
+    c.userData.tall=1.35+prand(seed+i*11)*1.15;
+    g.add(c);list.push(c);
+  }
+  g.userData={list:list,mat:mat,setFrac:function(f){
+    list.forEach(function(c,i){
+      var on=i<Math.round(f*list.length);
+      var s=on?c.userData.s*(0.45+f*0.85):0.001;
+      c.scale.set(0.82*s,c.userData.tall*s,0.82*s);
+      c.visible=on;
+    });
+  }};
+  g.userData.setFrac(0.6);
+  return g;
+}
+function chemThermometer(api,len){
+  var g=new THREE.Group();len=len||3.2;
+  var tube=api.mesh(new THREE.CylinderGeometry(0.15,0.15,len,28),
+    chemGlass(api,0.4),0,len/2,0);
+  tube.castShadow=false;tube.renderOrder=6;g.add(tube);
+  var bulb=api.mesh(new THREE.SphereGeometry(0.27,32,24),
+    chemMat(api,0xe84b3a,{emissive:0x8a1a10,emissiveIntensity:0.45}),0,0,0);
+  g.add(bulb);
+  var column=api.mesh(new THREE.CylinderGeometry(0.062,0.062,1,18),
+    chemMat(api,0xe84b3a,{emissive:0x8a1a10,emissiveIntensity:0.55}),0,0.5,0);
+  g.add(column);
+  var scale=api.mesh(new THREE.BoxGeometry(0.42,len*0.92,0.05),
+    api.mat(0xf5efe0,0.5,0.02),0.3,len/2,-0.08);
+  g.add(scale);
+  for(var i=0;i<11;i++){
+    var tick=api.mesh(new THREE.BoxGeometry(i%5===0?0.3:0.18,0.03,0.03),
+      api.mat(0x33455e,0.5,0.1),0.3,0.35+i*(len-0.7)/10,-0.04);
+    tick.castShadow=false;g.add(tick);
+  }
+  g.userData={column:column,len:len,setFrac:function(f){
+    var h=0.35+clamp(f,0,1)*(len-0.75);
+    column.scale.y=h;column.position.y=h/2+0.05;
+  }};
+  g.userData.setFrac(0.5);
+  return g;
+}
+function chemGauge(api,label,r){
+  var g=new THREE.Group();r=r||0.72;
+  var caseM=api.mesh(new THREE.CylinderGeometry(r,r*1.04,0.3,48),
+    chemMetal(api,0x33455e,0.42));
+  caseM.rotation.x=Math.PI/2;g.add(caseM);
+  var face=api.mesh(new THREE.CircleGeometry(r*0.88,48),
+    api.mat(0xfdf6e0,0.42,0.02),0,0,0.16);
+  g.add(face);
+  for(var i=0;i<=10;i++){
+    var a=Math.PI*0.78-i/10*Math.PI*1.56;
+    var tick=api.mesh(new THREE.BoxGeometry(0.035,i%5===0?0.17:0.1,0.03),
+      api.mat(i>8?0xd64541:0x33455e,0.5,0.1),
+      Math.cos(a)*r*0.72,Math.sin(a)*r*0.72,0.18);
+    tick.rotation.z=a-Math.PI/2;tick.castShadow=false;g.add(tick);
+  }
+  var needle=new THREE.Group();needle.position.z=0.2;g.add(needle);
+  var nd=api.mesh(new THREE.BoxGeometry(0.05,r*0.78,0.035),
+    chemMat(api,0xd64541,{emissive:0x7a1408,emissiveIntensity:0.4}),
+    0,r*0.3,0);
+  needle.add(nd);
+  var hub=api.mesh(new THREE.SphereGeometry(0.09,24,18),
+    chemMetal(api,0x54677f,0.35),0,0,0.21);
+  g.add(hub);
+  if(label){
+    var plate=chemPlate(api,label,r*1.35,r*0.42,"#16345e","#fdf3d8");
+    plate.position.set(0,-r*0.48,0.18);g.add(plate);
+  }
+  g.userData={needle:needle,setFrac:function(f){
+    needle.rotation.z=(0.78-clamp(f,0,1)*1.56)*Math.PI-Math.PI/2;
+  }};
+  g.userData.setFrac(0.35);
+  return g;
+}
+function chemValveWheel(api,color,r){
+  var g=new THREE.Group();r=r||0.42;
+  var mat=chemMat(api,color||0xd64541,{roughness:0.42,metalness:0.25});
+  var rim=api.mesh(new THREE.TorusGeometry(r,0.07,14,44),mat);
+  g.add(rim);
+  for(var i=0;i<3;i++){
+    var spoke=api.mesh(new THREE.CylinderGeometry(0.045,0.045,r*2,14),mat);
+    spoke.rotation.z=i*Math.PI/3;g.add(spoke);
+  }
+  var hub=api.mesh(new THREE.CylinderGeometry(0.13,0.13,0.24,24),
+    chemMetal(api,0x8a97a8,0.35));
+  hub.rotation.x=Math.PI/2;g.add(hub);
+  return g;
+}
+function chemBubbles(api,n,box,color,size,parent,seed){
+  var pos=new Float32Array(n*3),base=[];
+  for(var i=0;i<n;i++){
+    base.push([box[0]+prand(seed+i*3+1)*box[3],
+      prand(seed+i*3+2),box[2]+prand(seed+i*3+3)*box[5]]);
+  }
+  var geo=new THREE.BufferGeometry();
+  geo.setAttribute("position",new THREE.BufferAttribute(pos,3));
+  var p=new THREE.Points(geo,new THREE.PointsMaterial({size:size||0.09,
+    map:api.sprite,color:color,transparent:true,opacity:0.85,
+    depthWrite:false,sizeAttenuation:true}));
+  p.frustumCulled=false;p.renderOrder=4;
+  if(parent)parent.add(p);
+  return {obj:p,update:function(t,rate){
+    var a=geo.attributes.position.array;
+    for(var i=0;i<n;i++){
+      var f=(base[i][1]+t*(rate||0.12))%1;
+      a[i*3]=base[i][0]+Math.sin(t*2.2+i*1.7)*0.05;
+      a[i*3+1]=box[1]+f*box[4];
+      a[i*3+2]=base[i][2]+Math.cos(t*1.9+i*2.3)*0.05;
+    }
+    geo.attributes.position.needsUpdate=true;
+  }};
+}
+function chemPick(name,desc,obj,dist,center,labelDy,hlR,noHl){
+  return bioPick(name,desc,obj,dist,center,labelDy,hlR,noHl);
+}
+function chemRoot(api,gy){
+  api.ground.position.y=gy==null?-3.55:gy;
+  var root=new THREE.Group();api.scene.add(root);
+  return root;
+}
+
+/* ---------- 精修第三批 1：酸碱中和滴定 ---------- */
+function buildChemAcid(api,ch){
+  var root=chemRoot(api),stage=ch===2?1:0,vol=8,cut=14,explodeT=0,explode=0;
+  chemBench(api,root,9.2,4.6);
+  var stand=chemStand(api,5.9);stand.position.set(-2.55,-2.6,-0.35);root.add(stand);
+  /* 滴定管：刻度管 + 液面弯月面 + 活塞 + 尖嘴 */
+  var burette=new THREE.Group();burette.position.set(-1.6,0.35,-0.35);root.add(burette);
+  var btube=api.mesh(new THREE.CylinderGeometry(0.27,0.27,4.15,40,1,true),
+    chemGlass(api,0.17),0,1.15,0);
+  btube.castShadow=false;btube.renderOrder=6;burette.add(btube);
+  var brim=api.mesh(new THREE.TorusGeometry(0.28,0.035,12,44),
+    chemGlass(api,0.45),0,3.24,0);
+  brim.rotation.x=Math.PI/2;brim.renderOrder=6;burette.add(brim);
+  chemMarks(api,burette,0.27,-0.55,2.95,15,0x2c4568);
+  var bLabel=chemPlate(api,"NaOH 标准液",1.25,0.4,"#16345e","#bfe0ff");
+  bLabel.position.set(0.72,3.42,0.25);burette.add(bLabel);
+  var alkali=chemLiquid(api,0.225,3.2,0x4da8e8,0.72);
+  alkali.position.y=-0.82;burette.add(alkali);
+  var stopcock=new THREE.Group();stopcock.position.set(0,-1.12,0);burette.add(stopcock);
+  var scBody=api.mesh(new THREE.CylinderGeometry(0.2,0.2,0.62,28),
+    chemGlass(api,0.4),0,0,0);
+  scBody.rotation.z=Math.PI/2;scBody.renderOrder=6;stopcock.add(scBody);
+  var scHandle=api.mesh(new THREE.BoxGeometry(0.16,0.72,0.3),
+    chemMat(api,0xd64541,{roughness:0.4}),0.42,0,0);
+  stopcock.add(scHandle);
+  var tip=api.mesh(new THREE.ConeGeometry(0.17,0.95,32),
+    chemGlass(api,0.38),0,-1.78,0);
+  tip.rotation.x=Math.PI;tip.renderOrder=6;burette.add(tip);
+  /* 锥形瓶 + 酚酞溶液 + 白瓷板 */
+  var tile=api.mesh(new THREE.BoxGeometry(3.3,0.14,2.9),
+    chemMat(api,0xf7f2e2,{roughness:0.24,clearcoat:0.7}),-1.6,-2.53,-0.35);
+  root.add(tile);
+  var flask=chemFlask(api,1.28,2.75,0xeef4f8,0.3);
+  flask.position.set(-1.6,-2.46,-0.35);root.add(flask);
+  var flaskLiq=flask.userData.liquid;
+  /* pH 计：主机屏 + 电极探头 + 线缆 */
+  var phMeter=new THREE.Group();phMeter.position.set(2.65,-2.6,-0.7);
+  phMeter.rotation.y=-0.32;root.add(phMeter);
+  var phBody=api.mesh(new THREE.BoxGeometry(1.95,2.35,0.42),
+    chemMat(api,0x27364c,{roughness:0.45,metalness:0.25}),0,1.35,0);
+  phMeter.add(phBody);
+  var phScreen=api.mesh(new THREE.BoxGeometry(1.55,0.95,0.06),
+    api.phys(0x0d2a3a,{roughness:0.15,clearcoat:0.8,
+      emissive:0x0a4a5a,emissiveIntensity:0.55}),0,1.88,0.24);
+  phMeter.add(phScreen);
+  var phPlate=chemPlate(api,"pH 2.9",1.3,0.62,"#0d2a3a","#7ee2ff");
+  phPlate.position.set(0,1.88,0.29);phMeter.add(phPlate);
+  [0xd64541,0xe8c766,0x3aa88a].forEach(function(c,i){
+    var btn=api.mesh(new THREE.CylinderGeometry(0.16,0.16,0.09,28),
+      chemMat(api,c,{roughness:0.4}),-0.55+i*0.55,1.02,0.24);
+    btn.rotation.x=Math.PI/2;phMeter.add(btn);
+  });
+  var phBase=api.mesh(new THREE.BoxGeometry(2.1,0.22,1.15),
+    chemMat(api,0x1d2c42,{roughness:0.55,metalness:0.3}),0,0.11,0.15);
+  phMeter.add(phBase);
+  var probe=new THREE.Group();probe.position.set(0.75,-1.15,0.55);root.add(probe);
+  var probeRod=api.mesh(new THREE.CylinderGeometry(0.11,0.13,2.5,28),
+    chemGlass(api,0.42),0,0,0);
+  probeRod.renderOrder=6;probe.add(probeRod);
+  var probeBulb=api.mesh(new THREE.SphereGeometry(0.24,32,24),
+    api.phys(0xbfe8ff,{transparent:true,opacity:0.55,roughness:0.1,
+      emissive:0x2a7ab5,emissiveIntensity:0.35,depthWrite:false}),0,-1.32,0);
+  probeBulb.renderOrder=5;probe.add(probeBulb);
+  var probeCap=api.mesh(new THREE.CylinderGeometry(0.17,0.17,0.5,28),
+    chemMat(api,0x27364c,{roughness:0.45}),0,1.42,0);
+  probe.add(probeCap);
+  var cable=bioTube(api,[[0.75,0.55,0.55],[1.7,0.95,0.1],[2.35,0.15,-0.55],
+    [2.6,-0.75,-0.65]],0.045,0x1d2c42,{roughness:0.6},root);
+  /* 微观离子：H+ / OH- / Na+ / Cl- 在瓶口上方放大展示 */
+  var ions=new THREE.Group();ions.position.set(2.9,2.2,-0.85);ions.scale.setScalar(0.8);root.add(ions);
+  var ionH=chemIon(api,"H⁺",0xff8a70,0.34,-0.95,0.35,0,ions);
+  var ionOH=new THREE.Group();ionOH.position.set(0.15,0.5,0);ions.add(ionOH);
+  chemAtom(api,"O",0.42,0,0,0,ionOH,false);
+  chemAtom(api,"H",0.26,0.48,0.3,0,ionOH,false);
+  chemBond(api,[0,0,0],[0.48,0.3,0],0.09,ionOH);
+  var ohTx=chemTextSprite("OH⁻",0.95,"#ffffff","rgba(8,26,51,.72)");
+  ohTx.position.set(0.1,0,0.5);ionOH.add(ohTx);
+  var waterMol=chemWaterMol(api,1.25);waterMol.position.set(1.35,-0.25,0);
+  ions.add(waterMol);
+  var arrow1=bioArrow(api,chemV(-0.45,0.42,0),chemV(-0.05,0.48,0),0xffe94d,0.05,ions);
+  var arrow2=bioArrow(api,chemV(0.85,0.28,0),chemV(1.15,0.02,0),0x7ee2a8,0.05,ions);
+  var ionPlate=chemPlate(api,"H⁺ + OH⁻ = H₂O",1.85,0.46,"#123a2a","#b8f5d2");
+  ionPlate.position.set(0.15,-1.05,0.3);ions.add(ionPlate);
+  /* 滴落液滴 + 瓶内气泡 */
+  var drops=[];
+  for(var d=0;d<3;d++){
+    var drop=api.mesh(new THREE.SphereGeometry(0.085,24,18),
+      api.phys(0x9adcf5,{transparent:true,opacity:0.92,roughness:0.08,
+        emissive:0x2a7ab5,emissiveIntensity:0.4,depthWrite:false}),
+      -1.6,-1.9,-0.35);
+    drop.scale.y=1.55;drop.renderOrder=5;root.add(drop);drops.push(drop);
+  }
+  var bubbles=chemBubbles(api,70,[-2.35,-2.3,-1.05,1.5,0.85,1.4],
+    0xffffff,0.07,root,17);
+  var drift=bioDrift(api,110,[-4.6,-2.6,-2.2,9.2,6.2,4.4],0xb8c8ff,0.06,root,41);
+  function ph(){
+    /* 25 mL 0.100 mol/L HCl ← 0.100 mol/L NaOH，等当点 25.0 mL */
+    var nH=2.5,nOH=vol*0.1;
+    if(Math.abs(nH-nOH)<1e-9)return 7;
+    if(nOH<nH)return -Math.log10((nH-nOH)/1000/((25+vol)/1000));
+    return 14+Math.log10((nOH-nH)/1000/((25+vol)/1000));
+  }
+  var cAcid=new THREE.Color(0xf7f2df),cMid=new THREE.Color(0xf9c8d8),
+      cBase=new THREE.Color(0xe84b8a);
+  function apply(){
+    alkali.userData.setH(3.55-vol/32*2.9);
+    var p=ph();
+    if(p<8.2)flaskLiq.userData.mat.color.copy(cAcid)
+      .lerp(cMid,clamp((p-7.4)/0.8,0,1));
+    else flaskLiq.userData.mat.color.copy(cMid)
+      .lerp(cBase,clamp((p-8.2)/2.4,0,1));
+    flaskLiq.userData.setH(0.82+vol/32*0.34);
+    var phText="pH "+p.toFixed(1);
+    if(phPlate.userData.text!==phText){
+      phPlate.userData.text=phText;
+      var np=chemPlate(api,phText,1.3,0.62,"#0d2a3a","#7ee2ff");
+      if(phPlate.material.map)phPlate.material.map.dispose();
+      phPlate.material.dispose();phPlate.material=np.material;
+      np.geometry.dispose();
+    }
+    stopcock.rotation.x=stage===0?0.5:0.08;
+    return p;
+  }
+  apply();bioApplyCut(api,cut);
+  [btube,flask.userData.glass].forEach(function(m){
+    m.material.clippingPlanes=[api.clipPlane];
+  });
+  function ro(){
+    var p=ph();
+    return [["已滴入 NaOH",fmt(vol,1)+" mL / 等当点 25.0 mL"],
+      ["溶液 pH",p.toFixed(2)+" · "+(p<6.9?"酸性":p<8.2?"恰好中和":"碱性")],
+      ["酚酞颜色",p<8.2?(p>7.4?"浅粉（终点）":"无色"):"粉红（已过量）"],
+      ["阶段",["全景","逐滴滴加","H⁺+OH⁻ 结合","终点变色"][stage]]];
+  }
+  return {
+    pickables:[
+      chemPick("滴定管","装 NaOH 标准溶液，刻度读数估读到 0.01 mL；液面弯月面最低点与刻线相切时读数",
+        burette,8.6,chemV(-1.6,1.5,-0.35),1.5,1.35,true),
+      chemPick("活塞与尖嘴","转动活塞控制滴速：先快后慢，接近终点时一滴一摇，尖嘴不挂液滴",
+        stopcock,5.6,chemV(-1.6,-0.75,-0.35),0.75,0.8),
+      chemPick("锥形瓶","盛 25.00 mL 待测盐酸与 2 滴酚酞，瓶形便于摇匀且液体不易溅出",
+        flask,7.6,chemV(-1.6,-1.25,-0.35),1.25,1.45),
+      chemPick("酚酞指示剂","酸性无色，恰好中和时变浅粉色且半分钟不褪色，即为滴定终点",
+        flaskLiq,6.2,chemV(-1.6,-1.85,-0.35),0.85,1.1),
+      chemPick("pH 计与电极","玻璃电极实时测 pH，等当点附近一滴之差 pH 突跃好几个单位",
+        phMeter,7.4,chemV(2.65,-1.15,-0.7),1.35,1.35),
+      chemPick("H⁺ 与 OH⁻ 离子","中和实质是 H⁺+OH⁻=H₂O，Na⁺ 与 Cl⁻ 是旁观离子，留在溶液中成氯化钠",
+        ions,7.2,chemV(3.0,2.2,-0.85),1.15,1.2),
+      chemPick("铁架台","固定滴定管保持竖直，管尖伸入锥形瓶口上方约 1 cm",
+        stand,9.2,chemV(-2.9,0.2,-0.35),1.5,1.5,true)
+    ],
+    initialSel:0,
+    slider:{label:"加入 NaOH 体积",min:0,max:32,step:0.5,val:8,unit:" mL",
+      apply:function(v){vol=v;apply()},
+      readout:function(){return ro()}},
+    extra:{
+      html:bioStageHTML("chemAcidStage",["逐滴滴加","离子结合","终点变色"],stage)
+        +bioCutHTML("chemAcidCut",cut)+bioExplodeHTML("chemAcidExp"),
+      bind:function(){
+        bioBindStage("chemAcidStage",function(v){stage=v;apply();api.setReadouts(ro())});
+        bindRange("chemAcidCut"," %",function(v){cut=v;bioApplyCut(api,v)});
+        bindRange("chemAcidExp"," %",function(v){explodeT=v/100});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      burette.position.y=0.35+explode*0.85;
+      flask.position.y=-2.46-explode*0.12;
+      ions.position.y=2.2+explode*0.55;
+      phMeter.position.x=2.65+explode*0.7;
+      var rate=stage===1?0.85:0.4;
+      drops.forEach(function(drop,i){
+        var f=RM?0.45:((t*rate+i/3)%1);
+        drop.position.y=-1.55-explode*0.0-f*0.85;
+        drop.material.opacity=f>0.93?0:0.92;
+        drop.visible=vol<31.5;
+      });
+      flask.rotation.z=RM?0:Math.sin(t*1.9)*0.022;
+      flask.rotation.x=RM?0:Math.cos(t*1.6)*0.014;
+      ionH.position.x=-0.95+(RM?0:Math.sin(t*2.1)*0.09);
+      ionOH.position.x=0.15+(RM?0:Math.cos(t*1.8)*0.07);
+      waterMol.rotation.y=RM?0.4:t*0.7;
+      bubbles.update(t,RM?0:0.16);
+      drift.update(t,0.08);
+    }
+  };
+}
+
+/* ---------- 精修第三批 2：溶液浓度与溶解 ---------- */
+function buildChemSolution(api,ch){
+  var root=chemRoot(api),stage=ch===2?1:0,temp=40,mass=36,cut=14,
+      explodeT=0,explode=0;
+  chemBench(api,root,9.2,4.6);
+  /* 烧杯 + KNO3 溶液 + 未溶晶体 */
+  var beaker=chemBeaker(api,1.72,3.35,0x5ab0e8,0.62);
+  beaker.position.set(-1.35,-2.6,-0.3);root.add(beaker);
+  var solLiq=beaker.userData.liquid;
+  solLiq.userData.mat.opacity=0.5;
+  var crystals=chemCrystalCluster(api,0xeaf4ff,30,1.25,71);
+  crystals.position.set(-1.35,-2.48,-0.3);root.add(crystals);
+  var beakerPlate=chemPlate(api,"KNO₃ 溶液",1.35,0.44,"#16345e","#bfe0ff");
+  beakerPlate.position.set(-1.35,1.62,1.15);root.add(beakerPlate);
+  /* 酒精灯 + 石棉网 + 三脚架 */
+  var tripod=new THREE.Group();tripod.position.set(-1.35,-2.6,-0.3);root.add(tripod);
+  var ring=api.mesh(new THREE.TorusGeometry(1.95,0.09,14,64),
+    chemMetal(api,0x54677f,0.42),0,1.15,0);
+  ring.rotation.x=Math.PI/2;tripod.add(ring);
+  for(var ti=0;ti<3;ti++){
+    var ta=ti/3*Math.PI*2+0.5;
+    tripod.add(api.cylBetween(chemV(Math.cos(ta)*1.9,1.15,Math.sin(ta)*1.9),
+      chemV(Math.cos(ta)*2.25,-0.55,Math.sin(ta)*2.25),0.07,
+      chemMetal(api,0x54677f,0.42)));
+  }
+  beaker.position.y=-1.45;
+  crystals.position.y=-1.33;
+  var lamp=chemAlcoholLamp(api);lamp.position.set(-1.35,-2.6,-0.3);lamp.scale.setScalar(0.58);root.add(lamp);
+  /* 温度计 + 玻璃棒 */
+  var thermo=chemThermometer(api,3.5);
+  thermo.position.set(0.85,-1.55,0.75);thermo.rotation.z=0.14;root.add(thermo);
+  var rod=new THREE.Group();rod.position.set(-0.15,-0.35,0.9);
+  rod.rotation.z=0.38;root.add(rod);
+  var rodMesh=api.mesh(new THREE.CylinderGeometry(0.065,0.065,4.3,24),
+    chemGlass(api,0.5),0,0,0);
+  rodMesh.renderOrder=6;rod.add(rodMesh);
+  [2.15,-2.15].forEach(function(y){
+    var end=api.mesh(new THREE.SphereGeometry(0.085,20,16),
+      chemGlass(api,0.55),0,y,0);
+    end.renderOrder=6;rod.add(end);
+  });
+  /* 称量纸 + 硝酸钾晶体堆 + 药匙 */
+  var weigh=new THREE.Group();weigh.position.set(2.7,-2.6,0.55);weigh.scale.setScalar(0.88);root.add(weigh);
+  var paper=api.mesh(new THREE.BoxGeometry(2.15,0.06,1.7),
+    chemMat(api,0xf7f2e2,{roughness:0.75}),0,0.05,0);
+  paper.rotation.y=0.28;weigh.add(paper);
+  var pile=chemCrystalCluster(api,0xf2f8ff,20,0.72,113);
+  pile.position.y=0.1;weigh.add(pile);
+  var spoon=new THREE.Group();spoon.position.set(0.95,0.32,0.55);
+  spoon.rotation.set(0,-0.7,0.12);weigh.add(spoon);
+  var spoonBowl=api.mesh(new THREE.SphereGeometry(0.34,32,20),
+    chemMetal(api,0xd8dee8,0.24));
+  spoonBowl.scale.set(1.25,0.32,0.85);spoon.add(spoonBowl);
+  var spoonHandle=api.mesh(new THREE.CylinderGeometry(0.045,0.045,1.5,18),
+    chemMetal(api,0xd8dee8,0.24),0.95,0.05,0);
+  spoonHandle.rotation.z=Math.PI/2-0.1;spoon.add(spoonHandle);
+  /* 微观：水合离子放大——K+ / NO3- 被水分子包围 */
+  var micro=new THREE.Group();micro.position.set(3.2,2.05,-0.95);micro.scale.setScalar(0.8);root.add(micro);
+  var kIon=chemIon(api,"K⁺",0x9a6fe8,0.44,0,0,0,micro);
+  var waters=[];
+  for(var wi=0;wi<6;wi++){
+    var wa=wi/6*Math.PI*2,wm=chemWaterMol(api,0.92);
+    wm.position.set(Math.cos(wa)*1.02,Math.sin(wa)*0.82,(wi%2?0.42:-0.42));
+    wm.rotation.z=wa+Math.PI/2;micro.add(wm);waters.push(wm);
+  }
+  var no3=new THREE.Group();no3.position.set(-1.55,-1.7,0.65);micro.add(no3);
+  chemAtom(api,"N",0.4,0,0,0,no3);
+  for(var ni=0;ni<3;ni++){
+    var na=ni/3*Math.PI*2+0.5;
+    chemAtom(api,"O",0.38,Math.cos(na)*0.82,Math.sin(na)*0.82,0,no3);
+    chemBond(api,[0,0,0],[Math.cos(na)*0.82,Math.sin(na)*0.82,0],0.09,no3,ni===0);
+  }
+  var no3Tx=chemTextSprite("NO₃⁻",1.0,"#ffffff","rgba(8,26,51,.72)");
+  no3Tx.position.set(0,-0.95,0.4);no3.add(no3Tx);
+  var microPlate=chemPlate(api,"水合离子",1.25,0.44,"#123a2a","#b8f5d2");
+  microPlate.position.set(-0.55,-1.95,0.4);micro.add(microPlate);
+  /* 溶液内离子粒子 + 蒸汽 */
+  var ionPts=b2particles(api,220,function(i){
+    var a=prand(i*3+201)*Math.PI*2,rr=Math.sqrt(prand(i*3+202))*1.42;
+    return [-1.35+Math.cos(a)*rr,-1.3+prand(i*3+203)*1.95,
+      -0.3+Math.sin(a)*rr];
+  },0x7ee2ff,0.085,0.85);
+  root.add(ionPts);
+  var steam=chemBubbles(api,60,[-2.5,0.8,-1.2,2.3,1.7,1.8],
+    0xdff2ff,0.14,root,23);
+  var drift=bioDrift(api,100,[-4.6,-2.6,-2.2,9.2,6.2,4.4],0xb8c8ff,0.06,root,43);
+  function solubility(t){
+    /* KNO3 溶解度近似（g/100g 水）：0℃13.3 20℃31.6 40℃63.9 60℃110 80℃169 */
+    return 13.3*Math.exp(0.0318*t);
+  }
+  function apply(){
+    var sol=solubility(temp),dissolved=Math.min(mass,sol);
+    var frac=mass>0?1-dissolved/mass:0;
+    crystals.userData.setFrac(clamp(frac*1.25,0,1));
+    thermo.userData.setFrac(temp/100);
+    solLiq.userData.mat.opacity=0.34+clamp(dissolved/90,0,1)*0.42;
+    ionPts.material.opacity=0.3+clamp(dissolved/90,0,1)*0.65;
+    lamp.userData.flame.visible=temp>24;
+    return {sol:sol,dissolved:dissolved,frac:frac};
+  }
+  apply();bioApplyCut(api,cut);
+  beaker.userData.glass.material.clippingPlanes=[api.clipPlane];
+  function ro(){
+    var a=apply();
+    return [["温度 / 溶解度",temp+" ℃ · "+fmt(a.sol,1)+" g/100g 水"],
+      ["已溶解",fmt(a.dissolved,1)+" g / 加入 "+mass+" g"],
+      ["溶液状态",a.frac>0.02?"饱和 · 有晶体未溶":"不饱和 · 全部溶解"],
+      ["质量分数",fmt(a.dissolved/(100+a.dissolved)*100,1)+" %（100 g 水）"]];
+  }
+  return {
+    pickables:[
+      chemPick("烧杯","盛 100 g 水与硝酸钾，刻度估读体积；加热时垫石棉网受热均匀",
+        beaker,8.8,chemV(-1.35,0.1,-0.3),1.55,1.65,true),
+      chemPick("硝酸钾溶液","溶质以 K⁺ 与 NO₃⁻ 形式均匀分散，浓度处处相等、性质稳定",
+        solLiq,7,chemV(-1.35,-0.4,-0.3),1.05,1.4),
+      chemPick("未溶晶体","超过溶解度的部分沉在杯底，此时溶液饱和；升温后晶体继续溶解",
+        crystals,6.4,chemV(-1.35,-1.2,-0.3),0.8,1.15),
+      chemPick("酒精灯","外焰温度最高，用外焰加热；熄灭时用灯帽盖灭，不可用嘴吹",
+        lamp,6.6,chemV(-1.35,-2.1,-0.3),0.95,0.9),
+      chemPick("温度计","水银球浸入溶液中央、不碰杯底杯壁，待示数稳定再读数",
+        thermo,7,chemV(0.85,0.35,0.75),1.3,1.15),
+      chemPick("水合离子","水分子包围 K⁺ 与 NO₃⁻ 使其脱离晶体表面——这就是溶解的微观过程",
+        micro,7.6,chemV(2.75,1.6,-0.95),1.35,1.4),
+      chemPick("称量与药匙","固体药品用药匙取用、放在称量纸上称量，腐蚀性药品放玻璃器皿",
+        weigh,7,chemV(2.85,-2.25,0.85),0.85,1.25)
+    ],
+    initialSel:0,
+    slider:{label:"溶液温度",min:0,max:80,step:2,val:40,unit:" ℃",
+      apply:function(v){temp=v;apply()},
+      readout:function(){return ro()}},
+    extra:{
+      html:bioStageHTML("chemSolStage",["离子脱离","扩散均匀","饱和平衡"],stage)
+        +rangeRow("chemSolMass","加入硝酸钾质量",0,90,2,36," g")
+        +bioCutHTML("chemSolCut",cut)+bioExplodeHTML("chemSolExp"),
+      bind:function(){
+        bioBindStage("chemSolStage",function(v){stage=v;api.setReadouts(ro())});
+        bindRange("chemSolMass"," g",function(v){mass=v;apply();api.setReadouts(ro())});
+        bindRange("chemSolCut"," %",function(v){cut=v;bioApplyCut(api,v)});
+        bindRange("chemSolExp"," %",function(v){explodeT=v/100});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      micro.position.y=2.05+explode*0.5;
+      thermo.position.x=0.85+explode*0.65;
+      rod.rotation.z=0.38+(RM?0:Math.sin(t*1.7)*0.06);
+      rod.position.x=-0.15+(RM?0:Math.cos(t*1.7)*0.1);
+      lamp.userData.flame.userData.flicker(t,temp>24?0.55+temp/130:0);
+      ionPts.rotation.y=RM?0:t*0.12;
+      micro.rotation.y=RM?0.35:Math.sin(t*0.45)*0.35;
+      waters.forEach(function(w,i){
+        w.rotation.y=RM?0:t*(0.5+i*0.07);
+      });
+      steam.update(t,RM?0:(temp>55?0.3:temp>35?0.14:0.03));
+      steam.obj.material.opacity=temp>35?0.55:0.18;
+      drift.update(t,0.08);
+    }
+  };
+}
+
+/* ---------- 精修第三批 3：元素周期表探索 ---------- */
+function buildChemPeriodic(api,ch){
+  var root=chemRoot(api),stage=ch===2?1:0,Z=11,cut=14,explodeT=0,explode=0;
+  chemBench(api,root,9.6,4.6);
+  var SYM=["H","He","Li","Be","B","C","N","O","F","Ne","Na","Mg","Al","Si",
+    "P","S","Cl","Ar","K","Ca","Sc","Ti","V","Cr","Mn","Fe","Co","Ni","Cu",
+    "Zn","Ga","Ge","As","Se","Br","Kr"];
+  var NAME=["氢","氦","锂","铍","硼","碳","氮","氧","氟","氖","钠","镁","铝",
+    "硅","磷","硫","氯","氩","钾","钙","钪","钛","钒","铬","锰","铁","钴",
+    "镍","铜","锌","镓","锗","砷","硒","溴","氪"];
+  var CFG=["1","2","2,1","2,2","2,3","2,4","2,5","2,6","2,7","2,8",
+    "2,8,1","2,8,2","2,8,3","2,8,4","2,8,5","2,8,6","2,8,7","2,8,8",
+    "2,8,8,1","2,8,8,2","2,8,9,2","2,8,10,2","2,8,11,2","2,8,13,1",
+    "2,8,13,2","2,8,14,2","2,8,15,2","2,8,16,2","2,8,18,1","2,8,18,2",
+    "2,8,18,3","2,8,18,4","2,8,18,5","2,8,18,6","2,8,18,7","2,8,18,8"];
+  function posOf(z){
+    if(z===1)return[1,1];if(z===2)return[18,1];
+    if(z<=10)return[z===3?1:z===4?2:z+8,2];
+    if(z<=18)return[z===11?1:z===12?2:z,3];
+    return[z-18,4];
+  }
+  function catOf(z){
+    var p=posOf(z);
+    if(z===1)return["非金属",0x4dc3ff];
+    if(p[0]===18)return["稀有气体",0xb78cff];
+    if(p[0]===1)return["碱金属",0xe84b6a];
+    if(p[0]===2)return["碱土金属",0xf08a3a];
+    if(z>=21&&z<=30)return["过渡金属",0xe8c766];
+    if([5,14,32,33].indexOf(z)>-1)return["类金属",0x3aa88a];
+    if(p[0]===17)return["卤素",0x57c46a];
+    if(p[0]>=13)return["非金属",0x4dc3ff];
+    return["金属",0x8fa6bd];
+  }
+  /* 周期表墙：36 个元素方块 + 符号 + 原子序数 */
+  var board=new THREE.Group();board.position.set(-1.95,0.8,-1.3);
+  board.rotation.y=0.1;root.add(board);
+  var back=api.mesh(new THREE.BoxGeometry(7.05,3.35,0.16),
+    chemMat(api,0x1d3355,{roughness:0.55,metalness:0.2}),0,0,-0.14);
+  board.add(back);
+  var title=chemPlate(api,"元素周期表 · 前 36 号",2.9,0.52,"#16345e","#ffe9a8");
+  title.position.set(0,-1.95,0.05);board.add(title);
+  var tiles=[],tileW=0.37,tileH=0.78;
+  for(var z=1;z<=36;z++){
+    (function(z){
+      var p=posOf(z),cat=catOf(z);
+      var tile=new THREE.Group();
+      tile.position.set(-3.15+(p[0]-1)*tileW,1.32-(p[1]-1)*tileH,0);
+      var box=api.mesh(new THREE.BoxGeometry(tileW*0.92,tileH*0.9,0.17),
+        chemMat(api,cat[1],{roughness:0.36,clearcoat:0.55,
+          emissive:cat[1],emissiveIntensity:0.14}));
+      tile.add(box);
+      var sym=chemTextSprite(SYM[z-1],0.42,"#ffffff",null);
+      sym.position.set(0,0.08,0.16);tile.add(sym);
+      var num=chemTextSprite(String(z),0.3,"rgba(255,255,255,.92)",null);
+      num.position.set(-0.08,-0.24,0.16);tile.add(num);
+      tile.userData={z:z,box:box,baseZ:0,cat:cat};
+      board.add(tile);tiles.push(tile);
+    })(z);
+  }
+  var selFrame=api.mesh(new THREE.BoxGeometry(tileW*1.06,tileH*1.02,0.05),
+    new THREE.MeshBasicMaterial({color:0xf0857a,wireframe:true,
+      transparent:true,opacity:0.95}));
+  board.add(selFrame);
+  var selAnchor=new THREE.Object3D();board.add(selAnchor);
+  /* 图例 */
+  var legend=new THREE.Group();legend.position.set(-1.95,-2.02,-0.45);
+  legend.rotation.x=-0.16;root.add(legend);
+  [["碱金属",0xe84b6a],["碱土",0xf08a3a],["过渡金属",0xe8c766],
+   ["类金属",0x3aa88a],["非金属",0x4dc3ff],["卤素",0x57c46a],
+   ["稀有气体",0xb78cff]].forEach(function(l,i){
+    var chip=api.mesh(new THREE.BoxGeometry(0.92,0.42,0.09),
+      chemMat(api,l[1],{roughness:0.4,emissive:l[1],emissiveIntensity:0.16}),
+      -3.05+i*1.02,0,0);
+    legend.add(chip);
+    var tx=chemTextSprite(l[0],0.78,"#ffffff",null);
+    tx.position.set(-3.05+i*1.02,0,0.12);legend.add(tx);
+  });
+  /* 右侧原子模型：核（质子/中子）+ 电子层环 + 电子 */
+  var atom=new THREE.Group();atom.position.set(3.65,0.7,0.55);atom.scale.setScalar(0.84);root.add(atom);
+  var nucleus=new THREE.Group();atom.add(nucleus);
+  var nucList=[];
+  for(var ni=0;ni<36;ni++){
+    var na=prand(ni*3+301)*Math.PI*2,np=Math.acos(2*prand(ni*3+302)-1),
+        nr=0.34*Math.cbrt(prand(ni*3+303));
+    var proton=ni%2===0;
+    var nm=api.mesh(new THREE.SphereGeometry(0.16,26,20),
+      chemMat(api,proton?0xe85a4b:0x8fa6bd,{roughness:0.32,clearcoat:0.55,
+        emissive:proton?0x7a1c10:0x24344a,emissiveIntensity:0.35}),
+      nr*Math.sin(np)*Math.cos(na),nr*Math.cos(np),nr*Math.sin(np)*Math.sin(na));
+    nucleus.add(nm);nucList.push(nm);
+  }
+  var nucGlow=api.glowSprite(0xff9a70,1.7,0.42);atom.add(nucGlow);
+  var shellsG=new THREE.Group();atom.add(shellsG);
+  var shellR=[0.85,1.32,1.79,2.26],shellRings=[],electrons=[];
+  shellR.forEach(function(r,i){
+    var ring=api.mesh(new THREE.TorusGeometry(r,0.02,10,96),
+      chemMat(api,0x7ab8ff,{emissive:0x2a5a9a,emissiveIntensity:0.75,
+        transparent:true,opacity:0.8}));
+    ring.rotation.x=Math.PI/2+(i-1.5)*0.16;ring.castShadow=false;
+    shellsG.add(ring);shellRings.push(ring);
+    var holder=new THREE.Group();holder.rotation.x=(i-1.5)*0.16;
+    shellsG.add(holder);electrons.push(holder);
+  });
+  var eMat=chemMat(api,0x7ee2ff,{emissive:0x1a7ab5,emissiveIntensity:0.95,
+    roughness:0.25});
+  var eGeo=new THREE.SphereGeometry(0.105,24,18);
+  function rebuildElectrons(){
+    var cfg=CFG[Z-1].split(",").map(Number);
+    electrons.forEach(function(holder,i){
+      while(holder.children.length){
+        var o=holder.children[0];holder.remove(o);
+      }
+      var n=cfg[i]||0;
+      shellRings[i].visible=n>0;
+      for(var j=0;j<n;j++){
+        var a=j/Math.max(1,n)*Math.PI*2+i*0.7;
+        var e=api.mesh(eGeo,eMat,Math.cos(a)*shellR[i],0,Math.sin(a)*shellR[i]);
+        e.castShadow=false;holder.add(e);
+        var gl=api.glowSprite(0x7ee2ff,0.42,0.6);e.add(gl);
+      }
+    });
+    nucList.forEach(function(m,i){m.visible=i<Math.min(36,Z*2)});
+  }
+  var atomPlate=chemPlate(api,"Na 钠 · Z=11",1.85,0.5,"#16345e","#ffe9a8");
+  atomPlate.position.set(3.65,-2.02,1.15);root.add(atomPlate);
+  /* 趋势箭头 */
+  var trend=new THREE.Group();trend.position.set(-1.95,3.0,-0.9);root.add(trend);
+  trend.add(bioArrow(api,chemV(-2.8,0,0),chemV(2.8,0,0),0x57c46a,0.05,trend));
+  var trendTx=chemPlate(api,"同周期 → 非金属性增强",2.35,0.46,"#123a2a","#b8f5d2");
+  trendTx.position.set(0,0.48,0.2);trend.add(trendTx);
+  var drift=bioDrift(api,90,[-4.8,-2.6,-2.2,9.6,6.2,4.4],0xb8c8ff,0.06,root,47);
+  function apply(){
+    tiles.forEach(function(tile){
+      var on=tile.userData.z===Z;
+      var p=posOf(tile.userData.z),sp=posOf(Z);
+      var sameRow=p[1]===sp[1],sameCol=p[0]===sp[0];
+      tile.position.z=on?0.42:(stage===1&&sameRow?0.16:
+        stage===2&&sameCol?0.16:0);
+      tile.scale.setScalar(on?1.28:1);
+      tile.userData.box.material.emissiveIntensity=on?0.85:
+        (stage===1&&sameRow)||(stage===2&&sameCol)?0.45:0.14;
+    });
+    var sp2=posOf(Z);
+    selFrame.position.set(-3.15+(sp2[0]-1)*tileW,1.32-(sp2[1]-1)*tileH,0.45);
+    selFrame.scale.setScalar(1.28);
+    selAnchor.position.copy(selFrame.position);
+    rebuildElectrons();
+    var label=SYM[Z-1]+" "+NAME[Z-1]+" · Z="+Z;
+    if(atomPlate.userData.text!==label){
+      atomPlate.userData.text=label;
+      var np=chemPlate(api,label,1.85,0.5,"#16345e","#ffe9a8");
+      if(atomPlate.material.map)atomPlate.material.map.dispose();
+      atomPlate.material.dispose();atomPlate.material=np.material;
+      np.geometry.dispose();
+    }
+  }
+  apply();bioApplyCut(api,cut);
+  function ro(){
+    var p=posOf(Z),cat=catOf(Z);
+    return [["元素",SYM[Z-1]+" "+NAME[Z-1]+" · "+cat[0]],
+      ["位置","第 "+p[1]+" 周期 · 第 "+p[0]+" 族"],
+      ["电子层排布",CFG[Z-1]],
+      ["最外层电子",CFG[Z-1].split(",").pop()+" 个 · 决定化学性质"]];
+  }
+  return {
+    pickables:[
+      chemPick("周期表（前 36 号）","按原子序数排列：横行是周期（电子层数），纵列是族（最外层电子数相同、性质相似）",
+        board,12.5,chemV(-1.95,0.95,-1.3),1.7,1.9,true),
+      Object.assign(chemPick("选中元素","拖滑杆换元素，方块放大跳出；颜色表示元素类别",
+        tiles[10],7,chemV(-3.6,0.4,-0.6),0.85,0.75),{anchor:selAnchor}),
+      chemPick("原子核","质子数等于原子序数 Z，决定元素种类；质子与中子集中了原子几乎全部质量",
+        nucleus,6,chemV(3.65,0.7,0.55),0.8,0.85),
+      chemPick("电子层","核外电子分层排布，每层最多容纳 2n² 个；周期数等于电子层数",
+        shellsG,8.6,chemV(3.65,1.45,0.55),1.15,1.9,true),
+      chemPick("颜色图例","按类别着色：碱金属最活泼、稀有气体最稳定，卤素得电子能力强",
+        legend,9.5,chemV(-1.95,-2.0,-0.45),0.8,1.5,true),
+      chemPick("性质递变趋势","同周期从左到右金属性减弱、非金属性增强；同族从上到下金属性增强",
+        trend,9.5,chemV(-1.95,3.1,-0.9),0.85,1.5,true)
+    ],
+    initialSel:1,
+    slider:{label:"原子序数 Z",min:1,max:36,step:1,val:11,unit:"",
+      apply:function(v){Z=Math.round(v);apply()},
+      readout:function(){return ro()}},
+    extra:{
+      html:bioStageHTML("chemPerStage",["同周期","同族","性质递变"],stage)
+        +bioCutHTML("chemPerCut",cut)+bioExplodeHTML("chemPerExp"),
+      bind:function(){
+        bioBindStage("chemPerStage",function(v){stage=v;apply();api.setReadouts(ro())});
+        bindRange("chemPerCut"," %",function(v){cut=v;bioApplyCut(api,v)});
+        bindRange("chemPerExp"," %",function(v){explodeT=v/100});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      atom.position.x=3.65+explode*0.55;
+      board.position.x=-1.95-explode*0.4;
+      electrons.forEach(function(holder,i){
+        holder.rotation.y=RM?i*0.4:t*(0.95-i*0.16);
+      });
+      shellsG.rotation.y=RM?0.3:Math.sin(t*0.3)*0.22;
+      nucleus.rotation.y=RM?0:t*0.35;
+      nucleus.scale.setScalar(1+(RM?0:Math.sin(t*2.2)*0.03));
+      selFrame.material.opacity=RM?0.95:0.72+Math.sin(t*4)*0.28;
+      drift.update(t,0.08);
+    }
+  };
+}
+
+/* ---------- 精修第三批 4：原子结构与光谱 ---------- */
+function buildChemSpectrum(api,ch){
+  var root=chemRoot(api),stage=ch===2?1:0,energy=55,elem="H",cut=14,
+      explodeT=0,explode=0;
+  chemBench(api,root,9.6,4.6);
+  api.stars(180,18);
+  /* 放电管 + 高压电源 */
+  var discharge=new THREE.Group();discharge.position.set(-3.15,-0.55,-0.5);
+  root.add(discharge);
+  var dTube=api.mesh(new THREE.CylinderGeometry(0.52,0.52,2.7,44,1,true),
+    chemGlass(api,0.18),0,0.85,0);
+  dTube.castShadow=false;dTube.renderOrder=6;discharge.add(dTube);
+  [2.2,-0.5].forEach(function(y){
+    var cap=api.mesh(new THREE.CylinderGeometry(0.58,0.58,0.34,40),
+      chemMetal(api,0x54677f,0.4),0,y,0);
+    discharge.add(cap);
+  });
+  var gasGlow=api.mesh(new THREE.CylinderGeometry(0.4,0.4,2.45,36),
+    api.phys(0xb78cff,{transparent:true,opacity:0.5,roughness:0.2,
+      emissive:0x7a4ab5,emissiveIntensity:1.1,depthWrite:false}),0,0.85,0);
+  gasGlow.castShadow=false;gasGlow.renderOrder=3;discharge.add(gasGlow);
+  var dGlow=api.glowSprite(0xb78cff,3.1,0.5);dGlow.position.y=0.85;
+  discharge.add(dGlow);
+  var electrodeTop=api.mesh(new THREE.CylinderGeometry(0.09,0.09,0.8,20),
+    chemMetal(api,0xd8dee8,0.25),0,2.65,0);
+  discharge.add(electrodeTop);
+  var power=new THREE.Group();power.position.set(-2.95,-2.6,1.5);root.add(power);
+  var powerBody=api.mesh(new THREE.BoxGeometry(1.9,1.25,1.25),
+    chemMat(api,0x27364c,{roughness:0.48,metalness:0.3}),0,0.72,0);
+  power.add(powerBody);
+  var powerPlate=chemPlate(api,"高压电源",1.25,0.44,"#16345e","#ffe9a8");
+  powerPlate.position.set(0,0.85,0.66);power.add(powerPlate);
+  var powerKnob=api.mesh(new THREE.CylinderGeometry(0.24,0.24,0.18,32),
+    chemMat(api,0xd64541,{roughness:0.4}),0.55,0.32,0.66);
+  powerKnob.rotation.x=Math.PI/2;power.add(powerKnob);
+  var wire1=bioTube(api,[[-3.15,2.15,-0.5],[-3.9,1.2,0.4],[-3.7,-1.2,1.2],
+    [-3.4,-1.85,1.35]],0.04,0xd64541,{roughness:0.6},root);
+  var wire2=bioTube(api,[[-3.15,-1.05,-0.5],[-2.55,-1.7,0.5],[-2.8,-1.95,1.3]],
+    0.04,0x27364c,{roughness:0.6},root);
+  /* 狭缝 + 准直透镜 */
+  var slit=new THREE.Group();slit.position.set(-1.35,-0.15,-0.5);root.add(slit);
+  var slitPlate=api.mesh(new THREE.BoxGeometry(0.14,2.3,1.55),
+    chemMat(api,0x1d2c42,{roughness:0.5,metalness:0.35}),0,0.55,0);
+  slit.add(slitPlate);
+  var slitGap=api.mesh(new THREE.BoxGeometry(0.06,1.55,0.14),
+    api.phys(0xffffff,{emissive:0xffffff,emissiveIntensity:1.5,
+      transparent:true,opacity:0.95}),0.09,0.55,0);
+  slit.add(slitGap);
+  var slitStand=api.mesh(new THREE.CylinderGeometry(0.07,0.09,1.9,22),
+    chemMetal(api,0x54677f,0.4),0,-1.45,0);
+  slit.add(slitStand);
+  /* 三棱镜 + 转台 */
+  var prismG=new THREE.Group();prismG.position.set(0.65,-0.55,-0.5);root.add(prismG);
+  var prismShape=new THREE.Shape();
+  prismShape.moveTo(-1.02,-0.92);prismShape.lineTo(1.02,-0.92);
+  prismShape.lineTo(0,1.05);prismShape.closePath();
+  var prismGeo=new THREE.ExtrudeGeometry(prismShape,{depth:1.25,
+    bevelEnabled:true,bevelThickness:0.045,bevelSize:0.045,bevelSegments:2});
+  prismGeo.translate(0,0,-0.625);
+  var prism=api.mesh(prismGeo,
+    api.phys(0xd8f0ff,{transparent:true,opacity:0.42,roughness:0.05,
+      clearcoat:1,depthWrite:false,envMapIntensity:1.35}),0,0.95,0);
+  prism.castShadow=false;prism.renderOrder=5;prismG.add(prism);
+  var prismEdges=new THREE.LineSegments(new THREE.EdgesGeometry(prismGeo,18),
+    new THREE.LineBasicMaterial({color:0xbfe8ff,transparent:true,opacity:0.85}));
+  prismEdges.position.y=0.95;prismG.add(prismEdges);
+  var table=api.mesh(new THREE.CylinderGeometry(1.35,1.45,0.2,52),
+    chemMetal(api,0x33455e,0.42),0,-0.12,0);
+  prismG.add(table);
+  var tablePost=api.mesh(new THREE.CylinderGeometry(0.1,0.13,1.75,24),
+    chemMetal(api,0x54677f,0.4),0,-1.1,0);
+  prismG.add(tablePost);
+  /* 光谱屏 + 谱线 */
+  var screenG=new THREE.Group();screenG.position.set(3.85,-0.35,-0.5);
+  screenG.rotation.y=0.62;root.add(screenG);
+  var screenBody=api.mesh(new THREE.BoxGeometry(0.18,3.55,2.55),
+    chemMat(api,0x111a2a,{roughness:0.55,metalness:0.2}),0,0.75,0);
+  screenG.add(screenBody);
+  var screenFrame=api.mesh(new THREE.BoxGeometry(0.1,3.75,2.75),
+    chemMetal(api,0x54677f,0.42),0.08,0.75,0);
+  screenG.add(screenFrame);
+  var screenPost=api.mesh(new THREE.CylinderGeometry(0.09,0.12,1.65,22),
+    chemMetal(api,0x54677f,0.4),0,-1.65,0);
+  screenG.add(screenPost);
+  var LINES={
+    H:[[656,0xe84b3a,"红"],[486,0x3aa8d5,"青"],[434,0x3a5fd5,"蓝"],[410,0x7a4ab5,"紫"]],
+    He:[[668,0xe84b3a,"红"],[588,0xf5d13a,"黄"],[502,0x3aa88a,"绿"],
+        [472,0x3a7bd5,"蓝"],[447,0x7a4ab5,"紫"]],
+    Na:[[589.6,0xf5a83a,"黄"],[589.0,0xf5a83a,"黄"]]
+  };
+  var lineGroup=new THREE.Group();screenG.add(lineGroup);
+  var fanGroup=new THREE.Group();root.add(fanGroup);
+  function rebuildLines(){
+    [lineGroup,fanGroup].forEach(function(g){
+      while(g.children.length){
+        var o=g.children[0];g.remove(o);
+        o.traverse(function(n){
+          if(n.geometry)n.geometry.dispose();
+          if(n.material)n.material.dispose();
+        });
+      }
+    });
+    var lines=LINES[elem];
+    lines.forEach(function(L,i){
+      var z=elem==="Na"?-0.17+i*0.34:
+        -0.95+i*(1.9/Math.max(1,lines.length-1));
+      var m=api.mesh(new THREE.BoxGeometry(0.07,3.05,0.15),
+        api.phys(L[1],{emissive:L[1],emissiveIntensity:1.25,roughness:0.3}),
+        -0.16,0.75,z);
+      m.castShadow=false;lineGroup.add(m);
+      var glow=api.glowSprite(L[1],1.15,0.42);
+      glow.position.set(-0.3,0.75,z);lineGroup.add(glow);
+      var beam=api.cylBetween(chemV(1.45,0.42,-0.5),
+        chemV(3.62,0.4,-0.5+z*0.82),0.032,
+        api.phys(L[1],{transparent:true,opacity:0.82,emissive:L[1],
+          emissiveIntensity:1.1,depthWrite:false}));
+      beam.castShadow=false;fanGroup.add(beam);
+    });
+  }
+  rebuildLines();
+  var whiteBeam=api.cylBetween(chemV(-2.55,0.4,-0.5),chemV(0.15,0.42,-0.5),
+    0.05,api.phys(0xffffff,{transparent:true,opacity:0.85,emissive:0xffffff,
+      emissiveIntensity:1.2,depthWrite:false}));
+  whiteBeam.castShadow=false;root.add(whiteBeam);
+  /* 原子能级模型（前方放大） */
+  var atom=new THREE.Group();atom.position.set(-0.2,2.7,1.7);atom.scale.setScalar(0.85);root.add(atom);
+  var nucleus=api.mesh(new THREE.SphereGeometry(0.34,40,30),
+    chemMat(api,0xe85a4b,{emissive:0x8a2418,emissiveIntensity:0.6,
+      roughness:0.3,clearcoat:0.6}));
+  atom.add(nucleus);
+  var levelR=[0.72,1.18,1.64],levels=[];
+  levelR.forEach(function(r,i){
+    var ring=api.mesh(new THREE.TorusGeometry(r,0.022,10,88),
+      chemMat(api,[0x4dc3ff,0x7ee2a8,0xffb03a][i],
+        {emissive:[0x1a5a8a,0x1a6a3a,0x8a5a00][i],emissiveIntensity:0.8,
+         transparent:true,opacity:0.88}));
+    ring.rotation.x=Math.PI/2.35;ring.castShadow=false;
+    atom.add(ring);levels.push(ring);
+    var tx=chemTextSprite("n="+(i+1),0.52,"#ffffff","rgba(8,26,51,.72)");
+    tx.position.set(r*0.82,r*0.42,0.25);atom.add(tx);
+  });
+  var electron=api.mesh(new THREE.SphereGeometry(0.17,32,24),
+    chemMat(api,0x7ee2ff,{emissive:0x1a7ab5,emissiveIntensity:1.15}));
+  atom.add(electron);
+  var eGlow=api.glowSprite(0x7ee2ff,0.95,0.85);electron.add(eGlow);
+  var photonFlow=bioFlow(api,[[-0.35,2.5,1.9],[1.2,2.9,1.7],[2.9,2.45,1.2]],
+    16,0xffe94d,0.075,root);
+  var atomPlate=chemPlate(api,"电子跃迁发光",1.7,0.48,"#16345e","#bfe0ff");
+  atomPlate.position.set(-0.2,0.95,2.0);root.add(atomPlate);
+  var drift=bioDrift(api,80,[-4.8,-2.6,-2.2,9.6,6.2,4.4],0xb8c8ff,0.06,root,53);
+  function apply(){
+    var f=energy/100;
+    gasGlow.material.opacity=0.22+f*0.55;
+    gasGlow.material.emissiveIntensity=0.35+f*1.5;
+    dGlow.material.opacity=0.2+f*0.55;
+    whiteBeam.material.opacity=0.3+f*0.65;
+    lineGroup.children.forEach(function(m){
+      if(m.material&&m.material.emissiveIntensity!=null)
+        m.material.emissiveIntensity=0.3+f*1.6;
+    });
+    fanGroup.children.forEach(function(m){
+      if(m.material)m.material.opacity=0.25+f*0.7;
+    });
+    return f;
+  }
+  apply();bioApplyCut(api,cut);
+  prism.material.clippingPlanes=[api.clipPlane];
+  function ro(){
+    var names={H:"氢 H",He:"氦 He",Na:"钠 Na"};
+    return [["元素",names[elem]+" · "+LINES[elem].length+" 条可见谱线"],
+      ["谱线波长",LINES[elem].map(function(L){return L[0]}).join(" / ")+" nm"],
+      ["激发能量",energy+" % · "+(energy<35?"微弱":energy<75?"明亮":"耀眼")],
+      ["阶段",["全景","吸收能量","跃迁回落","释放光子"][stage]]];
+  }
+  return {
+    pickables:[
+      chemPick("放电管","高压电激发稀薄气体发光，不同气体颜色不同：氢粉紫、氦桃红、钠黄",
+        discharge,7.6,chemV(-3.15,0.35,-0.5),1.45,1.25),
+      chemPick("高压电源","提供上千伏电压使气体电离导电，旋钮调节激发强度",
+        power,6.8,chemV(-3.15,-1.85,1.35),1.0,1.15),
+      chemPick("狭缝","只让一束细光通过，谱线才清晰不重叠",
+        slit,6.4,chemV(-1.35,0.4,-0.5),1.05,1.1),
+      chemPick("三棱镜","玻璃对不同波长折射率不同，紫光偏折最大、红光最小，于是白光分开",
+        prismG,7.4,chemV(0.65,0.45,-0.5),1.35,1.4),
+      chemPick("特征谱线","每种元素谱线位置独一无二，像指纹一样可鉴别元素，钠是著名的双黄线",
+        screenG,8,chemV(3.85,0.45,-0.5),1.55,1.6),
+      chemPick("原子能级","电子吸收能量跃迁到高能级，回落时把能量差以光子释放，波长由能级差决定",
+        atom,7.2,chemV(-0.2,2.7,1.7),1.25,1.55,true)
+    ],
+    initialSel:4,
+    slider:{label:"激发能量",min:5,max:100,step:5,val:55,unit:" %",
+      apply:function(v){energy=v;apply()},
+      readout:function(){return ro()}},
+    extra:{
+      html:bioStageHTML("chemSpecStage",["吸收能量","跃迁回落","释放光子"],stage)
+        +segRow("chemSpecElem","选择元素",[["H","氢 H"],["He","氦 He"],
+          ["Na","钠 Na 双黄线"]])
+        +bioCutHTML("chemSpecCut",cut)+bioExplodeHTML("chemSpecExp"),
+      bind:function(){
+        bioBindStage("chemSpecStage",function(v){stage=v;api.setReadouts(ro())});
+        bindSeg("chemSpecElem",function(v){
+          elem=v;rebuildLines();apply();
+          var cols={H:0xb78cff,He:0xf08ab0,Na:0xf5a83a};
+          gasGlow.material.color.setHex(cols[elem]);
+          gasGlow.material.emissive.setHex(cols[elem]);
+          dGlow.material.color.setHex(cols[elem]);
+          api.setReadouts(ro());
+        });
+        bindRange("chemSpecCut"," %",function(v){cut=v;bioApplyCut(api,v)});
+        bindRange("chemSpecExp"," %",function(v){explodeT=v/100});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      discharge.position.x=-3.15-explode*0.55;
+      screenG.position.x=3.85+explode*0.55;
+      atom.position.y=2.7+explode*0.4;
+      var cyc=RM?0.35:(t*0.42)%1;
+      var lvl=cyc<0.42?0:cyc<0.58?1:2;
+      if(stage===1)lvl=2;else if(stage===2)lvl=cyc<0.5?2:1;
+      else if(stage===3)lvl=0;
+      var r=levelR[lvl],a=RM?0.8:t*(2.5-lvl*0.55);
+      electron.position.set(Math.cos(a)*r,Math.sin(a)*r*0.42,
+        Math.sin(a)*r*0.9);
+      levels.forEach(function(ring,i){
+        ring.material.opacity=i===lvl?1:0.55;
+      });
+      nucleus.scale.setScalar(1+(RM?0:Math.sin(t*2.6)*0.04));
+      gasGlow.material.opacity=(0.22+energy/100*0.55)*
+        (RM?1:0.92+Math.sin(t*13)*0.08);
+      photonFlow.update(t,RM?0:(stage===3?0.42:0.16),0.1);
+      drift.update(t,0.08);
+    }
+  };
+}
+
+/* ---------- 精修第三批 5：分子构型 VSEPR ---------- */
+function buildChemVsepr(api,ch){
+  var root=chemRoot(api),stage=ch===2?1:0,cur="ch4",atomScale=1,
+      showLone=true,cut=14,explodeT=0,explode=0;
+  api.ground.position.y=-3.35;
+  var MOL={
+    ch4:{name:"甲烷 CH₄",center:"C",centerR:0.62,angle:"109.5°",
+      shape:"正四面体",lig:"H",ligR:0.4,bond:1.95,
+      dirs:[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]],lone:[],
+      note:"4 对成键电子对指向正四面体顶点"},
+    nh3:{name:"氨 NH₃",center:"N",centerR:0.6,angle:"107.3°",
+      shape:"三角锥形",lig:"H",ligR:0.4,bond:1.9,
+      dirs:[[1,-0.42,0.35],[-0.55,-0.42,0.9],[-0.55,-0.42,-0.9]],
+      lone:[[0,1,0]],note:"1 对孤对电子占一个四面体顶点，把键角挤小"},
+    h2o:{name:"水 H₂O",center:"O",centerR:0.6,angle:"104.5°",
+      shape:"V 形（弯曲形）",lig:"H",ligR:0.4,bond:1.85,
+      dirs:[[0.79,-0.62,0],[-0.79,-0.62,0]],
+      lone:[[0.55,0.85,0.35],[-0.55,0.85,-0.35]],
+      note:"2 对孤对电子排斥更强，键角最小，分子有极性"},
+    co2:{name:"二氧化碳 CO₂",center:"C",centerR:0.58,angle:"180°",
+      shape:"直线形",lig:"O",ligR:0.56,bond:2.05,
+      dirs:[[1,0,0],[-1,0,0]],lone:[],double:true,
+      note:"2 对价电子对相距最远，呈直线，双键各算一对"},
+    bf3:{name:"三氟化硼 BF₃",center:"B",centerR:0.58,angle:"120°",
+      shape:"平面三角形",lig:"F",ligR:0.5,bond:1.95,
+      dirs:[[1,0,0],[-0.5,0,0.87],[-0.5,0,-0.87]],lone:[],
+      note:"3 对价电子对在同一平面，夹角 120°"}
+  };
+  var group=null,pickables=[],centerObj=null,ligObjs=[],loneObjs=[],
+      bondObjs=[],angleObj=null;
+  var molPlate=chemPlate(api,"甲烷 CH₄ · 正四面体 · 109.5°",3.1,0.58,
+    "#16345e","#ffe9a8");
+  molPlate.position.set(-0.7,-2.95,1.35);root.add(molPlate);
+  function rebuild(){
+    if(group){
+      root.remove(group);
+      group.traverse(function(o){
+        if(o.geometry)o.geometry.dispose();
+        if(o.material&&o.material.map)o.material.map.dispose();
+      });
+    }
+    group=new THREE.Group();group.position.set(-0.7,0.35,0);root.add(group);
+    var M=MOL[cur];
+    centerObj=chemAtom(api,M.center,M.centerR,0,0,0,group);
+    ligObjs=[];loneObjs=[];bondObjs=[];
+    var ligGroup=new THREE.Group();group.add(ligGroup);
+    var bondGroup=new THREE.Group();group.add(bondGroup);
+    M.dirs.forEach(function(d){
+      var dir=chemV(d[0],d[1],d[2]).normalize();
+      var pos=dir.clone().multiplyScalar(M.bond);
+      var atom=chemAtom(api,M.lig,M.ligR,pos.x,pos.y,pos.z,ligGroup);
+      atom.userData.basePos=pos.clone();atom.userData.dir=dir;
+      ligObjs.push(atom);
+      var bond=chemBond(api,[0,0,0],[pos.x,pos.y,pos.z],0.105,
+        bondGroup,M.double);
+      bondObjs.push(bond);
+      /* 电子对小球在键中点 */
+      var ep=api.mesh(new THREE.SphereGeometry(0.13,24,18),
+        chemMat(api,0xffe94d,{emissive:0xb8860b,emissiveIntensity:0.85}),
+        pos.x*0.52,pos.y*0.52,pos.z*0.52);
+      ep.castShadow=false;bondGroup.add(ep);
+    });
+    var loneGroup=new THREE.Group();group.add(loneGroup);
+    if(showLone)M.lone.forEach(function(d){
+      var dir=chemV(d[0],d[1],d[2]).normalize();
+      var pos=dir.clone().multiplyScalar(1.28);
+      var lone=new THREE.Group();lone.position.copy(pos);
+      var cloud=api.mesh(new THREE.SphereGeometry(0.44,36,26),
+        api.phys(0xffd76e,{transparent:true,opacity:0.5,roughness:0.18,
+          depthWrite:false,emissive:0xb8860b,emissiveIntensity:0.45}));
+      cloud.scale.set(0.78,1.4,0.78);
+      cloud.quaternion.setFromUnitVectors(chemV(0,1,0),dir);
+      cloud.castShadow=false;cloud.renderOrder=4;lone.add(cloud);
+      [-0.15,0.15].forEach(function(off){
+        var e=api.mesh(new THREE.SphereGeometry(0.115,22,16),
+          chemMat(api,0xffe94d,{emissive:0xb8860b,emissiveIntensity:0.95}),
+          off,0.12,0.08);
+        e.castShadow=false;lone.add(e);
+      });
+      var tx=chemTextSprite("孤对",0.62,"#4a3a00","rgba(255,233,168,.92)");
+      tx.position.set(0,0.62,0.3);lone.add(tx);
+      loneGroup.add(lone);loneObjs.push(lone);
+    });
+    /* 键角弧线（取前两条键） */
+    angleObj=new THREE.Group();group.add(angleObj);
+    if(M.dirs.length>=2){
+      var d1=chemV(M.dirs[0][0],M.dirs[0][1],M.dirs[0][2]).normalize();
+      var d2=chemV(M.dirs[1][0],M.dirs[1][1],M.dirs[1][2]).normalize();
+      var pts=[];
+      for(var i=0;i<=28;i++){
+        var v=d1.clone().lerp(d2,i/28).normalize().multiplyScalar(1.08);
+        pts.push(v);
+      }
+      var arc=api.tube(pts,0.035,
+        chemMat(api,0xf0857a,{emissive:0x8a2418,emissiveIntensity:0.7}));
+      arc.castShadow=false;angleObj.add(arc);
+      var mid=d1.clone().add(d2).normalize().multiplyScalar(1.45);
+      var atx=chemTextSprite(M.angle,0.95,"#ffffff","rgba(185,58,46,.92)");
+      atx.position.copy(mid);angleObj.add(atx);
+    }
+    /* 排斥箭头（机制阶段更明显） */
+    var repel=new THREE.Group();group.add(repel);
+    M.dirs.forEach(function(d){
+      var dir=chemV(d[0],d[1],d[2]).normalize();
+      var a=dir.clone().multiplyScalar(0.95),b=dir.clone().multiplyScalar(1.5);
+      var ar=bioArrow(api,a,b,0xffe94d,0.04,repel);
+      ar.visible=stage>=1;
+    });
+    group.userData={ligGroup:ligGroup,bondGroup:bondGroup,
+      loneGroup:loneGroup,repel:repel};
+    applyScale();
+    pickables=[
+      chemPick(M.center+" 中心原子",M.name+" 的中心原子，价电子对围绕它排布，"+M.note,
+        centerObj,5.8,chemV(-0.7,0.35,0),1.05,0.95),
+      chemPick(M.lig+" 配体原子 ×"+M.dirs.length,
+        "成键电子对指向配体，键角 "+M.angle+"（"+M.shape+"）",
+        ligGroup,6.4,chemV(-0.7,0.9,0),1.25,1.8,true),
+      chemPick("化学键与成键电子对","黄色小球示意成键电子对；双键、三键都只算一对价电子对",
+        bondGroup,6.6,chemV(-0.7,0.35,0),1.3,1.7,true),
+      chemPick("键角 "+M.angle,M.shape+" 的标志角度，由价电子对排斥最小的排布决定",
+        angleObj,6.2,chemV(-0.7,0.75,0.4),1.1,1.25,true)
+    ];
+    if(loneObjs.length)pickables.splice(2,0,
+      chemPick("孤对电子","不参与成键却占空间，排斥力比成键电子对大，把键角挤小到 "+M.angle,
+        loneGroup,6,chemV(-0.7,1.55,0),1.05,1.05));
+    var label=M.name+" · "+M.shape+" · "+M.angle;
+    if(molPlate.userData.text!==label){
+      molPlate.userData.text=label;
+      var np=chemPlate(api,label,3.1,0.58,"#16345e","#ffe9a8");
+      if(molPlate.material.map)molPlate.material.map.dispose();
+      molPlate.material.dispose();molPlate.material=np.material;
+      np.geometry.dispose();
+    }
+    api.setPickables(pickables);
+  }
+  function applyScale(){
+    if(!group)return;
+    centerObj.scale.setScalar(atomScale);
+    ligObjs.forEach(function(a){a.scale.setScalar(atomScale)});
+  }
+  /* 右侧对比小分子列 */
+  var compare=new THREE.Group();compare.position.set(3.55,0.35,-0.7);
+  root.add(compare);
+  var comparePlate=chemPlate(api,"孤对越多键角越小",2.15,0.5,"#123a2a","#b8f5d2");
+  comparePlate.position.set(0,2.55,0.3);compare.add(comparePlate);
+  [["CH₄","109.5°",0x33465e,4,0],["NH₃","107.3°",0x2b5fd9,3,1],
+   ["H₂O","104.5°",0xd64541,2,2]].forEach(function(row,i){
+    var g=new THREE.Group();g.position.set(0,1.55-i*1.55,0);compare.add(g);
+    var c=api.mesh(new THREE.SphereGeometry(0.34,32,24),
+      chemMat(api,row[2],{roughness:0.3,clearcoat:0.55}),-0.85,0,0);
+    g.add(c);
+    for(var j=0;j<row[3];j++){
+      var a=j/row[3]*Math.PI*2+0.6;
+      var p=[-0.85+Math.cos(a)*0.62,Math.sin(a)*0.52,(j%2?0.3:-0.3)];
+      var h=api.mesh(new THREE.SphereGeometry(0.21,26,20),
+        chemMat(api,0xf4f7fa,{roughness:0.32}),p[0],p[1],p[2]);
+      g.add(h);
+      g.add(api.cylBetween(chemV(-0.85,0,0),chemV(p[0],p[1],p[2]),0.055,
+        chemMat(api,0xb9c6da,{metalness:0.3,roughness:0.35})));
+    }
+    for(var k=0;k<row[4];k++){
+      var lp=api.mesh(new THREE.SphereGeometry(0.2,24,18),
+        api.phys(0xffd76e,{transparent:true,opacity:0.65,depthWrite:false,
+          emissive:0xb8860b,emissiveIntensity:0.5}),
+        -0.85+(k?0.35:-0.35),0.52,0.15);
+      lp.scale.set(0.8,1.35,0.8);lp.castShadow=false;g.add(lp);
+    }
+    var tx=chemPlate(api,row[0]+" "+row[1],1.55,0.46,"#16345e","#fdf3d8");
+    tx.position.set(0.85,0,0.25);g.add(tx);
+  });
+  var drift=bioDrift(api,90,[-4.6,-2.8,-2.2,9.2,6,4.4],0xb8c8ff,0.06,root,59);
+  rebuild();bioApplyCut(api,cut);
+  function ro(){
+    var M=MOL[cur];
+    return [["分子",M.name],["构型 / 键角",M.shape+" · "+M.angle],
+      ["孤对电子",M.lone.length+" 对"],
+      ["说明",M.note]];
+  }
+  var molAng=0;
+  return {
+    pickables:pickables,
+    initialSel:0,
+    slider:{label:"原子半径（球棍 ↔ 空间填充）",min:55,max:185,step:5,
+      val:100,unit:" %",
+      apply:function(v){atomScale=v/100;applyScale()},
+      readout:function(){return ro()}},
+    extra:{
+      html:bioStageHTML("chemVseprStage",["电子对排斥","孤对更强","构型确定"],stage)
+        +segRow("chemVseprMol","选择分子",[["ch4","CH₄ 甲烷"],["nh3","NH₃ 氨"],
+          ["h2o","H₂O 水"],["co2","CO₂"],["bf3","BF₃"]])
+        +segRow("chemVseprLone","孤对电子",[["show","显示"],["hide","隐藏"]])
+        +bioExplodeHTML("chemVseprExp"),
+      bind:function(){
+        bioBindStage("chemVseprStage",function(v){
+          stage=v;
+          if(group&&group.userData.repel)
+            group.userData.repel.visible=v>=1;
+          api.setReadouts(ro());
+        });
+        bindSeg("chemVseprMol",function(v){
+          cur=v;rebuild();api.select(0,true);api.setReadouts(ro());
+        });
+        bindSeg("chemVseprLone",function(v){
+          showLone=v==="show";rebuild();api.setReadouts(ro());
+        });
+        bindRange("chemVseprExp"," %",function(v){explodeT=v/100});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      if(group){
+        if(api.getSel()<1&&!api.isDimmed())molAng+=dt*0.2;
+        group.rotation.y=molAng;
+        group.position.y=0.35+(RM?0:Math.sin(t*0.8)*0.07);
+        ligObjs.forEach(function(a){
+          var p=a.userData.basePos.clone()
+            .addScaledVector(a.userData.dir,explode*0.75);
+          a.position.copy(p);
+        });
+        if(group.userData.loneGroup)
+          group.userData.loneGroup.position.y=explode*0.55;
+      }
+      compare.rotation.y=RM?0.25:Math.sin(t*0.4)*0.18;
+      drift.update(t,0.08);
+    }
+  };
+}
+
+/* ---------- 精修第三批 6：原子轨道与电子云 ---------- */
+function buildChemOrbital(api,ch){
+  var root=chemRoot(api),stage=ch===2?1:0,type="p",density=1,cut=14,
+      explodeT=0,explode=0;
+  api.ground.position.y=-3.35;
+  var atomG=new THREE.Group();atomG.position.set(-0.85,0.25,0);root.add(atomG);
+  var nucleus=new THREE.Group();atomG.add(nucleus);
+  for(var ni=0;ni<16;ni++){
+    var na=prand(ni*3+401)*Math.PI*2,np=Math.acos(2*prand(ni*3+402)-1),
+        nr=0.3*Math.cbrt(prand(ni*3+403));
+    nucleus.add(api.mesh(new THREE.SphereGeometry(0.19,28,22),
+      chemMat(api,ni%2?0x8fa6bd:0xe85a4b,{roughness:0.32,clearcoat:0.55,
+        emissive:ni%2?0x24344a:0x7a1c10,emissiveIntensity:0.4}),
+      nr*Math.sin(np)*Math.cos(na),nr*Math.cos(np),
+      nr*Math.sin(np)*Math.sin(na)));
+  }
+  var nucGlow=api.glowSprite(0xff8a70,1.85,0.5);atomG.add(nucGlow);
+  /* 坐标轴（线条，淡化时一并处理） */
+  var axes=new THREE.Group();atomG.add(axes);
+  [[3.55,0,0,0xe8c766,"x"],[0,3.55,0,0x7ee2a8,"y"],[0,0,3.55,0x7ab8ff,"z"]]
+    .forEach(function(ax){
+      var g=new THREE.BufferGeometry().setFromPoints([
+        chemV(-ax[0],-ax[1],-ax[2]),chemV(ax[0],ax[1],ax[2])]);
+      var line=new THREE.Line(g,new THREE.LineBasicMaterial({
+        color:ax[3],transparent:true,opacity:0.62}));
+      axes.add(line);
+      var tx=chemTextSprite(ax[4],0.5,"#ffffff","rgba(8,26,51,.72)");
+      tx.position.set(ax[0]*1.06,ax[1]*1.06,ax[2]*1.06);axes.add(tx);
+      var cone=api.mesh(new THREE.ConeGeometry(0.11,0.34,20),
+        chemMat(api,ax[3],{emissive:ax[3],emissiveIntensity:0.5}),
+        ax[0],ax[1],ax[2]);
+      cone.quaternion.setFromUnitVectors(chemV(0,1,0),
+        chemV(ax[0],ax[1],ax[2]).normalize());
+      axes.add(cone);
+    });
+  var cloud=null,lobes=null,nodePlane=null;
+  function samplePoint(i){
+    var u=prand(i*5+451),v=prand(i*5+452),w=prand(i*5+453),z=prand(i*5+454);
+    if(type==="s"){
+      var r=2.55*Math.pow(u,0.55)*(0.35+0.65*Math.exp(-u*1.4));
+      var th=v*Math.PI*2,ph=Math.acos(2*w-1);
+      return[r*Math.sin(ph)*Math.cos(th),r*Math.cos(ph),
+        r*Math.sin(ph)*Math.sin(th)];
+    }
+    if(type==="p"){
+      var sign=z<0.5?1:-1;
+      var along=sign*(0.32+2.45*Math.pow(u,0.7)*Math.exp(-u*0.55));
+      var spread=0.64*Math.pow(v,0.6)*(Math.abs(along)/2.5+0.25);
+      var aa=w*Math.PI*2;
+      return[along,Math.cos(aa)*spread,Math.sin(aa)*spread];
+    }
+    var quad=Math.floor(z*4),base=quad*Math.PI/2+Math.PI/4;
+    var rr=0.38+2.4*Math.pow(u,0.7)*Math.exp(-u*0.5);
+    var ang=base+(v-0.5)*0.85;
+    var zz=(w-0.5)*0.88*(rr/2.7+0.2);
+    return[Math.cos(ang)*rr,Math.sin(ang)*rr,zz];
+  }
+  var NAMES={s:["s 轨道","球形对称，电子云呈球状，离核越远密度越小"],
+    p:["p 轨道","哑铃形双叶，中间节面电子概率为零，px/py/pz 三个方向互相垂直"],
+    d:["d 轨道","四叶花瓣形，节面更多，形状比 s、p 复杂"]};
+  function rebuild(){
+    if(cloud){atomG.remove(cloud);cloud.geometry.dispose();
+      cloud.material.dispose();}
+    if(lobes){atomG.remove(lobes);
+      lobes.traverse(function(o){if(o.geometry)o.geometry.dispose()});}
+    var N=6200,pos=new Float32Array(N*3),col=new Float32Array(N*3);
+    var c1=new THREE.Color(type==="s"?0x4dc3ff:type==="p"?0xb78cff:0xffb03a);
+    var c2=new THREE.Color(0xffffff);
+    for(var i=0;i<N;i++){
+      var p=samplePoint(i);
+      pos[i*3]=p[0];pos[i*3+1]=p[1];pos[i*3+2]=p[2];
+      var mix=clamp(1-Math.hypot(p[0],p[1],p[2])/3.2,0,1)*0.62;
+      var c=c1.clone().lerp(c2,mix);
+      col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;
+    }
+    var geo=new THREE.BufferGeometry();
+    geo.setAttribute("position",new THREE.BufferAttribute(pos,3));
+    geo.setAttribute("color",new THREE.BufferAttribute(col,3));
+    cloud=new THREE.Points(geo,new THREE.PointsMaterial({size:0.105,
+      map:api.sprite,vertexColors:true,transparent:true,opacity:0.9,
+      depthWrite:false,blending:THREE.AdditiveBlending}));
+    cloud.renderOrder=3;cloud.frustumCulled=false;atomG.add(cloud);
+    lobes=new THREE.Group();atomG.add(lobes);
+    var lobeMat=api.phys(type==="s"?0x4dc3ff:type==="p"?0xb78cff:0xffb03a,
+      {transparent:true,opacity:0.13,roughness:0.22,depthWrite:false,
+       side:THREE.DoubleSide,clearcoat:0.6});
+    lobeMat.clippingPlanes=[api.clipPlane];
+    nodePlane=null;
+    if(type==="s"){
+      var sMesh=api.mesh(new THREE.SphereGeometry(2.42,56,42),lobeMat);
+      sMesh.castShadow=false;sMesh.renderOrder=2;lobes.add(sMesh);
+    }else if(type==="p"){
+      [1.5,-1.5].forEach(function(x){
+        var lobe=api.mesh(new THREE.SphereGeometry(1.32,48,36),lobeMat,x,0,0);
+        lobe.scale.set(1.38,0.84,0.84);lobe.castShadow=false;
+        lobe.renderOrder=2;lobes.add(lobe);
+      });
+      nodePlane=api.mesh(new THREE.CircleGeometry(2.55,56),
+        new THREE.MeshBasicMaterial({color:0xf0857a,transparent:true,
+          opacity:0.15,side:THREE.DoubleSide,depthWrite:false}));
+      nodePlane.rotation.y=Math.PI/2;nodePlane.renderOrder=2;
+      lobes.add(nodePlane);
+      var nodeTx=chemTextSprite("节面",0.85,"#ffffff","rgba(185,58,46,.9)");
+      nodeTx.position.set(0,2.35,0.3);lobes.add(nodeTx);
+    }else{
+      for(var qi=0;qi<4;qi++){
+        var qa=qi*Math.PI/2+Math.PI/4;
+        var lobe2=api.mesh(new THREE.SphereGeometry(1.16,44,32),lobeMat,
+          Math.cos(qa)*1.62,Math.sin(qa)*1.62,0);
+        lobe2.scale.set(1.32,0.74,0.74);lobe2.rotation.z=qa;
+        lobe2.castShadow=false;lobe2.renderOrder=2;lobes.add(lobe2);
+      }
+      nodePlane=new THREE.Group();lobes.add(nodePlane);
+      [0,Math.PI/2].forEach(function(rot){
+        var pl=api.mesh(new THREE.PlaneGeometry(5.1,1.7),
+          new THREE.MeshBasicMaterial({color:0xf0857a,transparent:true,
+            opacity:0.1,side:THREE.DoubleSide,depthWrite:false}));
+        pl.rotation.z=rot;pl.renderOrder=2;nodePlane.add(pl);
+      });
+    }
+    applyDensity();
+    api.setPickables([
+      chemPick("原子核","质子与中子组成，带正电吸引电子，占原子绝大部分质量",
+        nucleus,5.6,chemV(-0.85,0.25,0),0.85,0.82),
+      chemPick(NAMES[type][0]+"电子云",NAMES[type][1]+"；点越密，电子出现概率越大，电子云不是运动轨迹",
+        cloud,10,chemV(-0.85,2.15,0),0.75,2.2,true),
+      chemPick("轨道轮廓面","把电子出现概率约 90% 的区域围成的界面，课本上的轨道形状就是它",
+        lobes,9.6,chemV(-0.85,1.55,0.6),1.15,2.1,true),
+      chemPick("坐标轴","p 轨道沿 x、y、z 三个方向各有一个，互相垂直；d 轨道方向更丰富",
+        axes,10.5,chemV(-0.85,2.6,0),0.9,2.4,true),
+      chemPick("径向概率曲线","离核太近或太远概率都小，中间有最可几半径——1s 电子最常出现在那里",
+        curveG,8.2,chemV(3.55,-0.7,0.7),1.35,1.55,true)
+    ]);
+  }
+  function applyDensity(){
+    if(cloud)cloud.geometry.setDrawRange(0,Math.floor(6200*density));
+  }
+  /* 径向概率曲线（3D 牌面 + 曲线管） */
+  var curveG=new THREE.Group();curveG.position.set(3.55,-0.85,0.7);
+  curveG.rotation.y=-0.35;root.add(curveG);
+  var curveBack=api.mesh(new THREE.BoxGeometry(3.15,2.9,0.14),
+    chemMat(api,0x16345e,{roughness:0.52,metalness:0.18}),0,0.65,-0.12);
+  curveG.add(curveBack);
+  var curvePts=[];
+  for(var ci=0;ci<=40;ci++){
+    var cr=ci/40*5.2;
+    var cy=Math.pow(cr,2)*Math.exp(-cr*1.05);
+    curvePts.push(chemV(-1.32+ci/40*2.64,-0.35+cy*2.15,0.08));
+  }
+  var curveTube=api.tube(curvePts,0.045,
+    chemMat(api,0x7ee2ff,{emissive:0x1a7ab5,emissiveIntensity:0.9}));
+  curveTube.castShadow=false;curveG.add(curveTube);
+  curveG.add(bioArrow(api,chemV(-1.35,-0.4,0.08),chemV(1.45,-0.4,0.08),
+    0xb9c6da,0.035,curveG));
+  curveG.add(bioArrow(api,chemV(-1.35,-0.4,0.08),chemV(-1.35,1.85,0.08),
+    0xb9c6da,0.035,curveG));
+  var curveTx=chemPlate(api,"径向概率 · 离核距离",2.45,0.48,"#16345e","#bfe0ff");
+  curveTx.position.set(0,2.32,0.15);curveG.add(curveTx);
+  var peakDot=api.mesh(new THREE.SphereGeometry(0.13,26,20),
+    chemMat(api,0xffe94d,{emissive:0xb8860b,emissiveIntensity:1}),
+    -1.32+2/5.2*2.64,-0.35+Math.pow(2,2)*Math.exp(-2.1)*2.15,0.12);
+  curveG.add(peakDot);
+  var drift=bioDrift(api,80,[-4.8,-2.8,-2.2,9.6,6,4.4],0xb8c8ff,0.06,root,61);
+  rebuild();bioApplyCut(api,cut);
+  function ro(){
+    return [["轨道类型",NAMES[type][0]],
+      ["形状",type==="s"?"球形":type==="p"?"哑铃形双叶":"四叶花瓣形"],
+      ["节面",type==="s"?"无（1s）":type==="p"?"1 个平面":"2 个平面"],
+      ["采样密度",Math.round(density*100)+" %"]];
+  }
+  var orbAng=0;
+  return {
+    pickables:[],
+    initialSel:1,
+    slider:{label:"电子云密度（采样点数）",min:15,max:100,step:5,val:100,
+      unit:" %",
+      apply:function(v){density=v/100;applyDensity()},
+      readout:function(){return ro()}},
+    extra:{
+      html:bioStageHTML("chemOrbStage",["概率分布","轨道形状","节面"],stage)
+        +segRow("chemOrbType","轨道类型",[["p","p 轨道"],["s","s 轨道"],
+          ["d","d 轨道"]])
+        +bioCutHTML("chemOrbCut",cut)+bioExplodeHTML("chemOrbExp"),
+      bind:function(){
+        bioBindStage("chemOrbStage",function(v){
+          stage=v;
+          if(lobes)lobes.visible=v!==1;
+          if(cloud)cloud.visible=v!==2;
+          api.setReadouts(ro());
+        });
+        bindSeg("chemOrbType",function(v){
+          type=v;rebuild();api.select(1,true);api.setReadouts(ro());
+        });
+        bindRange("chemOrbCut"," %",function(v){cut=v;bioApplyCut(api,v)});
+        bindRange("chemOrbExp"," %",function(v){explodeT=v/100});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      if(api.getSel()<1&&!api.isDimmed())orbAng+=dt*0.18;
+      atomG.rotation.y=orbAng;
+      atomG.position.x=-0.85-explode*0.35;
+      curveG.position.x=3.55+explode*0.55;
+      nucleus.scale.setScalar(1+(RM?0:Math.sin(t*2.1)*0.035));
+      peakDot.scale.setScalar(RM?1:1+Math.sin(t*3.4)*0.22);
+      drift.update(t,0.08);
+    }
+  };
+}
+
+/* ---------- 精修第三批 7：电化学（原电池与电解） ---------- */
+function buildChemElectro(api,ch){
+  var root=chemRoot(api),stage=ch===2?1:0,mode="galvanic",resist=10,
+      cut=14,explodeT=0,explode=0;
+  chemBench(api,root,9.6,4.6);
+  function halfCell(x,plateColor,plateLabel,solColor,solLabel){
+    var g=new THREE.Group();g.position.set(x,-2.6,-0.35);root.add(g);
+    var beaker=chemBeaker(api,1.42,2.85,solColor,0.66);
+    g.add(beaker);
+    var plate=new THREE.Group();plate.position.set(0,2.15,0);g.add(plate);
+    var slab=api.mesh(new THREE.BoxGeometry(1.05,2.9,0.17),
+      api.mat(plateColor,0.38,0.82,{envMapIntensity:0.95}),0,0,0);
+    plate.add(slab);
+    for(var i=0;i<7;i++){
+      var pit=api.mesh(new THREE.SphereGeometry(0.075,16,12),
+        api.mat(0x2c3848,0.7,0.3),
+        (prand(i*3+x)-0.5)*0.8,-1.25+prand(i*3+x+1)*1.5,0.1);
+      pit.scale.z=0.45;plate.add(pit);
+    }
+    var clip=api.mesh(new THREE.BoxGeometry(0.42,0.5,0.42),
+      chemMetal(api,0x33455e,0.42),0,1.62,0);
+    plate.add(clip);
+    var pTx=chemPlate(api,plateLabel,1.25,0.46,"#16345e","#ffe9a8");
+    pTx.position.set(0,2.05,0.35);plate.add(pTx);
+    var sTx=chemPlate(api,solLabel,1.45,0.46,"#16345e","#bfe0ff");
+    sTx.position.set(0,-0.55,1.55);g.add(sTx);
+    g.userData={beaker:beaker,plate:plate,slab:slab};
+    return g;
+  }
+  var zn=halfCell(-2.85,0x9fb4c8,"锌 Zn",0xcfe4f2,"ZnSO₄ 溶液");
+  zn.userData.beaker.userData.liquid.userData.mat.color.setHex(0xcfe4f2);
+  var cu=halfCell(2.85,0xc97b3d,"铜 Cu",0x1e6fd9,"CuSO₄ 溶液");
+  cu.userData.beaker.userData.liquid.userData.mat.color.setHex(0x1e6fd9);
+  /* 盐桥：U 形管 + 琼脂 + 棉花塞 */
+  var bridge=new THREE.Group();root.add(bridge);
+  var bridgePts=[[-2.05,-0.85,-0.35],[-2.05,0.95,-0.35],[-1.55,1.62,-0.35],
+    [0,1.82,-0.35],[1.55,1.62,-0.35],[2.05,0.95,-0.35],[2.05,-0.85,-0.35]];
+  var bridgeTube=bioTube(api,bridgePts,0.24,0xd9eef7,
+    {transparent:true,opacity:0.32,roughness:0.08,depthWrite:false},bridge);
+  bridgeTube.material=chemGlass(api,0.3);bridgeTube.renderOrder=6;
+  bridgeTube.castShadow=false;
+  var agar=bioTube(api,bridgePts,0.175,0xf5e6b8,
+    {transparent:true,opacity:0.82,roughness:0.45,depthWrite:false},bridge);
+  agar.renderOrder=3;agar.castShadow=false;
+  [-2.05,2.05].forEach(function(x){
+    var cotton=api.mesh(new THREE.SphereGeometry(0.27,28,22),
+      chemMat(api,0xf7f2e2,{roughness:0.92}),x,-0.72,-0.35);
+    cotton.scale.set(1,1.25,1);bridge.add(cotton);
+  });
+  var bridgePlate=chemPlate(api,"盐桥 KCl 琼脂",1.9,0.5,"#16345e","#ffe9a8");
+  bridgePlate.position.set(0,2.55,0.15);bridge.add(bridgePlate);
+  /* 外电路：导线 + 灯泡 + 电流表 + 开关/电源 */
+  var circuit=new THREE.Group();root.add(circuit);
+  var wireMat=chemMat(api,0xb87333,{roughness:0.35,metalness:0.75});
+  circuit.add(api.cylBetween(chemV(-2.85,1.25,-0.35),chemV(-2.85,2.95,-0.35),
+    0.045,wireMat));
+  circuit.add(api.cylBetween(chemV(2.85,1.25,-0.35),chemV(2.85,2.95,-0.35),
+    0.045,wireMat));
+  circuit.add(api.cylBetween(chemV(-2.85,2.95,-0.35),chemV(-0.85,2.95,-0.35),
+    0.045,wireMat));
+  circuit.add(api.cylBetween(chemV(0.85,2.95,-0.35),chemV(2.85,2.95,-0.35),
+    0.045,wireMat));
+  var bulbG=new THREE.Group();bulbG.position.set(0,2.95,-0.35);circuit.add(bulbG);
+  var bulbGlass=api.mesh(new THREE.SphereGeometry(0.52,44,34),
+    chemGlass(api,0.2),0,0.42,0);
+  bulbGlass.castShadow=false;bulbGlass.renderOrder=6;bulbG.add(bulbGlass);
+  var filamentMat=chemMat(api,0xffd98a,{emissive:0xff9a1e,
+    emissiveIntensity:1.5,roughness:0.3});
+  var filament=bioTube(api,[[-0.3,0.12,0],[-0.18,0.48,0],[-0.05,0.2,0],
+    [0.08,0.52,0],[0.2,0.2,0],[0.3,0.12,0]],0.032,0xffd98a,{},bulbG);
+  filament.material=filamentMat;
+  var bulbGlow=api.glowSprite(0xffc86a,2.5,0.72);
+  bulbGlow.position.y=0.42;bulbG.add(bulbGlow);
+  var bulbLight=new THREE.PointLight(0xffb85a,8,11,1.8);
+  bulbLight.position.y=0.45;bulbG.add(bulbLight);
+  var bulbBase=api.mesh(new THREE.CylinderGeometry(0.3,0.34,0.42,32),
+    chemMetal(api,0x8a97a8,0.35),0,-0.18,0);
+  bulbG.add(bulbBase);
+  var meter=chemGauge(api,"电流表 A",0.78);
+  meter.position.set(0,1.15,1.35);circuit.add(meter);
+  var meterWire1=bioTube(api,[[-1.4,2.95,-0.35],[-1.15,2.0,0.7],
+    [-0.55,1.35,1.3]],0.04,0x27364c,{roughness:0.6},circuit);
+  var meterWire2=bioTube(api,[[1.4,2.95,-0.35],[1.15,2.0,0.7],
+    [0.55,1.35,1.3]],0.04,0xd64541,{roughness:0.6},circuit);
+  /* 电解电源（电解模式显示） */
+  var supply=new THREE.Group();supply.position.set(0,-2.6,1.75);root.add(supply);
+  var supplyBody=api.mesh(new THREE.BoxGeometry(2.15,1.3,1.15),
+    chemMat(api,0x27364c,{roughness:0.48,metalness:0.3}),0,0.72,0);
+  supply.add(supplyBody);
+  var supplyPlate=chemPlate(api,"直流电源",1.35,0.48,"#16345e","#ffe9a8");
+  supplyPlate.position.set(0,0.92,0.62);supply.add(supplyPlate);
+  [[-0.55,0xd64541,"+"],[0.55,0x27364c,"−"]].forEach(function(t){
+    var term=api.mesh(new THREE.CylinderGeometry(0.17,0.17,0.2,28),
+      chemMat(api,t[1],{roughness:0.4}),t[0],0.32,0.62);
+    term.rotation.x=Math.PI/2;supply.add(term);
+    var tx=chemTextSprite(t[2],0.42,"#ffffff",null);
+    tx.position.set(t[0],0.32,0.78);supply.add(tx);
+  });
+  supply.visible=false;
+  /* 电子流 + 离子迁移 */
+  var eFlow=bioFlow(api,[[-2.85,2.95,-0.1],[-1.2,3.12,-0.1],[0,3.35,-0.1],
+    [1.2,3.12,-0.1],[2.85,2.95,-0.1]],26,0xffe94d,0.08,root);
+  var ionFlow=bioFlow(api,[[-2.05,-0.6,-0.1],[-2.05,1.05,-0.1],[-1.2,1.78,-0.1],
+    [0,1.95,-0.1],[1.2,1.78,-0.1],[2.05,1.05,-0.1],[2.05,-0.6,-0.1]],
+    22,0x7ee2a8,0.075,root);
+  var znIons=b2particles(api,90,function(i){
+    var a=prand(i*3+501)*Math.PI*2,rr=Math.sqrt(prand(i*3+502))*1.12;
+    return [-2.85+Math.cos(a)*rr,-2.35+prand(i*3+503)*1.7,
+      -0.35+Math.sin(a)*rr];
+  },0xbfe0ff,0.08,0.8);
+  root.add(znIons);
+  var cuIons=b2particles(api,110,function(i){
+    var a=prand(i*3+511)*Math.PI*2,rr=Math.sqrt(prand(i*3+512))*1.12;
+    return [2.85+Math.cos(a)*rr,-2.35+prand(i*3+513)*1.7,
+      -0.35+Math.sin(a)*rr];
+  },0x4dc3ff,0.085,0.9);
+  root.add(cuIons);
+  var znIon=chemIon(api,"Zn²⁺",0x9fb4c8,0.4,-2.85,0.15,1.15,root);
+  var cuIon=chemIon(api,"Cu²⁺",0x2b7fd9,0.4,2.85,0.15,1.15,root);
+  var ePlate=chemPlate(api,"e⁻ 负极 → 正极",2.05,0.5,"#5a4a12","#ffe9a8");
+  ePlate.position.set(0,3.85,0.25);root.add(ePlate);
+  var drift=bioDrift(api,80,[-4.8,-2.6,-2.2,9.6,6.4,4.4],0xb8c8ff,0.06,root,67);
+  function current(){
+    return mode==="galvanic"?1.1/(resist+2):2.2/(resist+2);
+  }
+  function apply(){
+    var I=current(),f=clamp(I/0.32,0.08,1);
+    filamentMat.emissiveIntensity=mode==="galvanic"?0.35+f*1.9:0.25;
+    bulbGlow.material.opacity=mode==="galvanic"?0.18+f*0.68:0.1;
+    bulbLight.intensity=mode==="galvanic"?2+f*10:1;
+    meter.userData.setFrac(clamp(I/0.36,0,1));
+    supply.visible=mode==="electrolytic";
+    bulbG.visible=mode==="galvanic";
+    return I;
+  }
+  apply();bioApplyCut(api,cut);
+  [zn,cu].forEach(function(cell){
+    cell.userData.beaker.userData.glass.material.clippingPlanes=[api.clipPlane];
+  });
+  function ro(){
+    var I=current();
+    return [["装置",mode==="galvanic"?"锌铜原电池 · 化学能→电能":"电解池 · 电能→化学能"],
+      ["电动势 / 电流",(mode==="galvanic"?"1.10 V":"外加 2.2 V")+" · "+fmt(I*1000,0)+" mA"],
+      ["负极反应",mode==="galvanic"?"Zn−2e⁻=Zn²⁺ 氧化溶解":"Cu−2e⁻=Cu²⁺ 氧化溶解"],
+      ["正极反应",mode==="galvanic"?"Cu²⁺+2e⁻=Cu 析出变粗":"Zn²⁺+2e⁻=Zn 析出"]];
+  }
+  return {
+    pickables:[
+      chemPick("锌电极（负极）","锌失电子被氧化：Zn−2e⁻=Zn²⁺，锌片逐渐溶解变薄，电子从这里出发",
+        zn,8.4,chemV(-2.85,-0.7,-0.35),1.55,1.55),
+      chemPick("铜电极（正极）","Cu²⁺ 得电子析出金属铜：Cu²⁺+2e⁻=Cu，铜片逐渐变粗，溶液蓝色变浅",
+        cu,8.4,chemV(2.85,-0.7,-0.35),1.55,1.55),
+      chemPick("盐桥","KCl 琼脂盐桥：离子定向移动保持两池电中性，撤掉盐桥电流立刻停止",
+        bridge,9.6,chemV(0,1.15,-0.35),1.55,1.9,true),
+      chemPick("外电路与灯泡","电子从负极经导线流向正极做电功，灯泡发光；电流方向与电子流向相反",
+        circuit,10,chemV(0,2.45,0.3),1.35,2.1,true),
+      chemPick("电流表","串联测电流，指针偏转方向判断正负极，量程要选对",
+        meter,6.8,chemV(0,1.15,1.35),1.05,1.05),
+      chemPick("溶液中的离子","阳离子向正极、阴离子向负极迁移，内电路靠离子导电",
+        cuIons,9.8,chemV(0,-1.45,0.4),1.2,2.2,true)
+    ],
+    initialSel:0,
+    slider:{label:"外电路电阻",min:2,max:40,step:2,val:10,unit:" Ω",
+      apply:function(v){resist=v;apply()},
+      readout:function(){return ro()}},
+    extra:{
+      html:bioStageHTML("chemElecStage",["锌失电子","电子迁移","铜析出"],stage)
+        +segRow("chemElecMode","装置模式",[["galvanic","原电池"],
+          ["electrolytic","电解池"]])
+        +bioCutHTML("chemElecCut",cut)+bioExplodeHTML("chemElecExp"),
+      bind:function(){
+        bioBindStage("chemElecStage",function(v){stage=v;api.setReadouts(ro())});
+        bindSeg("chemElecMode",function(v){mode=v;apply();api.setReadouts(ro())});
+        bindRange("chemElecCut"," %",function(v){cut=v;bioApplyCut(api,v)});
+        bindRange("chemElecExp"," %",function(v){explodeT=v/100});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      zn.position.x=-2.85-explode*0.55;cu.position.x=2.85+explode*0.55;
+      bridge.position.y=explode*0.65;
+      var dir=mode==="galvanic"?1:-1;
+      var rate=RM?0:(0.1+current()*0.85)*dir;
+      eFlow.update(t,rate,0.05);
+      ionFlow.update(t,RM?0:0.13*dir,0.05);
+      znIons.rotation.y=RM?0:t*0.1;cuIons.rotation.y=RM?0:-t*0.1;
+      znIon.position.y=0.15+(RM?0:Math.sin(t*1.8)*0.09);
+      cuIon.position.y=0.15+(RM?0:Math.cos(t*1.6)*0.09);
+      filamentMat.emissiveIntensity=(mode==="galvanic"?
+        0.35+clamp(current()/0.32,0.08,1)*1.9:0.25)*
+        (RM?1:0.94+Math.sin(t*19)*0.06);
+      drift.update(t,0.08);
+    }
+  };
+}
+
+/* ---------- 精修第三批 8：催化剂与合成氨 ---------- */
+function buildChemAmmonia(api,ch){
+  var root=chemRoot(api),stage=ch===2?1:0,temp=450,pressure=20,
+      catalystOn=true,cut=22,explodeT=0,explode=0;
+  chemBench(api,root,10,4.8);
+  /* 合成塔：外壳剖切 + 催化剂床层 + 换热管 */
+  var vessel=new THREE.Group();vessel.position.set(-0.35,-2.6,-0.45);
+  root.add(vessel);
+  var shellMat=chemMetal(api,0x8fa6bd,0.34);
+  shellMat.clippingPlanes=[api.clipPlane];
+  var shell=chemLathe(api,[[0.02,0.05],[1.55,0.05],[1.78,0.35],[1.78,4.55],
+    [1.45,5.25],[0.55,5.55],[0.5,5.85]],shellMat,64);
+  vessel.add(shell);
+  [0.55,2.45,4.35].forEach(function(y){
+    var band=api.mesh(new THREE.TorusGeometry(1.82,0.09,14,72),
+      chemMetal(api,0x54677f,0.4),0,y,0);
+    band.rotation.x=Math.PI/2;band.material.clippingPlanes=[api.clipPlane];
+    vessel.add(band);
+  });
+  var flange=api.mesh(new THREE.CylinderGeometry(0.72,0.72,0.34,44),
+    chemMetal(api,0x54677f,0.4),0,5.95,0);
+  vessel.add(flange);
+  var towerPlate=chemPlate(api,"合成塔",1.45,0.52,"#16345e","#ffe9a8");
+  towerPlate.position.set(0,6.55,0.4);vessel.add(towerPlate);
+  /* 催化剂床层颗粒 */
+  var catalyst=new THREE.Group();catalyst.position.set(-0.35,-1.15,-0.45);
+  root.add(catalyst);
+  var catGeo=new THREE.IcosahedronGeometry(0.17,0);
+  var catMat=chemMat(api,0x8a5a3a,{roughness:0.72,metalness:0.35,
+    emissive:0x5a2a08,emissiveIntensity:0.35,flatShading:true});
+  var catList=[];
+  for(var ci=0;ci<260;ci++){
+    var ca=prand(ci*3+601)*Math.PI*2,cr=Math.sqrt(prand(ci*3+602))*1.42;
+    catList.push({p:chemV(Math.cos(ca)*cr,-0.75+prand(ci*3+603)*1.9,
+      Math.sin(ca)*cr),s:0.65+prand(ci*7)*0.9,
+      r:[prand(ci)*3,prand(ci+9)*3,prand(ci+19)*3]});
+  }
+  var catInst=cInst(catGeo,catMat,catList);
+  catalyst.add(catInst);
+  var bedPlate=api.mesh(new THREE.CylinderGeometry(1.62,1.62,0.14,56),
+    chemMetal(api,0x54677f,0.45),0,-0.92,0);
+  catalyst.add(bedPlate);
+  var bedPlate2=bedPlate.clone();bedPlate2.position.y=1.28;catalyst.add(bedPlate2);
+  /* 换热管束 */
+  var tubes=new THREE.Group();tubes.position.set(-0.35,1.55,-0.45);root.add(tubes);
+  for(var ti=0;ti<9;ti++){
+    var tx=(ti%3-1)*0.72,tz=(Math.floor(ti/3)-1)*0.72;
+    var tube=api.mesh(new THREE.CylinderGeometry(0.17,0.17,1.9,28),
+      chemMetal(api,0xc97b3d,0.32),tx,0,tz);
+    tubes.add(tube);
+    var cap=api.mesh(new THREE.SphereGeometry(0.18,24,18),
+      chemMetal(api,0xb87333,0.35),tx,0.98,tz);
+    tubes.add(cap);
+  }
+  /* 原料气罐 N2 / H2 */
+  function gasTank(x,sym,name,color){
+    var g=new THREE.Group();g.position.set(x,-2.6,1.15);root.add(g);
+    var body=chemLathe(api,[[0.02,0.05],[0.62,0.05],[0.72,0.3],[0.72,2.15],
+      [0.45,2.62],[0.22,2.78]],chemMat(api,color,{roughness:0.34,
+      metalness:0.55,clearcoat:0.5}),52);
+    g.add(body);
+    var neck=api.mesh(new THREE.CylinderGeometry(0.2,0.2,0.42,28),
+      chemMetal(api,0x8a97a8,0.35),0,2.92,0);
+    g.add(neck);
+    var wheel=chemValveWheel(api,0xd64541,0.4);
+    wheel.position.set(0.42,3.05,0);wheel.rotation.y=Math.PI/2;g.add(wheel);
+    var gauge=chemGauge(api,null,0.42);
+    gauge.position.set(0,2.35,0.72);g.add(gauge);
+    var plate=chemPlate(api,sym+" "+name,1.35,0.5,"#16345e","#fdf3d8");
+    plate.position.set(0,1.35,0.78);g.add(plate);
+    g.userData={wheel:wheel,gauge:gauge};
+    return g;
+  }
+  var n2Tank=gasTank(-3.85,"N₂","氮气",0x3a7bd5);
+  var h2Tank=gasTank(-2.15,"H₂","氢气",0x3aa88a);
+  /* 管道：原料气入塔 */
+  var feed=new THREE.Group();root.add(feed);
+  var pipeMat=chemMetal(api,0xaab8c8,0.3);
+  feed.add(bioTube(api,[[-3.85,0.55,1.15],[-3.85,1.55,0.55],
+    [-2.5,1.95,-0.1],[-1.55,1.75,-0.45]],0.14,0xaab8c8,{},feed));
+  feed.children[feed.children.length-1].material=pipeMat;
+  feed.add(bioTube(api,[[-2.15,0.55,1.15],[-2.15,1.35,0.55],
+    [-1.75,1.45,-0.2],[-1.55,1.35,-0.45]],0.14,0xaab8c8,{},feed));
+  feed.children[feed.children.length-1].material=pipeMat;
+  var feedPlate=chemPlate(api,"N₂∶H₂ = 1∶3",1.85,0.5,"#123a2a","#b8f5d2");
+  feedPlate.position.set(-2.85,2.55,0.65);feed.add(feedPlate);
+  /* 冷凝分离 + 氨液罐 */
+  var product=new THREE.Group();product.position.set(3.35,-2.6,-0.35);
+  root.add(product);
+  var condenser=chemLathe(api,[[0.02,0.05],[0.95,0.05],[1.12,0.35],
+    [1.12,2.5],[0.8,3.05],[0.42,3.3]],chemMetal(api,0x7ab8c8,0.36),56);
+  product.add(condenser);
+  for(var fi=0;fi<5;fi++){
+    var fin=api.mesh(new THREE.TorusGeometry(1.18,0.07,12,60),
+      chemMetal(api,0x54677f,0.42),0,0.65+fi*0.45,0);
+    fin.rotation.x=Math.PI/2;product.add(fin);
+  }
+  var nh3Liq=chemLiquid(api,0.92,0.95,0x7ec8f2,0.78);
+  nh3Liq.position.y=0.18;product.add(nh3Liq);
+  var prodPlate=chemPlate(api,"液氨 NH₃",1.45,0.5,"#16345e","#bfe0ff");
+  prodPlate.position.set(0,3.85,0.45);product.add(prodPlate);
+  var outPipe=bioTube(api,[[0.35,3.35,-0.45],[1.7,3.55,-0.45],
+    [2.85,2.9,-0.35],[3.35,1.15,-0.35]],0.15,0xaab8c8,{},root);
+  outPipe.material=pipeMat;
+  var recycle=bioTube(api,[[3.35,-1.85,0.65],[1.6,-2.25,1.45],
+    [-1.2,-2.25,1.55],[-2.9,-1.55,1.25]],0.09,0x7ee2a8,
+    {transparent:true,opacity:0.75,roughness:0.4},root);
+  var recyclePlate=chemPlate(api,"未反应气循环",1.75,0.48,"#123a2a","#b8f5d2");
+  recyclePlate.position.set(0.2,-1.72,1.85);root.add(recyclePlate);
+  /* 微观分子：N2 / H2 / NH3 在催化剂表面 */
+  var micro=new THREE.Group();micro.position.set(2.95,2.35,1.25);root.add(micro);
+  var n2Mol=new THREE.Group();n2Mol.position.set(-1.35,0.45,0);micro.add(n2Mol);
+  chemAtom(api,"N",0.4,-0.42,0,0,n2Mol);
+  chemAtom(api,"N",0.4,0.42,0,0,n2Mol);
+  chemBond(api,[-0.42,0,0],[0.42,0,0],0.075,n2Mol,true);
+  var h2Mol=new THREE.Group();h2Mol.position.set(0.15,0.85,0.25);micro.add(h2Mol);
+  chemAtom(api,"H",0.3,-0.34,0,0,h2Mol);
+  chemAtom(api,"H",0.3,0.34,0,0,h2Mol);
+  chemBond(api,[-0.34,0,0],[0.34,0,0],0.07,h2Mol);
+  var nh3Mol=new THREE.Group();nh3Mol.position.set(1.35,-0.25,0);micro.add(nh3Mol);
+  chemAtom(api,"N",0.44,0,0.25,0,nh3Mol);
+  [[0.62,-0.35,0.2],[-0.55,-0.35,0.42],[-0.08,-0.35,-0.62]].forEach(function(p){
+    chemAtom(api,"H",0.3,p[0],p[1],p[2],nh3Mol);
+    chemBond(api,[0,0.25,0],p,0.07,nh3Mol);
+  });
+  var microPlate=chemPlate(api,"N₂+3H₂ ⇌ 2NH₃",2.25,0.52,"#16345e","#ffe9a8");
+  microPlate.position.set(0,-1.25,0.4);micro.add(microPlate);
+  var gasFlow=bioFlow(api,[[-3.2,2.05,0.75],[-1.9,2.25,0.1],[-0.7,1.9,-0.2],
+    [0.6,2.9,-0.3],[2.4,3.15,-0.2],[3.35,1.35,-0.1]],30,0xffe94d,0.075,root);
+  var drift=bioDrift(api,80,[-4.9,-2.6,-2.2,9.8,6.6,4.4],0xb8c8ff,0.06,root,71);
+  function yieldFrac(){
+    /* 示意平衡产率：放热反应升温产率降、加压产率升 */
+    var base=62/(1+Math.exp((temp-430)/72));
+    return clamp(base*(0.45+pressure/34),2,68);
+  }
+  function rateFrac(){
+    var r=Math.exp((temp-450)/95)*(0.35+pressure/26);
+    return clamp(r*(catalystOn?1:0.12),0.02,3.2);
+  }
+  function apply(){
+    var y=yieldFrac();
+    nh3Liq.userData.setH(0.35+y/68*1.25);
+    catMat.emissiveIntensity=catalystOn?0.22+clamp((temp-300)/300,0,1)*0.75:0.08;
+    n2Tank.userData.gauge.userData.setFrac(pressure/40);
+    h2Tank.userData.gauge.userData.setFrac(pressure/40);
+    return y;
+  }
+  apply();bioApplyCut(api,cut);
+  function ro(){
+    return [["温度 / 压强",temp+" ℃ · "+pressure+" MPa"],
+      ["平衡氨产率","约 "+fmt(yieldFrac(),1)+" %（示意）"],
+      ["反应速率","相对 "+fmt(rateFrac(),2)+(catalystOn?" · 铁触媒":" · 无催化剂极慢")],
+      ["工业条件","450 ℃ · 高压 · 铁触媒 · 循环利用"]];
+  }
+  return {
+    pickables:[
+      chemPick("合成塔","高温高压反应器，剖切可见催化剂床层与换热管；反应放热，热量回收预热原料气",
+        vessel,11.5,chemV(-0.35,0.45,-0.45),2.3,2.15,true),
+      chemPick("铁催化剂（铁触媒）","多孔铁降低活化能、加快反应，但不改变平衡产率；温度过高会烧结失活",
+        catalyst,8.6,chemV(-0.35,-1.05,-0.45),1.35,1.65,true),
+      chemPick("换热管束","反应放出的热预热进塔的氮氢混合气，节能又维持塔温",
+        tubes,7.8,chemV(-0.35,1.65,-0.45),1.25,1.35),
+      chemPick("原料气","氮气来自空气分离、氢气来自天然气或水煤气，按 1∶3 混合通入",
+        feed,9,chemV(-2.85,0.65,0.65),1.75,1.8,true),
+      chemPick("冷凝分离器","氨易液化，冷却后液氨分离出来，未反应的氮氢气循环回合成塔",
+        product,8.6,chemV(3.35,-0.85,-0.35),1.75,1.55),
+      chemPick("微观反应","N₂+3H₂⇌2NH₃ 放热、气体体积减小：降温加压有利产率，升温有利速率",
+        micro,8.2,chemV(2.95,2.2,1.25),1.45,1.6,true)
+    ],
+    initialSel:1,
+    slider:{label:"反应温度",min:300,max:600,step:10,val:450,unit:" ℃",
+      apply:function(v){temp=v;apply()},
+      readout:function(){return ro()}},
+    extra:{
+      html:bioStageHTML("chemAmmStage",["吸附活化","表面反应","脱附循环"],stage)
+        +rangeRow("chemAmmP","反应压强",5,35,1,20," MPa")
+        +segRow("chemAmmCat","铁催化剂",[["on","使用"],["off","不用"]])
+        +bioCutHTML("chemAmmCut",cut)+bioExplodeHTML("chemAmmExp"),
+      bind:function(){
+        bioBindStage("chemAmmStage",function(v){stage=v;api.setReadouts(ro())});
+        bindRange("chemAmmP"," MPa",function(v){
+          pressure=v;apply();api.setReadouts(ro());
+        });
+        bindSeg("chemAmmCat",function(v){
+          catalystOn=v==="on";apply();api.setReadouts(ro());
+        });
+        bindRange("chemAmmCut"," %",function(v){cut=v;bioApplyCut(api,v)});
+        bindRange("chemAmmExp"," %",function(v){explodeT=v/100});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      catalyst.position.y=-1.15-explode*0.35;
+      tubes.position.y=1.55+explode*0.75;
+      micro.position.y=2.35+explode*0.45;
+      gasFlow.update(t,RM?0:0.08+rateFrac()*0.14,0.07);
+      n2Mol.rotation.y=RM?0.4:t*0.8;h2Mol.rotation.z=RM?0:t*1.1;
+      nh3Mol.rotation.y=RM?0.4:-t*0.7;
+      catMat.emissiveIntensity=(catalystOn?
+        0.22+clamp((temp-300)/300,0,1)*0.75:0.08)*
+        (RM?1:0.92+Math.sin(t*5.2)*0.1);
+      drift.update(t,0.08);
+    }
+  };
+}
+
+/* ---------- 精修第三批 9：气体实验室与溶液晶体 ---------- */
+function buildChemGaslab(api,ch){
+  var root=chemRoot(api),stage=ch===2?1:0,heat=55,cool=35,cut=14,
+      explodeT=0,explode=0;
+  chemBench(api,root,9.8,4.8);
+  /* 发生装置：圆底烧瓶 + 分液漏斗 + 酒精灯 + 铁架台 */
+  var stand=chemStand(api,5.6);stand.position.set(-3.55,-2.6,-0.55);root.add(stand);
+  var generator=new THREE.Group();generator.position.set(-2.6,-1.55,-0.55);
+  root.add(generator);
+  var genFlask=chemRoundFlask(api,1.12,1.15,0xf5c86a,0.36);
+  generator.add(genFlask);
+  var genLiq=genFlask.userData.liquid;
+  var funnel=new THREE.Group();funnel.position.set(0,2.55,0);generator.add(funnel);
+  var funnelBody=chemLathe(api,[[0.09,0],[0.12,0.55],[0.52,0.95],[0.62,1.55],
+    [0.58,1.72]],chemGlass(api,0.2),48);
+  funnelBody.castShadow=false;funnelBody.renderOrder=6;funnel.add(funnelBody);
+  var funnelLiq=chemLiquid(api,0.46,0.72,0x9adcf5,0.7);
+  funnelLiq.position.y=0.82;funnel.add(funnelLiq);
+  var funnelValve=chemValveWheel(api,0xd64541,0.3);
+  funnelValve.position.set(0.42,0.42,0);funnelValve.rotation.y=Math.PI/2;
+  funnel.add(funnelValve);
+  var funnelCap=api.mesh(new THREE.CylinderGeometry(0.5,0.54,0.24,40),
+    chemGlass(api,0.42),0,1.86,0);
+  funnelCap.renderOrder=6;funnel.add(funnelCap);
+  var genPlate=chemPlate(api,"制取 SO₂",1.45,0.5,"#16345e","#ffe9a8");
+  genPlate.position.set(0,-0.62,1.25);generator.add(genPlate);
+  var lamp=chemAlcoholLamp(api);lamp.position.set(-2.6,-2.6,1.05);root.add(lamp);
+  /* 导管 */
+  var pipeMat=chemGlass(api,0.42);
+  var pipe1=bioTube(api,[[-2.25,1.15,-0.55],[-1.55,1.75,-0.55],
+    [-0.55,1.65,-0.55],[-0.15,0.75,-0.55]],0.11,0xd9eef7,{},root);
+  pipe1.material=pipeMat;pipe1.renderOrder=6;pipe1.castShadow=false;
+  /* 集气瓶（向上排空气法）+ 玻璃片 */
+  var collector=new THREE.Group();collector.position.set(0.35,-2.6,-0.55);
+  root.add(collector);
+  var jar=chemBeaker(api,1.18,2.75,0xf5d98a,0.72);
+  collector.add(jar);
+  jar.userData.liquid.userData.mat.opacity=0.34;
+  var jarPlate=api.mesh(new THREE.BoxGeometry(2.75,0.12,2.55),
+    chemGlass(api,0.38),0.28,2.86,0);
+  jarPlate.renderOrder=6;collector.add(jarPlate);
+  var jarLabel=chemPlate(api,"SO₂ 集气瓶",1.6,0.5,"#16345e","#ffe9a8");
+  jarLabel.position.set(0,-0.55,1.45);collector.add(jarLabel);
+  /* 品红溶液试管（验漂白）+ 尾气吸收 */
+  var fuchsin=new THREE.Group();fuchsin.position.set(2.35,-2.6,0.75);
+  root.add(fuchsin);
+  var rack=api.mesh(new THREE.BoxGeometry(2.15,0.22,1.05),
+    chemMat(api,0x8a6a3a,{roughness:0.68}),0,1.55,0);
+  fuchsin.add(rack);
+  var rackBase=api.mesh(new THREE.BoxGeometry(2.15,0.18,1.05),
+    chemMat(api,0x6b4f28,{roughness:0.7}),0,0.12,0);
+  fuchsin.add(rackBase);
+  [-0.95,0.95].forEach(function(x){
+    var post=api.mesh(new THREE.BoxGeometry(0.16,1.65,0.9),
+      chemMat(api,0x8a6a3a,{roughness:0.68}),x,0.85,0);
+    fuchsin.add(post);
+  });
+  var tube1=chemTube(api,0.42,2.55,0xe84b8a,0.52);
+  tube1.position.set(-0.52,0.28,0);fuchsin.add(tube1);
+  var tube2=chemTube(api,0.42,2.55,0xf5c8d8,0.52);
+  tube2.position.set(0.52,0.28,0);fuchsin.add(tube2);
+  var fuchPlate=chemPlate(api,"品红褪色验 SO₂",1.95,0.5,"#5a1430","#ffd9e8");
+  fuchPlate.position.set(0,3.25,0.45);fuchsin.add(fuchPlate);
+  var pipe2=bioTube(api,[[1.05,0.15,-0.55],[1.65,0.85,0.15],
+    [1.85,0.45,0.75],[1.83,-0.85,0.75]],0.09,0xd9eef7,{},root);
+  pipe2.material=pipeMat;pipe2.renderOrder=6;pipe2.castShadow=false;
+  var absorb=new THREE.Group();absorb.position.set(4.05,-2.6,-0.75);root.add(absorb);
+  var absorbBeaker=chemBeaker(api,0.95,2.05,0xcfe8f5,0.58);
+  absorb.add(absorbBeaker);
+  var absorbPlate=chemPlate(api,"NaOH 吸收尾气",1.95,0.5,"#123a2a","#b8f5d2");
+  absorbPlate.position.set(0,-0.55,1.2);absorb.add(absorbPlate);
+  var pipe3=bioTube(api,[[2.9,0.35,0.75],[3.55,0.75,-0.1],
+    [4.05,-0.35,-0.75],[4.05,-1.45,-0.75]],0.085,0xd9eef7,{},root);
+  pipe3.material=pipeMat;pipe3.renderOrder=6;pipe3.castShadow=false;
+  /* 蒸发皿 + 硫酸铜晶体 */
+  var crystalG=new THREE.Group();crystalG.position.set(2.15,-2.6,-1.55);
+  root.add(crystalG);
+  var dish=chemLathe(api,[[0.02,0.04],[0.95,0.04],[1.35,0.32],[1.48,0.62]],
+    chemMat(api,0xf7f2e2,{roughness:0.26,clearcoat:0.7,
+      side:THREE.DoubleSide}),56);
+  crystalG.add(dish);
+  var dishLiq=chemLiquid(api,1.18,0.34,0x1e6fd9,0.62);
+  dishLiq.position.y=0.16;crystalG.add(dishLiq);
+  var crystals=chemCrystalCluster(api,0x3a9be8,34,1.02,701);
+  crystals.position.y=0.28;crystalG.add(crystals);
+  var crystalPlate=chemPlate(api,"CuSO₄·5H₂O 晶体",2.15,0.5,"#16345e","#bfe0ff");
+  crystalPlate.position.set(0,-0.55,1.35);crystalG.add(crystalPlate);
+  var thermo=chemThermometer(api,3.1);
+  thermo.position.set(3.55,-1.75,0.95);thermo.rotation.z=0.16;root.add(thermo);
+  /* SO2 分子微观 */
+  var micro=new THREE.Group();micro.position.set(-3.35,2.55,1.05);root.add(micro);
+  var so2=new THREE.Group();micro.add(so2);
+  chemAtom(api,"S",0.48,0,0.18,0,so2);
+  chemAtom(api,"O",0.42,0.78,-0.42,0.15,so2);
+  chemAtom(api,"O",0.42,-0.78,-0.42,-0.15,so2);
+  chemBond(api,[0,0.18,0],[0.78,-0.42,0.15],0.085,so2,true);
+  chemBond(api,[0,0.18,0],[-0.78,-0.42,-0.15],0.085,so2,true);
+  var microPlate=chemPlate(api,"SO₂ V 形分子",1.85,0.5,"#5a4a12","#ffe9a8");
+  microPlate.position.set(0,-1.25,0.4);micro.add(microPlate);
+  var gasFlow=bioFlow(api,[[-2.35,1.35,-0.25],[-1.2,1.95,-0.25],
+    [0.1,1.25,-0.25],[0.35,-0.4,-0.25],[1.6,0.85,0.55],[2.35,-0.2,0.95]],
+    26,0xf5d98a,0.075,root);
+  var bubbles=chemBubbles(api,80,[-3.35,-1.35,-1.35,1.5,1.15,1.6],
+    0xffffff,0.08,root,29);
+  var drift=bioDrift(api,80,[-4.9,-2.6,-2.2,9.8,6.6,4.4],0xb8c8ff,0.06,root,73);
+  var cFuchsin=new THREE.Color(0xe84b8a),cFaded=new THREE.Color(0xf7e8ee);
+  function apply(){
+    var fade=clamp(heat/100,0,1);
+    tube1.userData.liquid.userData.mat.color.copy(cFuchsin).lerp(cFaded,fade);
+    tube1.userData.liquid.userData.mat.opacity=0.88-fade*0.45;
+    crystals.userData.setFrac(clamp(cool/60,0.04,1));
+    dishLiq.userData.mat.opacity=0.72-cool/60*0.34;
+    thermo.userData.setFrac((80-cool)/100);
+    lamp.userData.flame.visible=heat>8;
+    jar.userData.liquid.userData.setH(0.7+fade*1.35);
+    return fade;
+  }
+  apply();bioApplyCut(api,cut);
+  [genFlask.userData.glass,jar.userData.glass].forEach(function(m){
+    m.material.clippingPlanes=[api.clipPlane];
+  });
+  function ro(){
+    return [["加热 / 产气",heat+" % · "+(heat<25?"缓慢":heat<70?"稳定":"剧烈")],
+      ["品红溶液",heat<30?"红色未褪":heat<75?"逐渐褪色":"褪成无色 · 证明 SO₂"],
+      ["降温幅度",cool+" ℃ · 析出晶体约 "+Math.round(cool*0.42)+" g"],
+      ["收集方法","SO₂ 密度大于空气 · 向上排空气法"]];
+  }
+  return {
+    pickables:[
+      chemPick("发生装置","亚硫酸钠与浓硫酸反应制 SO₂，分液漏斗控制滴加速度，酒精灯微热",
+        generator,8.8,chemV(-2.6,-0.35,-0.55),1.65,1.6),
+      chemPick("集气瓶","SO₂ 密度比空气大、易溶于水，用向上排空气法收集，玻璃片盖住瓶口",
+        collector,8,chemV(0.35,-1.15,-0.55),1.45,1.45),
+      chemPick("品红溶液","SO₂ 使品红褪色（漂白性），加热后红色恢复——与氯水漂白原理不同",
+        fuchsin,8,chemV(2.35,-1.05,0.75),1.55,1.45),
+      chemPick("尾气吸收","SO₂ 有毒，尾气通入 NaOH 溶液吸收，实验在通风橱中进行",
+        absorb,7.4,chemV(4.05,-1.55,-0.75),1.2,1.25),
+      chemPick("蒸发皿与晶体","硫酸铜溶液降温蒸发析出蓝色 CuSO₄·5H₂O 晶体，降温越多析出越多",
+        crystalG,7.6,chemV(2.15,-2.15,-1.55),0.95,1.45),
+      chemPick("SO₂ 分子","V 形极性分子，硫与氧以双键相连；漂白是与有色物质结合成无色物质",
+        micro,7.4,chemV(-3.35,2.45,1.05),1.15,1.25),
+      chemPick("温度计","监测溶液温度，降温结晶时温度越低、溶解度越小、析出越多",
+        thermo,7,chemV(3.55,-0.45,0.95),1.25,1.1)
+    ],
+    initialSel:0,
+    slider:{label:"加热强度（产气速率）",min:0,max:100,step:5,val:55,unit:" %",
+      apply:function(v){heat=v;apply()},
+      readout:function(){return ro()}},
+    extra:{
+      html:bioStageHTML("chemGasStage",["气体逸出","漂白作用","结晶析出"],stage)
+        +rangeRow("chemGasCool","降温幅度（析晶）",0,60,2,35," ℃")
+        +bioCutHTML("chemGasCut",cut)+bioExplodeHTML("chemGasExp"),
+      bind:function(){
+        bioBindStage("chemGasStage",function(v){stage=v;api.setReadouts(ro())});
+        bindRange("chemGasCool"," ℃",function(v){
+          cool=v;apply();api.setReadouts(ro());
+        });
+        bindRange("chemGasCut"," %",function(v){cut=v;bioApplyCut(api,v)});
+        bindRange("chemGasExp"," %",function(v){explodeT=v/100});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      funnel.position.y=2.55+explode*0.65;
+      collector.position.x=0.35+explode*0.35;
+      micro.position.y=2.55+explode*0.4;
+      lamp.userData.flame.userData.flicker(t,heat>8?0.45+heat/125:0);
+      gasFlow.update(t,RM?0:0.05+heat/100*0.3,0.06);
+      bubbles.update(t,RM?0:0.06+heat/100*0.3);
+      so2.rotation.y=RM?0.4:t*0.75;
+      funnelValve.rotation.x=RM?0:Math.sin(t*1.4)*0.25;
+      drift.update(t,0.08);
+    }
+  };
+}
+
+/* ---------- 精修第三批 10：燃烧与灭火 ---------- */
+function buildChemCombustion(api,ch){
+  var root=chemRoot(api),stage=ch===2?1:0,o2=21,method="none",cut=14,
+      explodeT=0,explode=0,flameK=1;
+  chemBench(api,root,9.6,4.8);
+  /* 蜡烛：蜡体 + 熔蜡池 + 烛芯 + 三层火焰 */
+  var candle=new THREE.Group();candle.position.set(-1.55,-2.6,0.15);root.add(candle);
+  var holder=api.mesh(new THREE.CylinderGeometry(1.05,1.25,0.22,52),
+    chemMetal(api,0xb87333,0.38),0,0.11,0);
+  candle.add(holder);
+  var waxMat=api.phys(0xf7ead0,{roughness:0.42,clearcoat:0.35,
+    sheen:0.5,emissive:0x5a3a10,emissiveIntensity:0.12});
+  var wax=api.mesh(new THREE.CylinderGeometry(0.68,0.74,2.55,52),waxMat,0,1.48,0);
+  candle.add(wax);
+  for(var wi=0;wi<9;wi++){
+    var wa=wi/9*Math.PI*2+0.4;
+    var drip=api.mesh(new THREE.SphereGeometry(0.13,22,16),waxMat,
+      Math.cos(wa)*0.68,2.45-prand(wi*7)*0.85,Math.sin(wa)*0.68);
+    drip.scale.set(0.75,2.1+prand(wi*11)*1.4,0.75);candle.add(drip);
+  }
+  var meltPool=api.mesh(new THREE.CylinderGeometry(0.6,0.64,0.16,48),
+    api.phys(0xffe9c8,{transparent:true,opacity:0.92,roughness:0.12,
+      clearcoat:0.9,emissive:0x8a5a18,emissiveIntensity:0.4}),0,2.78,0);
+  candle.add(meltPool);
+  var wick=api.mesh(new THREE.CylinderGeometry(0.045,0.06,0.52,18),
+    api.mat(0x1d140c,0.92,0),0,3.02,0);
+  wick.rotation.z=0.08;candle.add(wick);
+  var flame=chemFlame(api,1.18);flame.position.y=3.18;candle.add(flame);
+  var flamePlate=chemPlate(api,"外焰最热",1.45,0.5,"#5a2a08","#ffe9a8");
+  flamePlate.position.set(1.55,4.35,0.45);candle.add(flamePlate);
+  /* 氧气分子云 */
+  var o2cloud=new THREE.Group();o2cloud.position.set(-1.55,1.15,0.15);
+  root.add(o2cloud);
+  var o2List=[];
+  for(var oi=0;oi<22;oi++){
+    var oa=prand(oi*3+801)*Math.PI*2,orad=1.55+prand(oi*3+802)*1.35;
+    var mol=new THREE.Group();
+    mol.position.set(Math.cos(oa)*orad,-1.5+prand(oi*3+803)*3.6,
+      Math.sin(oa)*orad*0.72);
+    chemAtom(api,"O",0.21,-0.24,0,0,mol,false);
+    chemAtom(api,"O",0.21,0.24,0,0,mol,false);
+    chemBond(api,[-0.24,0,0],[0.24,0,0],0.055,mol,true);
+    mol.rotation.set(prand(oi)*3,prand(oi+9)*3,prand(oi+19)*3);
+    mol.userData.base=mol.position.clone();
+    o2cloud.add(mol);o2List.push(mol);
+  }
+  var o2Plate=chemPlate(api,"O₂ 助燃",1.35,0.5,"#16345e","#bfe0ff");
+  o2Plate.position.set(-3.85,2.95,0.9);root.add(o2Plate);
+  /* 玻璃罩 */
+  var coverG=new THREE.Group();coverG.position.set(1.15,-2.6,-1.05);root.add(coverG);
+  var cover=chemLathe(api,[[1.28,0.03],[1.32,0.25],[1.32,3.55],[1.05,4.25],
+    [0.45,4.62],[0.4,4.85]],chemGlass(api,0.15),60);
+  cover.castShadow=false;cover.renderOrder=6;coverG.add(cover);
+  var coverKnob=api.mesh(new THREE.SphereGeometry(0.3,32,24),
+    chemGlass(api,0.45),0,5.08,0);
+  coverKnob.renderOrder=6;coverG.add(coverKnob);
+  var coverPlate=chemPlate(api,"玻璃罩隔绝空气",2.05,0.5,"#16345e","#bfe0ff");
+  coverPlate.position.set(0,-0.55,1.55);coverG.add(coverPlate);
+  /* 水盆 */
+  var basin=new THREE.Group();basin.position.set(3.65,-2.6,1.15);root.add(basin);
+  var basinBody=chemLathe(api,[[0.02,0.04],[1.05,0.04],[1.42,0.35],
+    [1.58,1.05]],chemMat(api,0x3a7bd5,{roughness:0.34,metalness:0.45,
+    clearcoat:0.55,side:THREE.DoubleSide}),60);
+  basin.add(basinBody);
+  var basinWater=chemLiquid(api,1.38,0.72,0x4dc3ff,0.62);
+  basinWater.position.y=0.14;basin.add(basinWater);
+  var basinPlate=chemPlate(api,"水降温灭火",1.65,0.5,"#16345e","#bfe0ff");
+  basinPlate.position.set(0,-0.55,1.55);basin.add(basinPlate);
+  /* 灭火器 */
+  var extinguisher=new THREE.Group();
+  extinguisher.position.set(3.85,-2.6,-1.45);root.add(extinguisher);
+  var extBody=chemLathe(api,[[0.02,0.04],[0.72,0.04],[0.84,0.3],[0.84,2.25],
+    [0.58,2.78],[0.3,2.95]],chemMat(api,0xd64541,{roughness:0.32,
+    metalness:0.35,clearcoat:0.65}),56);
+  extinguisher.add(extBody);
+  var extLabel=chemPlate(api,"干粉灭火器",1.5,0.72,"#fdf3d8","#b93a2e");
+  extLabel.position.set(0,1.45,0.88);extinguisher.add(extLabel);
+  var extNeck=api.mesh(new THREE.CylinderGeometry(0.2,0.24,0.42,30),
+    chemMetal(api,0xb87333,0.35),0,3.1,0);
+  extinguisher.add(extNeck);
+  var handle1=api.mesh(new THREE.BoxGeometry(1.05,0.13,0.24),
+    chemMetal(api,0x8a97a8,0.35),-0.12,3.48,0);
+  handle1.rotation.z=0.1;extinguisher.add(handle1);
+  var handle2=api.mesh(new THREE.BoxGeometry(1.0,0.13,0.24),
+    chemMetal(api,0x54677f,0.4),-0.1,3.28,0);
+  handle2.rotation.z=-0.07;extinguisher.add(handle2);
+  var pin=api.mesh(new THREE.TorusGeometry(0.17,0.035,10,28),
+    chemMetal(api,0xe8c766,0.3),0.48,3.42,0.18);
+  extinguisher.add(pin);
+  var extGauge=chemGauge(api,null,0.4);
+  extGauge.position.set(0,2.82,0.62);extinguisher.add(extGauge);
+  extGauge.userData.setFrac(0.78);
+  var hose=bioTube(api,[[0.25,3.25,0],[1.05,2.9,0.25],[1.25,1.9,0.45],
+    [1.05,1.05,0.55]],0.11,0x1d2c42,{roughness:0.72},extinguisher);
+  var nozzle=api.mesh(new THREE.ConeGeometry(0.34,0.85,36),
+    chemMat(api,0x27364c,{roughness:0.5,metalness:0.3}),0.95,0.72,0.58);
+  nozzle.rotation.z=0.5;extinguisher.add(nozzle);
+  /* 燃烧三要素牌 */
+  var tri=new THREE.Group();tri.position.set(-3.7,2.15,-1.25);root.add(tri);
+  [["可燃物",0xf5a65c,0,0.95],["氧气",0x4dc3ff,-1.05,-0.65],
+   ["着火点",0xe84b3a,1.05,-0.65]].forEach(function(t){
+    var card=api.mesh(new THREE.CylinderGeometry(0.78,0.78,0.14,44),
+      chemMat(api,t[1],{roughness:0.36,clearcoat:0.55,
+        emissive:t[1],emissiveIntensity:0.28}),t[2],t[3],0);
+    card.rotation.x=Math.PI/2;tri.add(card);
+    var tx=chemTextSprite(t[0],1.05,"#ffffff",null);
+    tx.position.set(t[2],t[3],0.16);tri.add(tx);
+  });
+  var triPlate=chemPlate(api,"燃烧三要素",1.75,0.52,"#5a2a08","#ffe9a8");
+  triPlate.position.set(0,-1.75,0.35);tri.add(triPlate);
+  /* 烟 + 产物分子 */
+  var smoke=chemBubbles(api,55,[-2.05,2.35,-0.25,1.0,2.3,0.8],
+    0xc8d4e6,0.16,root,37);
+  var co2Flow=bioFlow(api,[[-1.55,2.5,0.55],[-0.4,3.4,1.05],
+    [1.1,3.1,1.35],[2.4,3.65,1.1]],18,0xbfe0ff,0.07,root);
+  var powder=chemBubbles(api,90,[1.2,-0.6,-1.6,2.2,2.4,1.4],
+    0xffffff,0.13,root,41);
+  powder.obj.visible=false;
+  var drift=bioDrift(api,70,[-4.9,-2.6,-2.2,9.8,6.6,4.4],0xb8c8ff,0.06,root,79);
+  function burning(){
+    if(method!=="none")return 0;
+    return clamp(o2/21,0,1.45);
+  }
+  function apply(){
+    var b=burning();
+    o2List.forEach(function(m,i){m.visible=i<Math.round(o2/30*22)});
+    coverG.position.set(method==="cover"?-1.55:1.15,-2.6,
+      method==="cover"?0.15:-1.05);
+    powder.obj.visible=method==="extinguisher";
+    return b;
+  }
+  apply();bioApplyCut(api,cut);
+  cover.material.clippingPlanes=[api.clipPlane];
+  function ro(){
+    var b=burning();
+    return [["氧气浓度",o2+" %"+(o2===21?"（空气）":o2>21?"（富氧）":"（贫氧）")],
+      ["燃烧状态",method!=="none"?"已熄灭":
+        b<0.25?"微弱欲熄":b<0.85?"正常燃烧":"剧烈燃烧"],
+      ["灭火原理",{none:"三要素齐全",cover:"隔绝氧气",
+        water:"降温到着火点以下",extinguisher:"干粉隔绝氧气"}[method]],
+      ["火焰温度","外焰最高约 500 ℃（蜡烛）"]];
+  }
+  return {
+    pickables:[
+      chemPick("蜡烛（可燃物）","石蜡受热熔化、汽化后在烛芯周围燃烧，熔蜡池不断补充燃料",
+        candle,8.2,chemV(-1.55,-0.55,0.15),1.85,1.55,true),
+      chemPick("火焰三层","外焰温度最高、焰心最低；用火柴梗横穿火焰，外焰处先炭化",
+        flame,6.4,chemV(-1.55,1.65,0.15),1.15,1.0),
+      chemPick("氧气分子","助燃气体，浓度越高燃烧越剧烈；纯氧中铁丝能剧烈燃烧火星四射",
+        o2cloud,9.4,chemV(-1.55,1.45,0.15),1.85,2.0,true),
+      chemPick("玻璃罩","罩住蜡烛隔绝空气，罩内氧气耗尽后火焰熄灭——盖锅盖灭火同理",
+        coverG,8.4,chemV(1.15,-0.75,-1.05),1.65,1.65),
+      chemPick("水盆","浇水使温度降到着火点以下；但油锅着火不能浇水，会飞溅扩大火势",
+        basin,7.4,chemV(3.65,-2.05,1.15),1.05,1.5),
+      chemPick("灭火器","压下压把喷出干粉覆盖可燃物、隔绝氧气；压力表指针在绿区才可用",
+        extinguisher,8.2,chemV(3.85,-0.85,-1.45),1.75,1.5),
+      chemPick("燃烧三要素","可燃物、氧气、温度达到着火点，缺一不可；灭火就是破坏其中之一",
+        tri,8.6,chemV(-3.7,2.15,-1.25),1.55,1.7,true)
+    ],
+    initialSel:1,
+    slider:{label:"氧气浓度",min:0,max:30,step:1,val:21,unit:" %",
+      apply:function(v){o2=v;apply()},
+      readout:function(){return ro()}},
+    extra:{
+      html:bioStageHTML("chemFireStage",["达到着火点","剧烈氧化","破坏条件"],stage)
+        +segRow("chemFireMethod","灭火方式",[["none","不灭火"],
+          ["cover","盖玻璃罩"],["water","浇水"],["extinguisher","灭火器"]])
+        +bioCutHTML("chemFireCut",cut)+bioExplodeHTML("chemFireExp"),
+      bind:function(){
+        bioBindStage("chemFireStage",function(v){stage=v;api.setReadouts(ro())});
+        bindSeg("chemFireMethod",function(v){
+          method=v;apply();api.setReadouts(ro());
+          if(v!=="none")toast("火焰熄灭："+ro()[2][1]);
+        });
+        bindRange("chemFireCut"," %",function(v){cut=v;bioApplyCut(api,v)});
+        bindRange("chemFireExp"," %",function(v){explodeT=v/100});
+      }
+    },
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      var target=burning();
+      flameK+=(target-flameK)*Math.min(1,dt*3.2);
+      flame.visible=flameK>0.03;
+      flame.userData.flicker(t,Math.max(0.02,flameK));
+      meltPool.material.emissiveIntensity=0.12+flameK*0.45;
+      o2List.forEach(function(m,i){
+        if(!m.visible)return;
+        var b=m.userData.base;
+        m.position.set(b.x+(RM?0:Math.sin(t*1.3+i*1.7)*0.14),
+          b.y+(RM?0:Math.cos(t*1.1+i*2.1)*0.12),
+          b.z+(RM?0:Math.sin(t*0.9+i)*0.1));
+        m.rotation.y+=RM?0:dt*0.7;
+      });
+      smoke.update(t,RM?0:(flameK<0.25?0.22:0.07));
+      smoke.obj.material.opacity=flameK<0.25?0.62:0.24;
+      co2Flow.update(t,RM?0:flameK*0.28,0.09);
+      if(powder.obj.visible)powder.update(t,RM?0:0.55);
+      tri.rotation.y=RM?0.2:Math.sin(t*0.42)*0.16;
+      drift.update(t,0.08);
+    }
+  };
+}
+
+/* ---------- 精修第三批调度：化学 10 个实验第 1/2 章真 3D ---------- */
+var CHEM3D={
+acid:{builder:buildChemAcid,camPos:new THREE.Vector3(6.9,3.4,11.6),target:new THREE.Vector3(0,0.3,0),minD:3.6,maxD:26,
+p1:"<b>第 1 章 · 模型全景（精修第三批真 3D）：</b>滴定管刻度与弯月面、活塞尖嘴、锥形瓶酚酞溶液、白瓷板、pH 计电极逐件建模。拖 NaOH 体积，液面下降、液滴落下、pH 屏数字与酚酞颜色同步变化，25.0 mL 恰好中和变浅粉。<b>点任意结构</b>名称标注、颜色加重、其余淡化；剖切看玻璃器皿内部，展开拆开装置。",
+p2:"<b>第 2 章 · 微观机制（真 3D）：</b>中和实质是 <b>H⁺+OH⁻=H₂O</b>，Na⁺ 与 Cl⁻ 旁观留在溶液中。等当点附近 pH 突跃，一滴之差 pH 大变，所以接近终点要一滴一摇、半分钟不褪色才算终点。"},
+solution:{builder:buildChemSolution,camPos:new THREE.Vector3(7.2,3.6,12.0),target:new THREE.Vector3(0,0.2,0),minD:3.6,maxD:26,
+p1:"<b>第 1 章 · 模型全景（精修第三批真 3D）：</b>烧杯刻度、三脚架石棉网、酒精灯火焰三层、温度计、玻璃棒、称量纸与药匙俱全。拖温度看硝酸钾晶体溶解、溶解度陡升；加溶质质量看饱和后晶体沉底。<b>点任意结构</b>聚焦标注，剖切看溶液内部离子。",
+p2:"<b>第 2 章 · 微观机制（真 3D）：</b>水分子包围 K⁺ 与 NO₃⁻ 使其脱离晶体表面扩散均匀；饱和时<b>溶解与结晶速率相等</b>动态平衡，浓度不再增大。搅拌只加快溶解，不改变溶解度。"},
+periodic:{builder:buildChemPeriodic,camPos:new THREE.Vector3(7.4,3.8,12.6),target:new THREE.Vector3(0,0.25,0),minD:4,maxD:28,
+p1:"<b>第 1 章 · 模型全景（精修第三批真 3D）：</b>前 36 号元素按周期与族排成墙面，类别着色带图例；拖原子序数，选中方块放大跳出，右侧原子核与电子层同步重排。<b>点方块、原子核、电子层</b>聚焦标注。",
+p2:"<b>第 2 章 · 微观机制（真 3D）：</b>周期数等于<b>电子层数</b>，同族<b>最外层电子数相同</b>性质相似；同周期从左到右金属性减弱、非金属性增强——根本原因是核外电子排布的周期性。"},
+spectrum:{builder:buildChemSpectrum,camPos:new THREE.Vector3(7.4,3.8,12.4),target:new THREE.Vector3(0,0.25,0),minD:3.8,maxD:27,
+p1:"<b>第 1 章 · 模型全景（精修第三批真 3D）：</b>放电管、高压电源、狭缝、三棱镜转台、光谱屏逐件建模，光束经棱镜散开成特征谱线。换氢、氦、钠看谱线指纹，钠是著名双黄线；拖激发能量看明暗。<b>点任意部件</b>聚焦标注。",
+p2:"<b>第 2 章 · 微观机制（真 3D）：</b>电子吸收能量<b>跃迁</b>到高能级，回落时把<b>能量差以光子释放</b>，波长由能级差决定，所以每种元素谱线独一无二，可鉴别元素、测恒星成分。"},
+vsepr:{builder:buildChemVsepr,camPos:new THREE.Vector3(5.6,3.0,9.6),minD:3.4,maxD:24,
+p1:"<b>第 1 章 · 模型全景（精修第三批真 3D）：</b>五种分子 CPK 球棍模型，成键电子对、孤对电子云、键角弧线与角度牌俱全，右侧对比 CH₄→NH₃→H₂O 键角递减。拖原子半径在球棍与空间填充间切换，<b>点中心原子、孤对电子、键角</b>聚焦标注。",
+p2:"<b>第 2 章 · 微观机制（真 3D）：</b>价电子对<b>相互排斥</b>尽量远离，<b>孤对电子排斥更强</b>挤小键角：109.5°→107.3°→104.5°。排斥最小的排布就是分子构型，水因此呈 V 形有极性。"},
+orbital:{builder:buildChemOrbital,camPos:new THREE.Vector3(6.2,3.4,10.8),minD:3.6,maxD:26,
+p1:"<b>第 1 章 · 模型全景（精修第三批真 3D）：</b>s 球形、p 哑铃双叶、d 四叶花瓣电子云按概率采样，轮廓面、节面、坐标轴、径向概率曲线俱全。拖密度看点云疏密，剖切切开轮廓面，<b>点原子核、电子云、节面</b>聚焦标注。",
+p2:"<b>第 2 章 · 微观机制（真 3D）：</b>电子云是<b>概率的图像</b>不是运动轨迹：点越密电子出现概率越大，节面上概率为零。离核太近或太远概率都小，中间有最可几半径。"},
+electro:{builder:buildChemElectro,camPos:new THREE.Vector3(6.8,3.8,11.6),minD:3.8,maxD:28,
+p1:"<b>第 1 章 · 模型全景（精修第三批真 3D）：</b>锌铜电极片、硫酸盐溶液、U 形盐桥、导线灯泡电流表逐件建模，电子流与离子迁移粒子可见。拖电阻看电流与灯泡亮度，切换电解池看反应反向。<b>点电极、盐桥、电路</b>聚焦标注。",
+p2:"<b>第 2 章 · 微观机制（真 3D）：</b>氧化还原拆成两半：锌失电子、铜离子得电子，<b>电子被迫走外电路</b>形成电流，盐桥离子迁移保持电中性。化学能变电能，电解则反之。"},
+ammonia:{builder:buildChemAmmonia,camPos:new THREE.Vector3(7.2,4.0,12.0),minD:4,maxD:29,
+p1:"<b>第 1 章 · 模型全景（精修第三批真 3D）：</b>合成塔剖切见铁触媒床层颗粒与换热管束，氮氢气罐、管道阀门、冷凝分离器、循环管俱全。拖温度、压强看产率与速率此消彼长，关催化剂看速率骤降。<b>点合成塔、催化剂、分离器</b>聚焦标注。",
+p2:"<b>第 2 章 · 微观机制（真 3D）：</b>分子吸附在铁触媒表面被活化、结合成氨再脱附；催化剂<b>降低活化能</b>不改变平衡。反应放热、体积减小，工业选 450 ℃、高压、循环利用折中。"},
+gaslab:{builder:buildChemGaslab,camPos:new THREE.Vector3(7.0,3.7,11.8),minD:3.8,maxD:28,
+p1:"<b>第 1 章 · 模型全景（精修第三批真 3D）：</b>圆底烧瓶加分液漏斗制 SO₂、向上排空气法集气、品红溶液验漂白、NaOH 吸收尾气、蒸发皿析出蓝晶体。拖加热看产气与品红褪色，拖降温看晶体生长。<b>点任意装置</b>聚焦标注。",
+p2:"<b>第 2 章 · 微观机制（真 3D）：</b>气体分子逸出、被溶液吸收、溶质结晶，都是<b>粒子聚集状态改变</b>。SO₂ 漂白是与有色物质结合成无色物质，加热分解红色恢复，与氯水氧化漂白不同。"},
+combustion:{builder:buildChemCombustion,camPos:new THREE.Vector3(6.8,3.6,11.4),minD:3.8,maxD:27,
+p1:"<b>第 1 章 · 模型全景（精修第三批真 3D）：</b>蜡烛蜡体熔蜡池烛芯、火焰外焰内焰焰心三层、氧气分子云、玻璃罩、水盆、干粉灭火器逐件建模。拖氧气浓度看火焰强弱，选灭火方式看火焰熄灭与烟。<b>点火焰、氧气、灭火器</b>聚焦标注。",
+p2:"<b>第 2 章 · 微观机制（真 3D）：</b>燃烧是<b>剧烈氧化反应</b>放热发光，产物 CO₂ 与水；可燃物、氧气、着火点<b>三要素缺一不可</b>，灭火就是破坏其中之一：隔氧、降温或移走可燃物。"}
+};
+var CHEM_IDS=Object.keys(CHEM3D);
+CHEM_IDS.forEach(function(id){
+var x=EXP.filter(function(e){return e.id===id})[0];
+if(x&&x.desc.indexOf("精修第三批")<0){
+x.desc="\u3010\u7cbe\u4fee\u7b2c\u4e09\u6279\u3011"+x.desc
++" 第 1/2 章精细真 3D：独立子结构建模、剖切展开、点选名称标注并颜色加重、其余淡化、粒子动画与参数联动。";
+x.time="约 10 分钟";
+}
+});
+var _openChapterChem=openChapter;
+openChapter=function(id,ch){
+if(CHEM3D[id]&&(ch===1||ch===2)){
+var D=CHAPTERED[id],cfg=CHEM3D[id];
+if(chState.id!==id){
+chState={id:id,ch:ch,sel:0,cut:58,yaw:0,pitch:0,zoom:1,zoomT:1,
+focus:{x:360,y:250},focusT:{x:360,y:250},stage:1,speed:5,
+x:D.chart.xVal,app:0,roCache:""};
+}
+chState.ch=ch;chState.roCache="";
+renderChapterBar(id);
+var no=$("#benchNo");
+if(no&&no.textContent.indexOf("精修第三批")<0)
+no.textContent+=" · 精修第三批真 3D";
+var stageEl=$("#stage");
+if(stageEl)stageEl.innerHTML='<div class="glWrap"><div class="glLoading">'
++'<div class="spin"></div><div>正在搭建 3D 模型…</div>'
++'<div style="font-size:12.5px;color:#9db8d4;font-weight:600">结构、材质与粒子动画准备中</div></div></div>';
+var buildToken=(window.__bioBuildToken=(window.__bioBuildToken||0)+1);
+setTimeout(function(){
+if(window.__bioBuildToken!==buildToken)return;
+var ok=false;
+try{
+ok=open3D({
+title:D.title+" · 第 "+ch+" 章 "+(ch===1?"模型全景":"微观机制"),
+principle:ch===1?cfg.p1:cfg.p2,
+builder:function(api){
+api.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
+return cfg.builder(api,ch);
+},
+camPos:cfg.camPos,target:cfg.target,minD:cfg.minD,maxD:cfg.maxD,
+summary:function(p){
+return "读数：第"+ch+"章"+(ch===1?"模型全景":"微观机制")
++"（精修第三批真3D）「"+D.title+"」"
++(p?"，选中「"+p.name+"」："+p.desc:"");
+}
+});
+}catch(e){ok=false;if(window.console)console.error("chem3d chapter failed",id,ch,e)}
+if(ok){stageAnim();return}
+/* WebGL 不可用时回退原 2D 章节 */
+_openChapterChem(id,ch);stageAnim();
+},40);
+return;
+}
+_openChapterChem(id,ch);
+};
+
 
 /* 卡片「真3D」徽章 + 说明 */
 var FLAG_IDS=Object.keys(FLAG3D).concat(["cell"]);
