@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
 <title>虚拟实验室 · 大学生成长实验室</title>
-<meta name="description" content="十大学科虚拟实验室：物理、化学、生物、地理、数学、信息技术、历史、英语、天文、美术共 78 个实验目录，62 个已上线可交互——立体几何、密码学、战役沙盘、甲骨文、月相日食、显微镜、气体实验室等，动手调参数看变化。">
+<meta name="description" content="十大学科虚拟实验室：物理、化学、生物、地理、数学、信息技术、历史、英语、天文、美术共 78 个实验全部已上线可交互——压强、密度、燃烧、光合作用、反射弧、单位圆、排序算法、丝绸之路、恒星一生、传统纹样等，动手调参数看变化。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -168,22 +168,17 @@ footer a{color:var(--gold2);text-decoration:none;font-weight:700;padding:6px 4px
 <div class="hero"><div class="orbit"></div><div class="dot"></div>
 <span class="kicker">✦ 动手调参数 · 立刻看变化</span>
 <h1>把课本里的实验<br><span class="g">搬到屏幕上做</span></h1>
-<p class="lede">十大学科、78 个实验目录：电路接一接、元素点一点、DNA 转一转、逻辑门拨一拨、台风转起来——已上线的每个实验都能拖动滑杆、点按开关，数据实时算给你看；筹备中的会分批上线。做完把结论记进下面的实验记录本。</p>
+<p class="lede">十大学科、78 个实验目录：电路接一接、元素点一点、DNA 转一转、逻辑门拨一拨、台风转起来——78 个实验已全部上线：每个都能拖动滑杆、点按开关，动画与数据实时算给你看。做完把结论记进下面的实验记录本。</p>
 <div class="stats">
 <div class="stat"><b id="statTotal">78</b><span>实验目录</span></div>
 <div class="stat"><b>10</b><span>学科分类</span></div>
-<div class="stat"><b id="statLive">62</b><span>已上线可交互</span></div>
+<div class="stat"><b id="statLive">78</b><span>已上线可交互</span></div>
 <div class="stat"><b id="statDone">0</b><span>已完成盖章</span></div>
 <div class="stat"><b id="statLog">0</b><span>记录本条目</span></div>
 </div></div>
 
 <div class="toolbar">
 <div class="tabs" id="tabs" role="tablist"></div>
-<div class="tabs statusTabs" id="statusTabs" role="tablist" aria-label="按上线状态筛选">
-<button type="button" class="tab on" data-st="all">全部状态</button>
-<button type="button" class="tab" data-st="live">已上线</button>
-<button type="button" class="tab" data-st="prep">筹备中</button>
-</div>
 <label class="search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="searchInput" type="search" placeholder="搜实验，如：浮力、抛物线" aria-label="搜索实验"></label>
 </div>
 <div class="secTitle"><h2 id="listTitle">全部实验</h2><span id="listCount"></span></div>
@@ -328,7 +323,23 @@ perspective:'<path d="M3 5l9 7 9-7M3 19l9-7 9 7M12 12h.01"/><circle cx="12" cy="
 shading:'<circle cx="11" cy="12" r="7"/><path d="M11 5a7 7 0 0 1 0 14z" fill="currentColor" opacity=".45"/><path d="M20 4l1 2M21 9h-2.4"/>',
 microscope:'<path d="M10 3l4 2-4 9-4-2z"/><path d="M8 14l-3 7h13M6 17h9"/>',
 evolution:'<path d="M12 21v-8"/><path d="M12 13c0-4 3-6 7-6 0 4-3 6-7 6zM12 10c0-3.4-2.6-5-6-5 0 3.4 2.6 5 6 5z"/>',
-gaslab:'<path d="M9 3h6M10 3v6l-4.5 9A2 2 0 0 0 7.3 21h9.4a2 2 0 0 0 1.8-3L14 9V3"/><path d="M8 15h8M11 18h.01M14.5 16.5h.01"/>'};
+gaslab:'<path d="M9 3h6M10 3v6l-4.5 9A2 2 0 0 0 7.3 21h9.4a2 2 0 0 0 1.8-3L14 9V3"/><path d="M8 15h8M11 18h.01M14.5 16.5h.01"/>',
+pressure:'<path d="M12 3v10M7 8l5 5 5-5"/><path d="M4 21h16M6 17h12"/>',
+density:'<path d="M12 4v4M5 8h14M7 8l-2.5 6a4.5 4.5 0 0 0 5 0L7 8zM17 8l-2.5 6a4.5 4.5 0 0 0 5 0L17 8zM12 8v9M8 21h8"/>',
+flame:'<path d="M12 3c1 4-4 6-4 10a4.5 4.5 0 0 0 9 0c0-2-1-3.5-2-5-.3 1.2-1 2-2 2.5C13.6 8 13 5 12 3z"/><path d="M5 21h14"/>',
+leaf:'<path d="M5 19C5 10 11 4 20 4c0 9-5 15-13 15"/><path d="M5 19c3-6 7-9 11-11"/>',
+nerve:'<circle cx="6" cy="18" r="2.4"/><path d="M8 16l4-5-3-3 5-4"/><circle cx="17" cy="5" r="2.4"/><path d="M11 11l5 3"/>',
+unitcircle:'<circle cx="12" cy="12" r="8"/><path d="M12 12l6-4M12 4v16M4 12h16" stroke-dasharray="2 3"/><circle cx="18" cy="8" r="1.4" fill="currentColor"/>',
+sequence:'<path d="M4 20V12M9 20V8M14 20V14M19 20V5"/><path d="M3 20h18"/>',
+vector:'<path d="M5 19L19 5M10 5h9v9"/><path d="M5 19h9M5 19V10" stroke-dasharray="2 3"/>',
+sort:'<path d="M5 20V10M10 20V5M15 20v-8M20 20V7"/><path d="M3 20h19"/>',
+silkroad:'<path d="M4 18c4-1 5-6 9-7s6-4 7-7"/><circle cx="4" cy="18" r="1.8"/><circle cx="20" cy="4" r="1.8"/><path d="M9 15h.01M13 11h.01M16 8h.01"/>',
+dam:'<path d="M3 8c4 2 7 2 9 0s5-2 9 0M12 8v6M7 20c2-3 4-4 5-6 1 2 3 3 5 6"/><path d="M4 20h16"/>',
+ship:'<path d="M5 16h14l-2 4H7z"/><path d="M12 16V4M12 5l6 7h-6M12 8L7 13h5"/>',
+gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
+sentence:'<rect x="3" y="7" width="6" height="6" rx="1.5"/><rect x="11" y="7" width="5" height="6" rx="1.5"/><rect x="18" y="7" width="4" height="6" rx="1.5"/><path d="M4 18h16"/>',
+starlife:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><circle cx="19" cy="19" r="1.6"/>',
+pattern:'<circle cx="12" cy="12" r="3"/><path d="M12 3a9 9 0 0 1 9 9M12 21a9 9 0 0 1-9-9M3 12a9 9 0 0 1 9-9M21 12a9 9 0 0 1-9 9"/>'};
 function icon(k){return '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+ICONS[k]+'</svg>'}
 var EXP=[
 {id:"circuit",subj:"物理",icon:"circuit",title:"电路实验：串联与并联",desc:"接通开关，调电源电压和两个灯泡的电阻，看串并联时电压、电流怎么分，灯泡谁更亮。",diff:"入门",time:"约 5 分钟"},
@@ -376,57 +387,52 @@ var EXP=[
 {id:"mendel",subj:"生物",icon:"mendel",title:"孟德尔杂交",desc:"三种杂交组合配棋盘法，后代数量拉到 400 株，看实际比例逼近 3∶1。",diff:"进阶",time:"约 6 分钟"},
 {id:"immune",subj:"生物",icon:"immune",title:"体液免疫",desc:"初次与二次免疫抗体曲线对比，播放 30 天看抗体怎样清除病原体，理解疫苗原理。",diff:"进阶",time:"约 6 分钟"},
 {id:"foodweb",subj:"生物",icon:"foodweb",title:"生态系统食物网",desc:"依次移除草、兔、狐、鹰，看种群连锁震动——谁的缺席最致命。",diff:"进阶",time:"约 6 分钟"},
-{id:"solid",subj:"数学",icon:"solid",isNew:1,title:"立体几何：旋转与三视图",desc:"六种几何体拖动旋转、缩放，主视图左视图俯视图同步对照，体积表面积实时算。",diff:"进阶",time:"约 6 分钟"},
-{id:"pythagoras",subj:"数学",icon:"pythag",isNew:1,title:"勾股定理与尺规作图",desc:"调两条直角边看三边正方形面积关系，再一步步用尺规作出直角三角形。",diff:"入门",time:"约 6 分钟"},
-{id:"fractal",subj:"数学",icon:"fractal",isNew:1,title:"分形几何",desc:"科赫雪花、谢尔宾斯基三角、分形树逐层迭代，看自相似与无限细节。",diff:"进阶",time:"约 5 分钟"},
-{id:"crypto",subj:"信息技术",icon:"crypto",isNew:1,title:"密码学：凯撒与哈希",desc:"输入明文平移加密，转密码轮、看频率分析破解，再试哈希的雪崩效应。",diff:"进阶",time:"约 6 分钟"},
-{id:"cpu",subj:"信息技术",icon:"cpu",isNew:1,title:"从开关到 CPU",desc:"拨动开关拼二进制，逐位进位做加法，再看 CPU 取指—译码—执行的节拍。",diff:"进阶",time:"约 7 分钟"},
-{id:"packet",subj:"信息技术",icon:"packet",isNew:1,title:"数据包的旅程",desc:"文件切成包穿越路由器，调丢包率对比 TCP 重传与 UDP 不管不顾。",diff:"进阶",time:"约 6 分钟"},
-{id:"battle",subj:"历史",icon:"battle",isNew:1,title:"战役沙盘与疆域变迁",desc:"拖动年份看两千年疆域伸缩，再上沙盘看长平、赤壁、淝水的兵力与胜负手。",diff:"进阶",time:"约 7 分钟"},
-{id:"oracle",subj:"历史",icon:"oracle",isNew:1,title:"甲骨文与汉字演变",desc:"日月山水人马六个象形字，从甲骨文一路演变到今天的楷书。",diff:"入门",time:"约 5 分钟"},
-{id:"tense",subj:"英语",icon:"tense",isNew:1,title:"英语时态开关",desc:"时间×状态两个开关拨出 12 种时态，例句与时间轴同步变化。",diff:"入门",time:"约 6 分钟"},
-{id:"phonetic",subj:"英语",icon:"phonetic",isNew:1,title:"发音舌位图",desc:"选音标看舌头高低前后与嘴唇圆展，点播放听示范词发音。",diff:"入门",time:"约 5 分钟"},
-{id:"constellation",subj:"天文",icon:"constellation",isNew:1,title:"星座与四季星空",desc:"换月份与纬度，看狮子天蝎仙后猎户轮换登场，北斗七星整年指北。",diff:"入门",time:"约 5 分钟"},
-{id:"moonphase",subj:"天文",icon:"moonphase",isNew:1,title:"月相与日月食",desc:"拖农历日期看月亮阴晴圆缺，再调三球对齐程度打出日全食与血月。",diff:"进阶",time:"约 6 分钟"},
-{id:"perspective",subj:"美术",icon:"perspective",isNew:1,title:"美术透视原理",desc:"一点两点三点透视切换，拖视平线与纵深，看平行线奔向消失点。",diff:"进阶",time:"约 6 分钟"},
-{id:"shading",subj:"美术",icon:"shading",isNew:1,title:"三大面五大调子",desc:"移动光源照石膏体，高光亮面灰面交界线反光投影一应俱全。",diff:"入门",time:"约 5 分钟"},
-{id:"microscope",subj:"生物",icon:"microscope",isNew:1,title:"显微镜观察",desc:"洋葱表皮、气孔、血涂片、草履虫四种标本，换倍数、调焦、拖动载物台。",diff:"入门",time:"约 6 分钟"},
-{id:"evolution",subj:"生物",icon:"evolution",isNew:1,title:"植物一生与自然选择",desc:"看植物从种子到结果的一生，再看桦尺蛾在深浅树干间的逐代演化。",diff:"进阶",time:"约 7 分钟"},
-{id:"gaslab",subj:"化学",icon:"gaslab",isNew:1,title:"气体实验室与溶液晶体",desc:"制备二氧化硫验漂白性，对比四种气体性质，再降温蒸发析出晶体。",diff:"进阶",time:"约 7 分钟"}];
-/* 筹备中目录：[学科, 标题, 简介, 难度]，分批上线 */
-var PREP=[
-["物理","压强与液体压强","针尖、雪鞋与深海水压，压强随深度和受力面积变化。","入门"],
-["物理","密度测量","天平加量筒测不规则石块的密度，练读数与误差。","入门"],
-["化学","燃烧与灭火","控制可燃物、氧气和温度，选对灭火方法。","入门"],
-["生物","光合作用与呼吸作用","调光照和二氧化碳，看植物产氧与耗氧的平衡点。","进阶"],
-["生物","神经反射弧","缩手反射的信号通路，感受器到效应器全程。","入门"],
-["数学","三角函数与单位圆","角在单位圆上转，正弦余弦曲线同步画出。","进阶"],
-["数学","数列与递推","等差等比数列逐项生成，看通项与求和。","进阶"],
-["数学","向量与坐标","拖动向量端点，加减、数量积与夹角实时算。","进阶"],
-["信息技术","排序算法可视化","冒泡、选择、快速排序同台竞速比步数。","进阶"],
-["历史","丝绸之路","驼队从长安到罗马，沿途驿站与货物交换。","入门"],
-["历史","古代水利工程","都江堰分水原理与大运河漕运路线。","进阶"],
-["历史","大航海时代","航线、季风与新大陆物种大交换。","进阶"],
-["历史","工业革命机器演进","蒸汽机到流水线，生产方式怎样被改写。","进阶"],
-["英语","句子成分搭建","主谓宾定状补积木式拼句，语序练熟。","进阶"],
-["天文","恒星的一生","星云、主序、红巨星到白矮星的演化之路。","进阶"],
-["美术","传统纹样生成","回纹、云纹、缠枝纹的对称与重复规律。","进阶"]];
+{id:"solid",subj:"数学",icon:"solid",title:"立体几何：旋转与三视图",desc:"六种几何体拖动旋转、缩放，主视图左视图俯视图同步对照，体积表面积实时算。",diff:"进阶",time:"约 6 分钟"},
+{id:"pythagoras",subj:"数学",icon:"pythag",title:"勾股定理与尺规作图",desc:"调两条直角边看三边正方形面积关系，再一步步用尺规作出直角三角形。",diff:"入门",time:"约 6 分钟"},
+{id:"fractal",subj:"数学",icon:"fractal",title:"分形几何",desc:"科赫雪花、谢尔宾斯基三角、分形树逐层迭代，看自相似与无限细节。",diff:"进阶",time:"约 5 分钟"},
+{id:"crypto",subj:"信息技术",icon:"crypto",title:"密码学：凯撒与哈希",desc:"输入明文平移加密，转密码轮、看频率分析破解，再试哈希的雪崩效应。",diff:"进阶",time:"约 6 分钟"},
+{id:"cpu",subj:"信息技术",icon:"cpu",title:"从开关到 CPU",desc:"拨动开关拼二进制，逐位进位做加法，再看 CPU 取指—译码—执行的节拍。",diff:"进阶",time:"约 7 分钟"},
+{id:"packet",subj:"信息技术",icon:"packet",title:"数据包的旅程",desc:"文件切成包穿越路由器，调丢包率对比 TCP 重传与 UDP 不管不顾。",diff:"进阶",time:"约 6 分钟"},
+{id:"battle",subj:"历史",icon:"battle",title:"战役沙盘与疆域变迁",desc:"拖动年份看两千年疆域伸缩，再上沙盘看长平、赤壁、淝水的兵力与胜负手。",diff:"进阶",time:"约 7 分钟"},
+{id:"oracle",subj:"历史",icon:"oracle",title:"甲骨文与汉字演变",desc:"日月山水人马六个象形字，从甲骨文一路演变到今天的楷书。",diff:"入门",time:"约 5 分钟"},
+{id:"tense",subj:"英语",icon:"tense",title:"英语时态开关",desc:"时间×状态两个开关拨出 12 种时态，例句与时间轴同步变化。",diff:"入门",time:"约 6 分钟"},
+{id:"phonetic",subj:"英语",icon:"phonetic",title:"发音舌位图",desc:"选音标看舌头高低前后与嘴唇圆展，点播放听示范词发音。",diff:"入门",time:"约 5 分钟"},
+{id:"constellation",subj:"天文",icon:"constellation",title:"星座与四季星空",desc:"换月份与纬度，看狮子天蝎仙后猎户轮换登场，北斗七星整年指北。",diff:"入门",time:"约 5 分钟"},
+{id:"moonphase",subj:"天文",icon:"moonphase",title:"月相与日月食",desc:"拖农历日期看月亮阴晴圆缺，再调三球对齐程度打出日全食与血月。",diff:"进阶",time:"约 6 分钟"},
+{id:"perspective",subj:"美术",icon:"perspective",title:"美术透视原理",desc:"一点两点三点透视切换，拖视平线与纵深，看平行线奔向消失点。",diff:"进阶",time:"约 6 分钟"},
+{id:"shading",subj:"美术",icon:"shading",title:"三大面五大调子",desc:"移动光源照石膏体，高光亮面灰面交界线反光投影一应俱全。",diff:"入门",time:"约 5 分钟"},
+{id:"microscope",subj:"生物",icon:"microscope",title:"显微镜观察",desc:"洋葱表皮、气孔、血涂片、草履虫四种标本，换倍数、调焦、拖动载物台。",diff:"入门",time:"约 6 分钟"},
+{id:"evolution",subj:"生物",icon:"evolution",title:"植物一生与自然选择",desc:"看植物从种子到结果的一生，再看桦尺蛾在深浅树干间的逐代演化。",diff:"进阶",time:"约 7 分钟"},
+{id:"gaslab",subj:"化学",icon:"gaslab",title:"气体实验室与溶液晶体",desc:"制备二氧化硫验漂白性，对比四种气体性质，再降温蒸发析出晶体。",diff:"进阶",time:"约 7 分钟"},
+{id:"pressure",subj:"物理",icon:"pressure",isNew:1,title:"压强与液体压强",desc:"针尖、雪鞋与深海水压：调压力和受力面积看凹陷，拖探头入水看 U 形管液面差。",diff:"入门",time:"约 5 分钟"},
+{id:"density",subj:"物理",icon:"density",isNew:1,title:"密度测量",desc:"天平称质量、量筒排水测体积，三步算出密度，鉴定样品到底是什么材料。",diff:"入门",time:"约 5 分钟"},
+{id:"combustion",subj:"化学",icon:"flame",isNew:1,title:"燃烧与灭火",desc:"可燃物、氧气、着火点三要素逐个开关，再用浇水、盖布、移走可燃物灭火。",diff:"入门",time:"约 5 分钟"},
+{id:"photosynthesis",subj:"生物",icon:"leaf",isNew:1,title:"光合作用与呼吸作用",desc:"调光照、CO₂ 和温度，看金鱼藻冒泡速率与光响应曲线，找出限制因素。",diff:"进阶",time:"约 6 分钟"},
+{id:"reflex",subj:"生物",icon:"nerve",isNew:1,title:"神经反射弧",desc:"碰一下烫水杯，看信号沿反射弧五环节飞奔，先缩手、后感到疼。",diff:"入门",time:"约 4 分钟"},
+{id:"trig",subj:"数学",icon:"unitcircle",isNew:1,title:"三角函数与单位圆",desc:"角在单位圆上转，正弦、余弦、正切曲线同步描出，特殊角精确值随读。",diff:"进阶",time:"约 6 分钟"},
+{id:"sequence",subj:"数学",icon:"sequence",isNew:1,title:"数列与递推",desc:"等差匀速长、等比指数爆、斐波那契兔子繁殖，通项与前 n 项和实时算。",diff:"进阶",time:"约 6 分钟"},
+{id:"vector",subj:"数学",icon:"vector",isNew:1,title:"向量与坐标",desc:"拖动箭头尖端做加减法与数量积，平行四边形法则和夹角一目了然。",diff:"进阶",time:"约 6 分钟"},
+{id:"sorting",subj:"信息技术",icon:"sort",isNew:1,title:"排序算法可视化",desc:"冒泡、选择、插入、快速四种算法同台竞速，比较与交换次数实时计数。",diff:"进阶",time:"约 6 分钟"},
+{id:"silkroad",subj:"历史",icon:"silkroad",isNew:1,title:"丝绸之路",desc:"驼队从长安到君士坦丁堡，丝绸瓷器香料玻璃沿途涨价几十倍。",diff:"入门",time:"约 5 分钟"},
+{id:"waterworks",subj:"历史",icon:"dam",isNew:1,title:"古代水利工程",desc:"都江堰鱼嘴自动分水排沙，大运河漕船南北穿行，调水位看分流比。",diff:"进阶",time:"约 6 分钟"},
+{id:"sail",subj:"历史",icon:"ship",isNew:1,title:"大航海时代",desc:"迪亚士、达伽马、哥伦布、麦哲伦四条航线，世界从此连成一体。",diff:"进阶",time:"约 6 分钟"},
+{id:"industrial",subj:"历史",icon:"gear",isNew:1,title:"工业革命机器演进",desc:"珍妮机、蒸汽机、机车、流水线，调转速规模看机器顶多少手工。",diff:"进阶",time:"约 6 分钟"},
+{id:"sentence",subj:"英语",icon:"sentence",isNew:1,title:"句子成分搭建",desc:"主谓宾定状补积木式拼句，点词块排语序，成分颜色一键显示。",diff:"进阶",time:"约 5 分钟"},
+{id:"stellar",subj:"天文",icon:"starlife",isNew:1,title:"恒星的一生",desc:"质量决定命运：红巨星变白矮星，或超新星爆发留下中子星与黑洞。",diff:"进阶",time:"约 6 分钟"},
+{id:"pattern",subj:"美术",icon:"pattern",isNew:1,title:"传统纹样生成",desc:"回纹、云纹、缠枝纹一个母题对称重复，铺满整幅青花与描金。",diff:"进阶",time:"约 5 分钟"}];
+/* 第四批收尾：78 个实验全部上线 */
 var SUBJ_ORDER=["物理","化学","生物","地理","数学","信息技术","历史","英语","天文","美术"];
-var SUBJ_ICON={"物理":"lever","化学":"acid","生物":"cell","地理":"atmo","数学":"parabola","信息技术":"logic","历史":"timeline","英语":"word","天文":"solar","美术":"color"};
 EXP.forEach(function(x){x.live=1});
-PREP.forEach(function(p,i){EXP.push({id:"prep-"+i,subj:p[0],icon:SUBJ_ICON[p[0]],title:p[1],desc:p[2],diff:p[3],time:"筹备中",live:0})});
 EXP.sort(function(a,b){var d=SUBJ_ORDER.indexOf(a.subj)-SUBJ_ORDER.indexOf(b.subj);if(d)return d;return (b.live-a.live)||0});
-var curSubj="全部",curStatus="all",doneSet={},logs=[],curExp=null,curSummary="";
+var curSubj="全部",doneSet={},logs=[],curExp=null,curSummary="";
 function renderTabs(){var subs=["全部"].concat(SUBJ_ORDER);$("#tabs").innerHTML=subs.map(function(s){var n=s==="全部"?EXP.length:EXP.filter(function(x){return x.subj===s}).length;return '<button type="button" class="tab'+(s===curSubj?" on":"")+'" data-s="'+s+'">'+s+'<span class="cnt">'+n+'</span></button>'}).join("")}
 $("#tabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(!b)return;curSubj=b.dataset.s;renderTabs();renderGrid()});
-$("#statusTabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(!b)return;curStatus=b.dataset.st;$$("#statusTabs .tab").forEach(function(x){x.classList.toggle("on",x===b)});renderGrid()});
 $("#searchInput").addEventListener("input",renderGrid);
-function renderGrid(){var q=$("#searchInput").value.trim();var list=EXP.filter(function(x){return (curSubj==="全部"||x.subj===curSubj)&&(curStatus==="all"||(curStatus==="live"?x.live:!x.live))&&(!q||x.title.indexOf(q)>-1||x.desc.indexOf(q)>-1||x.subj.indexOf(q)>-1)});
-var liveN=list.filter(function(x){return x.live}).length;
-$("#listTitle").textContent=curSubj==="全部"?"全部实验":curSubj+"实验";$("#listCount").textContent="共 "+list.length+" 个 · 已上线 "+liveN+" · 筹备中 "+(list.length-liveN);
-$("#grid").innerHTML=list.length?list.map(function(x){var i=EXP.indexOf(x);return '<button type="button" class="card'+(x.live?"":" prep")+'" data-id="'+x.id+'" aria-label="'+x.title+(x.live?"，已上线":"，筹备中")+'"><span class="no">EXP-'+String(i+1).padStart(2,"0")+'</span><span class="status '+(x.live?"live":"prep")+'">'+(x.live?"已上线":"筹备中")+'</span>'+(x.isNew?'<span class="newTag">本批新增</span>':"")+'<span class="subj s-'+x.subj+'">'+x.subj+'</span><span class="ico">'+icon(x.icon)+'</span><h3>'+x.title+'</h3><p>'+x.desc+'</p><span class="meta"><span>难度 · '+x.diff+'</span><span>'+x.time+'</span></span><span class="go">'+(x.live?"开始实验 →":"筹备中 · 分批上线")+'</span>'+(doneSet[x.id]?'<span class="stamp">已完成</span>':"")+'</button>'}).join(""):'<div class="empty">没有找到匹配的实验，换个关键词或筛选试试。</div>'}
+function renderGrid(){var q=$("#searchInput").value.trim();var list=EXP.filter(function(x){return (curSubj==="全部"||x.subj===curSubj)&&(!q||x.title.indexOf(q)>-1||x.desc.indexOf(q)>-1||x.subj.indexOf(q)>-1)});
+$("#listTitle").textContent=curSubj==="全部"?"全部实验":curSubj+"实验";$("#listCount").textContent="共 "+list.length+" 个 · 全部已上线可交互";
+$("#grid").innerHTML=list.length?list.map(function(x){var i=EXP.indexOf(x);return '<button type="button" class="card" data-id="'+x.id+'" aria-label="'+x.title+'，已上线"><span class="no">EXP-'+String(i+1).padStart(2,"0")+'</span><span class="status live">已上线</span>'+(x.isNew?'<span class="newTag">本批新增</span>':"")+'<span class="subj s-'+x.subj+'">'+x.subj+'</span><span class="ico">'+icon(x.icon)+'</span><h3>'+x.title+'</h3><p>'+x.desc+'</p><span class="meta"><span>难度 · '+x.diff+'</span><span>'+x.time+'</span></span><span class="go">开始实验 →</span>'+(doneSet[x.id]?'<span class="stamp">已完成</span>':"")+'</button>'}).join(""):'<div class="empty">没有找到匹配的实验，换个关键词或筛选试试。</div>'}
 $("#grid").addEventListener("click",function(e){var c=e.target.closest(".card");if(!c)return;var x=EXP.filter(function(v){return v.id===c.dataset.id})[0];
-if(x&&!x.live){toast("《"+x.title+"》筹备中，分批上线，先玩已上线的吧");return}openExp(c.dataset.id)});
+openExp(c.dataset.id)});
 function openExp(id){var x=EXP.filter(function(e){return e.id===id})[0];if(!x)return;curExp=x;curSummary="";stopAnim();
 $("#homeView").style.display="none";$("#benchView").classList.add("show");
 $("#benchNo").textContent="EXP-"+String(EXP.indexOf(x)+1).padStart(2,"0")+" · "+x.subj+" · "+x.diff+" · "+x.time;
@@ -1434,11 +1440,19 @@ function b2arrow(ctx,x1,y1,x2,y2,color,w){var a=Math.atan2(y2-y1,x2-x1);ctx.stro
 function b2pos(cv,e,W,H){var r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
 function b2rotate(cv,st){cv.style.touchAction="none";cv.style.cursor="grab";
 if(st.zoomFactor==null)st.zoomFactor=1;
-var drag=null,vel={x:0,y:0},inertiaOn=false,pointers={},pinchD=0;
-function inertia(){if(drag||!document.contains(cv)){inertiaOn=false;return}
-st.yaw+=vel.x;st.pitch=Math.max(-1.2,Math.min(1.2,st.pitch+vel.y));
-vel.x*=0.92;vel.y*=0.92;
-if(Math.abs(vel.x)>0.0004||Math.abs(vel.y)>0.0004)requestAnimationFrame(inertia);else inertiaOn=false}
+if(st.zoomTarget==null)st.zoomTarget=st.zoomFactor;
+var drag=null,vel={x:0,y:0},inertiaOn=false,pointers={},pinchD=0,zoomOn=false,lastInertiaT=0;
+function clampZoom(v){return Math.max(0.5,Math.min(2.6,v))}
+function zoomTick(){if(!document.contains(cv)){zoomOn=false;return}
+var d=st.zoomTarget-st.zoomFactor;
+if(Math.abs(d)>0.0015){st.zoomFactor+=d*0.18;requestAnimationFrame(zoomTick)}else{st.zoomFactor=st.zoomTarget;zoomOn=false}}
+function kickZoom(){if(!zoomOn){zoomOn=true;requestAnimationFrame(zoomTick)}}
+function inertia(ts){if(drag||!document.contains(cv)){inertiaOn=false;return}
+var dt=Math.min(50,ts-lastInertiaT||16.7);lastInertiaT=ts;
+var k=dt/16.7,damp=Math.pow(0.935,k);
+st.yaw+=vel.x*k;st.pitch=Math.max(-1.25,Math.min(1.25,st.pitch+vel.y*k));
+vel.x*=damp;vel.y*=damp;
+if(Math.abs(vel.x)>0.00025||Math.abs(vel.y)>0.00025)requestAnimationFrame(inertia);else inertiaOn=false}
 cv.addEventListener("pointerdown",function(e){pointers[e.pointerId]={x:e.clientX,y:e.clientY};
 drag={x:e.clientX,y:e.clientY};vel={x:0,y:0};
 var ids=Object.keys(pointers);
@@ -1449,18 +1463,22 @@ pointers[e.pointerId]={x:e.clientX,y:e.clientY};
 var ids=Object.keys(pointers);
 if(ids.length===2){var A=pointers[ids[0]],B=pointers[ids[1]];
 var d=Math.hypot(A.x-B.x,A.y-B.y);
-if(pinchD>0)st.zoomFactor=Math.max(0.55,Math.min(2.4,st.zoomFactor*d/pinchD));
-pinchD=d;drag={x:e.clientX,y:e.clientY};return}
+if(pinchD>0){st.zoomTarget=clampZoom(st.zoomTarget*Math.pow(d/pinchD,0.9));kickZoom()}
+pinchD=d;drag={x:e.clientX,y:e.clientY};vel={x:0,y:0};return}
 if(!drag)return;
-var dx=(e.clientX-drag.x)*0.0085,dy=(e.clientY-drag.y)*0.0085;
-st.yaw+=dx;st.pitch=Math.max(-1.2,Math.min(1.2,st.pitch+dy));
-vel={x:dx*0.85,y:dy*0.85};drag={x:e.clientX,y:e.clientY}});
+var rect=cv.getBoundingClientRect(),sens=0.0082*Math.max(0.75,Math.min(1.9,560/Math.max(240,rect.width)));
+var dx=(e.clientX-drag.x)*sens,dy=(e.clientY-drag.y)*sens;
+st.yaw+=dx;st.pitch=Math.max(-1.25,Math.min(1.25,st.pitch+dy));
+vel={x:vel.x*0.55+dx*0.45,y:vel.y*0.55+dy*0.45};
+vel.x=Math.max(-0.09,Math.min(0.09,vel.x));vel.y=Math.max(-0.09,Math.min(0.09,vel.y));
+drag={x:e.clientX,y:e.clientY}});
 function release(e){delete pointers[e.pointerId];pinchD=0;
 if(Object.keys(pointers).length===0){drag=null;
-if(!inertiaOn&&(Math.abs(vel.x)>0.002||Math.abs(vel.y)>0.002)){inertiaOn=true;requestAnimationFrame(inertia)}}}
+if(!inertiaOn&&(Math.abs(vel.x)>0.0016||Math.abs(vel.y)>0.0016)){inertiaOn=true;lastInertiaT=0;requestAnimationFrame(inertia)}}}
 cv.addEventListener("pointerup",release);cv.addEventListener("pointercancel",release);
 cv.addEventListener("wheel",function(e){e.preventDefault();
-st.zoomFactor=Math.max(0.55,Math.min(2.4,st.zoomFactor*Math.exp(-e.deltaY*0.0012)))},{passive:false})}
+var dy=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?400:1);
+st.zoomTarget=clampZoom(st.zoomTarget*Math.exp(-dy*0.0013));kickZoom()},{passive:false})}
 function b2proj(p,yaw,pitch,cx,cy,scale){var cy1=Math.cos(yaw),sy1=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
 var x=p[0]*cy1+p[2]*sy1,z=-p[0]*sy1+p[2]*cy1,y=p[1]*cp-z*sp,z2=p[1]*sp+z*cp;
 return{x:cx+x*scale,y:cy-y*scale,z:z2}}
@@ -1522,11 +1540,12 @@ SIMS.gas=function(){
 $("#principle").innerHTML="<b>原理：</b>理想气体状态方程 pV＝nRT。温度决定分子平均动能（跑多快），体积越小、分子越多，撞壁越频繁，压强越大。<b>可以直接拖动活塞</b>压缩气体，看压强表怎么跳。";
 $("#controls").innerHTML=rangeRow("gtemp","温度 T",200,600,10,300," K")+rangeRow("gvol","体积 V（也可拖活塞）",10,50,1,30," L")+rangeRow("gn","物质的量 n",0.5,3,0.25,1," mol");
 var st={T:300,V:30,n:1};var cv=canvasStage(720,440),ctx=cv.getContext("2d");cv.style.touchAction="none";cv.style.cursor="ew-resize";
-var parts=[];for(var i=0;i<120;i++)parts.push({x:Math.random(),y:Math.random(),a:Math.random()*6.28});
+var parts=[];for(var i=0;i<180;i++)parts.push({x:Math.random(),y:Math.random(),a:Math.random()*6.28});var gasLastT=0;
 function draw(t){ctx.clearRect(0,0,720,440);var x0=90,y0=70,h=300,wMax=470,w=wMax*(0.25+0.75*(st.V-10)/40),px=x0+w;
 ctx.strokeStyle="#9fc2ea";ctx.lineWidth=4;ctx.strokeRect(x0,y0,wMax,h);
 ctx.fillStyle="rgba(70,150,230,.13)";ctx.fillRect(x0,y0,w,h);
-var speed=0.00135*Math.sqrt(st.T/300);var count=Math.round(st.n*36);
+var gdt=Math.min(0.05,Math.max(0.004,t-gasLastT||0.016));gasLastT=t;
+var speed=0.085*gdt*Math.sqrt(st.T/300);var count=Math.round(st.n*46);
 for(var i=0;i<count;i++){var p=parts[i];p.x+=Math.cos(p.a)*speed;p.y+=Math.sin(p.a)*speed;
 if(p.x<0.02||p.x>0.98)p.a=Math.PI-p.a;if(p.y<0.03||p.y>0.97)p.a=-p.a;p.x=Math.max(0.01,Math.min(0.99,p.x));p.y=Math.max(0.02,Math.min(0.98,p.y));
 var hue=210-(st.T-200)/400*190;ctx.fillStyle="hsl("+hue+",85%,65%)";ctx.beginPath();ctx.arc(x0+p.x*w,y0+p.y*h,6,0,7);ctx.fill()}
@@ -1664,7 +1683,7 @@ var p2=b2proj(q,st.yaw,st.pitch,360,218,scale);proj.push(p2)}
 proj.sort(function(a,b){return a.z-b.z});
 proj.forEach(function(p){var a=0.25+Math.max(0,Math.min(1,(p.z+1.6)/3.2))*0.7;
 ctx.fillStyle=st.type==="s"?"rgba(106,184,232,"+a+")":st.type==="p"?"rgba(126,226,168,"+a+")":"rgba(232,163,200,"+a+")";
-ctx.beginPath();ctx.arc(p.x,p.y,2.1,0,7);ctx.fill()});
+ctx.beginPath();ctx.arc(p.x,p.y,Math.max(1.5,scale*0.017),0,7);ctx.fill()});
 ctx.fillStyle="#f0857a";ctx.beginPath();ctx.arc(360,218,9,0,7);ctx.fill();b2txt(ctx,"原子核",360,248,13,"#f0857a","center",900);
 b2txt(ctx,(st.type==="s"?"1s":st.type==="p"?"2p":"3d")+" 电子云 · "+INFO[st.type][0],360,40,20,"#e8c766","center",900);
 b2txt(ctx,"拖动旋转（带惯性）· 滚轮缩放 · 点越密概率越大"+(st.cut==="cut"?" · 已剖开右半":""),360,414,14,"#8fa2bc","center",700);
@@ -3077,6 +3096,954 @@ curSummary="读数："+sol.name+"溶液蒸发 "+st.acid+"%、温度参数 "+st.h
 bindSeg("glmode",function(v){st.mode=v});bindRange("glacid"," %",function(v){st.acid=v});
 bindRange("glheat","",function(v){st.heat=v});bindSeg("glgas",function(v){st.gas=v});
 bindSeg("glsolute",function(v){st.solute=v});
+loop(draw)};
+
+
+/* ---------- 第四批新增实验（16 个，全部上线） ---------- */
+function b4clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function b4title(ctx,s){b2txt(ctx,s,360,38,20,"#e8c766","center",900)}
+function b4sync(id,val,unit){var r=$("#r-"+id),o=$("#o-"+id);if(r)r.value=val;if(o)o.textContent=(Math.round(val*100)/100)+(unit||"")}
+
+SIMS.pressure=function(){
+$("#principle").innerHTML="<b>原理：</b>固体压强 p＝F/S：压力相同，受力面积越小压强越大——针尖扎得进、雪鞋不陷雪。液体压强 p＝ρgh：只跟液体密度和深度有关，与容器形状无关，越深压强越大。切到液体模式，把探头往深处拖，看 U 形管液面差怎样变大。";
+$("#controls").innerHTML=segRow("prmode","压强类型",[["solid","固体压强"],["liquid","液体压强"]])
++'<div id="prSolid">'+rangeRow("prf","压力 F",50,1000,10,400," N")+rangeRow("prs","受力面积 S",1,400,1,100," cm²")+segRow("prtool","接触物",[["block","木块"],["needle","针尖"],["snow","雪鞋"]])+'</div>'
++'<div id="prLiquid" style="display:none">'+segRow("prliq","液体",[["1000","水"],["1030","海水"],["13600","水银"]])+rangeRow("prh","探头深度 h",0.1,3,0.1,1," m")+rangeRow("prtotal","水槽总深",1,4,0.5,3," m")+'</div>';
+var st={mode:"solid",F:400,S:100,tool:"block",rho:1000,h:1,total:3};
+var cv=canvasStage(720,440),ctx=cv.getContext("2d");
+function draw(t){ctx.clearRect(0,0,720,440);
+if(st.mode==="solid"){var p=st.F/(st.S/10000)/1000; /* kPa */
+b4title(ctx,"固体压强 p＝F/S");
+var dent=b4clamp(p/14,2,64),w=st.tool==="needle"?26:st.tool==="snow"?330:b4clamp(60+Math.sqrt(st.S)*13,70,330);
+ctx.fillStyle="#dfeaf5";ctx.beginPath();ctx.moveTo(70,330);
+for(var x=70;x<=650;x+=10){var d=dent*Math.exp(-Math.pow((x-360)/(w/2+26),2));ctx.lineTo(x,330+d+Math.sin(x/38+t*1.4)*1.2)}
+ctx.lineTo(650,410);ctx.lineTo(70,410);ctx.closePath();ctx.fill();
+b2txt(ctx,"海绵 / 雪面（凹陷越深，压强越大）",360,428,14,"#8fa2bc","center",700);
+var bw=st.tool==="needle"?120:st.tool==="snow"?300:190,bh=st.tool==="needle"?86:64,by=330+dent*0.72-bh;
+if(st.tool==="needle"){ctx.fillStyle="#c7d3e0";ctx.beginPath();ctx.moveTo(352,by+18);ctx.lineTo(368,by+18);ctx.lineTo(360,330+dent);ctx.closePath();ctx.fill();
+ctx.fillStyle="#b93a2e";ctx.beginPath();ctx.roundRect(322,by-26,76,46,12);ctx.fill();b2txt(ctx,"针",360,by+4,17,"#fff","center",900)}
+else{ctx.fillStyle=st.tool==="snow"?"#2456a6":"#c98a3d";ctx.strokeStyle="rgba(0,0,0,.3)";ctx.lineWidth=2.5;
+ctx.beginPath();ctx.roundRect(360-bw/2,by,bw,bh,10);ctx.fill();ctx.stroke();
+b2txt(ctx,st.tool==="snow"?"雪鞋（面积大）":"木块",360,by+bh/2+6,17,"#fff","center",900);
+if(st.tool==="snow"){ctx.fillStyle="#8a5a1e";ctx.fillRect(330,by-44,60,44);b2txt(ctx,"人",360,by-16,16,"#fff","center",900)}}
+var alen=44+st.F/1000*66;b2arrow(ctx,360,by-alen-52,360,by-8,"#f0857a",5);
+b2txt(ctx,"F＝"+st.F+" N",392,by-alen/2-30,16,"#f0857a","left",900);
+b2txt(ctx,"接触面积 S＝"+st.S+" cm²",360,86,16,"#b9c6da","center",700);
+var cmp=p<2?"像人站在地面上":p<30?"像汽车轮胎压路面":p<300?"像高跟鞋跟踩地板":"接近针尖扎入的压强";
+setRO([["压强 p＝F/S",fmt(p,1)+" kPa"],["压力 F",st.F+" N"],["受力面积 S",st.S+" cm²"],["感受一下",cmp]]);
+curSummary="读数：固体压强 F="+st.F+"N，S="+st.S+"cm²，p="+fmt(p,1)+"kPa（"+cmp+"）。"}
+else{var pk=st.rho*9.8*st.h/1000;b4title(ctx,"液体压强 p＝ρgh");
+var tx=110,ty=78,tw=340,th=322,surf=ty+26,bot=ty+th,py=surf+(bot-surf)*b4clamp(st.h/st.total,0,1);
+ctx.strokeStyle="#9fc2ea";ctx.lineWidth=4;ctx.strokeRect(tx,ty,tw,th);
+var grad=ctx.createLinearGradient(0,surf,0,bot);grad.addColorStop(0,st.rho>5000?"rgba(190,200,215,.75)":"rgba(70,150,230,.5)");grad.addColorStop(1,st.rho>5000?"rgba(120,130,150,.9)":"rgba(18,64,140,.82)");
+ctx.fillStyle=grad;ctx.fillRect(tx+3,surf,tw-6,bot-surf-3);
+ctx.strokeStyle="rgba(210,235,255,.9)";ctx.lineWidth=2.5;ctx.beginPath();
+for(var x2=tx+3;x2<=tx+tw-3;x2+=8)ctx.lineTo(x2,surf+Math.sin(x2/24+t*2.4)*2.6);ctx.stroke();
+for(var i=0;i<26;i++){var bx=tx+24+((i*67)%(tw-48)),byy=bot-12-((t*(14+i%5*5)+i*53)%(bot-surf-24));
+ctx.fillStyle="rgba(220,240,255,.55)";ctx.beginPath();ctx.arc(bx,byy,2.4+(i%3),0,7);ctx.fill()}
+for(var d=0;d<=st.total;d+=0.5){var yy=surf+(bot-surf)*d/st.total;ctx.strokeStyle="rgba(253,243,216,.35)";ctx.lineWidth=1.2;
+ctx.beginPath();ctx.moveTo(tx,yy);ctx.lineTo(tx+18,yy);ctx.stroke();b2txt(ctx,fmt(d,1)+"m",tx-8,yy+4,12,"#8fa2bc","right",700)}
+ctx.fillStyle="#e8c766";ctx.beginPath();ctx.arc(280,py,17,0,7);ctx.fill();ctx.strokeStyle="#8a6a12";ctx.lineWidth=2.5;ctx.stroke();
+ctx.strokeStyle="rgba(232,199,102,.7)";ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(280,surf);ctx.lineTo(280,py-17);ctx.stroke();ctx.setLineDash([]);
+b2txt(ctx,"探头 h＝"+fmt(st.h,1)+" m",280,py+38,15,"#e8c766","center",900);
+for(var k=0;k<8;k++){var a=k/8*Math.PI*2+Math.sin(t*2)*0.05,rr=26+Math.min(20,pk/9);
+b2arrow(ctx,280+Math.cos(a)*rr,py+Math.sin(a)*rr,280+Math.cos(a)*20,py+Math.sin(a)*20,"rgba(240,133,122,.85)",2.2)}
+var ux=545,uy=150,diff=b4clamp(pk*1.15,3,118);
+ctx.strokeStyle="#cfe2f5";ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(ux-34,uy-58);ctx.lineTo(ux-34,uy+92);ctx.quadraticCurveTo(ux-34,uy+126,ux,uy+126);ctx.quadraticCurveTo(ux+34,uy+126,ux+34,uy+92);ctx.lineTo(ux+34,uy-58);ctx.stroke();
+ctx.strokeStyle="#f0857a";ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(ux-34,uy+30-diff/2);ctx.lineTo(ux-34,uy+104);ctx.quadraticCurveTo(ux-34,uy+122,ux,uy+122);ctx.quadraticCurveTo(ux+34,uy+122,ux+34,uy+104);ctx.lineTo(ux+34,uy+30+diff/2);ctx.stroke();
+b2txt(ctx,"U 形管压强计",ux,uy-78,15,"#b9c6da","center",900);
+b2txt(ctx,"液面差 ∝ 压强",ux,uy+162,14,"#8fa2bc","center",700);
+setRO([["液体压强 p＝ρgh",fmt(pk,1)+" kPa"],["加上大气压约",fmt(101+pk,1)+" kPa"],["密度 ρ",st.rho+" kg/m³"],["深度 h",fmt(st.h,1)+" m"]]);
+curSummary="读数：液体密度 "+st.rho+"kg/m³，探头深 "+fmt(st.h,1)+"m，液体压强 "+fmt(pk,1)+"kPa（约 "+fmt(pk/101,2)+" 个大气压的增量）。"}}
+bindSeg("prmode",function(v){st.mode=v;$("#prSolid").style.display=v==="solid"?"":"none";$("#prLiquid").style.display=v==="liquid"?"":"none"});
+bindRange("prf"," N",function(v){st.F=v});bindRange("prs"," cm²",function(v){st.S=v});
+bindSeg("prtool",function(v){st.tool=v;if(v==="needle"){st.S=1}else if(v==="snow"){st.S=400}else{st.S=100}b4sync("prs",st.S," cm²")});
+bindSeg("prliq",function(v){st.rho=parseFloat(v)});bindRange("prh"," m",function(v){st.h=v});bindRange("prtotal"," m",function(v){st.total=v;if(st.h>v){st.h=v;b4sync("prh",v," m")}});
+loop(draw)};
+
+SIMS.density=function(){
+$("#principle").innerHTML="<b>原理：</b>密度 ρ＝m/V，是物质本身的性质。用天平测质量 m，用量筒排水法测体积 V（V＝V₂−V₁），一除就知道它是什么材料。按步骤走一遍：先称质量，再把样品浸入量筒读体积，最后算密度认材料。";
+$("#controls").innerHTML=segRow("dnsample","样品",[["alu","样品甲"],["iron","样品乙"],["copper","样品丙"],["stone","样品丁"]])
++rangeRow("dnvol","样品体积",10,60,5,30," cm³")
++segRow("dnstep","实验步骤",[["mass","① 称质量"],["volume","② 排水测体积"],["calc","③ 算密度"]])
++'<button class="bigbtn" id="dnPlay" type="button">▶ 自动走完三步</button>';
+var SAMPLES={alu:{rho:2.7,name:"铝",col:"#c7d3e0"},iron:{rho:7.8,name:"铁",col:"#7d8a99"},copper:{rho:8.9,name:"铜",col:"#c97b4a"},stone:{rho:2.6,name:"石块",col:"#9a8f7a"}};
+var st={sample:"alu",vol:30,step:"mass",play:false,playT:0};
+var cv=canvasStage(720,440),ctx=cv.getContext("2d");
+function draw(t){var s=SAMPLES[st.sample],m=s.rho*st.vol;ctx.clearRect(0,0,720,440);
+b4title(ctx,"测密度：ρ＝m/V");
+var stepIdx=st.step==="mass"?0:st.step==="volume"?1:2;
+["① 称质量","② 测体积","③ 算密度"].forEach(function(lb,i){ctx.fillStyle=i===stepIdx?"#e8c766":"rgba(255,247,224,.14)";
+ctx.beginPath();ctx.roundRect(120+i*170,56,150,34,17);ctx.fill();
+b2txt(ctx,lb,195+i*170,79,15,i===stepIdx?"#241a04":"#b9c6da","center",900)});
+if(st.play){st.playT+=1/60;if(st.playT>2.2){st.playT=0;var order=["mass","volume","calc"],ni=(order.indexOf(st.step)+1)%3;st.step=order[ni];
+$$("#seg-dnstep button").forEach(function(b){b.classList.toggle("on",b.dataset.v===st.step)})}}
+if(stepIdx===0){var tilt=Math.sin(t*3.2)*0.035*Math.exp(-((t%2.2))*0.7);
+ctx.strokeStyle="#e8c766";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(360,150);ctx.lineTo(360,352);ctx.stroke();
+ctx.fillStyle="#2456a6";ctx.beginPath();ctx.moveTo(360,352);ctx.lineTo(292,392);ctx.lineTo(428,392);ctx.closePath();ctx.fill();
+ctx.save();ctx.translate(360,150);ctx.rotate(tilt);
+ctx.strokeStyle="#fdf3d8";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-215,0);ctx.lineTo(215,0);ctx.stroke();
+[-215,215].forEach(function(px){ctx.strokeStyle="rgba(253,243,216,.65)";ctx.lineWidth=2;
+ctx.beginPath();ctx.moveTo(px,0);ctx.lineTo(px-52,74);ctx.moveTo(px,0);ctx.lineTo(px+52,74);ctx.stroke();
+ctx.fillStyle="#c98a3d";ctx.beginPath();ctx.ellipse(px,82,62,13,0,0,7);ctx.fill()});
+ctx.fillStyle=s.col;ctx.strokeStyle="rgba(0,0,0,.35)";ctx.lineWidth=2;
+ctx.beginPath();ctx.roundRect(-215-34,82-52,68,52,7);ctx.fill();ctx.stroke();
+b2txt(ctx,"样品",-215,82-18,15,"#16283f","center",900);
+var wleft=m,wx=215-58;[[100,"100g"],[50,"50g"],[20,"20g"],[10,"10g"],[5,"5g"]].forEach(function(w){if(wleft>=w[0]){wleft-=w[0];
+ctx.fillStyle="#33465e";ctx.beginPath();ctx.roundRect(wx,82-34,30,34,5);ctx.fill();b2txt(ctx,w[1],wx+15,82-13,10.5,"#fdf3d8","center",700);wx+=34}});
+ctx.restore();
+b3panel(ctx,258,398,204,0.1,"");b2txt(ctx,"天平读数 m＝"+fmt(m,1)+" g",360,424,18,"#e8c766","center",900)}
+else{var cx=300,top=118,bot=392,v1=50,v2=50+st.vol;
+var lvl=function(v){return bot-(v/120)*(bot-top-16)};
+ctx.strokeStyle="#cfe2f5";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(cx-72,top);ctx.lineTo(cx-72,bot);ctx.lineTo(cx+72,bot);ctx.lineTo(cx+72,top);ctx.stroke();
+var target=stepIdx===1?lvl(v2):lvl(v2),cur=lvl(v1)+(target-lvl(v1))*b4clamp((t%2.2)/1.1,0,1);
+if(stepIdx===2)cur=target;
+var grad=ctx.createLinearGradient(0,cur,0,bot);grad.addColorStop(0,"rgba(70,150,230,.55)");grad.addColorStop(1,"rgba(18,64,140,.85)");
+ctx.fillStyle=grad;ctx.fillRect(cx-68,cur,136,bot-cur-3);
+ctx.strokeStyle="rgba(210,235,255,.95)";ctx.lineWidth=2.5;ctx.beginPath();
+for(var x=cx-68;x<=cx+68;x+=7)ctx.lineTo(x,cur+Math.sin(x/18+t*2.6)*1.8);ctx.stroke();
+for(var v=0;v<=120;v+=10){var yy=lvl(v);ctx.strokeStyle="rgba(253,243,216,.55)";ctx.lineWidth=v%50===0?2:1.2;
+ctx.beginPath();ctx.moveTo(cx+72,yy);ctx.lineTo(cx+72-(v%50===0?22:13),yy);ctx.stroke();
+if(v%20===0)b2txt(ctx,v+"",cx+82,yy+4,12,"#8fa2bc","left",700)}
+b2txt(ctx,"mL",cx+86,top+4,13,"#8fa2bc","left",700);
+var sink=stepIdx===1?b4clamp((t%2.2)/1.1,0,1):1,sy=top+30+sink*(bot-top-96);
+ctx.strokeStyle="rgba(253,243,216,.6)";ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(cx,top-16);ctx.lineTo(cx,sy-24);ctx.stroke();
+ctx.fillStyle=s.col;ctx.strokeStyle="rgba(0,0,0,.35)";ctx.lineWidth=2;
+ctx.beginPath();ctx.roundRect(cx-30,sy-24,60,48,8);ctx.fill();ctx.stroke();
+b2txt(ctx,"样品",cx,sy+5,14,"#16283f","center",900);
+ctx.strokeStyle="#f0857a";ctx.setLineDash([5,5]);ctx.lineWidth=2;
+ctx.beginPath();ctx.moveTo(cx-96,lvl(v1));ctx.lineTo(cx+72,lvl(v1));ctx.stroke();
+ctx.strokeStyle="#7ee2a8";ctx.beginPath();ctx.moveTo(cx-96,cur);ctx.lineTo(cx+72,cur);ctx.stroke();ctx.setLineDash([]);
+b2txt(ctx,"V₁＝50 mL",cx-104,lvl(v1)+5,14,"#f0857a","right",900);
+b2txt(ctx,"V₂＝"+v2+" mL",cx-104,cur+5,14,"#7ee2a8","right",900);
+b3panel(ctx,478,150,206,196,"计算");
+b2txt(ctx,"m＝"+fmt(m,1)+" g",581,206,17,"#fdf3d8","center",900);
+b2txt(ctx,"V＝V₂−V₁＝"+st.vol+" cm³",581,240,16,"#fdf3d8","center",900);
+if(stepIdx===2){b2txt(ctx,"ρ＝m/V＝"+fmt(s.rho,1)+" g/cm³",581,282,19,"#e8c766","center",900);
+b2txt(ctx,"查表可知：这是"+s.name,581,318,17,"#7ee2a8","center",900)}
+else b2txt(ctx,"下一步算 ρ＝m/V",581,286,15,"#8fa2bc","center",700)}
+setRO([["质量 m",fmt(m,1)+" g"],["体积 V＝V₂−V₁",st.vol+" cm³"],["密度 ρ＝m/V",fmt(s.rho,1)+" g/cm³"],["鉴定结果",s.name]]);
+curSummary="读数：样品质量 "+fmt(m,1)+"g，排水体积 "+st.vol+"cm³，密度 ρ="+fmt(s.rho,1)+"g/cm³，鉴定为"+s.name+"。"}
+bindSeg("dnsample",function(v){st.sample=v});bindRange("dnvol"," cm³",function(v){st.vol=v});
+bindSeg("dnstep",function(v){st.step=v;st.play=false;$("#dnPlay").textContent="▶ 自动走完三步"});
+$("#dnPlay").addEventListener("click",function(){st.play=!st.play;st.playT=0;this.textContent=st.play?"⏸ 暂停自动演示":"▶ 自动走完三步"});
+loop(draw)};
+
+SIMS.combustion=function(){
+$("#principle").innerHTML="<b>原理：</b>燃烧需要三个条件同时满足：可燃物、氧气（空气）、温度达到着火点——缺一不可，这叫「燃烧三要素」。灭火就是破坏其中任意一个：浇水降温、盖湿布隔绝氧气、移走可燃物。逐个关掉条件，看火焰怎样熄灭。";
+$("#controls").innerHTML=segRow("cmfuel","可燃物",[["wood","木材"],["paper","纸片"],["phosphorus","白磷"],["stone","石头"]])
++rangeRow("cmtemp","温度",20,500,10,300," ℃")
++segRow("cmoxy","氧气",[["air","空气充足"],["sealed","盖严隔绝"]])
++segRow("cmhave","可燃物在场",[["yes","在"],["no","已移走"]])
++'<div class="seg" style="margin-top:2px"><button type="button" data-ext="water">💧 浇水灭火</button><button type="button" data-ext="cover">盖湿布</button><button type="button" data-ext="remove">移走可燃物</button><button type="button" data-ext="reset">重新布置</button></div>';
+var FUELS={wood:{name:"木材",ign:250},paper:{name:"纸片",ign:130},phosphorus:{name:"白磷",ign:40},stone:{name:"石头（不可燃）",ign:9999}};
+var st={fuel:"wood",temp:300,oxy:"air",have:"yes",msg:""};
+var cv=canvasStage(720,440),ctx=cv.getContext("2d");
+var parts=[];for(var i=0;i<90;i++)parts.push({x:Math.random(),y:Math.random(),s:0.5+Math.random(),ph:Math.random()*6.28});
+function setSegUI(id,val){$$("#seg-"+id+" button").forEach(function(b){b.classList.toggle("on",b.dataset.v===val)})}
+function draw(t){var f=FUELS[st.fuel],burning=st.have==="yes"&&st.oxy==="air"&&st.temp>=f.ign;
+ctx.clearRect(0,0,720,440);b4title(ctx,burning?"🔥 燃烧中":"没有燃烧");
+ctx.fillStyle="#33465e";ctx.fillRect(90,372,540,14);b2txt(ctx,"实验台",360,412,14,"#8fa2bc","center",700);
+if(st.have==="yes"){if(st.fuel==="wood"){ctx.fillStyle="#8a5a1e";[-46,0,46].forEach(function(dx,i){ctx.save();ctx.translate(360+dx,352-i*8);ctx.rotate(dx/300);ctx.beginPath();ctx.roundRect(-58,-13,116,26,12);ctx.fill();ctx.restore()});
+b2txt(ctx,"木材",360,392,0,"#000","center",900)}
+else if(st.fuel==="paper"){ctx.fillStyle="#f6e8c8";ctx.beginPath();ctx.moveTo(296,372);ctx.quadraticCurveTo(330,318,362,344);ctx.quadraticCurveTo(392,316,426,372);ctx.closePath();ctx.fill();
+ctx.strokeStyle="#cbb26a";ctx.lineWidth=2;ctx.stroke()}
+else if(st.fuel==="phosphorus"){ctx.fillStyle="#e8d84a";ctx.beginPath();ctx.ellipse(360,356,64,20,0,0,7);ctx.fill();
+b2txt(ctx,"白磷（着火点仅 40℃）",360,392,13.5,"#e8d84a","center",900)}
+else{ctx.fillStyle="#7d8a99";ctx.beginPath();ctx.moveTo(300,372);ctx.lineTo(326,322);ctx.lineTo(388,312);ctx.lineTo(424,372);ctx.closePath();ctx.fill();
+b2txt(ctx,"石头不可燃",360,392,13.5,"#8fa2bc","center",900)}}
+else b2txt(ctx,"可燃物已移走，台上空空",360,352,16,"#8fa2bc","center",700);
+if(burning){var inten=b4clamp((st.temp-f.ign)/220+0.45,0.4,1.5);
+parts.forEach(function(p,i){var life=(t*p.s*0.55+p.ph)%1;var fx=360+(p.x-0.5)*150*(1-life*0.75)+Math.sin(t*7+p.ph)*9*life;
+var fy=352-life*185*inten;var r=(1-life)*21*inten+3;
+var col=life<0.32?"rgba(255,214,90,":life<0.66?"rgba(245,140,50,":"rgba(215,70,40,";
+ctx.fillStyle=col+(0.75*(1-life))+")";ctx.beginPath();ctx.ellipse(fx,fy,r*0.72,r*1.25,0,0,7);ctx.fill()});
+for(var j=0;j<14;j++){var sl=(t*0.16+j/14)%1;ctx.fillStyle="rgba(170,180,195,"+(0.28*(1-sl))+")";
+ctx.beginPath();ctx.arc(360+Math.sin(sl*7+j)*36*sl,190-sl*120,10+sl*24,0,7);ctx.fill()}}
+else if(st.have==="yes"&&st.oxy==="air"&&st.temp<f.ign&&st.fuel!=="stone"){
+for(var j2=0;j2<8;j2++){var sl2=(t*0.22+j2/8)%1;ctx.fillStyle="rgba(190,200,215,"+(0.3*(1-sl2))+")";
+ctx.beginPath();ctx.arc(360+Math.sin(sl2*6+j2)*22*sl2,340-sl2*90,7+sl2*17,0,7);ctx.fill()}
+b2txt(ctx,"冒烟了，还没到着火点",360,232,15,"#b9c6da","center",700)}
+if(st.oxy==="sealed"){ctx.strokeStyle="rgba(159,216,245,.85)";ctx.lineWidth=4;
+ctx.beginPath();ctx.arc(360,372,158,Math.PI,0);ctx.stroke();
+ctx.fillStyle="rgba(159,216,245,.09)";ctx.beginPath();ctx.arc(360,372,158,Math.PI,0);ctx.closePath();ctx.fill();
+b2txt(ctx,"玻璃罩隔绝空气",360,196,15,"#9fd8f5","center",900)}
+var tx=612;ctx.strokeStyle="#cfe2f5";ctx.lineWidth=3.5;ctx.beginPath();ctx.roundRect(tx-11,96,22,238,11);ctx.stroke();
+var th=b4clamp(st.temp/500,0,1)*222;ctx.fillStyle=st.temp>=f.ign?"#f0857a":"#6ab8e8";
+ctx.beginPath();ctx.roundRect(tx-6,328-th,12,th,6);ctx.fill();
+ctx.beginPath();ctx.arc(tx,344,17,0,7);ctx.fill();
+b2txt(ctx,st.temp+"℃",tx,84,16,"#fdf3d8","center",900);
+if(f.ign<900){var iy=328-b4clamp(f.ign/500,0,1)*222;ctx.strokeStyle="#e8c766";ctx.setLineDash([4,4]);ctx.lineWidth=2.4;
+ctx.beginPath();ctx.moveTo(tx-30,iy);ctx.lineTo(tx+30,iy);ctx.stroke();ctx.setLineDash([]);
+b2txt(ctx,"着火点 "+f.ign+"℃",tx,iy-10,13,"#e8c766","center",900)}
+var conds=[["可燃物",st.have==="yes"&&st.fuel!=="stone"],["氧气",st.oxy==="air"],["达到着火点",st.temp>=f.ign]];
+conds.forEach(function(c,i){var x=118+i*168;ctx.fillStyle=c[1]?"rgba(126,226,168,.2)":"rgba(240,133,122,.16)";
+ctx.strokeStyle=c[1]?"#7ee2a8":"#f0857a";ctx.lineWidth=1.8;
+ctx.beginPath();ctx.roundRect(x,58,150,38,19);ctx.fill();ctx.stroke();
+b2txt(ctx,(c[1]?"✓ ":"✕ ")+c[0],x+75,82,15,c[1]?"#7ee2a8":"#f0857a","center",900)});
+if(st.msg)b2txt(ctx,st.msg,360,428,15,"#e8c766","center",900);
+var missing=conds.filter(function(c){return !c[1]}).map(function(c){return c[0]});
+setRO([["状态",burning?"燃烧中":"未燃烧"],["着火点",f.ign>900?"不可燃":f.ign+" ℃"],["当前温度",st.temp+" ℃"],["缺的条件",missing.length?missing.join("、"):"无，三要素齐全"]]);
+curSummary="读数："+f.name+"，温度 "+st.temp+"℃（着火点 "+(f.ign>900?"—":f.ign+"℃")+"），氧气"+(st.oxy==="air"?"充足":"隔绝")+"，"+(burning?"三要素齐全，正在燃烧。":"未燃烧，缺："+missing.join("、")+"。")}
+bindSeg("cmfuel",function(v){st.fuel=v;st.msg=""});bindRange("cmtemp"," ℃",function(v){st.temp=v});
+bindSeg("cmoxy",function(v){st.oxy=v;st.msg=""});bindSeg("cmhave",function(v){st.have=v;st.msg=""});
+$$("button[data-ext]").forEach(function(b){b.addEventListener("click",function(){var k=b.dataset.ext;
+if(k==="water"){st.temp=25;b4sync("cmtemp",25," ℃");st.msg="浇水降温：温度降到着火点以下，火灭了"}
+else if(k==="cover"){st.oxy="sealed";setSegUI("cmoxy","sealed");st.msg="盖湿布隔绝氧气，火灭了"}
+else if(k==="remove"){st.have="no";setSegUI("cmhave","no");st.msg="移走可燃物，火无处可烧"}
+else{st.temp=300;st.oxy="air";st.have="yes";st.msg="";b4sync("cmtemp",300," ℃");setSegUI("cmoxy","air");setSegUI("cmhave","yes")}})});
+loop(draw)};
+
+SIMS.photosynthesis=function(){
+$("#principle").innerHTML="<b>原理：</b>光合作用：二氧化碳＋水 —光→ 有机物＋氧气；呼吸作用昼夜都在进行，消耗氧气。光越强、CO₂ 越多，光合越快，但会被最缺的那个因素「卡脖子」（限制因素）。净释放氧气＝光合−呼吸，夜里只剩呼吸，植物反而吸氧。";
+$("#controls").innerHTML=rangeRow("pslight","光照强度",0,100,2,60," %")+rangeRow("psco2","CO₂ 浓度",100,1200,20,400," ppm")+rangeRow("pstemp","温度",5,40,1,25," ℃");
+var st={light:60,co2:400,temp:25};var cv=canvasStage(720,440),ctx=cv.getContext("2d");
+var bubbles=[];for(var i=0;i<70;i++)bubbles.push({x:Math.random(),y:Math.random(),s:0.4+Math.random(),ph:Math.random()*6.28});
+function rates(){var lf=st.light/100,cf=b4clamp((st.co2-80)/720,0,1),tf=Math.exp(-Math.pow(st.temp-27,2)/260);
+var gross=26*Math.min(1.25*lf/(lf+0.28),1.15*cf/(cf+0.25))*tf;
+var resp=3.2*Math.pow(2,(st.temp-25)/14);return{gross:gross,resp:resp,net:gross-resp,lf:lf,cf:cf,tf:tf}}
+function draw(t){var r=rates();ctx.clearRect(0,0,720,440);
+var night=st.light<4;b4title(ctx,night?"夜晚：只进行呼吸作用":"光合作用进行中");
+var sunR=30+st.light*0.34;if(!night){var sg=ctx.createRadialGradient(112,96,4,112,96,sunR*2.1);
+sg.addColorStop(0,"rgba(255,224,130,.95)");sg.addColorStop(0.35,"rgba(248,190,70,.55)");sg.addColorStop(1,"rgba(248,190,70,0)");
+ctx.fillStyle=sg;ctx.beginPath();ctx.arc(112,96,sunR*2.1,0,7);ctx.fill();
+ctx.fillStyle="#f8c84a";ctx.beginPath();ctx.arc(112,96,sunR*0.62,0,7);ctx.fill();
+ctx.strokeStyle="rgba(248,200,74,.75)";ctx.lineWidth=3.4;
+for(var k=0;k<8;k++){var a=k/8*Math.PI*2+t*0.16;ctx.beginPath();
+ctx.moveTo(112+Math.cos(a)*sunR*0.78,96+Math.sin(a)*sunR*0.78);
+ctx.lineTo(112+Math.cos(a)*sunR*1.06,96+Math.sin(a)*sunR*1.06);ctx.stroke()}}
+else{ctx.fillStyle="#e8e2d2";ctx.beginPath();ctx.arc(112,96,30,0,7);ctx.fill();
+ctx.fillStyle="#0d2a52";ctx.beginPath();ctx.arc(126,86,26,0,7);ctx.fill()}
+ctx.fillStyle="rgba(90,160,230,.2)";ctx.strokeStyle="#9fc2ea";ctx.lineWidth=3.5;
+ctx.beginPath();ctx.roundRect(238,120,244,262,14);ctx.fill();ctx.stroke();
+ctx.strokeStyle="rgba(190,225,255,.8)";ctx.lineWidth=2.4;ctx.beginPath();
+for(var x=244;x<=476;x+=8)ctx.lineTo(x,150+Math.sin(x/22+t*2.2)*2.6);ctx.stroke();
+ctx.strokeStyle="#3f7d2e";ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(360,382);ctx.quadraticCurveTo(352,300,360,214);ctx.stroke();
+var sway=Math.sin(t*1.3)*3;
+for(var li=0;li<7;li++){var ly=352-li*21,side=li%2?1:-1,ll=52-li*3.4;
+ctx.fillStyle=li%2?"#4a9e3a":"#3c8a30";ctx.beginPath();
+ctx.ellipse(360+side*(ll/2)+sway*(li/7),ly,ll/2,12.5,side*-0.5,0,7);ctx.fill()}
+ctx.fillStyle="#7ee2a8";ctx.beginPath();ctx.ellipse(360+sway,196,17,26,sway/26,0,7);ctx.fill();
+b2txt(ctx,"金鱼藻",360,412,14.5,"#8fa2bc","center",700);
+var nb=Math.round(b4clamp(r.net,0,26)/26*64);
+for(var bi=0;bi<nb;bi++){var b=bubbles[bi],life=(t*b.s*0.24+b.ph)%1;
+var bx=286+b.x*150+Math.sin(t*3+b.ph)*5,by=372-life*212;
+ctx.fillStyle="rgba(210,245,255,.8)";ctx.beginPath();ctx.arc(bx,by,2.6+b.s*3.2,0,7);ctx.fill()}
+if(r.net>0.5)b2txt(ctx,"O₂ 气泡 ↑",360,108,16,"#9fd8f5","center",900);
+if(night||r.net<=0)b2txt(ctx,"吸入 O₂ · 呼出 CO₂",360,108,15.5,"#f0b48a","center",900);
+var gx=528,gy=118,gw=158,gh=210;
+b3panel(ctx,gx-12,gy-34,gw+24,gh+74,"光响应曲线");
+ctx.strokeStyle="rgba(185,198,218,.5)";ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(gx,gy+gh);ctx.lineTo(gx+gw,gy+gh);ctx.moveTo(gx,gy+gh);ctx.lineTo(gx,gy);ctx.stroke();
+ctx.strokeStyle="#7ee2a8";ctx.lineWidth=3;ctx.beginPath();
+for(var px=0;px<=gw;px+=4){var L=px/gw*100,save=st.light;st.light=L;var rr=rates();st.light=save;
+var yy=gy+gh-b4clamp(rr.net,-6,24)/30*gh-14;px?ctx.lineTo(gx+px,yy):ctx.moveTo(gx+px,yy)}ctx.stroke();
+var cy0=gy+gh-b4clamp(0,-6,24)/30*gh-14;ctx.strokeStyle="rgba(240,133,122,.6)";ctx.setLineDash([4,4]);
+ctx.beginPath();ctx.moveTo(gx,cy0);ctx.lineTo(gx+gw,cy0);ctx.stroke();ctx.setLineDash([]);
+var mx=gx+st.light/100*gw,my=gy+gh-b4clamp(r.net,-6,24)/30*gh-14;
+ctx.fillStyle="#e8c766";ctx.beginPath();ctx.arc(mx,my,6.5,0,7);ctx.fill();
+b2txt(ctx,"光照 →",gx+gw,gy+gh+22,12,"#8fa2bc","right",700);
+b2txt(ctx,"净放氧",gx+4,gy+12,12,"#8fa2bc","left",700);
+var lim=r.lf/(r.lf+0.28)<r.cf/(r.cf+0.25)?"光照":(r.cf<0.55?"CO₂ 浓度":"温度");
+if(night)lim="光照（无光）";
+setRO([["光合速率（总）",fmt(r.gross,1)+" 单位"],["呼吸速率",fmt(r.resp,1)+" 单位"],["净释放 O₂",fmt(r.net,1)+" 单位"],["当前限制因素",lim]]);
+curSummary="读数：光照 "+st.light+"%，CO₂ "+st.co2+"ppm，"+st.temp+"℃，光合 "+fmt(r.gross,1)+"、呼吸 "+fmt(r.resp,1)+"、净放氧 "+fmt(r.net,1)+" 单位，限制因素为"+lim+"。"}
+bindRange("pslight"," %",function(v){st.light=v});bindRange("psco2"," ppm",function(v){st.co2=v});bindRange("pstemp"," ℃",function(v){st.temp=v});
+loop(draw)};
+
+SIMS.reflex=function(){
+$("#principle").innerHTML="<b>原理：</b>反射弧五环节：感受器→传入神经→神经中枢（脊髓）→传出神经→效应器。手碰到烫的东西，先缩手、后感到疼——因为缩手反射在脊髓就完成了，痛觉还要再上传到大脑。点「碰一下烫水杯」，看信号跑完全程要多少毫秒。";
+$("#controls").innerHTML=rangeRow("rfspeed","神经传导速度",10,120,5,60," m/s")+rangeRow("rfstim","刺激强度",1,10,1,6," 级")
++'<button class="bigbtn" id="rfGo" type="button">🔥 碰一下烫水杯</button>'
++'<button class="ghostbtn" id="rfAuto" type="button">自动重播：开</button>';
+var st={speed:60,stim:6,auto:true,t0:-9};
+var cv=canvasStage(720,440),ctx=cv.getContext("2d");
+var NODES=[{x:128,y:330,label:"感受器",sub:"皮肤痛觉末梢"},{x:262,y:238,label:"传入神经",sub:"感觉神经元"},{x:398,y:168,label:"神经中枢",sub:"脊髓"},{x:530,y:238,label:"传出神经",sub:"运动神经元"},{x:618,y:330,label:"效应器",sub:"手臂肌肉收缩"}];
+function timing(){var path=1.1,delay=0.012;var total=(path/st.speed+delay)*1000;
+return{path:path,total:total,perSeg:total/4}}
+function draw(t){var tm=timing();ctx.clearRect(0,0,720,440);
+if(st.auto&&t-st.t0>3.4)st.t0=t;
+var prog=b4clamp((t-st.t0)/1.7,0,1);
+b4title(ctx,prog<1?"信号在反射弧上飞奔…":"缩手完成！痛觉随后才到大脑");
+ctx.strokeStyle="rgba(159,216,245,.4)";ctx.lineWidth=7;ctx.lineCap="round";ctx.beginPath();
+NODES.forEach(function(n,i){i?ctx.lineTo(n.x,n.y):ctx.moveTo(n.x,n.y)});ctx.stroke();
+ctx.strokeStyle="rgba(232,199,102,.35)";ctx.lineWidth=3;ctx.setLineDash([5,7]);ctx.beginPath();
+ctx.moveTo(398,168);ctx.quadraticCurveTo(430,86,512,66);ctx.stroke();ctx.setLineDash([]);
+ctx.fillStyle="#e8a3c8";ctx.beginPath();ctx.ellipse(548,62,44,30,0,0,7);ctx.fill();
+b2txt(ctx,"大脑（痛觉）",548,67,14,"#4a1030","center",900);
+var brainP=b4clamp((prog-0.72)/0.28,0,1);
+if(brainP>0){var bx=398+(512-398)*brainP,by=168+(66-168)*brainP*brainP;
+ctx.fillStyle="#e8c766";ctx.beginPath();ctx.arc(bx,by,7,0,7);ctx.fill();
+if(brainP>=1)b2txt(ctx,"哎哟，好烫！",548,112,16,"#e8a3c8","center",900)}
+var segF=prog*4,segI=Math.min(3,Math.floor(segF)),frac=segF-segI;
+var sx=NODES[segI].x+(NODES[segI+1].x-NODES[segI].x)*frac;
+var sy=NODES[segI].y+(NODES[segI+1].y-NODES[segI].y)*frac;
+ctx.strokeStyle="#e8c766";ctx.lineWidth=7;ctx.beginPath();
+for(var i=0;i<=segI;i++){i?ctx.lineTo(NODES[i].x,NODES[i].y):ctx.moveTo(NODES[i].x,NODES[i].y)}
+ctx.lineTo(sx,sy);ctx.stroke();
+var glow=ctx.createRadialGradient(sx,sy,2,sx,sy,30);glow.addColorStop(0,"rgba(255,233,168,.95)");glow.addColorStop(1,"rgba(255,233,168,0)");
+ctx.fillStyle=glow;ctx.beginPath();ctx.arc(sx,sy,30,0,7);ctx.fill();
+ctx.fillStyle="#fff3d0";ctx.beginPath();ctx.arc(sx,sy,8,0,7);ctx.fill();
+NODES.forEach(function(n,i){var active=prog*4>=i;
+ctx.fillStyle=active?"#e8c766":"#33465e";ctx.strokeStyle="#fdf3d8";ctx.lineWidth=2.4;
+ctx.beginPath();ctx.arc(n.x,n.y,21,0,7);ctx.fill();ctx.stroke();
+b2txt(ctx,(i+1)+"",n.x,n.y+6,16,active?"#241a04":"#b9c6da","center",900);
+b2txt(ctx,n.label,n.x,n.y+44,15.5,active?"#e8c766":"#b9c6da","center",900);
+b2txt(ctx,n.sub,n.x,n.y+64,12.5,"#8fa2bc","center",700)});
+var withdraw=b4clamp((prog-0.86)/0.14,0,1),hx=128-withdraw*56,hy=330-withdraw*66;
+ctx.fillStyle="#f0857a";ctx.beginPath();ctx.roundRect(66,300,54,72,9);ctx.fill();
+b2txt(ctx,"☕",93,332,26,"#fff","center",900);
+b2txt(ctx,"烫水杯",93,392,13.5,"#f0857a","center",900);
+for(var s=0;s<3;s++){ctx.strokeStyle="rgba(240,180,138,.75)";ctx.lineWidth=2.6;ctx.beginPath();
+for(var yy=0;yy<=34;yy+=6)ctx.lineTo(80+s*14+Math.sin(yy/7+t*5+s)*3.4,296-yy);ctx.stroke()}
+ctx.fillStyle="#f2c49b";ctx.beginPath();ctx.ellipse(hx+34,hy,30,17,-0.5-withdraw*0.5,0,7);ctx.fill();
+ctx.strokeStyle="#c98a5e";ctx.lineWidth=2;ctx.stroke();
+b2txt(ctx,withdraw>0.5?"手已缩回":"手",hx+34,hy-30,14,"#f2c49b","center",900);
+b2txt(ctx,"刺激强度 "+st.stim+" 级"+(st.stim>=8?"（很烫！）":st.stim<=3?"（温温的）":""),360,428,14.5,"#8fa2bc","center",700);
+var stageName=prog>=1?"完成":NODES[Math.min(4,Math.floor(prog*4)+ (frac>0.05?1:0))].label;
+setRO([["全程用时约",fmt(tm.total,0)+" 毫秒"],["传导路程约",fmt(tm.path,1)+" m"],["传导速度",st.speed+" m/s"],["信号到达",stageName]]);
+curSummary="读数：反射弧传导速度 "+st.speed+"m/s，路程约 "+fmt(tm.path,1)+"m，缩手反射全程约 "+fmt(tm.total,0)+" 毫秒，痛觉随后到达大脑。"}
+bindRange("rfspeed"," m/s",function(v){st.speed=v});bindRange("rfstim"," 级",function(v){st.stim=v});
+$("#rfGo").addEventListener("click",function(){st.needReset=true});
+loop(function(t){if(st.needReset){st.t0=t;st.needReset=false}draw(t)})};
+
+SIMS.trig=function(){
+$("#principle").innerHTML="<b>原理：</b>单位圆上角度 θ 对应的点是 (cosθ, sinθ)：横坐标是余弦、纵坐标是正弦。角转起来，右边就描出正弦/余弦波浪线——周期 360°，值域都在 −1 到 1 之间。拖角度或点播放，盯住圆上的点和曲线上的点怎样同步。";
+$("#controls").innerHTML=rangeRow("tgangle","角度 θ",0,720,1,50,"°")
++segRow("tgfn","描绘函数",[["sin","sin 正弦"],["cos","cos 余弦"],["tan","tan 正切"]])
++'<button class="bigbtn" id="tgPlay" type="button">⏸ 暂停旋转</button>';
+var st={angle:50,fn:"sin",play:true};var cv=canvasStage(720,440),ctx=cv.getContext("2d");
+function exact(a){var m=((a%360)+360)%360;var T={0:["0","1","0"],30:["1/2","√3/2","√3/3"],45:["√2/2","√2/2","1"],60:["√3/2","1/2","√3"],90:["1","0","不存在"],180:["0","−1","0"],270:["−1","0","不存在"],360:["0","1","0"]};
+return T[m]||null}
+function draw(t){if(st.play){st.angle=(st.angle+0.55)%720;b4sync("tgangle",Math.round(st.angle),"°")}
+var a=st.angle,rad=a*Math.PI/180,sn=Math.sin(rad),cs=Math.cos(rad),tn=Math.tan(rad);
+ctx.clearRect(0,0,720,440);b4title(ctx,"单位圆与三角函数");
+var cx=196,cy=228,R=138;
+ctx.strokeStyle="rgba(185,198,218,.45)";ctx.lineWidth=1.6;
+ctx.beginPath();ctx.moveTo(cx-R-24,cy);ctx.lineTo(cx+R+24,cy);ctx.moveTo(cx,cy-R-24);ctx.lineTo(cx,cy+R+24);ctx.stroke();
+b2txt(ctx,"x",cx+R+30,cy+5,14,"#8fa2bc","left",700);b2txt(ctx,"y",cx+6,cy-R-28,14,"#8fa2bc","left",700);
+ctx.strokeStyle="#9fd8f5";ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.stroke();
+var px=cx+cs*R,py=cy-sn*R;
+ctx.strokeStyle="rgba(232,199,102,.55)";ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(cx,cy,42,0,-rad,rad>0);ctx.stroke();
+b2txt(ctx,Math.round(a)+"°",cx+58,cy-14,15,"#e8c766","left",900);
+b2arrow(ctx,cx,cy,px,py,"#e8c766",3.4);
+ctx.strokeStyle="#7ee2a8";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(px,cy);ctx.stroke();
+ctx.strokeStyle="#f0857a";ctx.beginPath();ctx.moveTo(px,cy);ctx.lineTo(px,py);ctx.stroke();
+b2txt(ctx,"cosθ",cx+cs*R/2,cy+22,14,"#7ee2a8","center",900);
+b2txt(ctx,"sinθ",px+(cs>=0?26:-26),cy-sn*R/2+5,14,"#f0857a","center",900);
+ctx.fillStyle="#fff3d0";ctx.beginPath();ctx.arc(px,py,8,0,7);ctx.fill();
+ctx.strokeStyle="#e8c766";ctx.lineWidth=2.6;ctx.stroke();
+b2txt(ctx,"("+fmt(cs)+", "+fmt(sn)+")",px,py-20,14,"#fdf3d8","center",900);
+var gx=398,gy=228,gw=288,amp=st.fn==="tan"?52:118;
+ctx.strokeStyle="rgba(185,198,218,.45)";ctx.lineWidth=1.6;
+ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(gx+gw,gy);ctx.moveTo(gx,gy-amp-30);ctx.lineTo(gx,gy+amp+30);ctx.stroke();
+[0,180,360,540,720].forEach(function(d){var xx=gx+d/720*gw;
+ctx.strokeStyle="rgba(185,198,218,.25)";ctx.beginPath();ctx.moveTo(xx,gy-amp-24);ctx.lineTo(xx,gy+amp+24);ctx.stroke();
+b2txt(ctx,d+"°",xx,gy+amp+46,12.5,"#8fa2bc","center",700)});
+if(st.fn!=="tan"){ctx.strokeStyle="rgba(126,226,168,.4)";ctx.setLineDash([4,5]);
+ctx.beginPath();ctx.moveTo(gx,gy-amp);ctx.lineTo(gx+gw,gy-amp);ctx.moveTo(gx,gy+amp);ctx.lineTo(gx+gw,gy+amp);ctx.stroke();ctx.setLineDash([]);
+b2txt(ctx,"1",gx-8,gy-amp+5,13,"#7ee2a8","right",900);b2txt(ctx,"−1",gx-8,gy+amp+5,13,"#7ee2a8","right",900)}
+var fnv=function(d){var r=d*Math.PI/180;return st.fn==="sin"?Math.sin(r):st.fn==="cos"?Math.cos(r):Math.tan(r)};
+ctx.strokeStyle="#e8c766";ctx.lineWidth=3.2;ctx.beginPath();var pen=false;
+for(var d=0;d<=720;d+=3){var v=fnv(d);if(Math.abs(v)>2.6){pen=false;continue}
+var xx2=gx+d/720*gw,yy2=gy-v*amp;pen?ctx.lineTo(xx2,yy2):ctx.moveTo(xx2,yy2);pen=true}ctx.stroke();
+var curV=fnv(a);
+if(Math.abs(curV)<=2.6){var mx=gx+a/720*gw,my=gy-curV*amp;
+ctx.strokeStyle="rgba(232,199,102,.5)";ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(mx,gy);ctx.lineTo(mx,my);ctx.stroke();ctx.setLineDash([]);
+ctx.fillStyle="#fff3d0";ctx.beginPath();ctx.arc(mx,my,7,0,7);ctx.fill();ctx.strokeStyle="#e8c766";ctx.lineWidth=2.4;ctx.stroke()}
+b2txt(ctx,"y＝"+st.fn+"θ",gx+gw,gy-amp-38,17,"#e8c766","right",900);
+var q=((a%360)+360)%360,quad=q<90?"第一象限":q<180?"第二象限":q<270?"第三象限":"第四象限";
+var ex=exact(Math.round(a));
+setRO([["角度 θ",Math.round(a)+"°（"+fmt(rad)+" rad）"],["sinθ / cosθ",fmt(sn,3)+" / "+fmt(cs,3)],["tanθ",Math.abs(tn)>60?"趋于无穷":fmt(tn,3)],["所在象限",quad+(ex?" · 特殊角":"")]]);
+curSummary="读数：θ="+Math.round(a)+"°（"+fmt(rad)+" rad），sinθ="+fmt(sn,3)+"，cosθ="+fmt(cs,3)+"，tanθ="+(Math.abs(tn)>60?"不存在（趋于无穷）":fmt(tn,3))+(ex?"，特殊角精确值 sin="+ex[0]+"、cos="+ex[1]+"、tan="+ex[2]:"")+"。"}
+bindRange("tgangle","°",function(v){st.angle=v});bindSeg("tgfn",function(v){st.fn=v});
+$("#tgPlay").addEventListener("click",function(){st.play=!st.play;this.textContent=st.play?"⏸ 暂停旋转":"▶ 播放旋转"});
+loop(draw)};
+
+SIMS.sequence=function(){
+$("#principle").innerHTML="<b>原理：</b>等差数列每步加同一个数 d（匀速增长），等比数列每步乘同一个数 q（指数爆炸），斐波那契数列每项等于前两项之和（兔子繁殖）。调首项和公差/公比，看柱子怎样长，通项与前 n 项和实时算出。";
+$("#controls").innerHTML=segRow("sqtype","数列类型",[["arith","等差"],["geo","等比"],["fib","斐波那契"]])
++rangeRow("sqa1","首项 a₁",1,10,1,2,"")+rangeRow("sqd","公差 d / 公比 q×10 / 第二项",-5,30,1,3,"")
++rangeRow("sqn","项数 n",3,14,1,10," 项")
++'<button class="bigbtn" id="sqPlay" type="button">▶ 逐项生长演示</button>';
+var st={type:"arith",a1:2,d:3,n:10,grow:14,playing:false};
+var cv=canvasStage(720,440),ctx=cv.getContext("2d");
+function terms(){var arr=[],i;
+if(st.type==="arith")for(i=0;i<st.n;i++)arr.push(st.a1+i*st.d);
+else if(st.type==="geo"){var q=st.d/10;for(i=0;i<st.n;i++)arr.push(st.a1*Math.pow(q,i))}
+else{arr=[st.a1,Math.max(1,st.d)];while(arr.length<st.n)arr.push(arr[arr.length-1]+arr[arr.length-2]);arr=arr.slice(0,st.n)}
+return arr}
+function draw(t){if(st.playing){st.grow+=0.045;if(st.grow>=st.n+1.2){st.playing=false;st.grow=st.n;$("#sqPlay").textContent="▶ 逐项生长演示"}}
+var arr=terms(),sum=arr.reduce(function(s,v){return s+v},0);
+ctx.clearRect(0,0,720,440);
+var names={arith:"等差数列",geo:"等比数列",fib:"斐波那契数列"};
+b4title(ctx,names[st.type]);
+var formula=st.type==="arith"?"aₙ＝a₁＋(n−1)d，Sₙ＝n(a₁＋aₙ)/2":st.type==="geo"?"aₙ＝a₁·qⁿ⁻¹（q＝"+fmt(st.d/10,1)+"）":"aₙ＝aₙ₋₁＋aₙ₋₂";
+b2txt(ctx,formula,360,68,15.5,"#b9c6da","center",700);
+var base=372,top=104,maxV=Math.max.apply(null,arr.map(Math.abs).concat([1]));
+var minV=Math.min.apply(null,arr.concat([0]));
+var range=(maxV-minV)||1,bw=Math.min(52,600/st.n-8),x0=360-(st.n*(bw+8)-8)/2;
+var zeroY=base-(0-minV)/range*(base-top);
+ctx.strokeStyle="rgba(185,198,218,.55)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(52,zeroY);ctx.lineTo(668,zeroY);ctx.stroke();
+var cols=["#2456a6","#1e7a5a","#b9821e","#7a4fa3","#0e6e7e","#b93a2e"];
+arr.forEach(function(v,i){var reveal=b4clamp(st.grow-i,0,1);if(reveal<=0)return;
+var h=Math.abs(v)/range*(base-top)*reveal,x=x0+i*(bw+8);
+var y=v>=0?zeroY-h:zeroY;
+ctx.fillStyle=cols[i%cols.length];ctx.beginPath();ctx.roundRect(x,y,bw,Math.max(3,h),5);ctx.fill();
+if(i===arr.length-1){ctx.strokeStyle="#e8c766";ctx.lineWidth=3;ctx.stroke()}
+b2txt(ctx,fmt(v,Math.abs(v)>=100?0:1),x+bw/2,(v>=0?y-9:y+h+18),13.5,"#fdf3d8","center",900);
+b2txt(ctx,"a"+(i+1),x+bw/2,base+26,12.5,"#8fa2bc","center",700)});
+if(st.type==="geo"&&st.d>10)b2txt(ctx,"q＞1：指数爆炸式增长！",360,428,15,"#f0857a","center",900);
+else if(st.type==="fib")b2txt(ctx,"相邻两项比值越来越接近黄金比 1.618",360,428,15,"#e8c766","center",900);
+else b2txt(ctx,"每一步都加同样的 d，柱子匀速变高",360,428,15,"#8fa2bc","center",700);
+var ratio=st.type==="fib"&&arr.length>2?fmt(arr[arr.length-1]/arr[arr.length-2],3):"—";
+setRO([["第 n 项 aₙ",fmt(arr[arr.length-1],2)],["前 n 项和 Sₙ",fmt(sum,2)],["项数 n",st.n+" 项"],[st.type==="fib"?"相邻比值":"增长方式",st.type==="fib"?ratio:st.type==="arith"?"每步 +"+st.d:"每步 ×"+fmt(st.d/10,1)]]);
+curSummary="读数："+names[st.type]+"，a₁="+st.a1+"，"+(st.type==="arith"?"d="+st.d:st.type==="geo"?"q="+fmt(st.d/10,1):"a₂="+Math.max(1,st.d))+"，前 "+st.n+" 项："+arr.map(function(v){return fmt(v,1)}).join("、")+"，Sₙ="+fmt(sum,2)+"。"}
+bindSeg("sqtype",function(v){st.type=v;st.grow=st.n});
+bindRange("sqa1","",function(v){st.a1=v});bindRange("sqd","",function(v){st.d=v});
+bindRange("sqn"," 项",function(v){st.n=v;st.grow=v});
+$("#sqPlay").addEventListener("click",function(){st.grow=0;st.playing=true;this.textContent="生长中…"});
+loop(draw)};
+
+SIMS.vector=function(){
+$("#principle").innerHTML="<b>原理：</b>向量有大小也有方向。加法是「首尾相接走折线，合向量是捷径」（平行四边形法则）；数量积 a·b＝|a||b|cosθ，符号告诉你两向量是同向、垂直还是反向。<b>可以直接拖动两个箭头尖端</b>，或用滑杆调坐标。";
+$("#controls").innerHTML=segRow("vcop","运算",[["add","a＋b 加法"],["sub","a−b 减法"],["dot","a·b 数量积"]])
++rangeRow("vcax","a 的 x 分量",-6,6,0.5,4,"")+rangeRow("vcay","a 的 y 分量",-6,6,0.5,2,"")
++rangeRow("vcbx","b 的 x 分量",-6,6,0.5,1,"")+rangeRow("vcby","b 的 y 分量",-6,6,0.5,4,"");
+var st={op:"add",ax:4,ay:2,bx:1,by:4};
+var cv=canvasStage(720,440),ctx=cv.getContext("2d");cv.style.touchAction="none";cv.style.cursor="grab";
+var OX=360,OY=224,SC=34;
+function P(x,y){return{x:OX+x*SC,y:OY-y*SC}}
+function draw(t){ctx.clearRect(0,0,720,440);b4title(ctx,"向量与坐标");
+ctx.strokeStyle="rgba(159,216,245,.13)";ctx.lineWidth=1.2;
+for(var gx=-9;gx<=9;gx++){ctx.beginPath();ctx.moveTo(OX+gx*SC,30);ctx.lineTo(OX+gx*SC,418);ctx.stroke()}
+for(var gy=-5;gy<=5;gy++){ctx.beginPath();ctx.moveTo(36,OY+gy*SC);ctx.lineTo(684,OY+gy*SC);ctx.stroke()}
+ctx.strokeStyle="rgba(185,198,218,.6)";ctx.lineWidth=2;
+ctx.beginPath();ctx.moveTo(36,OY);ctx.lineTo(684,OY);ctx.moveTo(OX,418);ctx.lineTo(OX,30);ctx.stroke();
+b2txt(ctx,"x",688,OY+5,14,"#8fa2bc","left",700);b2txt(ctx,"y",OX+8,40,14,"#8fa2bc","left",700);
+var A=P(st.ax,st.ay),B=P(st.bx,st.by),O=P(0,0);
+var rx=st.op==="sub"?st.ax-st.bx:st.ax+st.bx,ry=st.op==="sub"?st.ay-st.by:st.ay+st.by;
+var R=P(rx,ry);
+if(st.op!=="dot"){ctx.strokeStyle="rgba(232,199,102,.55)";ctx.lineWidth=2.2;ctx.setLineDash([6,6]);ctx.lineDashOffset=-t*26;
+ctx.beginPath();if(st.op==="add"){ctx.moveTo(A.x,A.y);ctx.lineTo(R.x,R.y);ctx.moveTo(B.x,B.y);ctx.lineTo(R.x,R.y)}
+else{ctx.moveTo(A.x,A.y);ctx.lineTo(R.x,R.y);ctx.moveTo(O.x,O.y);ctx.lineTo(P(-st.bx,-st.by).x,P(-st.bx,-st.by).y)}
+ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0;
+b2arrow(ctx,O.x,O.y,R.x,R.y,"#e8c766",4.6);
+b2txt(ctx,(st.op==="add"?"a＋b":"a−b")+"＝("+fmt(rx,1)+", "+fmt(ry,1)+")",R.x,R.y-18,16,"#e8c766","center",900)}
+else{var ma=Math.hypot(st.ax,st.ay),mb=Math.hypot(st.bx,st.by);
+var proj=ma?((st.ax*st.bx+st.ay*st.by)/ma):0;
+var ux=ma?st.ax/ma:1,uy=ma?st.ay/ma:0,FP=P(ux*proj,uy*proj);
+ctx.strokeStyle="rgba(232,199,102,.6)";ctx.lineWidth=2.2;ctx.setLineDash([6,6]);ctx.lineDashOffset=-t*26;
+ctx.beginPath();ctx.moveTo(B.x,B.y);ctx.lineTo(FP.x,FP.y);ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0;
+ctx.strokeStyle="#e8c766";ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(O.x,O.y);ctx.lineTo(FP.x,FP.y);ctx.stroke();
+b2txt(ctx,"b 在 a 方向的投影",FP.x,FP.y+30,14,"#e8c766","center",900)}
+b2arrow(ctx,O.x,O.y,A.x,A.y,"#6ab8e8",4.2);
+b2arrow(ctx,O.x,O.y,B.x,B.y,"#7ee2a8",4.2);
+b2txt(ctx,"a＝("+fmt(st.ax,1)+", "+fmt(st.ay,1)+")",A.x,A.y-16,15.5,"#6ab8e8","center",900);
+b2txt(ctx,"b＝("+fmt(st.bx,1)+", "+fmt(st.by,1)+")",B.x,B.y-16,15.5,"#7ee2a8","center",900);
+[A,B].forEach(function(p){ctx.fillStyle="#fff3d0";ctx.beginPath();ctx.arc(p.x,p.y,8,0,7);ctx.fill();
+ctx.strokeStyle="#16283f";ctx.lineWidth=2.2;ctx.stroke()});
+ctx.fillStyle="#fdf3d8";ctx.beginPath();ctx.arc(O.x,O.y,5,0,7);ctx.fill();
+b2txt(ctx,"O",OX-16,OY+20,14,"#b9c6da","center",900);
+b2txt(ctx,"拖动箭头尖端试试",360,428,14,"#8fa2bc","center",700);
+var ma2=Math.hypot(st.ax,st.ay),mb2=Math.hypot(st.bx,st.by),dot=st.ax*st.bx+st.ay*st.by;
+var ang=(ma2&&mb2)?Math.acos(b4clamp(dot/(ma2*mb2),-1,1))*180/Math.PI:0;
+var rel=Math.abs(dot)<0.01?"互相垂直":dot>0?"夹角为锐角":"夹角为钝角";
+setRO([["|a| / |b|",fmt(ma2)+" / "+fmt(mb2)],["a·b 数量积",fmt(dot,1)],["夹角 θ",fmt(ang,1)+"°（"+rel+"）"],
+[st.op==="dot"?"投影长度":"合向量模",st.op==="dot"?fmt(ma2?dot/ma2:0):fmt(Math.hypot(rx,ry))]]);
+curSummary="读数：a=("+st.ax+", "+st.ay+")，b=("+st.bx+", "+st.by+")，|a|="+fmt(ma2)+"，|b|="+fmt(mb2)+"，a·b="+fmt(dot,1)+"，夹角 "+fmt(ang,1)+"°，a+b=("+fmt(st.ax+st.bx,1)+", "+fmt(st.ay+st.by,1)+")。"}
+bindSeg("vcop",function(v){st.op=v});
+bindRange("vcax","",function(v){st.ax=v});bindRange("vcay","",function(v){st.ay=v});
+bindRange("vcbx","",function(v){st.bx=v});bindRange("vcby","",function(v){st.by=v});
+var dragV=null;
+cv.addEventListener("pointerdown",function(e){var p=b2pos(cv,e,720,440);
+var A=P(st.ax,st.ay),B=P(st.bx,st.by);
+if(Math.hypot(p.x-A.x,p.y-A.y)<42)dragV="a";else if(Math.hypot(p.x-B.x,p.y-B.y)<42)dragV="b";
+if(dragV)cv.setPointerCapture&&cv.setPointerCapture(e.pointerId)});
+cv.addEventListener("pointermove",function(e){if(!dragV)return;var p=b2pos(cv,e,720,440);
+var vx=b4clamp(Math.round((p.x-OX)/SC*2)/2,-6,6),vy=b4clamp(Math.round((OY-p.y)/SC*2)/2,-6,6);
+if(dragV==="a"){st.ax=vx;st.ay=vy;b4sync("vcax",vx,"");b4sync("vcay",vy,"")}
+else{st.bx=vx;st.by=vy;b4sync("vcbx",vx,"");b4sync("vcby",vy,"")}});
+cv.addEventListener("pointerup",function(){dragV=null});cv.addEventListener("pointercancel",function(){dragV=null});
+loop(draw)};
+
+SIMS.sorting=function(){
+$("#principle").innerHTML="<b>原理：</b>排序就是反复「比较＋交换」。冒泡像气泡上浮、选择每轮挑最小、插入像整理扑克牌、快速排序分而治之——数据越多，快慢差距越夸张。换算法、加柱子、调速度，看比较和交换次数怎样拉开。";
+$("#controls").innerHTML=segRow("stalg","算法",[["bubble","冒泡"],["select","选择"],["insert","插入"],["quick","快速"]])
++rangeRow("stn","数据个数",8,40,2,20," 个")+rangeRow("stspeed","播放速度",1,20,1,8," 步/帧")
++'<div class="seg"><button type="button" id="stPlay">▶ 开始排序</button><button type="button" id="stShuffle">🔀 重新打乱</button></div>';
+var st={alg:"bubble",n:20,speed:8,steps:[],idx:0,playing:false,base:[]};
+var cv=canvasStage(720,440),ctx=cv.getContext("2d");
+function shuffle(){st.base=[];for(var i=0;i<st.n;i++)st.base.push(12+Math.round(Math.random()*84));
+build()}
+function build(){var a=st.base.slice(),steps=[];var cmp=0,swp=0;
+function snap(hi,sortedTo){steps.push({a:a.slice(),hi:hi||[],cmp:cmp,swp:swp,sorted:sortedTo==null?-1:sortedTo})}
+function swap(i,j){var t=a[i];a[i]=a[j];a[j]=t;swp++}
+snap([],-1);var i,j;
+if(st.alg==="bubble"){for(i=0;i<a.length;i++){var done=true;
+for(j=0;j<a.length-1-i;j++){cmp++;snap([j,j+1],a.length-i);
+if(a[j]>a[j+1]){swap(j,j+1);done=false;snap([j,j+1],a.length-i)}}
+if(done)break}}
+else if(st.alg==="select"){for(i=0;i<a.length;i++){var mn=i;
+for(j=i+1;j<a.length;j++){cmp++;snap([mn,j],i);if(a[j]<a[mn])mn=j}
+if(mn!==i){swap(i,mn);snap([i,mn],i+1)}}}
+else if(st.alg==="insert"){for(i=1;i<a.length;i++){j=i;
+while(j>0){cmp++;snap([j-1,j],i);if(a[j-1]>a[j]){swap(j-1,j);snap([j-1,j],i);j--}else break}}}
+else{(function qs(lo,hi){if(lo>=hi)return;var pivot=a[hi],p=lo;
+for(var k=lo;k<hi;k++){cmp++;snap([k,hi],-1);if(a[k]<pivot){if(k!==p){swap(k,p);snap([k,p],-1)}p++}}
+if(p!==hi){swap(p,hi);snap([p,hi],-1)}qs(lo,p-1);qs(p+1,hi)})(0,a.length-1)}
+snap([],a.length);st.steps=steps;st.idx=0;st.playing=false;
+var b=$("#stPlay");if(b)b.textContent="▶ 开始排序"}
+function draw(){if(st.playing){st.idx=Math.min(st.steps.length-1,st.idx+st.speed);
+if(st.idx>=st.steps.length-1){st.playing=false;$("#stPlay").textContent="↻ 再排一遍"}}
+var s=st.steps[st.idx]||{a:[],hi:[],cmp:0,swp:0,sorted:-1};
+ctx.clearRect(0,0,720,440);
+var names={bubble:"冒泡排序 O(n²)",select:"选择排序 O(n²)",insert:"插入排序 O(n²)",quick:"快速排序 O(n log n)"};
+b4title(ctx,names[st.alg]);
+var bw=Math.min(34,620/st.n-4),x0=360-(st.n*(bw+4)-4)/2,base=386;
+s.a.forEach(function(v,i){var h=v/100*272,x=x0+i*(bw+4);
+var col=s.hi.indexOf(i)>-1?"#f0857a":(s.sorted>-1&&i>=s.a.length-s.sorted&&st.alg==="bubble")||(s.sorted>-1&&i<s.sorted&&st.alg!=="bubble")?"#1e7a5a":"#2456a6";
+if(st.idx>=st.steps.length-1)col="#1e7a5a";
+ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(x,base-h,bw,h,4);ctx.fill();
+if(st.n<=24)b2txt(ctx,v,x+bw/2,base-h-8,12,"#b9c6da","center",700)});
+ctx.strokeStyle="rgba(185,198,218,.55)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(44,base);ctx.lineTo(676,base);ctx.stroke();
+var pct=st.steps.length>1?Math.round(st.idx/(st.steps.length-1)*100):100;
+ctx.fillStyle="rgba(255,247,224,.14)";ctx.beginPath();ctx.roundRect(110,404,500,12,6);ctx.fill();
+ctx.fillStyle="#e8c766";ctx.beginPath();ctx.roundRect(110,404,500*pct/100,12,6);ctx.fill();
+b2txt(ctx,st.idx>=st.steps.length-1?"✓ 排序完成":("进度 "+pct+"%"),360,428,14,"#8fa2bc","center",700);
+setRO([["比较次数",s.cmp+" 次"],["交换次数",s.swp+" 次"],["数据个数",st.n+" 个"],["完成进度",pct+" %"]]);
+curSummary="读数："+names[st.alg]+"排 "+st.n+" 个数据，比较 "+s.cmp+" 次、交换 "+s.swp+" 次，进度 "+pct+"%。"}
+bindSeg("stalg",function(v){st.alg=v;build()});
+bindRange("stn"," 个",function(v){st.n=v;shuffle()});
+bindRange("stspeed"," 步/帧",function(v){st.speed=v});
+$("#stPlay").addEventListener("click",function(){if(st.idx>=st.steps.length-1){build()}
+st.playing=!st.playing;this.textContent=st.playing?"⏸ 暂停":"▶ 开始排序"});
+$("#stShuffle").addEventListener("click",function(){shuffle();toast("已重新打乱")});
+shuffle();loop(draw)};
+
+SIMS.silkroad=function(){
+$("#principle").innerHTML="<b>原理：</b>丝绸之路不是一条路，而是一张横贯欧亚的贸易网：中国的丝绸、瓷器西行，换回香料、玻璃、良马。货物每过一站就涨价，到罗马能翻几十倍。选货物、拖行程，跟着驼队从长安走到君士坦丁堡。";
+$("#controls").innerHTML=segRow("srgoods","货物",[["silk","丝绸"],["porcelain","瓷器"],["spice","香料（回程）"],["glass","玻璃器（回程）"]])
++rangeRow("srprog","行程进度",0,100,1,18," %")
++'<button class="bigbtn" id="srPlay" type="button">▶ 驼队出发</button>';
+var CITIES=[["长安",92,300],["敦煌",218,252],["吐鲁番",316,214],["撒马尔罕",440,196],["波斯（泰西封）",548,232],["君士坦丁堡",648,178]];
+var GOODS={silk:{name:"丝绸",mult:24,unit:"匹"},porcelain:{name:"瓷器",mult:16,unit:"件"},spice:{name:"香料",mult:30,unit:"袋"},glass:{name:"玻璃器",mult:12,unit:"件"}};
+var st={goods:"silk",prog:18,playing:false};var cv=canvasStage(720,440),ctx=cv.getContext("2d");
+function pathPoint(p){var segs=[],total=0,i;
+for(i=0;i<CITIES.length-1;i++){var dx=CITIES[i+1][1]-CITIES[i][1],dy=CITIES[i+1][2]-CITIES[i][2];
+var L=Math.hypot(dx,dy);segs.push(L);total+=L}
+var d=p*total;
+for(i=0;i<segs.length;i++){if(d<=segs[i]){var f=segs[i]?d/segs[i]:0;
+return{x:CITIES[i][1]+(CITIES[i+1][1]-CITIES[i][1])*f,y:CITIES[i][2]+(CITIES[i+1][2]-CITIES[i][2])*f,seg:i}}
+d-=segs[i]}
+return{x:CITIES[5][1],y:CITIES[5][2],seg:4}}
+function draw(t){if(st.playing){st.prog+=0.14;if(st.prog>=100){st.prog=100;st.playing=false;$("#srPlay").textContent="↻ 重新出发"}
+b4sync("srprog",Math.round(st.prog)," %")}
+var g=GOODS[st.goods],p=st.prog/100;
+ctx.clearRect(0,0,720,440);b4title(ctx,"丝绸之路 · 陆上贸易网");
+ctx.fillStyle="rgba(232,199,102,.08)";ctx.beginPath();
+ctx.moveTo(40,150);ctx.quadraticCurveTo(220,84,420,116);ctx.quadraticCurveTo(600,96,684,150);
+ctx.lineTo(684,384);ctx.quadraticCurveTo(480,340,300,376);ctx.quadraticCurveTo(140,398,40,360);ctx.closePath();ctx.fill();
+b2txt(ctx,"塔克拉玛干沙漠",268,322,15,"rgba(232,199,102,.65)","center",900);
+b2txt(ctx,"帕米尔高原",382,150,14,"rgba(185,198,218,.8)","center",700);
+ctx.strokeStyle="rgba(159,216,245,.5)";ctx.lineWidth=2.4;ctx.beginPath();
+ctx.moveTo(560,330);ctx.quadraticCurveTo(620,306,682,332);ctx.stroke();
+b2txt(ctx,"地中海",626,356,13.5,"rgba(159,216,245,.85)","center",700);
+ctx.strokeStyle="rgba(232,199,102,.4)";ctx.lineWidth=3.4;ctx.setLineDash([7,7]);ctx.lineDashOffset=-t*22;
+ctx.beginPath();CITIES.forEach(function(c,i){i?ctx.lineTo(c[1],c[2]):ctx.moveTo(c[1],c[2])});ctx.stroke();
+ctx.setLineDash([]);ctx.lineDashOffset=0;
+ctx.strokeStyle="#e8c766";ctx.lineWidth=4;ctx.beginPath();
+for(var pp=0;pp<=p;pp+=0.01){var pt=pathPoint(pp);pp===0?ctx.moveTo(pt.x,pt.y):ctx.lineTo(pt.x,pt.y)}
+ctx.stroke();
+CITIES.forEach(function(c,i){var reached=p>=i/(CITIES.length-1)-0.001;
+ctx.fillStyle=reached?"#e8c766":"#33465e";ctx.strokeStyle="#fdf3d8";ctx.lineWidth=2.2;
+ctx.beginPath();ctx.arc(c[1],c[2],10,0,7);ctx.fill();ctx.stroke();
+b2txt(ctx,c[0],c[1],c[2]-20,15,reached?"#e8c766":"#b9c6da","center",900)});
+var pos=pathPoint(p),bob=Math.sin(t*6)*2.2;
+ctx.font="30px serif";ctx.textAlign="center";ctx.fillText("🐫",pos.x,pos.y-16+bob);ctx.textAlign="left";
+var price=Math.pow(g.mult,p),km=Math.round(p*6400),days=Math.round(p*210);
+var station=CITIES[Math.min(5,Math.round(p*5))][0];
+b3panel(ctx,196,368,328,52,"");
+b2txt(ctx,g.name+"价格已涨到出发时的 "+fmt(price,1)+" 倍",360,402,17,"#e8c766","center",900);
+setRO([["已行路程约",km+" km"],["驼队走了约",days+" 天"],["最近驿站",station],["价格倍数","×"+fmt(price,1)]]);
+curSummary="读数：驼队运"+g.name+"行至"+station+"附近，已走约 "+km+"km、"+days+" 天，价格涨到出发时的 "+fmt(price,1)+" 倍。"}
+bindSeg("srgoods",function(v){st.goods=v});bindRange("srprog"," %",function(v){st.prog=v});
+$("#srPlay").addEventListener("click",function(){if(st.prog>=100)st.prog=0;
+st.playing=!st.playing;this.textContent=st.playing?"⏸ 驼队休整":"▶ 驼队出发"});
+loop(draw)};
+
+SIMS.waterworks=function(){
+$("#principle").innerHTML="<b>原理：</b>都江堰用鱼嘴分水：枯水期六成水进内江灌溉，丰水期自动反过来、六成排入外江泄洪，还能借弯道把泥沙甩出去——两千多年不用大坝。隋唐大运河则把南北水系连成漕运大动脉。切换工程，调水位看分流。";
+$("#controls").innerHTML=segRow("wwproj","水利工程",[["dujiangyan","都江堰（公元前256年）"],["canal","京杭大运河"]])
++'<div id="wwDjy">'+rangeRow("wwlevel","岷江水位",0,100,2,30," %")+'</div>'
++'<div id="wwCanal" style="display:none">'+rangeRow("wwgrain","漕粮运量",50,400,10,200," 万石")+rangeRow("wwspeed","船队速度",20,80,5,45," km/天")+'</div>'
++'<button class="bigbtn" id="wwPlay" type="button">▶ 播放演示</button>';
+var st={proj:"dujiangyan",level:30,grain:200,speed:45,playing:false,boat:0};
+var cv=canvasStage(720,440),ctx=cv.getContext("2d");
+function draw(t){ctx.clearRect(0,0,720,440);
+if(st.proj==="dujiangyan"){var inner=0.6-0.24*(st.level/100); /* 枯水60% 丰水36% */
+b4title(ctx,st.level<45?"枯水期：六成水入内江灌溉":st.level>70?"丰水期：自动泄洪，内江只进四成":"平水期：内外江均衡分流");
+ctx.fillStyle="rgba(70,150,230,.5)";
+ctx.beginPath();ctx.moveTo(40,150);ctx.quadraticCurveTo(240,168,352,208);
+ctx.quadraticCurveTo(500,258,684,252);ctx.lineTo(684,318);ctx.quadraticCurveTo(500,322,352,268);
+ctx.quadraticCurveTo(220,224,40,232);ctx.closePath();ctx.fill();
+b2txt(ctx,"岷江 →",96,196,16,"#bfe0ff","center",900);
+ctx.fillStyle="rgba(70,150,230,.62)";
+ctx.beginPath();ctx.moveTo(352,238);ctx.quadraticCurveTo(520,196,684,120);ctx.lineTo(684,182);
+ctx.quadraticCurveTo(530,252,378,272);ctx.closePath();ctx.fill();
+b2txt(ctx,"内江（灌溉成都平原）",560,164,15.5,"#bfe0ff","center",900);
+b2txt(ctx,"外江（泄洪排沙）",560,292,15.5,"#bfe0ff","center",900);
+ctx.fillStyle="#8a9a6a";ctx.beginPath();
+ctx.moveTo(318,206);ctx.quadraticCurveTo(392,232,352,262);ctx.quadraticCurveTo(316,238,318,206);ctx.closePath();ctx.fill();
+b2txt(ctx,"鱼嘴分水堤",318,190,15,"#cfe0b0","center",900);
+ctx.fillStyle="#6a7a52";ctx.beginPath();ctx.roundRect(596,196,58,20,8);ctx.fill();
+b2txt(ctx,"飞沙堰",625,188,14,"#cfe0b0","center",900);
+ctx.fillStyle="#5c6b4a";ctx.beginPath();ctx.moveTo(648,104);ctx.lineTo(684,96);ctx.lineTo(684,196);ctx.lineTo(656,182);ctx.closePath();ctx.fill();
+b2txt(ctx,"宝瓶口",660,88,14,"#cfe0b0","center",900);
+var flowN=Math.round(10+st.level*0.5);
+for(var i=0;i<flowN;i++){var life=(t*(0.1+st.level/600)+i/flowN)%1;
+var toInner=(i%10)<inner*10;
+var fx,fy;
+if(life<0.45){var f1=life/0.45;fx=50+f1*300;fy=192+Math.sin(f1*3+i)*14+f1*44}
+else{var f2=(life-0.45)/0.55;
+if(toInner){fx=352+f2*318;fy=238-f2*92+Math.sin(f2*5+i)*8}
+else{fx=352+f2*318;fy=256+f2*30+Math.sin(f2*5+i)*8}}
+ctx.fillStyle=toInner?"rgba(190,235,255,.9)":"rgba(240,220,170,.9)";
+ctx.beginPath();ctx.arc(fx,fy,3.4,0,7);ctx.fill()}
+for(var s=0;s<12;s++){var sl=(t*0.14+s/12)%1;
+ctx.fillStyle="rgba(210,180,120,.85)";ctx.beginPath();
+ctx.arc(430+sl*210,286+sl*22+Math.sin(sl*8+s)*6,2.8,0,7);ctx.fill()}
+b2txt(ctx,"泥沙被弯道环流甩入外江",500,352,14.5,"#d8c090","center",700);
+var irr=Math.round(660*inner/0.6*(0.5+st.level/120));
+setRO([["内江分流",fmt(inner*100,0)+" %"],["外江分流",fmt((1-inner)*100,0)+" %"],["岷江水位",st.level+" %"],["受益农田约",irr+" 万亩"]]);
+curSummary="读数：都江堰岷江水位 "+st.level+"%，内江分流 "+fmt(inner*100,0)+"%、外江 "+fmt((1-inner)*100,0)+"%，受益农田约 "+irr+" 万亩。"}
+else{if(st.playing){st.boat=(st.boat+0.0016)%1}
+b4title(ctx,"京杭大运河：南北漕运大动脉");
+var CITIES2=[["北京",560,66],["天津",548,118],["德州",512,172],["济宁",486,228],["徐州",452,278],["淮安",420,320],["扬州",388,356],["苏州",352,392],["杭州",318,420]];
+ctx.strokeStyle="rgba(106,184,232,.85)";ctx.lineWidth=9;ctx.lineCap="round";ctx.beginPath();
+CITIES2.forEach(function(c,i){i?ctx.lineTo(c[1],c[2]):ctx.moveTo(c[1],c[2])});ctx.stroke();
+ctx.strokeStyle="rgba(255,255,255,.5)";ctx.lineWidth=2.4;ctx.setLineDash([8,9]);ctx.lineDashOffset=-t*30;
+ctx.beginPath();CITIES2.forEach(function(c,i){i?ctx.lineTo(c[1],c[2]):ctx.moveTo(c[1],c[2])});ctx.stroke();
+ctx.setLineDash([]);ctx.lineDashOffset=0;
+CITIES2.forEach(function(c){ctx.fillStyle="#e8c766";ctx.beginPath();ctx.arc(c[1],c[2],7,0,7);ctx.fill();
+ctx.strokeStyle="#fdf3d8";ctx.lineWidth=2;ctx.stroke();
+b2txt(ctx,c[0],c[1]+20,c[2]+5,15,"#fdf3d8","left",900)});
+b2txt(ctx,"黄河",238,252,15,"rgba(240,210,140,.85)","center",900);
+ctx.strokeStyle="rgba(240,210,140,.55)";ctx.lineWidth=6;ctx.beginPath();
+ctx.moveTo(70,238);ctx.quadraticCurveTo(300,222,486,240);ctx.stroke();
+b2txt(ctx,"长江",238,378,15,"rgba(159,216,245,.9)","center",900);
+ctx.strokeStyle="rgba(159,216,245,.55)";ctx.beginPath();
+ctx.moveTo(70,392);ctx.quadraticCurveTo(260,372,420,388);ctx.stroke();
+var bp=st.boat,segF=bp*(CITIES2.length-1),segI=Math.min(CITIES2.length-2,Math.floor(segF)),fr=segF-segI;
+var bx=CITIES2[segI][1]+(CITIES2[segI+1][1]-CITIES2[segI][1])*fr;
+var by=CITIES2[segI][2]+(CITIES2[segI+1][2]-CITIES2[segI][2])*fr;
+ctx.font="27px serif";ctx.textAlign="center";ctx.fillText("⛵",bx-24,by+8+Math.sin(t*3)*2);ctx.textAlign="left";
+b3panel(ctx,52,66,250,132,"漕运账本");
+var days=Math.round(1794/st.speed),boats=Math.round(st.grain*10000/800);
+b2txt(ctx,"全长约 1794 km",177,116,15.5,"#fdf3d8","center",700);
+b2txt(ctx,"杭州 → 北京约 "+days+" 天",177,146,15.5,"#fdf3d8","center",700);
+b2txt(ctx,"需漕船约 "+boats+" 艘",177,176,15.5,"#e8c766","center",900);
+setRO([["运河全长","约 1794 km"],["漕粮运量",st.grain+" 万石"],["船队速度",st.speed+" km/天"],["全程约",days+" 天"]]);
+curSummary="读数：京杭大运河全长约1794km，漕粮 "+st.grain+" 万石需船约 "+boats+" 艘，船速 "+st.speed+"km/天，全程约 "+days+" 天。"}}
+bindSeg("wwproj",function(v){st.proj=v;$("#wwDjy").style.display=v==="dujiangyan"?"":"none";$("#wwCanal").style.display=v==="canal"?"":"none"});
+bindRange("wwlevel"," %",function(v){st.level=v});
+bindRange("wwgrain"," 万石",function(v){st.grain=v});bindRange("wwspeed"," km/天",function(v){st.speed=v});
+$("#wwPlay").addEventListener("click",function(){st.playing=!st.playing;this.textContent=st.playing?"⏸ 暂停演示":"▶ 播放演示"});
+loop(draw)};
+
+SIMS.sail=function(){
+$("#principle").innerHTML="<b>原理：</b>15—16 世纪，欧洲航海家借季风与信风寻找通往东方的新航路：迪亚士绕过好望角、达伽马直达印度、哥伦布误打误撞到美洲、麦哲伦船队完成环球航行——世界从此连成一体，也开启了殖民扩张。选航线，拖进度跟着船走。";
+$("#controls").innerHTML=segRow("slroute","航线",[["dias","迪亚士 1488"],["gama","达伽马 1498"],["columbus","哥伦布 1492"],["magellan","麦哲伦 1519"]])
++rangeRow("slprog","航行进度",0,100,1,30," %")
++'<button class="bigbtn" id="slPlay" type="button">▶ 扬帆出发</button>';
+var ROUTES={
+dias:{name:"迪亚士",years:"1487—1488",pts:[[330,150],[300,220],[318,300],[356,352]],from:"葡萄牙里斯本",to:"好望角",note:"绕过非洲南端，证明可通往印度洋"},
+gama:{name:"达伽马",years:"1497—1499",pts:[[330,150],[296,236],[352,356],[452,330],[520,238]],from:"葡萄牙里斯本",to:"印度卡利卡特",note:"开辟直达印度的新航路，香料贸易暴利"},
+columbus:{name:"哥伦布",years:"1492",pts:[[330,150],[252,196],[168,224],[112,252]],from:"西班牙帕洛斯",to:"美洲巴哈马",note:"想去印度，却到达美洲，开启物种大交换"},
+magellan:{name:"麦哲伦船队",years:"1519—1522",pts:[[330,150],[236,252],[150,338],[96,392],[196,404],[420,396],[560,300],[566,214],[452,196],[352,356],[330,150]],from:"西班牙塞维利亚",to:"环球一周返回",note:"首次环球航行，证明地球是球体"}};
+var st={route:"dias",prog:30,playing:false};var cv=canvasStage(720,440),ctx=cv.getContext("2d");
+function draw(t){if(st.playing){st.prog+=0.16;if(st.prog>=100){st.prog=100;st.playing=false;$("#slPlay").textContent="↻ 重新出发"}
+b4sync("slprog",Math.round(st.prog)," %")}
+var r=ROUTES[st.route],p=st.prog/100;
+ctx.clearRect(0,0,720,440);b4title(ctx,r.name+" · "+r.years);
+ctx.fillStyle="rgba(70,140,220,.16)";ctx.fillRect(36,58,648,348);
+function land(pts,col){ctx.fillStyle=col;ctx.beginPath();pts.forEach(function(q,i){i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});ctx.closePath();ctx.fill()}
+land([[84,120],[196,96],[238,150],[196,214],[128,238],[82,196]],"rgba(74,124,47,.75)"); /* 北美 */
+land([[150,262],[212,262],[224,340],[176,404],[142,340]],"rgba(74,124,47,.75)"); /* 南美 */
+land([[318,96],[430,84],[486,130],[430,176],[348,168],[312,132]],"rgba(150,124,62,.8)"); /* 欧洲亚洲西部 */
+land([[330,190],[428,186],[452,262],[398,362],[348,362],[318,272]],"rgba(176,140,70,.8)"); /* 非洲 */
+land([[486,130],[612,116],[648,190],[580,262],[512,238],[478,182]],"rgba(150,124,62,.75)"); /* 亚洲 */
+land([[566,318],[640,310],[652,362],[584,378]],"rgba(160,120,70,.75)"); /* 澳洲 */
+b2txt(ctx,"美洲",150,180,15,"rgba(220,245,210,.9)","center",900);
+b2txt(ctx,"欧洲",372,128,15,"rgba(253,243,216,.95)","center",900);
+b2txt(ctx,"非洲",386,272,15,"rgba(253,243,216,.95)","center",900);
+b2txt(ctx,"亚洲",562,176,15,"rgba(253,243,216,.95)","center",900);
+b2txt(ctx,"大西洋",258,300,14,"rgba(159,216,245,.8)","center",700);
+b2txt(ctx,"印度洋",500,330,14,"rgba(159,216,245,.8)","center",700);
+b2txt(ctx,"太平洋",96,330,14,"rgba(159,216,245,.8)","center",700);
+for(var w=0;w<7;w++){var wx=90+((t*26+w*97)%560),wy=392-(w%3)*16;
+ctx.strokeStyle="rgba(159,216,245,.4)";ctx.lineWidth=2.2;ctx.beginPath();
+ctx.arc(wx,wy,13,Math.PI*1.08,Math.PI*1.92);ctx.stroke()}
+ctx.strokeStyle="rgba(232,199,102,.45)";ctx.lineWidth=3.2;ctx.setLineDash([7,7]);ctx.lineDashOffset=-t*24;
+ctx.beginPath();r.pts.forEach(function(q,i){i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});ctx.stroke();
+ctx.setLineDash([]);ctx.lineDashOffset=0;
+var segs=[],total=0,i;
+for(i=0;i<r.pts.length-1;i++){var L=Math.hypot(r.pts[i+1][0]-r.pts[i][0],r.pts[i+1][1]-r.pts[i][1]);segs.push(L);total+=L}
+function at(pp){var d=pp*total;for(var k=0;k<segs.length;k++){if(d<=segs[k]){var f=segs[k]?d/segs[k]:0;
+return{x:r.pts[k][0]+(r.pts[k+1][0]-r.pts[k][0])*f,y:r.pts[k][1]+(r.pts[k+1][1]-r.pts[k][1])*f}}d-=segs[k]}
+var last=r.pts[r.pts.length-1];return{x:last[0],y:last[1]}}
+ctx.strokeStyle="#e8c766";ctx.lineWidth=4.2;ctx.beginPath();
+for(var pp=0;pp<=p;pp+=0.008){var pt=at(pp);pp===0?ctx.moveTo(pt.x,pt.y):ctx.lineTo(pt.x,pt.y)}ctx.stroke();
+var start=r.pts[0],end=r.pts[r.pts.length-1];
+ctx.fillStyle="#7ee2a8";ctx.beginPath();ctx.arc(start[0],start[1],8,0,7);ctx.fill();
+b2txt(ctx,r.from,start[0],start[1]-16,14,"#7ee2a8","center",900);
+ctx.fillStyle="#f0857a";ctx.beginPath();ctx.arc(end[0],end[1],8,0,7);ctx.fill();
+b2txt(ctx,r.to,end[0],end[1]+26,14,"#f0857a","center",900);
+var ship=at(p);ctx.font="30px serif";ctx.textAlign="center";
+ctx.fillText("⛵",ship.x,ship.y-8+Math.sin(t*3.4)*2.4);ctx.textAlign="left";
+b2txt(ctx,r.note,360,428,15.5,"#e8c766","center",900);
+setRO([["航海家",r.name],["年代",r.years],["航行进度",Math.round(st.prog)+" %"],["目的地",r.to]]);
+curSummary="读数："+r.name+"（"+r.years+"）从"+r.from+"出发前往"+r.to+"，进度 "+Math.round(st.prog)+"%，"+r.note+"。"}
+bindSeg("slroute",function(v){st.route=v});bindRange("slprog"," %",function(v){st.prog=v});
+$("#slPlay").addEventListener("click",function(){if(st.prog>=100)st.prog=0;
+st.playing=!st.playing;this.textContent=st.playing?"⏸ 抛锚休整":"▶ 扬帆出发"});
+loop(draw)};
+
+SIMS.industrial=function(){
+$("#principle").innerHTML="<b>原理：</b>工业革命的核心是动力革命：蒸汽机摆脱了水力、畜力和人力的限制，机器代替手工，工厂代替作坊，生产效率成十倍百倍提升。选一台机器，调转速和规模，看它一天顶多少手工匠人。";
+$("#controls").innerHTML=segRow("idmachine","机器",[["jenny","珍妮纺纱机 1765"],["steam","瓦特蒸汽机 1776"],["train","蒸汽机车 1825"],["line","流水线 1913"]])
++rangeRow("idspeed","运转速度",20,160,5,80," %")+rangeRow("idcount","机器台数",1,20,1,4," 台");
+var MACH={jenny:{name:"珍妮纺纱机",power:"人力 / 水力",per:8,unit:"锭纱线",hand:"1 名纺工 1 锭"},steam:{name:"瓦特蒸汽机",power:"蒸汽（煤炭）",per:60,unit:"马力输出",hand:"约 60 匹马"},train:{name:"蒸汽机车",power:"蒸汽（煤炭）",per:320,unit:"吨货运/趟",hand:"上百辆马车"},line:{name:"福特流水线",power:"电力",per:180,unit:"辆汽车/天（整厂）",hand:"手工装配慢 8 倍"}};
+var st={machine:"jenny",speed:80,count:4};var cv=canvasStage(720,440),ctx=cv.getContext("2d");
+function gear(cx,cy,r,ang,col){ctx.save();ctx.translate(cx,cy);ctx.rotate(ang);
+ctx.fillStyle=col;for(var i=0;i<9;i++){ctx.save();ctx.rotate(i/9*Math.PI*2);ctx.fillRect(r-4,-7,15,14);ctx.restore()}
+ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();
+ctx.fillStyle="#0d2a52";ctx.beginPath();ctx.arc(0,0,r*0.42,0,7);ctx.fill();
+ctx.strokeStyle=col;ctx.lineWidth=6;for(var j=0;j<4;j++){var a=j/4*Math.PI*2;
+ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*r*0.92,Math.sin(a)*r*0.92);ctx.stroke()}
+ctx.restore()}
+function draw(t){var m=MACH[st.machine],sp=st.speed/100;
+ctx.clearRect(0,0,720,440);b4title(ctx,m.name);
+ctx.fillStyle="#33465e";ctx.fillRect(60,376,600,14);
+if(st.machine==="jenny"){ctx.strokeStyle="#c98a3d";ctx.lineWidth=7;
+ctx.strokeRect(150,238,420,138);ctx.beginPath();ctx.moveTo(150,300);ctx.lineTo(570,300);ctx.stroke();
+for(var i=0;i<8;i++){var x=186+i*50,osc=Math.sin(t*2.6*sp+i*0.4)*10;
+ctx.strokeStyle="rgba(253,243,216,.85)";ctx.lineWidth=1.8;
+ctx.beginPath();ctx.moveTo(x,252);ctx.lineTo(x+osc,322);ctx.stroke();
+ctx.fillStyle="#e8c766";ctx.beginPath();ctx.ellipse(x,338,11,20,0,0,7);ctx.fill();
+ctx.strokeStyle="#8a6a12";ctx.lineWidth=1.6;ctx.stroke()}
+gear(118,306,38,t*1.7*sp,"#b9821e");gear(604,306,30,-t*2.2*sp,"#7d8a99");
+b2txt(ctx,"一台机器同时纺 8 根纱（后来达 80 锭）",360,414,15.5,"#b9c6da","center",700)}
+else if(st.machine==="steam"){var ph=t*2.4*sp,pist=Math.sin(ph)*44;
+ctx.fillStyle="#7d8a99";ctx.beginPath();ctx.roundRect(150,268,230,108,14);ctx.fill();
+b2txt(ctx,"锅炉",265,330,18,"#16283f","center",900);
+ctx.fillStyle="#5c6b7d";ctx.fillRect(196,168,44,104);
+for(var s=0;s<9;s++){var sl=(t*0.3*sp+s/9)%1;
+ctx.fillStyle="rgba(210,220,235,"+(0.5*(1-sl))+")";ctx.beginPath();
+ctx.arc(218+Math.sin(sl*7+s)*20*sl,158-sl*92,9+sl*22,0,7);ctx.fill()}
+ctx.fillStyle="#c98a3d";ctx.beginPath();ctx.roundRect(404,196,118,74,10);ctx.fill();
+b2txt(ctx,"汽缸",463,240,16,"#241a04","center",900);
+ctx.strokeStyle="#fdf3d8";ctx.lineWidth=7;ctx.beginPath();
+ctx.moveTo(463,196);ctx.lineTo(463,150+pist*0.5);ctx.lineTo(596,150+pist);ctx.stroke();
+gear(596,300,62,-ph,"#b9821e");
+ctx.strokeStyle="#fdf3d8";ctx.lineWidth=6;ctx.beginPath();
+ctx.moveTo(596,300);ctx.lineTo(596+Math.cos(-ph+1.2)*46,300+Math.sin(-ph+1.2)*46);ctx.stroke();
+b2txt(ctx,"活塞往复 → 飞轮旋转，动力源源不断",360,414,15.5,"#b9c6da","center",700)}
+else if(st.machine==="train"){ctx.strokeStyle="#8fa2bc";ctx.lineWidth=4;
+ctx.beginPath();ctx.moveTo(40,382);ctx.lineTo(680,382);ctx.stroke();
+for(var i2=0;i2<16;i2++){var tx=52+((i2*44-(t*150*sp)%44)+704)%704;
+ctx.fillStyle="#5c4310";ctx.fillRect(tx,384,26,8)}
+var bx=210+Math.sin(t*9*sp)*1.4;
+ctx.fillStyle="#2456a6";ctx.beginPath();ctx.roundRect(bx,238,250,84,14);ctx.fill();
+ctx.fillStyle="#1a3f78";ctx.beginPath();ctx.roundRect(bx+196,190,78,132,10);ctx.fill();
+b2txt(ctx,"机车",bx+98,288,19,"#fdf3d8","center",900);
+ctx.fillStyle="#33465e";ctx.fillRect(bx+22,182,34,58);
+for(var s2=0;s2<10;s2++){var sl2=(t*0.42*sp+s2/10)%1;
+ctx.fillStyle="rgba(225,232,242,"+(0.55*(1-sl2))+")";ctx.beginPath();
+ctx.arc(bx+39-sl2*120,168-sl2*78,9+sl2*24,0,7);ctx.fill()}
+[bx+52,bx+128,bx+222].forEach(function(wx,k){var wr=k===2?42:32;
+gear(wx,382-wr,wr,t*3.4*sp*(42/wr),"#b93a2e")});
+ctx.fillStyle="#7a4fa3";ctx.beginPath();ctx.roundRect(bx+292,262,150,60,10);ctx.fill();
+b2txt(ctx,"货车厢",bx+367,298,16,"#fff","center",900);
+[bx+326,bx+406].forEach(function(wx){gear(wx,350,30,t*4.6*sp,"#5c6b7d")});
+b2txt(ctx,"铁路把市场连成一片，运费降到马车的几分之一",360,424,15.5,"#b9c6da","center",700)}
+else{ctx.fillStyle="#33465e";ctx.beginPath();ctx.roundRect(70,318,580,34,10);ctx.fill();
+for(var i3=0;i3<24;i3++){var lx=82+((i3*26-(t*90*sp)%26)+624)%624;
+ctx.fillStyle="rgba(232,199,102,.5)";ctx.fillRect(lx,328,14,6)}
+for(var c=0;c<3;c++){var cx2=150+(((c*220+t*90*sp)%660)+660)%660-40;
+ctx.fillStyle=["#2456a6","#b93a2e","#1e7a5a"][c];
+ctx.beginPath();ctx.roundRect(cx2-58,268,116,44,12);ctx.fill();
+ctx.beginPath();ctx.roundRect(cx2-36,238,72,36,10);ctx.fill();
+ctx.fillStyle="#cfe2f5";ctx.fillRect(cx2-28,246,24,20);ctx.fillRect(cx2+6,246,24,20);
+[-36,36].forEach(function(dx){ctx.fillStyle="#16283f";ctx.beginPath();ctx.arc(cx2+dx,316,15,0,7);ctx.fill();
+ctx.fillStyle="#c7d3e0";ctx.beginPath();ctx.arc(cx2+dx,316,6,0,7);ctx.fill()})}
+[150,330,510].forEach(function(wx,i4){ctx.font="34px serif";ctx.textAlign="center";
+ctx.fillText("🧑‍🏭",wx,236+Math.abs(Math.sin(t*4*sp+i4))*5);ctx.textAlign="left";
+b2txt(ctx,["装轮胎","装发动机","质检"][i4],wx,196,14,"#b9c6da","center",900)});
+b2txt(ctx,"传送带把车送到工人面前，分工协作效率大增",360,414,15.5,"#b9c6da","center",700)}
+var output=m.per*st.count*sp;
+setRO([["动力来源",m.power],["单台产能",m.per+" "+m.unit],["当前总产出约",fmt(output,0)+" "+m.unit],["对比手工",m.hand]]);
+curSummary="读数："+m.name+"（"+m.power+"），"+st.count+" 台以 "+st.speed+"% 速度运转，总产出约 "+fmt(output,0)+" "+m.unit+"，手工时代："+m.hand+"。"}
+bindSeg("idmachine",function(v){st.machine=v});
+bindRange("idspeed"," %",function(v){st.speed=v});bindRange("idcount"," 台",function(v){st.count=v});
+loop(draw)};
+
+SIMS.sentence=function(){
+$("#principle").innerHTML="<b>原理：</b>英语句子是积木：主语（谁）＋谓语（做什么）＋宾语（对谁），定语修饰名词、状语交代时间地点方式。点下面的词块按正确语序拼句，拼完打开「显示成分」，看每块积木的角色。";
+var SETS=[
+{words:[["The","定语"],["curious","定语"],["cat","主语"],["caught","谓语"],["a","定语"],["mouse","宾语"],["yesterday","状语"]],cn:"那只好奇的猫昨天捉住了一只老鼠。"},
+{words:[["My","定语"],["sister","主语"],["reads","谓语"],["English","定语"],["books","宾语"],["every","定语"],["morning","状语"]],cn:"我姐姐每天早上读英语书。"},
+{words:[["The","定语"],["students","主语"],["are","谓语"],["playing","谓语"],["football","宾语"],["on","状语"],["the","定语"],["playground","状语"]],cn:"学生们正在操场上踢足球。"}];
+var COL={"主语":"#2456a6","谓语":"#b93a2e","宾语":"#1e7a5a","定语":"#b9821e","状语":"#7a4fa3"};
+$("#controls").innerHTML=segRow("snset","选择句子",[["0","句子一"],["1","句子二"],["2","句子三"]])
++segRow("snshow","显示成分",[["off","先自己拼"],["on","显示成分颜色"]])
++'<div class="seg"><button type="button" id="snShuffle">🔀 打乱重拼</button><button type="button" id="snHint">💡 看中文提示</button></div>';
+var st={set:0,show:"off",built:[],bank:[],hint:false};
+function shuffleBank(){st.bank=SETS[st.set].words.map(function(w,i){return i});
+for(var i=st.bank.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=st.bank[i];st.bank[i]=st.bank[j];st.bank[j]=t}
+st.built=[]}
+function chip(idx,from){var w=SETS[st.set].words[idx];
+var col=st.show==="on"?COL[w[1]]:"#33465e";
+return '<button type="button" data-chip="'+idx+'" data-from="'+from+'" style="min-height:46px;padding:9px 15px;border-radius:12px;border:2px solid '+col+';background:rgba(255,247,224,.1);color:#fdf3d8;font-weight:800;font-size:16px;transition:transform .18s ease">'+w[0]+(st.show==="on"?'<span style="display:block;font-size:11px;color:'+col+';font-weight:900">'+w[1]+'</span>':"")+'</button>'}
+function render(){var words=SETS[st.set].words;
+var correct=st.built.length===words.length&&st.built.every(function(v,i){return v===i});
+var html='<div style="padding:16px 14px;color:#fdf3d8">';
+html+='<div style="text-align:center;font-size:19px;font-weight:900;color:#e8c766;margin-bottom:12px">'+(correct?"🎉 拼对了！语序完全正确":"把词块点进句子里，拼出正确语序")+'</div>';
+html+='<div style="min-height:74px;border:2px dashed rgba(232,199,102,.55);border-radius:14px;padding:12px;display:flex;flex-wrap:wrap;gap:9px;align-items:center;justify-content:center;background:rgba(255,247,224,.05)">';
+html+=st.built.length?st.built.map(function(i){return chip(i,"built")}).join(""):'<span style="color:#8fa2bc;font-size:15px">（点下方词块开始拼句，点已拼的词可撤回）</span>';
+html+='</div>';
+var pct=Math.round(st.built.length/words.length*100);
+html+='<div style="height:10px;border-radius:6px;background:rgba(255,247,224,.14);margin:14px 4px 4px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,#c79a2e,#e8c766);border-radius:6px;transition:width .35s ease"></div></div>';
+html+='<div style="display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-top:14px;min-height:52px">';
+html+=st.bank.length?st.bank.map(function(i){return chip(i,"bank")}).join(""):'<span style="color:#7ee2a8;font-weight:800">词块已全部用上</span>';
+html+='</div>';
+if(st.hint||correct)html+='<div style="text-align:center;margin-top:14px;color:#b9c6da;font-size:15.5px">中文：'+SETS[st.set].cn+'</div>';
+if(correct)html+='<div style="text-align:center;margin-top:8px;color:#7ee2a8;font-weight:800">结构：'+words.map(function(w){return w[1]}).join("＋")+'</div>';
+html+='</div>';
+$("#stage").innerHTML=html;
+$$("button[data-chip]",$("#stage")).forEach(function(b){b.addEventListener("click",function(){var idx=+b.dataset.chip;
+if(b.dataset.from==="bank"){st.bank=st.bank.filter(function(x){return x!==idx});st.built.push(idx)}
+else{st.built=st.built.filter(function(x){return x!==idx});st.bank.push(idx)}
+render()})});
+var right=st.built.filter(function(v,i){return v===i}).length;
+setRO([["已拼词块",st.built.length+" / "+words.length],["位置正确",right+" 个"],["句子状态",correct?"✓ 完全正确":"拼搭中"],["成分种类","主语·谓语·宾语·定语·状语"]]);
+curSummary="读数：拼句「"+st.built.map(function(i){return words[i][0]}).join(" ")+"」，"+(correct?"语序正确，中文："+SETS[st.set].cn:"已拼 "+st.built.length+"/"+words.length+" 个词块，位置正确 "+right+" 个。")}
+bindSeg("snset",function(v){st.set=+v;st.hint=false;shuffleBank();render()});
+bindSeg("snshow",function(v){st.show=v;render()});
+$("#snShuffle").addEventListener("click",function(){shuffleBank();render();toast("已打乱，重新拼")});
+$("#snHint").addEventListener("click",function(){st.hint=!st.hint;render()});
+shuffleBank();render()};
+
+SIMS.stellar=function(){
+$("#principle").innerHTML="<b>原理：</b>恒星的一生由出生质量决定：小质量恒星（如太阳）晚年膨胀成红巨星，最后留下白矮星；大质量恒星走得快、死得壮烈，超新星爆发后留下中子星甚至黑洞。调质量、拖年龄，看它的一生。";
+$("#controls").innerHTML=rangeRow("slmass","初始质量",0.5,20,0.5,1," 倍太阳")
++rangeRow("slage","生命进程",0,100,1,36," %")
++'<button class="bigbtn" id="slStarPlay" type="button">▶ 播放恒星一生</button>';
+var st={mass:1,age:36,playing:false};var cv=canvasStage(720,440),ctx=cv.getContext("2d");
+var stars=[];for(var i=0;i<110;i++)stars.push({x:Math.random()*720,y:Math.random()*440,r:Math.random()*1.7+0.4,ph:Math.random()*6.28});
+function stageInfo(){var a=st.age,big=st.mass>=8;
+if(a<8)return{name:"星云坍缩",r:120,col:"#8a6ae8",temp:"约 10 K（冷气体）",note:"气体尘埃在引力下聚拢"};
+if(a<18)return{name:"原恒星",r:78,col:"#e89a3a",temp:"约 3000 K",note:"核心升温，喷流与吸积盘"};
+if(a<62)return{name:big?"大质量主序星":"主序星",r:big?66:52,col:big?"#bcd6ff":"#ffd76a",temp:big?"约 30000 K":"约 5800 K",note:"氢聚变成氦，稳定发光"};
+if(a<82)return{name:big?"红超巨星":"红巨星",r:big?158:132,col:"#e85a3a",temp:"约 3500 K",note:"外层膨胀，核心收缩升温"};
+if(a<90)return{name:big?"超新星爆发":"行星状星云",r:big?170:104,col:big?"#fff3d0":"#7ee2a8",temp:big?"上亿 K":"约 10000 K",note:big?"核心坍缩，外层被炸飞":"外层气体缓缓飘散"};
+return{name:st.mass>=20?"黑洞":big?"中子星":"白矮星",r:big?20:26,col:big?"#1a1a2e":"#e8f2ff",temp:big?"极高密度":"约 10000 K 渐冷",note:big?"引力强到光都逃不出来":"地球大小的致密残骸"}}
+function draw(t){if(st.playing){st.age+=0.22;if(st.age>=100){st.age=100;st.playing=false;$("#slStarPlay").textContent="↻ 再看一生"}
+b4sync("slage",Math.round(st.age)," %")}
+var s=stageInfo();ctx.clearRect(0,0,720,440);
+stars.forEach(function(star){ctx.fillStyle="rgba(253,243,216,"+(0.35+0.4*Math.abs(Math.sin(t*1.6+star.ph)))+")";
+ctx.beginPath();ctx.arc(star.x,star.y,star.r,0,7);ctx.fill()});
+b4title(ctx,s.name);
+var cx=300,cy=232,pulse=1+Math.sin(t*2.2)*0.02,r=s.r*pulse;
+if(st.age<18){for(var k=0;k<46;k++){var a2=t*0.5+k/46*Math.PI*2,rr=r*(0.55+0.5*((k*37)%10)/10);
+ctx.fillStyle="rgba(180,150,240,.5)";ctx.beginPath();
+ctx.arc(cx+Math.cos(a2)*rr*1.25,cy+Math.sin(a2)*rr*0.62,7+((k*13)%9),0,7);ctx.fill()}}
+var glow=ctx.createRadialGradient(cx,cy,r*0.2,cx,cy,r*2.1);
+glow.addColorStop(0,s.col);glow.addColorStop(0.45,s.col+"88");glow.addColorStop(1,"rgba(0,0,0,0)");
+ctx.fillStyle=glow;ctx.beginPath();ctx.arc(cx,cy,r*2.1,0,7);ctx.fill();
+if(s.name==="黑洞"){ctx.fillStyle="#05050c";ctx.beginPath();ctx.arc(cx,cy,34,0,7);ctx.fill();
+ctx.strokeStyle="#f8c84a";ctx.lineWidth=7;ctx.beginPath();ctx.ellipse(cx,cy,86,26,-0.32,0,7);ctx.stroke();
+ctx.strokeStyle="rgba(248,200,74,.45)";ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(cx,cy,112,34,-0.32,0,7);ctx.stroke()}
+else{var sg=ctx.createRadialGradient(cx-r*0.3,cy-r*0.3,r*0.1,cx,cy,r);
+sg.addColorStop(0,"#ffffff");sg.addColorStop(0.35,s.col);sg.addColorStop(1,s.col);
+ctx.fillStyle=sg;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();
+for(var g2=0;g2<9;g2++){var ga=g2/9*Math.PI*2+t*0.24;
+ctx.fillStyle="rgba(255,255,255,.16)";ctx.beginPath();
+ctx.arc(cx+Math.cos(ga)*r*0.58,cy+Math.sin(ga)*r*0.58,r*0.17,0,7);ctx.fill()}}
+if(st.age>=82&&st.age<90){for(var e=0;e<42;e++){var ea=e/42*Math.PI*2,er=r+((t*70+e*29)%120);
+ctx.fillStyle="rgba(255,220,150,.85)";ctx.beginPath();
+ctx.arc(cx+Math.cos(ea)*er,cy+Math.sin(ea)*er,3,0,7);ctx.fill()}}
+b2txt(ctx,s.note,cx,cy+r+44>428?428:cy+r+44,15.5,"#b9c6da","center",700);
+var gx=566,gy=110,gw=118,gh=230;
+b3panel(ctx,gx-14,gy-38,gw+28,gh+82,"赫罗图（示意）");
+ctx.strokeStyle="rgba(185,198,218,.5)";ctx.lineWidth=1.6;
+ctx.beginPath();ctx.moveTo(gx,gy+gh);ctx.lineTo(gx+gw,gy+gh);ctx.moveTo(gx,gy+gh);ctx.lineTo(gx,gy);ctx.stroke();
+ctx.strokeStyle="rgba(159,216,245,.75)";ctx.lineWidth=4;ctx.beginPath();
+ctx.moveTo(gx+8,gy+14);ctx.quadraticCurveTo(gx+gw*0.5,gy+gh*0.55,gx+gw-10,gy+gh-16);ctx.stroke();
+b2txt(ctx,"主序带",gx+gw-6,gy+gh-34,12,"#9fd8f5","right",700);
+b2txt(ctx,"温度→低",gx+gw,gy+gh+22,11.5,"#8fa2bc","right",700);
+b2txt(ctx,"亮度↑",gx+2,gy+12,11.5,"#8fa2bc","left",700);
+var hx,hy;
+if(st.age<18){hx=gx+gw*0.78;hy=gy+gh*0.4}
+else if(st.age<62){var f=b4clamp((Math.log10(st.mass)+0.3)/1.6,0,1);hx=gx+gw*(0.86-f*0.68);hy=gy+gh*(0.82-f*0.66)}
+else if(st.age<82){hx=gx+gw*0.9;hy=gy+gh*0.12}
+else{hx=gx+gw*0.3;hy=gy+gh*0.88}
+ctx.fillStyle="#e8c766";ctx.beginPath();ctx.arc(hx,hy,7.5,0,7);ctx.fill();
+ctx.strokeStyle="#fff3d0";ctx.lineWidth=2.2;ctx.stroke();
+var life=st.mass<1?"约 1000 亿年":st.mass<2?"约 100 亿年":st.mass<8?"约 10 亿年":"仅几千万年";
+var fate=st.mass>=20?"黑洞":st.mass>=8?"中子星":"白矮星";
+setRO([["当前阶段",s.name],["表面温度",s.temp],["主序寿命约",life],["最终归宿",fate]]);
+curSummary="读数：初始质量 "+st.mass+" 倍太阳的恒星，生命进程 "+Math.round(st.age)+"%，处于「"+s.name+"」阶段（"+s.temp+"），主序寿命约"+life+"，最终归宿为"+fate+"。"}
+bindRange("slmass"," 倍太阳",function(v){st.mass=v});bindRange("slage"," %",function(v){st.age=v});
+$("#slStarPlay").addEventListener("click",function(){if(st.age>=100)st.age=0;
+st.playing=!st.playing;this.textContent=st.playing?"⏸ 暂停":"▶ 播放恒星一生"});
+loop(draw)};
+
+SIMS.pattern=function(){
+$("#principle").innerHTML="<b>原理：</b>传统纹样靠「一个母题＋对称重复」生成：回纹的折线、云纹的卷曲、缠枝纹的藤蔓，旋转、镜像、平移之后就能铺满器物。调重复数量和旋转对称阶数，看同一母题怎样长成满幅图案。";
+$("#controls").innerHTML=segRow("pttype","纹样",[["hui","回纹"],["yun","云纹"],["chan","缠枝纹"]])
++rangeRow("ptn","重复单元",2,8,1,4," × 4")
++segRow("ptorder","旋转对称",[["4","四方连续"],["6","六方连续"],["8","八方连续"]])
++segRow("ptcolor","配色",[["blue","青花蓝"],["red","朱红金"],["gold","描金黑"]])
++segRow("ptspin","缓缓旋转",[["off","静止"],["on","旋转"]]);
+var SCHEMES={blue:{bg:"#f4ecd8",main:"#2456a6",sub:"#7aa5d8",name:"青花蓝"},red:{bg:"#f8e8d8",main:"#b93a2e",sub:"#e8a33a",name:"朱红金"},gold:{bg:"#16283f",main:"#e8c766",sub:"#c79a2e",name:"描金黑"}};
+var st={type:"hui",n:4,order:4,color:"blue",spin:"off"};
+var cv=canvasStage(720,440),ctx=cv.getContext("2d");
+function motif(x,y,s,rot,sch){ctx.save();ctx.translate(x,y);ctx.rotate(rot);
+ctx.strokeStyle=sch.main;ctx.lineWidth=Math.max(2,s*0.07);ctx.lineCap="round";
+if(st.type==="hui"){ctx.beginPath();var u=s*0.42;
+ctx.moveTo(-u,-u);ctx.lineTo(u,-u);ctx.lineTo(u,u);ctx.lineTo(-u*0.45,u);ctx.lineTo(-u*0.45,-u*0.4);
+ctx.lineTo(u*0.45,-u*0.4);ctx.lineTo(u*0.45,u*0.42);ctx.lineTo(-u*0.05,u*0.42);ctx.stroke()}
+else if(st.type==="yun"){ctx.beginPath();ctx.arc(0,0,s*0.3,Math.PI*0.9,Math.PI*2.5);ctx.stroke();
+ctx.beginPath();ctx.arc(s*0.1,-s*0.05,s*0.17,Math.PI*1.1,Math.PI*3.1);ctx.stroke();
+ctx.strokeStyle=sch.sub;ctx.beginPath();ctx.moveTo(-s*0.42,s*0.3);
+ctx.quadraticCurveTo(0,s*0.52,s*0.44,s*0.26);ctx.stroke();
+ctx.fillStyle=sch.sub;ctx.beginPath();ctx.arc(-s*0.34,-s*0.3,s*0.07,0,7);ctx.fill()}
+else{ctx.beginPath();ctx.arc(0,0,s*0.34,0,Math.PI*1.72);ctx.stroke();
+ctx.strokeStyle=sch.sub;ctx.beginPath();ctx.arc(s*0.05,0,s*0.2,Math.PI,Math.PI*2.8);ctx.stroke();
+ctx.fillStyle=sch.main;for(var i=0;i<3;i++){var a=i/3*Math.PI*2+0.6;
+ctx.save();ctx.translate(Math.cos(a)*s*0.4,Math.sin(a)*s*0.4);ctx.rotate(a+0.7);
+ctx.beginPath();ctx.ellipse(0,0,s*0.16,s*0.08,0,0,7);ctx.fill();ctx.restore()}
+ctx.fillStyle=sch.sub;ctx.beginPath();ctx.arc(0,0,s*0.09,0,7);ctx.fill()}
+ctx.restore()}
+function draw(t){var sch=SCHEMES[st.color];
+ctx.clearRect(0,0,720,440);
+ctx.fillStyle=sch.bg;ctx.beginPath();ctx.roundRect(56,52,608,336,16);ctx.fill();
+ctx.strokeStyle=sch.sub;ctx.lineWidth=3;ctx.stroke();
+ctx.strokeStyle=sch.main;ctx.lineWidth=1.6;ctx.beginPath();ctx.roundRect(68,64,584,312,12);ctx.stroke();
+var spin=st.spin==="on"?t*0.14:0;
+var cols=st.n,rows=Math.max(2,Math.round(st.n*0.62)),cellW=584/cols,cellH=312/rows;
+for(var i=0;i<cols;i++)for(var j=0;j<rows;j++){
+var x=68+cellW*(i+0.5),y=64+cellH*(j+0.5),s=Math.min(cellW,cellH)*0.92;
+for(var k=0;k<st.order;k++){ctx.save();ctx.globalAlpha=k===0?1:0.34;
+motif(x,y,s,spin+k/st.order*Math.PI*2+((i+j)%2)*Math.PI/st.order,sch);ctx.restore()}}
+var names={hui:"回纹（富贵不断头）",yun:"云纹（祥云缭绕）",chan:"缠枝纹（生生不息）"};
+b4title(ctx,names[st.type]);
+b2txt(ctx,sch.name+" · "+st.order+" 方连续 · 母题重复 "+(cols*rows)+" 次",360,420,15,"#b9c6da","center",700);
+setRO([["纹样",names[st.type]],["母题数量",cols*rows+" 个"],["旋转对称",st.order+" 阶"],["配色",sch.name]]);
+curSummary="读数："+names[st.type]+"，"+cols+"×"+rows+" 共 "+(cols*rows)+" 个母题，"+st.order+" 阶旋转对称，配色"+sch.name+"。"}
+bindSeg("pttype",function(v){st.type=v});bindRange("ptn"," × 4",function(v){st.n=v});
+bindSeg("ptorder",function(v){st.order=+v});bindSeg("ptcolor",function(v){st.color=v});
+bindSeg("ptspin",function(v){st.spin=v});
 loop(draw)};
 
 /* ---------- 统一登录（Supabase，跨子域名 cookie） ---------- */
