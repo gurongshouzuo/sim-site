@@ -240,7 +240,7 @@ input[type=range]::-moz-range-thumb{width:27px;height:27px}
 <div class="hero"><div class="orbit"></div><div class="dot"></div>
 <span class="kicker">✦ 动手调参数 · 立刻看变化</span>
 <h1>把课本里的实验<br><span class="g">搬到屏幕上做</span></h1>
-<p class="lede">十大学科、78 个实验，全部真 3D：<b>点任意结构看名称</b>，拖动旋转、双指缩放，调参数立刻看变化。选下面的学科，挑一个实验开始做。</p>
+<p class="lede">十大学科、78 个实验，全部精修真 3D：<b>点任意结构看名称</b>，拖动旋转、双指缩放，调参数立刻看变化。选下面的学科，挑一个实验开始做。</p>
 <div class="stats">
 <div class="stat"><b id="statTotal">78</b><span>实验目录</span></div>
 <div class="stat"><b>10</b><span>学科分类</span></div>
@@ -30277,6 +30277,2986 @@ _openChapterMi(id,ch);stageAnim();
 return;
 }
 _openChapterMi(id,ch);
+};
+
+
+
+/* ============================================================
+   精修第七批（收尾）：历史 7 + 英语 4 + 美术 4 全部实验
+   第 1/2 章真 3D。至此 78 个实验全部精修完成。
+   教材写实（历史长卷/沙盘/甲骨青铜鼎竹简/驼队/都江堰/
+   帆船罗盘星盘/蒸汽机机车、词块/时钟/口腔剖面/句子积木、
+   三原色光/透视街道/石膏体/青花纹样逐件程序化建模）、
+   名称标注引线、点哪个哪个亮起加重、其余强淡化透明、
+   进内部外层（长卷外层/沙盘外层/文物柜/商路地图/口腔
+   剖面/画框展柜等）自动隐藏、回全景全部恢复（全站统一
+   逻辑）。第 3 章实验台与第 4 章数据保留。原创构造，
+   不使用教材素材图。
+   ============================================================ */
+function heaV(x,y,z){return new THREE.Vector3(x,y,z)}
+function heaPick(name,desc,obj,dist,center,labelDy,hlR){
+  return bioPick(name,desc,obj,dist,center,labelDy,hlR);
+}
+function heaRoot(api,gy){
+  api.ground.position.y=gy==null?-3.55:gy;
+  var root=new THREE.Group();api.scene.add(root);return root;
+}
+function heaBox(api,w,h,d,c,x,y,z,extra,parent){
+  return miBox(api,w,h,d,c,x,y,z,extra,parent);
+}
+function heaSph(api,r,c,x,y,z,extra,parent){
+  return miSph(api,r,c,x,y,z,extra,parent);
+}
+function heaCyl(api,rt,rb,h,c,x,y,z,extra,parent,seg){
+  return miCyl(api,rt,rb,h,c,x,y,z,extra,parent,seg);
+}
+function heaTube(api,pts,r,c,extra,parent,closed){
+  return miTube(api,pts,r,c,extra,parent,closed);
+}
+function heaPlate(api,text,w,h,bg,fg){return chemPlate(api,text,w,h,bg,fg)}
+function heaArrow(api,a,b,c,r,parent){return miArrow(api,a,b,c,r,parent)}
+function heaLine(api,pts,c,op,parent){return miLine(api,pts,c,op,parent)}
+function heaFrame(api,w,h,d,c,op){return miFrame(api,w,h,d,c,op)}
+function heaExtras(id,stages,stage){return physExtras(id,stages,stage,18)}
+function heaBindExtras(api,id,fn){physBindExtras(api,id,fn)}
+function heaDrift(api,parent,seed){
+  return bioDrift(api,80,[-4.8,-2.6,-2.0,9.6,5.8,4.0],0xd8c8a8,0.055,parent,seed||31);
+}
+function heaSetPlate(mesh,text,w,h,bg,fg){
+  if(!mesh||mesh.userData.text===text)return;
+  mesh.userData.text=text;
+  var np=chemPlate(null,text,w,h,bg,fg);
+  if(mesh.material.map)mesh.material.map.dispose();
+  mesh.material.dispose();mesh.material=np.material;
+  np.geometry.dispose();
+}
+function heaClear(g){
+  while(g.children.length){var c=g.children.pop();
+    c.traverse(function(o){if(o.geometry)o.geometry.dispose()});g.remove(c)}
+}
+/* 文字积木：实体块 + 正面名称牌（词块/成分/开关共用） */
+function heaBlock(api,text,w,h,d,c,bg,fg){
+  var g=new THREE.Group();
+  heaBox(api,w,h,d,c,0,0,0,{roughness:0.42,clearcoat:0.4},g);
+  heaBox(api,w*0.96,0.09,d*0.96,0xffffff,0,h/2+0.02,0,
+    {roughness:0.35,transparent:true,opacity:0.35},g);
+  var p=heaPlate(api,text,Math.min(w*0.92,3.4),Math.min(h*0.62,0.85),bg,fg);
+  p.position.z=d/2+0.09;g.add(p);g.userData.plate=p;
+  return g;
+}
+/* 中式建筑：墙体 + 歇山式屋顶（四棱锥压扁）+ 门窗 + 台基 */
+function heaHouse(api,w,h,d,wall,roof){
+  var g=new THREE.Group();
+  heaBox(api,w*1.12,0.22,d*1.15,0x8a7a5c,0,0.11,0,{roughness:0.7},g);
+  heaBox(api,w,h,d,wall,0,0.22+h/2,0,{roughness:0.62},g);
+  var rf=api.mesh(new THREE.ConeGeometry(Math.max(w,d)*0.78,h*0.62,4),
+    miMat(api,roof,{roughness:0.55}),0,0.22+h+h*0.3,0);
+  rf.rotation.y=Math.PI/4;rf.scale.set(w/Math.max(w,d)*1.18,1,d/Math.max(w,d)*1.18);
+  g.add(rf);
+  heaBox(api,w*0.24,h*0.52,0.08,0x4a2c14,0,0.22+h*0.27,d/2+0.03,{roughness:0.6},g);
+  [-1,1].forEach(function(s){
+    heaBox(api,w*0.2,h*0.3,0.07,0xffe9a8,s*w*0.31,0.22+h*0.58,d/2+0.03,
+      {roughness:0.3,emissive:0x8a6a08,emissiveIntensity:0.45},g);
+    heaCyl(api,0.07,0.08,h,0xb93a2e,s*(w/2-0.1),0.22+h/2,d/2-0.05,
+      {roughness:0.55},g);
+  });
+  return g;
+}
+/* 城楼：城墙垛口 + 门洞 + 两层城楼 */
+function heaGate(api,w,h){
+  var g=new THREE.Group();
+  heaBox(api,w,h*0.52,0.85,0x9a8a72,0,h*0.26,0,{roughness:0.75},g);
+  for(var i=0;i<Math.floor(w/0.42);i++)
+    heaBox(api,0.26,0.3,0.9,0x8a7a60,-w/2+0.3+i*0.42,h*0.52+0.13,0,
+      {roughness:0.75},g);
+  heaBox(api,w*0.2,h*0.4,0.95,0x2c2014,0,h*0.2,0,{roughness:0.8},g);
+  var tower=heaHouse(api,w*0.42,h*0.42,0.95,0xa63d2e,0x3a4a5c);
+  tower.position.y=h*0.55;g.add(tower);
+  return g;
+}
+function heaTree(api,s,leaf){
+  var g=new THREE.Group();g.scale.setScalar(s||1);
+  heaCyl(api,0.09,0.14,0.85,0x6a4a2a,0,0.42,0,{roughness:0.8},g);
+  [[0,1.15,0,0.52],[0.34,0.92,0.12,0.38],[-0.34,0.95,-0.1,0.4],
+   [0.05,1.42,-0.05,0.4]].forEach(function(p){
+    var m=heaSph(api,p[3],leaf||0x3f7a34,p[0],p[1],p[2],{roughness:0.75},g);
+    m.scale.y=0.85;
+  });
+  return g;
+}
+function heaMountain(api,r,h,c,snow){
+  var g=new THREE.Group();
+  var m=api.mesh(new THREE.ConeGeometry(r,h,26),
+    miMat(api,c||0x6a7a5c,{roughness:0.85,flatShading:true}),0,h/2,0);
+  g.add(m);
+  if(snow){
+    var s2=api.mesh(new THREE.ConeGeometry(r*0.34,h*0.34,26),
+      miMat(api,0xf4f8fc,{roughness:0.5,flatShading:true}),0,h*0.83,0);
+    g.add(s2);
+  }
+  return g;
+}
+/* 军旗/店旗：旗杆 + 旗面（tick 里摆动） */
+function heaFlag(api,c,h,w){
+  var g=new THREE.Group();h=h||1.7;w=w||0.95;
+  heaCyl(api,0.035,0.045,h,0x5a4028,0,h/2,0,{roughness:0.7},g);
+  heaSph(api,0.07,0xe8c766,0,h+0.05,0,
+    {roughness:0.3,metalness:0.7,emissive:0x8a6a08,emissiveIntensity:0.4},g);
+  var cloth=heaBox(api,w,h*0.34,0.045,c,w/2+0.03,h*0.8,0,
+    {roughness:0.6,emissive:c,emissiveIntensity:0.16},g);
+  g.userData.cloth=cloth;
+  return g;
+}
+/* 士兵小人：躯干 + 头盔 + 长矛（阵列成军阵） */
+function heaSoldier(api,c){
+  var g=new THREE.Group();
+  heaCyl(api,0.11,0.15,0.52,c,0,0.3,0,{roughness:0.6},g,14);
+  heaSph(api,0.13,0xf0c8a8,0,0.68,0,{roughness:0.55},g);
+  var helm=api.mesh(new THREE.ConeGeometry(0.17,0.24,16),
+    miMat(api,0x8a8f98,{roughness:0.4,metalness:0.6}),0,0.84,0);
+  g.add(helm);
+  heaCyl(api,0.018,0.018,1.05,0x6a4a2a,0.2,0.62,0,{roughness:0.7},g,8);
+  var tip=api.mesh(new THREE.ConeGeometry(0.045,0.18,10),
+    miMat(api,0xd8dee8,{roughness:0.3,metalness:0.8}),0.2,1.22,0);
+  g.add(tip);
+  heaBox(api,0.3,0.42,0.06,0x7a5a34,-0.2,0.36,0.1,{roughness:0.65},g);
+  return g;
+}
+function heaArmy(api,c,cols,rows){
+  var g=new THREE.Group();
+  for(var i=0;i<cols;i++)for(var j=0;j<rows;j++){
+    var s=heaSoldier(api,c);
+    s.position.set((i-(cols-1)/2)*0.52,0,(j-(rows-1)/2)*0.55);
+    s.rotation.y=(prand(i*7+j*13)-0.5)*0.16;
+    g.add(s);
+  }
+  return g;
+}
+/* 齿轮：轮盘 + 齿 + 辐条（绕 z 轴转） */
+function heaGear(api,r,c,teeth){
+  var g=new THREE.Group();teeth=teeth||12;
+  var disc=heaCyl(api,r,r,0.22,c,0,0,0,
+    {roughness:0.38,metalness:0.65},g,40);
+  disc.rotation.x=Math.PI/2;
+  for(var i=0;i<teeth;i++){
+    var a=i/teeth*Math.PI*2;
+    var t=heaBox(api,r*0.24,r*0.3,0.22,c,Math.cos(a)*r*1.08,Math.sin(a)*r*1.08,0,
+      {roughness:0.38,metalness:0.65},g);
+    t.rotation.z=a+Math.PI/2;
+  }
+  for(var s2=0;s2<4;s2++){
+    var sp=heaBox(api,r*1.7,r*0.16,0.26,0x3a4658,0,0,0,
+      {roughness:0.45,metalness:0.5},g);
+    sp.rotation.z=s2*Math.PI/4;
+  }
+  var hub=heaCyl(api,r*0.24,r*0.24,0.4,0xe8c766,0,0,0,
+    {roughness:0.3,metalness:0.8},g,24);
+  hub.rotation.x=Math.PI/2;
+  return g;
+}
+/* 骆驼：双峰、长颈、驮货（丝路驼队） */
+function heaCamel(api,cargoC){
+  var g=new THREE.Group();
+  var body=heaSph(api,0.62,0xc9a06a,0,0.95,0,{roughness:0.8},g);
+  body.scale.set(1.45,0.82,0.72);
+  [-0.34,0.34].forEach(function(x){
+    var hump=heaSph(api,0.3,0xbd9258,x,1.42,0,{roughness:0.85},g);
+    hump.scale.set(1,0.95,0.8);
+  });
+  var neck=heaCyl(api,0.13,0.19,0.95,0xc9a06a,0.95,1.35,0,{roughness:0.8},g,16);
+  neck.rotation.z=-0.62;
+  var head=heaBox(api,0.52,0.26,0.3,0xc9a06a,1.42,1.82,0,{roughness:0.8},g);
+  head.rotation.z=-0.18;
+  [-1,1].forEach(function(s){
+    heaSph(api,0.055,0x2c2014,1.5,1.9,s*0.16,{roughness:0.4},g);
+    heaCyl(api,0.05,0.07,0.22,0xbd9258,1.24,2.02,s*0.12,{roughness:0.85},g,8);
+  });
+  [[-0.62,0.26],[0.62,0.26],[-0.62,-0.26],[0.62,-0.26]].forEach(function(p){
+    heaCyl(api,0.075,0.06,0.95,0xbd9258,p[0],0.48,p[1],{roughness:0.85},g,12);
+    heaBox(api,0.24,0.09,0.18,0xa87f4c,p[0]+0.04,0.05,p[1],{roughness:0.85},g);
+  });
+  heaBox(api,0.85,0.14,0.85,0xb93a2e,0,1.52,0,{roughness:0.65},g);
+  [-1,1].forEach(function(s){
+    heaBox(api,0.55,0.5,0.3,cargoC||0xe8d5a8,0,1.28,s*0.52,{roughness:0.7},g);
+    heaBox(api,0.58,0.1,0.33,0x7a5a34,0,1.28,s*0.52,{roughness:0.7},g);
+  });
+  var tail=heaCyl(api,0.04,0.06,0.6,0xbd9258,-0.95,0.95,0,{roughness:0.85},g,8);
+  tail.rotation.z=0.5;
+  return g;
+}
+/* 远洋帆船：船体 + 三桅 + 风帆 + 船尾楼 */
+function heaShip(api,sailC){
+  var g=new THREE.Group();
+  var hullPts=[[0.02,-0.55],[0.5,-0.5],[0.72,-0.15],[0.78,0.25],[0.7,0.42]];
+  var hull=api.mesh(new THREE.LatheGeometry(
+    hullPts.map(function(p){return new THREE.Vector2(p[0],p[1])}),30),
+    miMat(api,0x6a4a2c,{roughness:0.65}));
+  hull.scale.set(2.5,1,1);g.add(hull);
+  heaBox(api,3.3,0.14,1.25,0x8a6a42,0,0.42,0,{roughness:0.7},g);
+  heaBox(api,0.85,0.75,1.05,0x7a5636,-1.35,0.85,0,{roughness:0.65},g);
+  [-1,0,1].forEach(function(s){
+    heaBox(api,0.16,0.22,0.06,0xffe9a8,-1.78,0.9,s*0.32,
+      {emissive:0x8a6a08,emissiveIntensity:0.5},g);
+  });
+  var bow=heaCyl(api,0.05,0.08,1.5,0x6a4a2c,1.95,0.85,0,{roughness:0.7},g,10);
+  bow.rotation.z=-0.85;
+  [[-0.95,2.5],[0.05,3.1],[1.0,2.3]].forEach(function(m,mi){
+    heaCyl(api,0.055,0.075,m[1],0x5a4028,m[0],0.45+m[1]/2,0,{roughness:0.7},g,10);
+    [0.62,0.88].forEach(function(f,fi){
+      var sw=(mi===1?1.55:1.25)*(fi?0.78:1);
+      heaCyl(api,0.03,0.03,sw,0x5a4028,m[0],0.45+m[1]*f,0,{roughness:0.7},g,8)
+        .rotation.x=Math.PI/2;
+      var sail=heaBox(api,0.05,m[1]*0.24,sw*0.94,sailC||0xf5efe0,
+        m[0]-0.09,0.45+m[1]*f-m[1]*0.13,0,
+        {roughness:0.75,emissive:0x554a30,emissiveIntensity:0.12},g);
+      sail.scale.x=1;
+    });
+  });
+  var flag=heaFlag(api,0xb93a2e,0.85,0.62);
+  flag.position.set(0.05,3.35,0);g.add(flag);g.userData.flag=flag;
+  return g;
+}
+/* 青铜鼎：鼎身 + 双耳 + 三足 + 纹饰带 */
+function heaDing(api,c){
+  var g=new THREE.Group();
+  var pts=[[0.08,-0.62],[0.62,-0.55],[0.88,-0.2],[0.92,0.25],[0.85,0.55],[0.95,0.68]];
+  var body=api.mesh(new THREE.LatheGeometry(
+    pts.map(function(p){return new THREE.Vector2(p[0],p[1])}),44),
+    miMat(api,c||0x6a7a52,{roughness:0.42,metalness:0.72,side:THREE.DoubleSide}));
+  g.add(body);
+  var band=api.mesh(new THREE.TorusGeometry(0.93,0.07,12,52),
+    miMat(api,0x54663e,{roughness:0.45,metalness:0.7}),0,0.32,0);
+  band.rotation.x=Math.PI/2;g.add(band);
+  for(var i=0;i<16;i++){
+    var a=i/16*Math.PI*2;
+    heaBox(api,0.13,0.2,0.06,0x8a9a68,Math.cos(a)*0.94,0.05,Math.sin(a)*0.94,
+      {roughness:0.5,metalness:0.6},g).rotation.y=-a+Math.PI/2;
+  }
+  [-1,1].forEach(function(s){
+    var ear=api.mesh(new THREE.TorusGeometry(0.3,0.075,12,30,Math.PI),
+      miMat(api,c||0x6a7a52,{roughness:0.42,metalness:0.72}),s*0.82,0.68,0);
+    ear.rotation.z=s>0?-0.25:Math.PI+0.25;g.add(ear);
+  });
+  for(var j=0;j<3;j++){
+    var aa=j/3*Math.PI*2+0.5;
+    heaCyl(api,0.11,0.15,0.72,c||0x6a7a52,Math.cos(aa)*0.55,-0.92,Math.sin(aa)*0.55,
+      {roughness:0.45,metalness:0.7},g,16);
+  }
+  return g;
+}
+/* 书本/词典：封面 + 书页 + 书脊 */
+function heaBook(api,w,h,d,c){
+  var g=new THREE.Group();
+  heaBox(api,w,h,d,c,0,0,0,{roughness:0.55},g);
+  heaBox(api,w*0.94,h*0.94,d*0.9,0xf5efe0,w*0.045,0,0,{roughness:0.8},g);
+  heaBox(api,w*0.1,h*1.01,d*1.01,0x8a6a1a,-w*0.46,0,0,
+    {roughness:0.45,metalness:0.4},g);
+  for(var i=0;i<6;i++)
+    heaBox(api,w*0.8,0.025,d*0.92,0xd8cdb2,w*0.06,-h*0.36+i*h*0.145,0,
+      {roughness:0.85},g);
+  return g;
+}
+
+/* ---------- 精修第七批 历史1：中国历史时间轴 ---------- */
+function buildHeaTimeline(api,ch){
+  var root=heaRoot(api),stage=ch===2?1:0,year=750,explodeT=0,explode=0;
+  var frame=heaFrame(api,11.2,6.6,4.2,0xc9a24d);frame.position.y=0.1;root.add(frame);
+  /* 历史长卷外层：纸面 + 两端卷轴 + 木轴头 */
+  var scrollG=new THREE.Group();root.add(scrollG);
+  heaBox(api,9.9,3.1,0.16,0xf2e3c0,0,0.55,-1.35,{roughness:0.8},scrollG);
+  heaBox(api,10.1,3.3,0.08,0x8a6a3a,0,0.55,-1.47,{roughness:0.65},scrollG);
+  [-1,1].forEach(function(s){
+    heaCyl(api,0.34,0.34,3.5,0xe8d5a8,s*5.05,0.55,-1.3,{roughness:0.75},scrollG,28);
+    heaCyl(api,0.14,0.14,3.9,0x6a4a2a,s*5.05,0.55,-1.3,{roughness:0.65},scrollG,16);
+    heaSph(api,0.2,0xb93a2e,s*5.05,2.55,-1.3,{roughness:0.5},scrollG);
+    heaSph(api,0.2,0xb93a2e,s*5.05,-1.45,-1.3,{roughness:0.5},scrollG);
+  });
+  var titleP=heaPlate(api,"中国历史长卷 · 前770 — 2025",3.6,0.62,"#5a3d12","#ffe9a8");
+  titleP.position.set(0,2.55,-1.1);scrollG.add(titleP);
+  function yearX(y){return -4.55+(y+770)/2795*9.1}
+  var DYNASTIES=[
+    [-770,-221,"春秋战国",0x7a8a5c,0.85,"诸侯争霸、百家争鸣"],
+    [-221,220,"秦汉",0x3a3f4a,1.35,"大一统奠基、丝路开通"],
+    [220,589,"三国两晋南北朝",0x5c748c,0.75,"分裂融合、民族交融"],
+    [589,907,"隋唐",0xb93a2e,1.65,"盛世气象、万国来朝"],
+    [907,1368,"宋元",0x2e6e8e,1.25,"经济重心南移、版图空前"],
+    [1368,1912,"明清",0xc9a24d,1.45,"统一多民族国家巩固"],
+    [1912,2025,"近现代",0xe8734a,1.1,"求变图强、民族复兴"]];
+  var bandG=new THREE.Group();root.add(bandG);
+  var bandMats=[];
+  DYNASTIES.forEach(function(d,i){
+    var x1=yearX(d[0]),x2=yearX(d[1]),w=Math.max(0.34,x2-x1-0.07);
+    var mat=miMat(api,d[3],{roughness:0.5,emissive:d[3],emissiveIntensity:0.14});
+    bandMats.push(mat);
+    var b=api.mesh(new THREE.BoxGeometry(w,d[4],0.85),mat,(x1+x2)/2,-0.95+d[4]/2,-0.55);
+    bandG.add(b);
+    heaBox(api,w,0.09,0.9,0xe8c766,(x1+x2)/2,-0.95+d[4]+0.04,-0.55,
+      {roughness:0.4,metalness:0.5},bandG);
+    var p=heaPlate(api,d[2],Math.min(Math.max(w*0.95,0.95),2.1),0.46,
+      "#2c2014","#ffe9a8");
+    p.position.set((x1+x2)/2,0.15+d[4],-0.1);bandG.add(p);
+  });
+  heaArrow(api,[-4.75,-1.15,0.15],[4.85,-1.15,0.15],0xe8c766,0.05,bandG);
+  for(var yy=-500;yy<=2000;yy+=500){
+    heaBox(api,0.045,0.34,0.045,0xe8c766,yearX(yy),-1.15,0.15,
+      {emissive:0xe8c766,emissiveIntensity:0.5},bandG);
+    var yp=heaPlate(api,yy<0?"前"+(-yy):String(yy),0.82,0.38,"#16345e","#cfe0f2");
+    yp.position.set(yearX(yy),-1.62,0.3);bandG.add(yp);
+  }
+  var EVENTS=[[-221,"秦统一六国"],[-138,"张骞出使西域"],[713,"开元盛世"],
+    [960,"北宋建立"],[1271,"元朝建立"],[1368,"明朝建立"],[1644,"清军入关"],
+    [1840,"鸦片战争"],[1949,"新中国成立"]];
+  var eventG=new THREE.Group();root.add(eventG);
+  EVENTS.forEach(function(e,i){
+    var f=heaFlag(api,i%2?0x2e6e8e:0xb93a2e,1.25,0.72);
+    f.position.set(yearX(e[0]),0.55+(i%3)*0.34,-0.95);eventG.add(f);
+    heaSph(api,0.09,0xffe94d,yearX(e[0]),-1.15,0.15,
+      {emissive:0xffe94d,emissiveIntensity:0.9},eventG);
+  });
+  /* 年份游标 + 疆域柱 */
+  var cursorG=new THREE.Group();root.add(cursorG);
+  heaBox(api,0.09,3.6,0.09,0xffe94d,0,0.35,0.35,
+    {emissive:0xffe94d,emissiveIntensity:0.95},cursorG);
+  var curP=heaPlate(api,"750 年 · 唐",2.0,0.58,"#5a4a08","#fff3cf");
+  curP.position.set(0,2.45,0.5);cursorG.add(curP);
+  var gate=heaGate(api,1.9,1.7);gate.position.set(0,-2.15,0.35);cursorG.add(gate);
+  var terrG=new THREE.Group();root.add(terrG);
+  var TERR=[[-221,340],[100,609],[750,1237],[1279,1372],[1600,997],[1820,1316],[2025,960]];
+  TERR.forEach(function(t){
+    var h=0.35+t[1]/1500*1.7;
+    heaCyl(api,0.17,0.21,h,0x2ea88a,yearX(t[0]),-3.35+h/2,-1.15,
+      {roughness:0.45,emissive:0x0e5a44,emissiveIntensity:0.35},terrG,20);
+  });
+  var terrP=heaPlate(api,"疆域面积柱（万 km²）",2.5,0.52,"#123a2a","#b8f5d2");
+  terrP.position.set(-3.4,-2.35,-0.7);terrG.add(terrP);
+  var ding=heaDing(api);ding.scale.setScalar(0.72);
+  ding.position.set(-4.35,-2.15,0.85);root.add(ding);
+  var flow=bioFlow(api,[[-4.6,1.9,0.4],[-2,2.25,0.4],[0.6,1.9,0.4],[3,2.25,0.4],[4.6,1.9,0.4]],
+    30,0xffd76e,0.065,root);
+  var drift=heaDrift(api,root,211);
+  function dynastyOf(y){
+    for(var i=0;i<DYNASTIES.length;i++)
+      if(y>=DYNASTIES[i][0]&&y<DYNASTIES[i][1])return i;
+    return DYNASTIES.length-1;
+  }
+  function terrOf(y){
+    if(y<=TERR[0][0])return TERR[0][1];
+    for(var i=1;i<TERR.length;i++)if(y<=TERR[i][0]){
+      var a=TERR[i-1],b=TERR[i];
+      return Math.round(a[1]+(b[1]-a[1])*(y-a[0])/(b[0]-a[0]));
+    }
+    return TERR[TERR.length-1][1];
+  }
+  function apply(){
+    var di=dynastyOf(year),d=DYNASTIES[di];
+    cursorG.position.x=yearX(year);
+    heaSetPlate(curP,(year<0?"前"+(-year):year)+" 年 · "+d[2],
+      2.0,0.58,"#5a4a08","#fff3cf");
+    bandMats.forEach(function(m,i){
+      m.emissiveIntensity=i===di?0.85:0.12;
+    });
+    var near=EVENTS[0];
+    EVENTS.forEach(function(e){
+      if(Math.abs(e[0]-year)<Math.abs(near[0]-year))near=e;
+    });
+    return {d:d,near:near,terr:terrOf(year)};
+  }
+  var info=apply();bioApplyCut(api,18);
+  function ro(){
+    return [["年份",(year<0?"公元前 "+(-year):"公元 "+year)+" 年"],
+      ["所处时代",info.d[2]+"（"+info.d[5]+"）"],
+      ["时代跨度",(info.d[1]-info.d[0])+" 年"],
+      ["最近大事件",(info.near[0]<0?"前"+(-info.near[0]):info.near[0])+" 年 · "+info.near[1]],
+      ["疆域面积（约）",info.terr+" 万 km²"],
+      ["阶段",["全景","分封割据","大一统王朝","近代转型"][stage]]];
+  }
+  return {
+    pickables:[
+      heaPick("历史长卷外层","长卷外层：纸面与两端卷轴包住朝代带；点内部朝代或事件时自动隐藏，回全景恢复",
+        frame,14,heaV(0,0.1,0),3.8,3.6),
+      heaPick("朝代带","每条色带是一个时代，带宽是它的跨度：唐近三百年、五代只有五十多年（并入宋元带前）",
+        bandG,12.5,heaV(0,0.1,-0.55),2.5,3.0),
+      heaPick("大事件旗","秦统一、张骞出使、开元盛世、鸦片战争、新中国成立——把事件放回它所在的时代",
+        eventG,11.5,heaV(0.4,1.15,-0.95),1.7,2.6),
+      heaPick("年份游标","拖动年份滑杆，游标沿长卷移动，城楼与年份牌同步，当前朝代带亮起加重",
+        cursorG,9,heaV(0,0.4,0.35),2.6,1.8),
+      heaPick("疆域面积柱","统一时版图扩张、分裂时收缩：元、唐、清为高峰（示意数据）",
+        terrG,11,heaV(0.6,-2.6,-1.15),1.2,2.6),
+      heaPick("青铜鼎","礼器之首，象征政权与礼制；鼎的形制变化也是考古断代的依据",
+        ding,7.5,null,1.25,1.0)
+    ],
+    initialSel:1,
+    slider:{label:"年份（负数=公元前）",min:-770,max:2025,step:5,val:750,unit:" 年",
+      apply:function(v){year=v;info=apply()},
+      readout:function(){return ro()}},
+    extra:{html:heaExtras("heaTimeline",["分封割据","大一统王朝","近代转型"],stage),
+      bind:function(){heaBindExtras(api,"heaTimeline",{
+        stage:function(v){stage=v;api.setReadouts(ro())},
+        explode:function(v){explodeT=v}});}},
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      frame.position.z=explode*1.3;scrollG.position.z=explode*0.7;
+      ding.rotation.y=RM?0.4:Math.sin(t*0.6)*0.4;
+      flow.update(t,RM?0:0.07,0.045);
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第七批 历史2：战役沙盘与疆域变迁 ---------- */
+function buildHeaBattle(api,ch){
+  var root=heaRoot(api,-3.7),stage=ch===2?1:0,battle="changping",prog=45,
+      explodeT=0,explode=0;
+  var frame=heaFrame(api,11.4,6.8,6.4,0x7a8a5c);frame.position.y=0.05;root.add(frame);
+  var terrainG=new THREE.Group();root.add(terrainG);
+  heaBox(api,10.2,0.5,5.6,0x8a7a54,0,-3.05,0,{roughness:0.85},terrainG);
+  heaBox(api,10.0,0.22,5.4,0x7a8a5c,0,-2.72,0,{roughness:0.9},terrainG);
+  [[-3.9,-1.7,1.5,2.3,true],[-2.2,-2.0,1.1,1.6,false],[3.8,-1.9,1.4,2.1,true],
+   [2.1,-2.2,0.95,1.35,false],[-4.3,1.6,0.9,1.2,false],[4.4,1.7,1.0,1.4,false]
+  ].forEach(function(m){
+    var mt=heaMountain(api,m[2],m[3],0x6a7a5c,m[4]);
+    mt.position.set(m[0],-2.62,m[1]);terrainG.add(mt);
+  });
+  for(var ti=0;ti<14;ti++){
+    var tr=heaTree(api,0.62+prand(ti*3)*0.4);
+    tr.position.set(-4.6+prand(ti*3+1)*9.2,-2.62,
+      (prand(ti*3+2)<0.5?-1:1)*(1.7+prand(ti*5)*0.7));
+    terrainG.add(tr);
+  }
+  heaTube(api,[[-5,-2.5,0.9],[-2.6,-2.52,0.35],[0,-2.5,0.75],[2.6,-2.52,0.2],[5,-2.5,0.7]],
+    0.3,0x3a9ad8,{transparent:true,opacity:0.85,roughness:0.15},terrainG);
+  var cityG=new THREE.Group();cityG.position.set(0,-2.62,-1.55);root.add(cityG);
+  var gate=heaGate(api,3.4,2.5);cityG.add(gate);
+  [-1,1].forEach(function(s){
+    var tw=heaHouse(api,0.95,1.05,0.95,0x9a8a72,0x3a4a5c);
+    tw.position.set(s*2.15,0,0);cityG.add(tw);
+  });
+  var cityP=heaPlate(api,"关隘城池",1.7,0.52,"#3a2c14","#ffe9a8");
+  cityP.position.set(0,3.15,0.4);cityG.add(cityP);
+  var armyAG=new THREE.Group();root.add(armyAG);
+  var armyA=heaArmy(api,0xb93a2e,6,3);armyAG.add(armyA);
+  var flagA=heaFlag(api,0xb93a2e,2.1,1.15);flagA.position.set(0,0,-0.4);armyAG.add(flagA);
+  var armyBG=new THREE.Group();root.add(armyBG);
+  var armyB=heaArmy(api,0x2e4a6e,7,3);armyBG.add(armyB);
+  var flagB=heaFlag(api,0x2e4a6e,2.1,1.15);flagB.position.set(0,0,-0.4);armyBG.add(flagB);
+  var supplyG=new THREE.Group();root.add(supplyG);
+  heaTube(api,[[-4.7,-2.45,2.15],[-2.4,-2.45,1.75],[0.2,-2.45,1.95],[2.8,-2.45,1.6]],
+    0.09,0xe8d5a8,{roughness:0.7},supplyG);
+  for(var ci=0;ci<3;ci++){
+    var cart=new THREE.Group();
+    cart.position.set(-3.6+ci*1.9,-2.45,1.95-ci*0.14);supplyG.add(cart);
+    heaBox(api,0.95,0.16,0.62,0x8a6a42,0,0.42,0,{roughness:0.7},cart);
+    heaBox(api,0.8,0.42,0.55,0xe8d5a8,0,0.72,0,{roughness:0.8},cart);
+    [-1,1].forEach(function(s){
+      var wh=heaCyl(api,0.3,0.3,0.09,0x6a4a2a,0,0.3,s*0.36,
+        {roughness:0.65},cart,22);
+      wh.rotation.x=Math.PI/2;
+    });
+    heaCyl(api,0.035,0.035,0.95,0x6a4a2a,0.8,0.42,0,{roughness:0.7},cart,8)
+      .rotation.z=Math.PI/2.25;
+  }
+  var supP=heaPlate(api,"粮道辎重",1.7,0.52,"#5a3d12","#ffe9a8");
+  supP.position.set(-1.2,-1.15,2.2);supplyG.add(supP);
+  /* 战术奇兵：火船（赤壁）/ 伏兵旗（淝水）/ 断粮剪（长平）共用火光组 */
+  var tacticG=new THREE.Group();root.add(tacticG);
+  var fireG=new THREE.Group();tacticG.add(fireG);
+  for(var fi=0;fi<5;fi++){
+    var fx=-1.7+fi*0.85;
+    var boat=heaShip(api,0xf5efe0);boat.scale.setScalar(0.34);
+    boat.position.set(fx,-2.55,0.62);boat.rotation.y=0.5;fireG.add(boat);
+    var flame=api.mesh(new THREE.ConeGeometry(0.34,1.15,18),
+      miMat(api,0xf57a2e,{transparent:true,opacity:0.88,roughness:0.3,
+        emissive:0xd6451a,emissiveIntensity:1.1}),fx,-1.55,0.62);
+    fireG.add(flame);
+    var glow=api.glowSprite(0xff9a3a,1.7,0.55);
+    glow.position.set(fx,-1.5,0.75);fireG.add(glow);
+  }
+  var tacP=heaPlate(api,"火攻奇兵",1.7,0.52,"#5a2408","#ffd9b8");
+  tacP.position.set(0,-0.35,0.9);tacticG.add(tacP);
+  var flow=bioFlow(api,[[-4.6,-2.2,0.8],[-2,-2.15,0.45],[0.4,-2.2,0.7],[3,-2.15,0.4],[4.6,-2.2,0.65]],
+    26,0x9fdcff,0.06,root);
+  var drift=heaDrift(api,root,223);
+  var BATTLES={
+    changping:{name:"长平之战（前260）",a:"秦军",b:"赵军",fa:"约60万",fb:"约45万",
+      key:"白起佯退诱敌、奇兵断赵军粮道，赵军被围四十余天后降而被坑杀",
+      tac:"断粮奇兵",fire:0.25},
+    chibi:{name:"赤壁之战（208）",a:"孙刘联军",b:"曹操水军",fa:"约5万",fb:"号称80万",
+      key:"黄盖诈降、火船借东南风冲入曹军连环船，火攻大破北方水军",
+      tac:"火攻奇兵",fire:1},
+    feishui:{name:"淝水之战（383）",a:"东晋北府兵",b:"前秦军",fa:"约8万",fb:"号称百万",
+      key:"谢玄请前秦后撤决战，前秦阵脚自乱，朱序阵中高呼「秦兵败矣」引发溃逃",
+      tac:"乱阵奇兵",fire:0.45}};
+  function apply(){
+    var B=BATTLES[battle],k=prog/100;
+    armyAG.position.set(-3.35+k*1.55,-2.62,0.15);
+    armyBG.position.set(3.45-k*1.35,-2.62,0.15);
+    armyBG.rotation.z=k>0.72?-(k-0.72)*0.5:0;
+    armyBG.position.y=-2.62-(k>0.72?(k-0.72)*0.55:0);
+    flagB.rotation.z=k>0.72?-(k-0.72)*2.4:0;
+    fireG.scale.setScalar(0.55+B.fire*k*0.85);
+    fireG.position.y=-0.4+k*0.4;
+    heaSetPlate(tacP,B.tac,1.7,0.52,"#5a2408","#ffd9b8");
+    return B;
+  }
+  var info=apply();bioApplyCut(api,18);
+  function ro(){
+    return [["战役",info.name],
+      ["我方",info.a+" · "+info.fa],
+      ["敌方",info.b+" · "+info.fb],
+      ["战局推进",prog+" %"+(prog>72?"，敌阵已乱":"")],
+      ["胜负手",info.key],
+      ["阶段",["全景","敌军压境","谋略与地形","胜负分晓"][stage]]];
+  }
+  return {
+    pickables:[
+      heaPick("沙盘外层","沙盘外层框包住山川河流与两军；点内部军阵或城池时自动隐藏，回全景恢复",
+        frame,14.5,heaV(0,0.05,0),4.0,3.8),
+      heaPick("沙盘地形","山川关隘决定进军路线与埋伏位置，河流既是屏障也是水军战场",
+        terrainG,13,heaV(0,-2.1,0),2.2,3.4),
+      heaPick("关隘城池","一夫当关扼守要道：城墙、垛口、门洞与城楼逐件建模",
+        cityG,10,heaV(0,-1.2,-1.55),2.6,2.2),
+      heaPick("我方军阵","红旗军阵：士兵持矛列阵，拖动战局推进看两军相向而行",
+        armyAG,9.5,heaV(-2.4,-1.8,0.15),1.9,2.0),
+      heaPick("敌方军阵","蓝旗军阵兵力占优；推进超过七成时敌阵倾斜、军旗倒下——士气崩了",
+        armyBG,9.5,heaV(2.6,-1.8,0.15),1.9,2.0),
+      heaPick("粮道辎重","后勤补给线：粮车沿粮道前行，断粮则军自溃——长平赵军就输在这里",
+        supplyG,11,heaV(-0.8,-2.0,1.95),1.5,2.4),
+      heaPick("战术奇兵","赤壁火船、长平断粮、淝水乱阵：以少胜多靠谋略、地形与时机",
+        tacticG,10,heaV(0,-1.5,0.62),1.8,2.2)
+    ],
+    initialSel:3,
+    slider:{label:"战局推进",min:0,max:100,step:1,val:45,unit:" %",
+      apply:function(v){prog=v;info=apply()},
+      readout:function(){return ro()}},
+    extra:{html:segRow("heaBattle","选择战役",
+        [["changping","长平"],["chibi","赤壁"],["feishui","淝水"]])
+        +heaExtras("heaBattleX",["敌军压境","谋略与地形","胜负分晓"],stage),
+      bind:function(){
+        bindSeg("heaBattle",function(v){battle=v;info=apply();api.setReadouts(ro())});
+        heaBindExtras(api,"heaBattleX",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});}},
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      frame.position.z=explode*1.4;
+      flagA.userData.cloth.rotation.y=RM?0:Math.sin(t*3.2)*0.16;
+      flagB.userData.cloth.rotation.y=RM?0:Math.sin(t*3.2+1.4)*0.16;
+      armyAG.position.y=-2.62+(RM?0:Math.abs(Math.sin(t*2.6))*0.045);
+      flow.update(t,RM?0:0.1,0.04);
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第七批 历史3：甲骨文与汉字演变 ---------- */
+function buildHeaOracle(api,ch){
+  var root=heaRoot(api),stage=ch===2?1:0,charKey="ri",evo=0,
+      explodeT=0,explode=0;
+  var frame=heaFrame(api,11.2,6.6,4.6,0xd8b878);frame.position.y=0.1;root.add(frame);
+  /* 中央字碑：字形笔画随演变阶段由象形变规整 */
+  var tabletG=new THREE.Group();tabletG.position.set(0,0.35,-0.7);root.add(tabletG);
+  heaBox(api,3.3,4.3,0.34,0xe8dcc0,0,0,-0.25,{roughness:0.8},tabletG);
+  heaBox(api,3.55,4.55,0.16,0x8a6a3a,0,0,-0.42,{roughness:0.65},tabletG);
+  heaBox(api,3.3,0.14,0.4,0xb93a2e,0,2.08,-0.2,{roughness:0.55},tabletG);
+  var glyphG=new THREE.Group();glyphG.position.z=0.05;tabletG.add(glyphG);
+  var stageP=heaPlate(api,"甲骨文 · 日",2.3,0.6,"#5a3d12","#ffe9a8");
+  stageP.position.set(0,-2.55,0.25);tabletG.add(stageP);
+  /* 载体：甲骨片 / 青铜鼎 / 竹简 / 毛笔砚台 / 印章 */
+  var boneG=new THREE.Group();boneG.position.set(-3.9,0.75,0.55);root.add(boneG);
+  var bone=heaSph(api,1.05,0xe3d3ae,0,0,0,{roughness:0.85},boneG);
+  bone.scale.set(0.95,1.35,0.34);
+  for(var bi=0;bi<9;bi++){
+    heaSph(api,0.09,0xb89a68,-0.55+prand(bi*3)*1.1,-1.0+prand(bi*3+1)*2.0,0.33,
+      {roughness:0.9},boneG).scale.z=0.4;
+    heaLine(api,[[-0.6+prand(bi*5)*1.2,-0.9+bi*0.22,0.36],
+      [-0.1+prand(bi*5+1)*0.7,-0.75+bi*0.22,0.36]],0x8a6a42,0.75,boneG);
+  }
+  var boneP=heaPlate(api,"甲骨片",1.45,0.5,"#5a3d12","#ffe9a8");
+  boneP.position.set(0,-1.85,0.4);boneG.add(boneP);
+  var ding=heaDing(api);ding.scale.setScalar(0.95);
+  ding.position.set(3.95,0.55,0.35);root.add(ding);
+  var dingP=heaPlate(api,"青铜鼎 · 金文",1.95,0.52,"#2c3a24","#d8e8c8");
+  dingP.position.set(3.95,-1.35,0.75);root.add(dingP);
+  var bambooG=new THREE.Group();bambooG.position.set(-3.75,-2.05,0.9);root.add(bambooG);
+  for(var si=0;si<8;si++){
+    var strip=heaCyl(api,0.13,0.13,2.15,si%2?0xc9b078:0xbfa468,
+      -0.95+si*0.27,0,0,{roughness:0.75},bambooG,14);
+    strip.scale.z=0.45;
+    heaLine(api,[[-0.95+si*0.27,0.75,0.09],[-0.95+si*0.27,-0.7,0.09]],
+      0x5a4028,0.8,bambooG);
+  }
+  [-0.62,0.62].forEach(function(y){
+    heaBox(api,2.25,0.09,0.1,0xb93a2e,0,y,0.1,{roughness:0.6},bambooG);
+  });
+  var bamP=heaPlate(api,"竹简 · 小篆",1.85,0.52,"#5a4a12","#fff3cf");
+  bamP.position.set(0,-1.5,0.35);bambooG.add(bamP);
+  var brushG=new THREE.Group();brushG.position.set(3.7,-2.1,0.95);root.add(brushG);
+  heaCyl(api,0.62,0.72,0.34,0x2c3444,0,-0.55,0,{roughness:0.45},brushG,32);
+  heaCyl(api,0.48,0.48,0.1,0x14181f,0,-0.35,0,{roughness:0.25},brushG,32);
+  var brush=new THREE.Group();brush.position.set(0.15,0.45,0.25);
+  brush.rotation.z=0.62;brushG.add(brush);
+  heaCyl(api,0.09,0.11,1.9,0x8a5a34,0,0.75,0,{roughness:0.6},brush,16);
+  var tip2=api.mesh(new THREE.ConeGeometry(0.16,0.62,20),
+    miMat(api,0x2c2014,{roughness:0.85}),0,-0.5,0);
+  tip2.rotation.x=Math.PI;brush.add(tip2);
+  heaCyl(api,0.13,0.13,0.22,0xe8c766,0,-0.08,0,
+    {roughness:0.35,metalness:0.7},brush,16);
+  var seal=heaBox(api,0.62,0.85,0.62,0xb93a2e,-0.95,-0.35,0.2,{roughness:0.5},brushG);
+  heaBox(api,0.5,0.08,0.5,0xf5efe0,-0.95,-0.82,0.2,{roughness:0.6},brushG);
+  var brushP=heaPlate(api,"毛笔与印章",1.85,0.52,"#3a2c14","#ffe9a8");
+  brushP.position.set(0,-1.45,0.4);brushG.add(brushP);
+  /* 五阶段小碑 */
+  var STAGES=["甲骨文","金文","小篆","隶书","楷书"];
+  var stageDots=new THREE.Group();root.add(stageDots);
+  var dotMats=[];
+  STAGES.forEach(function(s,i){
+    var m=miMat(api,0x8fa2bc,{roughness:0.45,emissive:0x8fa2bc,emissiveIntensity:0.15});
+    dotMats.push(m);
+    var d=api.mesh(new THREE.SphereGeometry(0.17,22,16),m,-2.4+i*1.2,2.95,0.2);
+    stageDots.add(d);
+    var p=heaPlate(api,s,1.05,0.44,"#16345e","#cfe0f2");
+    p.position.set(-2.4+i*1.2,3.45,0.2);stageDots.add(p);
+    if(i<4)heaArrow(api,[-2.15+i*1.2,2.95,0.2],[-1.5+i*1.2,2.95,0.2],
+      0xe8c766,0.035,stageDots);
+  });
+  var flow=bioFlow(api,[[-4.2,2.2,0.8],[-2,2.6,0.8],[0.2,2.25,0.8],[2.4,2.6,0.8],[4.2,2.2,0.8]],
+    24,0xffe9a8,0.06,root);
+  var drift=heaDrift(api,root,227);
+  /* 字形笔画（归一化坐标，阶段越晚越直越匀） */
+  var GLYPHS={
+    ri:{char:"日",mean:"太阳的象形：圆圈加中间一点，后来方正化",
+      strokes:[[[-0.7,-1],[0.7,-1],[0.7,1],[-0.7,1],[-0.7,-1]],[[-0.7,0],[0.7,0]]]},
+    yue:{char:"月",mean:"月牙的象形：弯弯的月亮加中间一竖",
+      strokes:[[[-0.55,-1],[-0.15,-0.2],[-0.15,1],[0.65,0.75],[0.45,-0.1],[0.65,-1],[-0.55,-1]],
+        [[-0.15,0.25],[0.5,0.1]]]},
+    shan:{char:"山",mean:"三座山峰并立，中间最高",
+      strokes:[[[-0.8,-0.85],[-0.8,0.35],[0,0.35],[0,1],[0,0.35],[0.8,0.35],[0.8,-0.85]],
+        [[-0.95,-0.85],[0.95,-0.85]]]},
+    shui:{char:"水",mean:"中间水流，两侧水花飞溅",
+      strokes:[[[0,1.05],[0,-0.55],[-0.25,-0.95]],
+        [[-0.75,0.55],[-0.3,0.15],[-0.7,-0.35]],
+        [[0.75,0.55],[0.3,0.15],[0.7,-0.35]],
+        [[-0.45,-0.15],[-0.85,-0.8]],[[0.45,-0.15],[0.85,-0.8]]]},
+    ren:{char:"人",mean:"侧面站立的人形，弯腰垂臂",
+      strokes:[[[0.15,1.05],[-0.15,0.1],[-0.8,-0.95]],
+        [[-0.05,0.35],[0.45,-0.25],[0.8,-0.95]]]},
+    ma:{char:"马",mean:"马的侧面：头、鬃毛、身躯与四腿尾巴",
+      strokes:[[[-0.85,0.55],[-0.35,0.95],[0.35,0.95],[0.55,0.45],[0.55,-0.95]],
+        [[-0.85,0.55],[-0.35,0.35],[0.55,0.35]],
+        [[-0.35,0.35],[-0.35,-0.95]],[[0.1,0.35],[0.1,-0.6]]]}
+  };
+  function rebuildGlyph(){
+    heaClear(glyphG);
+    var G=GLYPHS[charKey],jitter=(4-evo)*0.055,r=0.075+evo*0.012;
+    G.strokes.forEach(function(st,si){
+      var pts=st.map(function(p,pi){
+        var jx=evo>=4?0:(prand(si*31+pi*7+evo*3)-0.5)*2*jitter;
+        var jy=evo>=4?0:(prand(si*17+pi*11+evo*5)-0.5)*2*jitter;
+        /* 早期更圆润象形：横向收窄、纵向拉长 */
+        var sx=1.12-evo*0.03,sy=1.28-evo*0.07;
+        return [(p[0]*sx+jx)*1.05,(p[1]*sy+jy)*1.05,0.12];
+      });
+      heaTube(api,pts,r,0x3a2c14,{roughness:0.75},glyphG);
+    });
+    if(evo>=3){ /* 隶变蚕头燕尾：横画两端加粗 */
+      G.strokes.forEach(function(st){
+        st.forEach(function(p){
+          heaSph(api,r*1.5,0x3a2c14,p[0]*1.05,p[1]*(1.28-evo*0.07)*1.05,0.12,
+            {roughness:0.75},glyphG).scale.z=0.55;
+        });
+      });
+    }
+  }
+  function apply(){
+    rebuildGlyph();
+    heaSetPlate(stageP,STAGES[evo]+" · "+GLYPHS[charKey].char,
+      2.3,0.6,"#5a3d12","#ffe9a8");
+    dotMats.forEach(function(m,i){
+      m.emissiveIntensity=i===evo?1.0:0.12;
+      m.color.setHex(i===evo?0xe8c766:0x8fa2bc);
+    });
+    return GLYPHS[charKey];
+  }
+  var info=apply();bioApplyCut(api,18);
+  function ro(){
+    return [["汉字",info.char+" —— "+info.mean],
+      ["演变阶段",STAGES[evo]+"（"+(evo+1)+" / 5）"],
+      ["载体",["龟甲兽骨","青铜器","竹简木牍","纸张普及","印刷与屏幕"][evo]],
+      ["规律","图画性减弱、线条化规范化，书写越来越便捷"],
+      ["阶段",["全景","象形图画","线条化规范化","现代汉字"][stage]]];
+  }
+  return {
+    pickables:[
+      heaPick("文物柜外层","文物柜外层框包住字碑与五种载体；点内部甲骨或竹简时自动隐藏，回全景恢复",
+        frame,14,heaV(0,0.1,0),3.8,3.6),
+      heaPick("中央字碑","拖动演变阶段，同一汉字从象形图画一步步变成规整楷书；隶变后笔画带蚕头燕尾",
+        tabletG,10.5,heaV(0,0.35,-0.7),2.9,2.4),
+      heaPick("甲骨片","刻在龟甲兽骨上的商代文字，钻凿灼兆看吉凶，是汉字最早的成熟形态",
+        boneG,8.5,null,1.9,1.35),
+      heaPick("青铜鼎","金文铸在青铜礼器上，笔画渐丰、结构渐稳，记功颂德",
+        ding,8.5,null,1.7,1.25),
+      heaPick("竹简","小篆写在竹简上，秦始皇统一文字，线条规整、结构定型",
+        bambooG,8.5,null,1.6,1.35),
+      heaPick("毛笔与印章","隶变之后笔画成型走向楷书；篆刻印章保留古文字的艺术生命",
+        brushG,8.5,null,1.6,1.3)
+    ],
+    initialSel:1,
+    slider:{label:"演变阶段",min:0,max:4,step:1,val:0,unit:"",
+      apply:function(v){evo=v;info=apply()},
+      readout:function(){return ro()}},
+    extra:{html:segRow("heaChar","选择汉字",
+        [["ri","日"],["yue","月"],["shan","山"],["shui","水"],["ren","人"],["ma","马"]])
+        +heaExtras("heaOracle",["象形图画","线条化规范化","现代汉字"],stage),
+      bind:function(){
+        bindSeg("heaChar",function(v){charKey=v;info=apply();api.setReadouts(ro())});
+        heaBindExtras(api,"heaOracle",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});}},
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      frame.position.z=explode*1.3;
+      tabletG.position.z=-0.7+explode*0.55;
+      ding.rotation.y=RM?0.35:Math.sin(t*0.55)*0.38;
+      brush.rotation.z=0.62+(RM?0:Math.sin(t*1.6)*0.07);
+      flow.update(t,RM?0:0.07,0.04);
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第七批 历史4：丝绸之路 ---------- */
+function buildHeaSilkroad(api,ch){
+  var root=heaRoot(api,-3.7),stage=ch===2?1:0,dist=4000,
+      explodeT=0,explode=0;
+  var frame=heaFrame(api,11.6,6.8,6.2,0xd8a860);frame.position.y=0.05;root.add(frame);
+  var terrainG=new THREE.Group();root.add(terrainG);
+  heaBox(api,10.6,0.5,5.8,0xc9a86a,0,-3.05,0,{roughness:0.9},terrainG);
+  heaBox(api,10.4,0.2,5.6,0xd8b878,0,-2.72,0,{roughness:0.92},terrainG);
+  /* 沙丘 + 雪山 + 绿洲 */
+  [[-2.6,1.9,1.5],[0.4,2.2,1.8],[2.9,1.8,1.35],[-0.9,-2.2,1.6],[1.9,-2.3,1.3]
+  ].forEach(function(d){
+    var dune=heaSph(api,d[2],0xe3c184,d[0],-3.15,d[1],{roughness:0.95},terrainG);
+    dune.scale.set(1.25,0.42,0.8);
+  });
+  [[-4.5,-2.0,1.25,2.2],[4.6,-2.1,1.35,2.4],[0.9,-2.45,0.95,1.6]].forEach(function(m){
+    var mt=heaMountain(api,m[2],m[3],0x8a7a68,true);
+    mt.position.set(m[0],-2.62,m[1]);terrainG.add(mt);
+  });
+  [[-1.85,0.95],[1.55,-0.95]].forEach(function(o){
+    var lake=heaCyl(api,0.62,0.68,0.1,0x3a9ad8,o[0],-2.56,o[1],
+      {roughness:0.15,transparent:true,opacity:0.9},terrainG,30);
+    lake.scale.z=0.72;
+    for(var pi=0;pi<4;pi++){
+      var tr=heaTree(api,0.72,0x2e7a4a);
+      tr.position.set(o[0]+Math.cos(pi*1.7)*0.78,-2.62,o[1]+Math.sin(pi*1.7)*0.55);
+      terrainG.add(tr);
+    }
+  });
+  var ROUTE=[[-4.55,-2.62,0.75],[-3.1,-2.62,-0.25],[-1.55,-2.62,0.55],
+    [0.1,-2.62,-0.45],[1.7,-2.62,0.35],[3.2,-2.62,-0.35],[4.6,-2.62,0.55]];
+  heaTube(api,ROUTE.map(function(p){return [p[0],-2.48,p[2]]}),0.075,0xb93a2e,
+    {emissive:0xb93a2e,emissiveIntensity:0.4,roughness:0.5},terrainG);
+  var routeCurve=new THREE.CatmullRomCurve3(
+    ROUTE.map(function(p){return heaV(p[0],p[1],p[2])}));
+  /* 四城 */
+  function cityAt(x,z,builder,label,bg,fg){
+    var g=new THREE.Group();g.position.set(x,-2.62,z);root.add(g);
+    builder(g);
+    var p=heaPlate(api,label,2.0,0.54,bg,fg);
+    p.position.set(0,2.95,0.45);g.add(p);
+    return g;
+  }
+  var changanG=cityAt(-4.55,-0.95,function(g){
+    var gate=heaGate(api,2.5,2.15);g.add(gate);
+    [-1,1].forEach(function(s){
+      var h=heaHouse(api,0.85,0.8,0.85,0xd8c8a8,0x5c4a34);
+      h.position.set(s*1.55,0,0.55);g.add(h);
+    });
+    var f=heaFlag(api,0xb93a2e,1.9,1.0);f.position.set(1.05,0,0.9);g.add(f);
+    g.userData.flag=f;
+  },"长安 · 起点","#5a3d12","#ffe9a8");
+  var dunhuangG=cityAt(-1.55,-1.35,function(g){
+    heaBox(api,2.3,2.5,0.75,0xb08a5c,0,1.25,0,{roughness:0.9},g);
+    for(var r2=0;r2<3;r2++)for(var c2=0;c2<4;c2++){
+      heaBox(api,0.36,0.52,0.1,0x2c2014,-0.82+c2*0.55,0.62+r2*0.72,0.4,
+        {roughness:0.85},g);
+      heaBox(api,0.44,0.09,0.16,0x8a6a42,-0.82+c2*0.55,0.93+r2*0.72,0.42,
+        {roughness:0.8},g);
+    }
+    var pag=heaHouse(api,0.8,1.5,0.8,0xa63d2e,0x3a4a5c);
+    pag.position.set(1.5,0,0.35);g.add(pag);
+  },"敦煌 · 莫高窟","#5a2c12","#ffd9b8");
+  var samarkandG=cityAt(1.7,-1.3,function(g){
+    heaBox(api,2.0,1.15,1.5,0xd8c8a8,0,0.58,0,{roughness:0.75},g);
+    var dome=heaSph(api,0.92,0x2ea88a,0,1.45,0,
+      {roughness:0.35,clearcoat:0.6},g);
+    dome.scale.y=1.12;
+    heaCyl(api,0.05,0.09,0.75,0xe8c766,0,2.75,0,
+      {roughness:0.35,metalness:0.7},g,12);
+    heaSph(api,0.13,0xe8c766,0,3.18,0,
+      {roughness:0.3,metalness:0.8,emissive:0x8a6a08,emissiveIntensity:0.5},g);
+    [-1,1].forEach(function(s){
+      heaCyl(api,0.17,0.22,2.3,0xc9b490,s*1.35,1.15,0.3,{roughness:0.7},g,18);
+      var cap=api.mesh(new THREE.ConeGeometry(0.3,0.62,18),
+        miMat(api,0x2ea88a,{roughness:0.45}),s*1.35,2.6,0.3);
+      g.add(cap);
+    });
+  },"撒马尔罕 · 中亚枢纽","#0e3a34","#b8f5e2");
+  var constantinopleG=cityAt(4.6,-1.0,function(g){
+    heaBox(api,2.1,1.0,1.55,0xcbb894,0,0.5,0,{roughness:0.75},g);
+    var dome=heaSph(api,1.0,0x8a6a8e,0,1.25,0,
+      {roughness:0.4,clearcoat:0.5},g);
+    dome.scale.y=0.92;
+    heaCyl(api,0.06,0.1,0.7,0xe8c766,0,2.45,0,
+      {roughness:0.35,metalness:0.7},g,12);
+    [-1,1].forEach(function(s){
+      heaCyl(api,0.13,0.18,2.7,0xd8c8a8,s*1.4,1.35,0.35,{roughness:0.7},g,16);
+      var cap=api.mesh(new THREE.ConeGeometry(0.26,0.7,16),
+        miMat(api,0x5c748c,{roughness:0.5}),s*1.4,3.05,0.35);
+      g.add(cap);
+    });
+  },"君士坦丁堡 · 终点","#3a2c4a","#e2d8f5");
+  /* 驼队 */
+  var caravanG=new THREE.Group();root.add(caravanG);
+  var camels=[];
+  [[0xe8d5a8,0],[0x7ee2ff,-0.16],[0xf0a8c4,-0.32]].forEach(function(cfg,i){
+    var cm=heaCamel(api,cfg[0]);cm.scale.setScalar(0.82-i*0.07);
+    caravanG.add(cm);camels.push({g:cm,off:cfg[1]});
+  });
+  var goodsG=new THREE.Group();goodsG.position.set(-3.5,-2.62,1.85);root.add(goodsG);
+  for(var gi=0;gi<3;gi++){
+    var roll=heaCyl(api,0.21,0.21,1.15,[0xd6456a,0x2ea88a,0xe8a33d][gi],
+      -0.55+gi*0.5,0.24,0,{roughness:0.45,clearcoat:0.5},goodsG,24);
+    roll.rotation.z=Math.PI/2.15;
+  }
+  var vasePts=[[0.03,0],[0.34,0.05],[0.46,0.4],[0.3,0.8],[0.2,1.0],[0.3,1.14]];
+  var vase=api.mesh(new THREE.LatheGeometry(
+    vasePts.map(function(p){return new THREE.Vector2(p[0],p[1])}),36),
+    miMat(api,0xeef2f8,{roughness:0.22,clearcoat:0.8}),1.05,0,0);
+  goodsG.add(vase);
+  var vband=api.mesh(new THREE.TorusGeometry(0.44,0.05,10,40),
+    miMat(api,0x2e5e8e,{roughness:0.35}),1.05,0.45,0);
+  vband.rotation.x=Math.PI/2;goodsG.add(vband);
+  [[1.75,0xe8734a],[2.2,0xc9452e]].forEach(function(s){
+    var sack=heaSph(api,0.34,0xc9a86a,s[0],0.3,0.1,{roughness:0.9},goodsG);
+    sack.scale.y=0.85;
+    heaCyl(api,0.3,0.34,0.14,s[1],s[0],0.58,0.1,{roughness:0.8},goodsG,20);
+  });
+  var goodsP=heaPlate(api,"丝绸 · 瓷器 · 香料",2.45,0.54,"#5a2c3a","#ffd9e8");
+  goodsP.position.set(0.55,1.75,0.4);goodsG.add(goodsP);
+  var priceP=heaPlate(api,"丝绸价格 ×7.0",2.2,0.58,"#5a4a08","#fff3cf");
+  priceP.position.set(3.3,1.55,1.15);root.add(priceP);
+  var flow=bioFlow(api,ROUTE.map(function(p){return [p[0],-2.15,p[2]]}),
+    34,0xffd76e,0.07,root);
+  var drift=heaDrift(api,root,231);
+  var STOPS=[[0,"长安"],["敦煌",1400],[3200,"撒马尔罕"],[8000,"君士坦丁堡"]];
+  function apply(){
+    var k=dist/8000;
+    camels.forEach(function(cm,i){
+      var kk=Math.max(0,Math.min(1,k+cm.off*0.35));
+      var pos=routeCurve.getPoint(kk),tan=routeCurve.getTangent(kk);
+      cm.g.position.set(pos.x,-2.62,pos.z+0.15);
+      cm.g.rotation.y=-Math.atan2(tan.z,tan.x);
+    });
+    var mult=Math.exp(0.00048*dist);
+    heaSetPlate(priceP,"丝绸价格 ×"+mult.toFixed(1),2.2,0.58,"#5a4a08","#fff3cf");
+    priceP.position.x=-3.6+k*7.2;
+    var place=dist<900?"河西走廊":dist<2400?"敦煌—塔克拉玛干":dist<4800?
+      "中亚（撒马尔罕一带）":dist<6800?"波斯—两河流域":"君士坦丁堡在望";
+    return {mult:mult,place:place};
+  }
+  var info=apply();bioApplyCut(api,18);
+  function ro(){
+    return [["距长安",dist+" km（全程约 8000 km）"],
+      ["驼队位置",info.place],
+      ["丝绸价格","出发价的 ×"+info.mult.toFixed(1)+"（转手加价+运输损耗）"],
+      ["东去西来","丝绸瓷器西行，玻璃香料、佛教与音乐东来"],
+      ["阶段",["全景","货物出发","驿站接力转手","抵达终点"][stage]]];
+  }
+  return {
+    pickables:[
+      heaPick("商路地图外层","商路地图外层框包住沙漠绿洲与四座城市；点内部驼队或城市时自动隐藏，回全景恢复",
+        frame,14.5,heaV(0,0.05,0),4.0,3.8),
+      heaPick("长安城","起点：丝绸瓷器从这里装驼西行，张骞前138年出使西域凿空通道",
+        changanG,10,heaV(-4.55,-1.1,-0.95),2.9,2.0),
+      heaPick("驼队","双峰驼耐旱负重，穿越河西走廊与塔克拉玛干；拖动距离看驼队东行西进",
+        caravanG,9.5,heaV(-0.2,-1.6,0.3),2.0,2.2),
+      heaPick("敦煌驿站","补给换乘之地，莫高窟壁画记录往来商旅与飞天乐舞",
+        dunhuangG,10,heaV(-1.55,-1.1,-1.35),2.9,2.0),
+      heaPick("撒马尔罕","中亚枢纽：货物在此集散转手，粟特商人是丝路的主角",
+        samarkandG,10,heaV(1.7,-1.0,-1.3),3.1,2.0),
+      heaPick("君士坦丁堡","终点：丝绸价比黄金，玻璃、香料、珠宝再由此东来",
+        constantinopleG,10,heaV(4.6,-1.1,-1.0),3.0,2.0),
+      heaPick("西行货物","丝绸、瓷器、茶叶西行；香料、玻璃、胡椒东来——文明随货物流动",
+        goodsG,9.5,null,2.1,1.7)
+    ],
+    initialSel:2,
+    slider:{label:"距长安距离",min:0,max:8000,step:100,val:4000,unit:" km",
+      apply:function(v){dist=v;info=apply()},
+      readout:function(){return ro()}},
+    extra:{html:heaExtras("heaSilk",["货物出发","驿站接力转手","抵达终点"],stage),
+      bind:function(){heaBindExtras(api,"heaSilk",{
+        stage:function(v){stage=v;api.setReadouts(ro())},
+        explode:function(v){explodeT=v}});}},
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      frame.position.z=explode*1.4;
+      camels.forEach(function(cm,i){
+        cm.g.position.y=-2.62+(RM?0:Math.abs(Math.sin(t*3.4+i*1.3))*0.05);
+        cm.g.rotation.z=RM?0:Math.sin(t*3.4+i*1.3)*0.03;
+      });
+      if(changanG.userData.flag)
+        changanG.userData.flag.userData.cloth.rotation.y=RM?0:Math.sin(t*3)*0.15;
+      flow.update(t,RM?0:0.06,0.045);
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第七批 历史5：古代水利工程 ---------- */
+function buildHeaWaterworks(api,ch){
+  var root=heaRoot(api,-3.7),stage=ch===2?1:0,level=3,
+      explodeT=0,explode=0;
+  var frame=heaFrame(api,11.6,6.8,6.4,0x3a9ad8);frame.position.y=0.05;root.add(frame);
+  var terrainG=new THREE.Group();root.add(terrainG);
+  heaBox(api,10.6,0.5,5.9,0x7a8a5c,0,-3.05,0,{roughness:0.9},terrainG);
+  [[-4.4,-2.1,1.5,2.5],[-2.9,-2.45,1.05,1.7],[4.5,-2.2,1.3,2.1]].forEach(function(m){
+    var mt=heaMountain(api,m[2],m[3],0x5c7a52,true);
+    mt.position.set(m[0],-2.8,m[1]);terrainG.add(mt);
+  });
+  for(var ti=0;ti<10;ti++){
+    var tr=heaTree(api,0.66+prand(ti*3)*0.4,0x3f8a4a);
+    tr.position.set(-4.8+prand(ti*3+1)*3.4,-2.8,-2.3+prand(ti*3+2)*1.1);
+    terrainG.add(tr);
+  }
+  /* 岷江来水 + 内江 + 外江（水带） */
+  function river(pts,w,c,op){
+    var m=heaTube(api,pts,w,c,{transparent:true,opacity:op||0.88,roughness:0.12,
+      clearcoat:0.7,emissive:0x0e4a6e,emissiveIntensity:0.3},terrainG);
+    m.scale.y=0.42;return m;
+  }
+  var mainRiver=river([[-5.1,-2.35,-1.15],[-3.4,-2.35,-0.75],[-1.7,-2.35,-0.25]],0.62,0x2e8ec9);
+  var innerRiver=river([[-1.55,-2.35,-0.1],[0.2,-2.35,0.75],[2.1,-2.35,1.25],[4.1,-2.35,1.55]],0.46,0x3ab0e8);
+  var outerRiver=river([[-1.55,-2.35,-0.45],[0.3,-2.35,-1.25],[2.4,-2.35,-1.55],[5.1,-2.35,-1.7]],0.52,0x2e7ab8);
+  /* 鱼嘴分水堤：楔形岛体 + 竹笼卵石 */
+  var fishG=new THREE.Group();fishG.position.set(-1.55,-2.8,-0.28);root.add(fishG);
+  var wedge=api.mesh(new THREE.ConeGeometry(0.95,2.5,4),
+    miMat(api,0x9a8a72,{roughness:0.85,flatShading:true}),0,0.55,0);
+  wedge.rotation.z=Math.PI/2;wedge.rotation.y=Math.PI/4;
+  wedge.scale.set(1,1,0.62);fishG.add(wedge);
+  for(var fi=0;fi<16;fi++){
+    heaSph(api,0.13+prand(fi*3)*0.09,fi%3?0xb8a888:0x8a9a68,
+      -1.05+prand(fi*3+1)*2.0,0.72+prand(fi*3+2)*0.35,-0.4+prand(fi*5)*0.8,
+      {roughness:0.9},fishG);
+  }
+  var fishP=heaPlate(api,"鱼嘴分水堤",2.0,0.56,"#2c3a24","#d8e8c8");
+  fishP.position.set(0,1.95,0.4);fishG.add(fishP);
+  /* 飞沙堰：低堰 + 溢流 */
+  var feishaG=new THREE.Group();feishaG.position.set(0.55,-2.8,0.62);root.add(feishaG);
+  heaBox(api,2.15,0.62,0.55,0xa89878,0,0.31,0,{roughness:0.85},feishaG);
+  for(var fj=0;fj<7;fj++)
+    heaCyl(api,0.16,0.16,0.72,0xb8a888,-0.9+fj*0.3,0.36,0.3,{roughness:0.85},feishaG,14);
+  var spill=heaTube(api,[[0.2,0.72,0.25],[0.75,0.35,-0.55],[1.35,0.12,-1.15]],0.2,
+    0x9fdcff,{transparent:true,opacity:0.85,roughness:0.12},feishaG);
+  spill.scale.y=0.6;
+  var feiP=heaPlate(api,"飞沙堰",1.55,0.52,"#0e3a4f","#c9f2ff");
+  feiP.position.set(0,1.45,0.45);feishaG.add(feiP);
+  /* 宝瓶口：两山夹口 + 引水渠 */
+  var bottleG=new THREE.Group();bottleG.position.set(2.55,-2.8,1.15);root.add(bottleG);
+  [-1,1].forEach(function(s){
+    var rock=heaMountain(api,0.95,2.15,0x6a7a62,false);
+    rock.position.set(s*0.78,0,s*0.28);bottleG.add(rock);
+  });
+  heaBox(api,0.62,0.5,1.5,0x3ab0e8,0,0.28,0,
+    {transparent:true,opacity:0.88,roughness:0.12},bottleG);
+  var botP=heaPlate(api,"宝瓶口",1.55,0.52,"#0e3a4f","#c9f2ff");
+  botP.position.set(0,2.65,0.4);bottleG.add(botP);
+  /* 灌区稻田 */
+  var fieldG=new THREE.Group();fieldG.position.set(3.85,-2.8,0.15);root.add(fieldG);
+  for(var r2=0;r2<3;r2++)for(var c2=0;c2<3;c2++){
+    heaBox(api,0.78,0.16,0.78,(r2+c2)%2?0x6ab84a:0x8ad45e,
+      -0.85+c2*0.85,0.1,-0.85+r2*0.85,{roughness:0.8},fieldG);
+    heaBox(api,0.82,0.07,0.82,0x9fdcff,-0.85+c2*0.85,0.2,-0.85+r2*0.85,
+      {transparent:true,opacity:0.45,roughness:0.1},fieldG);
+  }
+  var farm=heaHouse(api,1.05,0.85,0.95,0xf2e3c0,0x5c4a34);
+  farm.position.set(0.15,0,1.85);fieldG.add(farm);
+  var fieldP=heaPlate(api,"成都平原灌区",2.15,0.54,"#1d4a24","#c8f5c8");
+  fieldP.position.set(0,1.35,1.2);fieldG.add(fieldP);
+  /* 大运河 + 水车 + 漕船 */
+  var canalG=new THREE.Group();canalG.position.set(1.4,-2.8,2.35);root.add(canalG);
+  heaBox(api,6.6,0.3,0.95,0x2e7ab8,0,0.18,0,
+    {transparent:true,opacity:0.9,roughness:0.12},canalG);
+  heaBox(api,6.6,0.34,0.14,0x9a8a72,0,0.2,0.55,{roughness:0.85},canalG);
+  heaBox(api,6.6,0.34,0.14,0x9a8a72,0,0.2,-0.55,{roughness:0.85},canalG);
+  var boatG=new THREE.Group();boatG.position.set(-1.6,0.32,0);canalG.add(boatG);
+  heaBox(api,1.7,0.34,0.62,0x7a5636,0,0.17,0,{roughness:0.65},boatG);
+  heaBox(api,0.85,0.52,0.55,0xa8763e,-0.15,0.6,0,{roughness:0.65},boatG);
+  var boatRoof=api.mesh(new THREE.ConeGeometry(0.62,0.4,4),
+    miMat(api,0x5c4a34,{roughness:0.7}),-0.15,1.05,0);
+  boatRoof.rotation.y=Math.PI/4;boatRoof.scale.set(1.25,1,0.85);boatG.add(boatRoof);
+  heaCyl(api,0.04,0.05,1.5,0x6a4a2a,0.55,0.95,0,{roughness:0.7},boatG,10);
+  heaBox(api,0.05,0.85,0.72,0xf5efe0,0.48,1.05,0,{roughness:0.8},boatG);
+  var wheelG=new THREE.Group();wheelG.position.set(2.65,0.95,0.75);canalG.add(wheelG);
+  var rim=api.mesh(new THREE.TorusGeometry(0.92,0.08,12,44),
+    miMat(api,0xa8763e,{roughness:0.65}));
+  wheelG.add(rim);
+  for(var wi=0;wi<8;wi++){
+    var wa=wi/8*Math.PI*2;
+    heaBox(api,0.1,0.92,0.1,0x8a6a42,Math.cos(wa)*0.46,Math.sin(wa)*0.46,0,
+      {roughness:0.65},wheelG).rotation.z=wa+Math.PI/2;
+    heaBox(api,0.34,0.24,0.3,0xc9a86a,Math.cos(wa)*0.92,Math.sin(wa)*0.92,0,
+      {roughness:0.7},wheelG).rotation.z=wa;
+  }
+  heaCyl(api,0.12,0.12,0.5,0x6a4a2a,0,0,0,{roughness:0.6},wheelG,16)
+    .rotation.x=Math.PI/2;
+  [-1,1].forEach(function(s){
+    var leg=heaBox(api,0.12,1.5,0.12,0x7a5a34,2.65+s*0.42,0.35,0.75,
+      {roughness:0.7},canalG);
+    leg.rotation.z=s*0.32;
+  });
+  var canalP=heaPlate(api,"大运河 · 水车提水",2.5,0.54,"#0e3a4f","#c9f2ff");
+  canalP.position.set(0.4,2.15,0.5);canalG.add(canalP);
+  var splitP=heaPlate(api,"内江 55% · 外江 45%",2.7,0.58,"#0e3a4f","#c9f2ff");
+  splitP.position.set(-1.5,1.65,0.9);root.add(splitP);
+  var flowIn=bioFlow(api,[[-4.9,-2.05,-1.1],[-2.6,-2.05,-0.55],[-1.2,-2.05,0.25],
+    [0.8,-2.05,0.95],[2.55,-2.05,1.2],[3.9,-2.05,0.7]],34,0x9fdcff,0.07,root);
+  var flowOut=bioFlow(api,[[-1.2,-2.05,-0.6],[0.8,-2.05,-1.35],[3,-2.05,-1.6],[4.9,-2.05,-1.7]],
+    26,0x7ec8f2,0.07,root);
+  var drift=heaDrift(api,root,239);
+  function apply(){
+    var inner=Math.round(60-level*2);
+    heaSetPlate(splitP,"内江 "+inner+"% · 外江 "+(100-inner)+"%",
+      2.7,0.58,"#0e3a4f","#c9f2ff");
+    var wy=-2.35+level*0.045;
+    mainRiver.position.y=level*0.045;
+    innerRiver.position.y=level*0.03;
+    outerRiver.position.y=level*0.055;
+    spill.visible=level>=4;
+    spill.scale.setScalar(0.6+level*0.09);
+    return {inner:inner,wy:wy};
+  }
+  var info=apply();bioApplyCut(api,18);
+  function ro(){
+    return [["岷江水位（相对）",level.toFixed(1)+" m"],
+      ["分流比","内江 "+info.inner+"% · 外江 "+(100-info.inner)+"%"],
+      ["调节原理",level<4?"枯水期多引水入内江保灌溉":
+        level<7?"水位渐涨，外江分洪比例自动上升":"洪水期六成走外江，飞沙堰溢洪排沙"],
+      ["工程年龄","前256年李冰父子主持修建，至今仍在灌溉"],
+      ["阶段",["全景","枯水期分水","洪水期泄洪","飞沙排沙"][stage]]];
+  }
+  return {
+    pickables:[
+      heaPick("水利沙盘外层","水利沙盘外层框包住岷江、三大主体与灌区；点内部鱼嘴或宝瓶口时自动隐藏，回全景恢复",
+        frame,14.5,heaV(0,0.05,0),4.0,3.8),
+      heaPick("鱼嘴分水堤","形如鱼嘴的楔形堤把岷江分成内江外江：枯水六成入内江、洪水六成走外江，自动调节",
+        fishG,10,heaV(-1.55,-1.7,-0.28),2.4,1.9),
+      heaPick("飞沙堰","低堰溢洪：洪水漫过堰顶排入外江，弯道环流把泥沙一并甩出，内江不淤",
+        feishaG,9.5,heaV(0.55,-1.9,0.62),1.9,1.7),
+      heaPick("宝瓶口","人工凿开的山口引水入灌区，口宽决定进水量——成都平原的「水龙头」",
+        bottleG,9.5,heaV(2.55,-1.5,1.15),2.9,1.8),
+      heaPick("成都平原灌区","内江水经宝瓶口灌溉千万亩良田，「天府之国」由此而来",
+        fieldG,10.5,heaV(3.85,-2.1,0.15),1.8,2.0),
+      heaPick("大运河与水车","大运河南北沟通五大水系漕运粮草；水车提水灌溉是农田的毛细血管",
+        canalG,12,heaV(1.4,-1.7,2.35),2.4,2.8)
+    ],
+    initialSel:1,
+    slider:{label:"岷江水位（相对）",min:0,max:10,step:0.5,val:3,unit:" m",
+      apply:function(v){level=v;info=apply()},
+      readout:function(){return ro()}},
+    extra:{html:heaExtras("heaWater",["枯水期分水","洪水期泄洪","飞沙排沙"],stage),
+      bind:function(){heaBindExtras(api,"heaWater",{
+        stage:function(v){stage=v;api.setReadouts(ro())},
+        explode:function(v){explodeT=v}});}},
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      frame.position.z=explode*1.4;
+      wheelG.rotation.z=RM?0.4:-t*(0.5+level*0.09);
+      boatG.position.x=-1.6+(RM?0.8:Math.sin(t*0.32)*1.5);
+      boatG.position.y=0.32+(RM?0:Math.sin(t*1.8)*0.035);
+      flowIn.update(t,RM?0:0.05+info.inner*0.0012,0.045);
+      flowOut.update(t,RM?0:0.05+(100-info.inner)*0.0012,0.045);
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第七批 历史6：大航海时代 ---------- */
+function buildHeaSail(api,ch){
+  var root=heaRoot(api,-3.6),stage=ch===2?1:0,explorer="dias",days=60,
+      explodeT=0,explode=0;
+  var frame=heaFrame(api,11.6,6.9,5.6,0x2e6e8e);frame.position.y=0.1;root.add(frame);
+  /* 地球与航线 */
+  var globeG=new THREE.Group();globeG.position.set(-0.7,0.35,-1.15);root.add(globeG);
+  var ocean=heaSph(api,2.55,0x1d5a8e,0,0,0,
+    {roughness:0.28,clearcoat:0.65},globeG);
+  ocean.scale.z=0.82;
+  /* 大陆色块（示意） */
+  [[-1.35,0.95,1.85,0.95,0x4a8a4a],[-0.95,-0.75,1.95,0.72,0x5c9a52],
+   [0.75,1.15,1.9,0.85,0xc9b478],[1.05,-0.35,1.85,0.95,0xd8b878],
+   [1.75,0.75,1.45,0.6,0x7ab648],[0.15,1.85,1.55,0.55,0xe8eef2]
+  ].forEach(function(c){
+    var m=heaSph(api,c[3],c[4],c[0],c[1],c[2],{roughness:0.8},globeG);
+    m.scale.set(1,0.78,0.32);
+  });
+  for(var li=-2;li<=2;li++){
+    var ring=api.mesh(new THREE.TorusGeometry(2.56*Math.cos(li*0.42),0.016,8,72),
+      miMat(api,0x9fdcff,{transparent:true,opacity:0.5,roughness:0.4}),
+      0,2.55*Math.sin(li*0.42),0);
+    ring.rotation.x=Math.PI/2;ring.scale.y=0.82;globeG.add(ring);
+  }
+  var ROUTES={
+    dias:{name:"迪亚士 · 1488",dest:"好望角",pts:[[-1.5,1.55,2.15],[-1.75,0.5,2.2],
+      [-1.35,-0.7,2.15],[-0.45,-1.75,1.95]],c:0xf5c542},
+    gama:{name:"达伽马 · 1498",dest:"印度卡利卡特",pts:[[-1.5,1.55,2.15],[-1.4,-0.6,2.18],
+      [-0.2,-1.7,2.0],[1.15,-0.9,2.05],[1.65,0.35,1.95]],c:0x7ee2a8},
+    columbus:{name:"哥伦布 · 1492",dest:"美洲（巴哈马）",pts:[[-1.65,1.45,2.05],
+      [-2.35,1.0,1.55],[-2.5,0.35,1.15],[-2.1,-0.15,1.7]],c:0xf0857a},
+    magellan:{name:"麦哲伦船队 · 1519—1522",dest:"环球一周回西班牙",
+      pts:[[-1.6,1.5,2.1],[-2.45,0.2,1.3],[-1.7,-1.5,1.75],[0.1,-2.15,1.6],
+        [1.9,-1.15,1.7],[2.35,0.55,1.25],[1.2,1.75,1.8],[-0.4,2.0,1.95],[-1.6,1.5,2.1]],
+      c:0x7ee2ff}};
+  var routeG=new THREE.Group();globeG.add(routeG);
+  var routeMeshes={};
+  Object.keys(ROUTES).forEach(function(k){
+    var R=ROUTES[k];
+    routeMeshes[k]=heaTube(api,R.pts,0.045,R.c,
+      {emissive:R.c,emissiveIntensity:0.75,roughness:0.35},routeG);
+    R.pts.forEach(function(p,i){
+      if(i===0||i===R.pts.length-1)
+        heaSph(api,0.11,R.c,p[0],p[1],p[2],
+          {emissive:R.c,emissiveIntensity:0.9},routeG);
+    });
+  });
+  var globeP=heaPlate(api,"世界地图 · 四条新航路",2.9,0.58,"#0e3a4f","#c9f2ff");
+  globeP.position.set(0,3.25,0.6);globeG.add(globeP);
+  /* 帆船（沿航线移动的小船 + 前景大船） */
+  var shipG=new THREE.Group();root.add(shipG);
+  var bigShip=heaShip(api,0xf5efe0);bigShip.scale.setScalar(0.92);
+  bigShip.position.set(3.15,-2.35,1.35);bigShip.rotation.y=-0.42;shipG.add(bigShip);
+  var sea=heaCyl(api,2.15,2.3,0.22,0x1d6ea8,3.15,-2.95,1.35,
+    {roughness:0.15,transparent:true,opacity:0.92},shipG,44);
+  sea.scale.z=0.78;
+  for(var wv=0;wv<7;wv++){
+    var wave=api.mesh(new THREE.TorusGeometry(0.32+wv*0.16,0.028,8,40),
+      miMat(api,0x9fdcff,{transparent:true,opacity:0.65,roughness:0.3}),
+      3.15,-2.82,1.35);
+    wave.rotation.x=Math.PI/2;wave.scale.y=0.78;shipG.add(wave);
+  }
+  var shipP=heaPlate(api,"远洋帆船",1.7,0.52,"#0e3a4f","#c9f2ff");
+  shipP.position.set(3.15,1.35,1.9);shipG.add(shipP);
+  /* 罗盘 */
+  var compassG=new THREE.Group();compassG.position.set(-4.35,-1.95,1.25);root.add(compassG);
+  heaCyl(api,0.95,1.05,0.34,0x6a4a2a,0,0,0,{roughness:0.55},compassG,40);
+  heaCyl(api,0.82,0.82,0.1,0xf5efe0,0,0.2,0,{roughness:0.5},compassG,40);
+  for(var ci=0;ci<12;ci++){
+    var ca=ci/12*Math.PI*2;
+    heaBox(api,0.07,0.06,0.3,ci%3?0x8a7a5c:0xb93a2e,
+      Math.cos(ca)*0.62,0.27,Math.sin(ca)*0.62,{roughness:0.55},compassG)
+      .rotation.y=-ca+Math.PI/2;
+  }
+  var needle=new THREE.Group();needle.position.y=0.32;compassG.add(needle);
+  var nN=api.mesh(new THREE.ConeGeometry(0.13,0.78,14),
+    miMat(api,0xd64541,{roughness:0.4,emissive:0x7a1408,emissiveIntensity:0.4}),
+    0,0,-0.36);
+  nN.rotation.x=-Math.PI/2;needle.add(nN);
+  var nS=api.mesh(new THREE.ConeGeometry(0.13,0.78,14),
+    miMat(api,0x33455e,{roughness:0.4}),0,0,0.36);
+  nS.rotation.x=Math.PI/2;needle.add(nS);
+  heaSph(api,0.11,0xe8c766,0,0.36,0,{roughness:0.3,metalness:0.8},compassG);
+  var compP=heaPlate(api,"罗盘 · 指北",1.95,0.54,"#5a3d12","#ffe9a8");
+  compP.position.set(0,1.05,0.45);compassG.add(compP);
+  /* 星盘 */
+  var astroG=new THREE.Group();astroG.position.set(-4.3,1.55,0.85);root.add(astroG);
+  [0.95,0.72,0.48].forEach(function(r,i){
+    var ring=api.mesh(new THREE.TorusGeometry(r,0.045,12,56),
+      miMat(api,0xc9a24d,{roughness:0.32,metalness:0.8}));
+    ring.rotation.x=i*0.55;ring.rotation.y=i*0.4;astroG.add(ring);
+  });
+  heaSph(api,0.17,0xe8c766,0,0,0,
+    {roughness:0.3,metalness:0.8,emissive:0x8a6a08,emissiveIntensity:0.5},astroG);
+  heaArrow(api,[0,0,0],[0.75,0.62,0.25],0xffe94d,0.04,astroG);
+  heaSph(api,0.12,0xfff3cf,0.85,0.72,0.28,
+    {emissive:0xffe9a8,emissiveIntensity:1.0},astroG);
+  var astroP=heaPlate(api,"星盘 · 测纬度",2.0,0.54,"#3a2c4a","#e2d8f5");
+  astroP.position.set(0,-1.5,0.4);astroG.add(astroP);
+  /* 香料群岛 */
+  var spiceG=new THREE.Group();spiceG.position.set(4.45,1.35,0.35);root.add(spiceG);
+  var isle=heaSph(api,0.95,0xd8b878,0,-0.75,0,{roughness:0.9},spiceG);
+  isle.scale.set(1.25,0.42,0.9);
+  for(var pi=0;pi<3;pi++){
+    var palm=new THREE.Group();
+    palm.position.set(-0.55+pi*0.55,-0.45,(pi%2)*0.4-0.2);spiceG.add(palm);
+    var trunk=heaCyl(api,0.06,0.09,1.25,0x8a6a42,0,0.62,0,{roughness:0.8},palm,10);
+    trunk.rotation.z=0.22-pi*0.18;
+    for(var lf=0;lf<6;lf++){
+      var la=lf/6*Math.PI*2;
+      var leaf=heaSph(api,0.42,0x2e8a4a,Math.cos(la)*0.42,1.32,Math.sin(la)*0.42,
+        {roughness:0.75},palm);
+      leaf.scale.set(1.25,0.22,0.5);leaf.rotation.y=-la;
+    }
+    heaSph(api,0.11,0x6a4a2a,0.08,1.18,0.1,{roughness:0.7},palm);
+  }
+  [[-0.7,0xe8734a],[0,0xc9452e],[0.7,0xe8a33d]].forEach(function(s){
+    var sack=heaSph(api,0.3,0xc9a86a,s[0],-0.32,0.62,{roughness:0.9},spiceG);
+    sack.scale.y=0.85;
+    heaCyl(api,0.26,0.3,0.13,s[1],s[0],-0.05,0.62,{roughness:0.8},spiceG,18);
+  });
+  var spiceP=heaPlate(api,"香料群岛",1.7,0.52,"#5a2408","#ffd9b8");
+  spiceP.position.set(0,1.85,0.4);spiceG.add(spiceP);
+  var flow=bioFlow(api,[[-4.6,2.7,1.0],[-2,3.0,1.0],[0.6,2.7,1.0],[3,3.0,1.0],[4.6,2.7,1.0]],
+    26,0x9fdcff,0.06,root);
+  var drift=heaDrift(api,root,241);
+  function apply(){
+    Object.keys(routeMeshes).forEach(function(k){
+      var on=k===explorer;
+      routeMeshes[k].material.emissiveIntensity=on?1.15:0.12;
+      routeMeshes[k].material.transparent=!on;
+      routeMeshes[k].material.opacity=on?1:0.35;
+      routeMeshes[k].scale.setScalar(on?1.35:1);
+    });
+    var water=Math.max(0,Math.round(100-days*0.42));
+    return {R:ROUTES[explorer],water:water};
+  }
+  var info=apply();bioApplyCut(api,18);
+  function ro(){
+    return [["航海家",info.R.name],
+      ["目的地",info.R.dest],
+      ["航行天数",days+" 天"],
+      ["淡水剩余（示意）",info.water+" %"+(info.water<25?"，补给告急、坏血病风险大":"")],
+      ["意义","新航路开辟，世界开始连成一体"],
+      ["阶段",["全景","欧洲港口出发","大洋航行","新航路开通"][stage]]];
+  }
+  return {
+    pickables:[
+      heaPick("航海图外层","航海图外层框包住地球、帆船与导航仪器；点内部航线或罗盘时自动隐藏，回全景恢复",
+        frame,14.5,heaV(0,0.1,0),4.1,3.8),
+      heaPick("地球与航线","四条新航路：迪亚士绕好望角、达伽马到印度、哥伦布到美洲、麦哲伦环球",
+        globeG,12,heaV(-0.7,0.35,-1.15),3.4,2.9),
+      heaPick("远洋帆船","风帆加星盘罗盘，载着淡水、咸肉与货物远航数月",
+        shipG,10.5,heaV(3.15,-1.2,1.35),2.9,2.2),
+      heaPick("罗盘","中国发明经阿拉伯传到欧洲，磁针指北让远洋航行不再靠岸边摸索",
+        compassG,8.5,null,1.5,1.25),
+      heaPick("星盘","测北极星或太阳高度算出纬度，是大航海时代的定位仪",
+        astroG,8.5,null,1.5,1.25),
+      heaPick("香料群岛","胡椒、丁香价比黄金——寻找香料产地是远航的原动力",
+        spiceG,9,heaV(4.45,1.35,0.35),2.2,1.6)
+    ],
+    initialSel:1,
+    slider:{label:"航行天数",min:0,max:200,step:5,val:60,unit:" 天",
+      apply:function(v){days=v;info=apply()},
+      readout:function(){return ro()}},
+    extra:{html:segRow("heaSail","选择航海家",
+        [["dias","迪亚士"],["gama","达伽马"],["columbus","哥伦布"],["magellan","麦哲伦"]])
+        +heaExtras("heaSailX",["欧洲港口出发","大洋航行","新航路开通"],stage),
+      bind:function(){
+        bindSeg("heaSail",function(v){explorer=v;info=apply();api.setReadouts(ro())});
+        heaBindExtras(api,"heaSailX",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});}},
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      frame.position.z=explode*1.4;
+      globeG.rotation.y=RM?0.12:Math.sin(t*0.22)*0.16;
+      bigShip.position.y=-2.35+(RM?0:Math.sin(t*1.5)*0.07);
+      bigShip.rotation.z=RM?0:Math.sin(t*1.1)*0.035;
+      needle.rotation.y=RM?0.2:Math.sin(t*1.3)*0.35;
+      astroG.rotation.y=RM?0.3:t*0.35;
+      flow.update(t,RM?0:0.07,0.04);
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第七批 历史7：工业革命机器演进 ---------- */
+function buildHeaIndustrial(api,ch){
+  var root=heaRoot(api,-3.65),stage=ch===2?1:0,year=1850,
+      explodeT=0,explode=0;
+  var frame=heaFrame(api,11.8,6.9,5.8,0x5c748c);frame.position.y=0.08;root.add(frame);
+  var floorG=new THREE.Group();root.add(floorG);
+  heaBox(api,10.8,0.42,5.4,0x4a5568,0,-3.2,0,{roughness:0.8},floorG);
+  heaBox(api,10.6,0.16,5.2,0x5c6a7e,0,-2.92,0,{roughness:0.75},floorG);
+  for(var fi=0;fi<9;fi++)
+    heaBox(api,0.06,0.05,5.0,0xe8c766,-4.8+fi*1.2,-2.82,0,
+      {roughness:0.6,transparent:true,opacity:0.5},floorG);
+  /* 珍妮纺纱机 */
+  var jennyG=new THREE.Group();jennyG.position.set(-4.15,-2.85,0.75);root.add(jennyG);
+  heaBox(api,2.0,0.18,1.05,0x8a6a42,0,0.35,0,{roughness:0.65},jennyG);
+  [-1,1].forEach(function(s){
+    heaBox(api,0.14,1.5,1.0,0x7a5a34,s*0.92,0.95,0,{roughness:0.65},jennyG);
+  });
+  heaBox(api,2.0,0.14,0.14,0x7a5a34,0,1.68,0.42,{roughness:0.65},jennyG);
+  var spindles=[];
+  for(var si=0;si<8;si++){
+    var sx=-0.8+si*0.23;
+    var sp=heaCyl(api,0.035,0.05,0.95,0xd8dee8,sx,1.05,0.3,
+      {roughness:0.35,metalness:0.7},jennyG,10);
+    spindles.push(sp);
+    heaCyl(api,0.09,0.11,0.5,0xf5efe0,sx,0.72,-0.28,{roughness:0.85},jennyG,14);
+    heaLine(api,[[sx,0.95,-0.28],[sx,1.35,0.3]],0xffffff,0.85,jennyG);
+  }
+  var jennyWheel=heaGear(api,0.52,0xa8763e,10);
+  jennyWheel.position.set(1.25,0.95,0);jennyG.add(jennyWheel);
+  var jennyP=heaPlate(api,"珍妮纺纱机 · 1765",2.5,0.56,"#5a3d12","#ffe9a8");
+  jennyP.position.set(0,2.25,0.45);jennyG.add(jennyP);
+  /* 蒸汽机 */
+  var steamG=new THREE.Group();steamG.position.set(-0.55,-2.85,-0.75);root.add(steamG);
+  var boiler=heaCyl(api,0.85,0.85,2.3,0x3a4658,-0.75,1.0,0,
+    {roughness:0.42,metalness:0.6},steamG,36);
+  boiler.rotation.z=Math.PI/2;
+  [-1.55,-0.75,0.05].forEach(function(x){
+    var band=api.mesh(new THREE.TorusGeometry(0.87,0.055,10,44),
+      miMat(api,0xc9a24d,{roughness:0.35,metalness:0.75}),x,1.0,0);
+    band.rotation.y=Math.PI/2;steamG.add(band);
+  });
+  heaBox(api,1.1,0.85,1.15,0x5c3a28,-1.75,0.42,0,{roughness:0.75},steamG);
+  var fireDoor=heaBox(api,0.62,0.52,0.1,0xf57a2e,-1.75,0.45,0.6,
+    {emissive:0xd6451a,emissiveIntensity:1.0,roughness:0.5},steamG);
+  heaCyl(api,0.16,0.22,1.7,0x4a5568,-1.65,2.35,0,
+    {roughness:0.5,metalness:0.5},steamG,20);
+  var smoke=bioDrift(api,42,[-0.4,0,-0.4,0.8,1.9,0.8],0xcfd8e2,0.3,steamG,307);
+  smoke.obj.position.set(-1.65,3.3,0);
+  var cylinder=heaCyl(api,0.42,0.42,1.35,0x6a7a8e,0.85,1.55,0,
+    {roughness:0.38,metalness:0.65},steamG,30);
+  var piston=heaCyl(api,0.07,0.07,1.15,0xd8dee8,0.85,2.55,0,
+    {roughness:0.3,metalness:0.85},steamG,12);
+  var beam=heaBox(api,2.5,0.2,0.24,0x8a5a34,0.55,3.05,0,{roughness:0.6},steamG);
+  heaBox(api,0.22,3.0,0.22,0x5c4a34,-0.15,1.5,-0.35,{roughness:0.65},steamG);
+  var flywheel=heaGear(api,1.02,0x8a3d2e,14);
+  flywheel.position.set(1.85,1.05,0.35);steamG.add(flywheel);
+  var rod=heaBox(api,1.7,0.11,0.11,0xd8dee8,1.35,2.35,0.3,
+    {roughness:0.35,metalness:0.8},steamG);
+  var steamP=heaPlate(api,"瓦特蒸汽机 · 1776",2.6,0.58,"#2c3444","#d8e8f8");
+  steamP.position.set(0,4.05,0.5);steamG.add(steamP);
+  /* 蒸汽机车 */
+  var locoG=new THREE.Group();locoG.position.set(3.35,-2.85,0.95);root.add(locoG);
+  heaBox(api,3.6,0.16,0.14,0x8a8f98,0,0.14,0.42,{roughness:0.4,metalness:0.7},locoG);
+  heaBox(api,3.6,0.16,0.14,0x8a8f98,0,0.14,-0.42,{roughness:0.4,metalness:0.7},locoG);
+  for(var ti=0;ti<8;ti++)
+    heaBox(api,0.24,0.1,1.15,0x6a4a2a,-1.6+ti*0.46,0.06,0,{roughness:0.75},locoG);
+  heaBox(api,3.15,0.3,1.05,0x2c3444,0,0.72,0,{roughness:0.5,metalness:0.4},locoG);
+  var locoBoiler=heaCyl(api,0.52,0.52,1.95,0x1f4a3a,0.45,1.42,0,
+    {roughness:0.38,metalness:0.55,clearcoat:0.5},locoG,34);
+  locoBoiler.rotation.z=Math.PI/2;
+  heaCyl(api,0.14,0.24,0.85,0x2c3444,1.25,2.25,0,
+    {roughness:0.45,metalness:0.5},locoG,18);
+  heaSph(api,0.3,0xc9a24d,0.35,2.05,0,
+    {roughness:0.32,metalness:0.8},locoG).scale.y=0.85;
+  heaBox(api,1.0,1.45,1.1,0x24403a,-1.05,1.6,0,{roughness:0.5,metalness:0.35},locoG);
+  heaBox(api,1.15,0.14,1.25,0x2c3444,-1.05,2.4,0,{roughness:0.5},locoG);
+  heaBox(api,0.55,0.55,0.08,0xffe9a8,-1.05,1.85,0.57,
+    {emissive:0x8a6a08,emissiveIntensity:0.55},locoG);
+  var locoWheels=[];
+  [[-1.05,0.52],[0.15,0.42],[1.15,0.42]].forEach(function(w){
+    [-1,1].forEach(function(s){
+      var wh=heaGear(api,w[1],0xb93a2e,10);
+      wh.position.set(w[0],w[1]+0.12,s*0.56);locoG.add(wh);locoWheels.push(wh);
+    });
+  });
+  var cow=api.mesh(new THREE.ConeGeometry(0.62,0.85,4),
+    miMat(api,0xc9a24d,{roughness:0.5,metalness:0.5,flatShading:true}),1.85,0.55,0);
+  cow.rotation.z=-Math.PI/2;cow.rotation.y=Math.PI/4;locoG.add(cow);
+  var locoP=heaPlate(api,"蒸汽机车 · 铁路时代",2.7,0.58,"#123a2a","#b8f5d2");
+  locoP.position.set(0,3.25,0.5);locoG.add(locoP);
+  /* 流水线 */
+  var lineG=new THREE.Group();lineG.position.set(-2.9,-2.85,2.15);root.add(lineG);
+  heaBox(api,4.4,0.22,1.0,0x33455e,0,0.85,0,{roughness:0.55},lineG);
+  heaBox(api,4.4,0.1,0.86,0x1c2733,0,1.0,0,{roughness:0.7},lineG);
+  [-1.9,-0.65,0.65,1.9].forEach(function(x){
+    heaBox(api,0.16,0.85,0.9,0x4a5568,x,0.42,0,{roughness:0.6},lineG);
+    var roller=heaCyl(api,0.17,0.17,0.9,0xd8dee8,x,0.92,0,
+      {roughness:0.35,metalness:0.75},lineG,18);
+    roller.rotation.x=Math.PI/2;
+  });
+  var products=[];
+  for(var pi2=0;pi2<5;pi2++){
+    var prod=new THREE.Group();lineG.add(prod);
+    heaBox(api,0.52,0.44,0.52,[0xe8734a,0x2ea88a,0xe8a33d,0x4a7ae8,0xb78cff][pi2],
+      0,0.28,0,{roughness:0.5},prod);
+    heaBox(api,0.56,0.1,0.56,0xf5efe0,0,0.54,0,{roughness:0.65},prod);
+    products.push(prod);
+  }
+  [-1.3,0,1.3].forEach(function(x,i){
+    var worker=heaSoldier(api,[0x2e6e8e,0x0e6e7e,0x5c748c][i]);
+    worker.scale.setScalar(1.05);worker.position.set(x,0,-0.95);
+    worker.rotation.y=0.25;worker.rotation.x=0.12;lineG.add(worker);
+  });
+  var lineP=heaPlate(api,"工厂流水线",2.0,0.56,"#0e3a44","#b8f0f5");
+  lineP.position.set(0,2.05,0.45);lineG.add(lineP);
+  /* 煤炭矿山 */
+  var mineG=new THREE.Group();mineG.position.set(4.55,-2.85,-1.75);root.add(mineG);
+  var hill=heaMountain(api,1.45,2.5,0x4a4a52,false);mineG.add(hill);
+  heaBox(api,0.95,1.15,0.3,0x14181f,0,0.58,1.05,{roughness:0.9},mineG);
+  heaBox(api,1.2,0.2,0.36,0x8a6a42,0,1.28,1.05,{roughness:0.7},mineG);
+  [-1,1].forEach(function(s){
+    heaBox(api,0.18,1.25,0.36,0x8a6a42,s*0.55,0.62,1.05,{roughness:0.7},mineG);
+  });
+  for(var ci=0;ci<7;ci++)
+    heaSph(api,0.17+prand(ci*3)*0.12,0x1c1f26,-0.75+prand(ci*3+1)*1.5,
+      0.16,1.55+prand(ci*3+2)*0.45,{roughness:0.55,clearcoat:0.5},mineG);
+  heaBox(api,0.95,0.5,0.7,0x5c4a34,0,0.45,1.95,{roughness:0.65},mineG);
+  heaSph(api,0.42,0x1c1f26,0,0.78,1.95,{roughness:0.55},mineG).scale.y=0.62;
+  var mineP=heaPlate(api,"煤炭矿山",1.7,0.54,"#2c2c34","#e8e8f0");
+  mineP.position.set(0,3.05,0.6);mineG.add(mineP);
+  var flow=bioFlow(api,[[-4.4,0.6,1.6],[-2,1.15,1.2],[0.4,0.7,1.6],[2.8,1.15,1.2],[4.6,0.7,1.5]],
+    28,0xffd76e,0.065,root);
+  var drift=heaDrift(api,root,251);
+  var EFF=[[1760,1],[1780,8],[1800,25],[1850,60],[1900,100]];
+  function apply(){
+    var eff=EFF[EFF.length-1][1];
+    for(var i=1;i<EFF.length;i++)if(year<=EFF[i][0]){
+      var a=EFF[i-1],b=EFF[i];
+      eff=a[1]+(b[1]-a[1])*(year-a[0])/(b[0]-a[0]);break;
+    }
+    var era=year<1780?"珍妮机时代：棉纺业先行":year<1830?
+      "蒸汽机时代：工厂摆脱水力束缚":year<1870?
+      "铁路时代：时空被压缩":"电气化前夜：流水线与规模生产";
+    return {eff:Math.round(eff),era:era,speed:0.35+(year-1760)/140*1.9};
+  }
+  var info=apply();bioApplyCut(api,18);
+  function ro(){
+    return [["年份",year+" 年"],
+      ["时代",info.era],
+      ["织布效率（示意）","手工的 ×"+info.eff],
+      ["动力革命","人力畜力 → 煤炭蒸汽 → 电力（化石能源登场）"],
+      ["阶段",["全景","珍妮机","瓦特改良","铁路时代"][stage]]];
+  }
+  return {
+    pickables:[
+      heaPick("工厂外层","工厂外层框包住纺纱机、蒸汽机、机车与流水线；点内部机器时自动隐藏，回全景恢复",
+        frame,14.5,heaV(0,0.08,0),4.1,3.8),
+      heaPick("珍妮纺纱机","一人摇动多锭，纺纱效率倍增——工业革命从棉纺业开始",
+        jennyG,10,heaV(-4.15,-1.6,0.75),2.7,1.9),
+      heaPick("蒸汽机","煤炭烧水驱动活塞飞轮，瓦特改良后效率大增，工厂不再依水而建",
+        steamG,11,heaV(-0.55,-0.9,-0.75),3.6,2.4),
+      heaPick("蒸汽机车","铁路网铺开，运输成本骤降，全国市场连成一体",
+        locoG,10.5,heaV(3.35,-1.5,0.95),3.3,2.2),
+      heaPick("工厂流水线","分工协作、标准化大批量生产，工人各守一道工序",
+        lineG,11,heaV(-2.9,-1.8,2.15),2.4,2.5),
+      heaPick("煤炭矿山","能源基地：煤既喂饱蒸汽机，也带来黑烟与矿工的血汗",
+        mineG,10,heaV(4.55,-1.6,-1.75),3.2,1.9)
+    ],
+    initialSel:2,
+    slider:{label:"年份",min:1760,max:1900,step:5,val:1850,unit:" 年",
+      apply:function(v){year=v;info=apply()},
+      readout:function(){return ro()}},
+    extra:{html:heaExtras("heaInd",["珍妮机","瓦特改良","铁路时代"],stage),
+      bind:function(){heaBindExtras(api,"heaInd",{
+        stage:function(v){stage=v;api.setReadouts(ro())},
+        explode:function(v){explodeT=v}});}},
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      frame.position.z=explode*1.4;
+      var sp=RM?0:info.speed;
+      flywheel.rotation.z-=dt*sp*2.4;
+      jennyWheel.rotation.z-=dt*sp*1.6;
+      locoWheels.forEach(function(w){w.rotation.z-=dt*sp*1.9});
+      beam.rotation.z=RM?0.05:Math.sin(t*sp*2.4)*0.13;
+      piston.position.y=2.55+(RM?0:Math.sin(t*sp*2.4)*0.22);
+      rod.rotation.z=RM?0.1:Math.sin(t*sp*2.4+0.8)*0.16;
+      spindles.forEach(function(s,i){s.rotation.y+=dt*sp*7});
+      products.forEach(function(p,i){
+        var px=RM?-1.8+i*0.9:((t*0.55*info.speed+i*0.92)%4.6)-2.3;
+        p.position.set(px,1.06,0);
+      });
+      smoke.update(t,0.16);
+      flow.update(t,RM?0:0.09,0.045);
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第七批 英语1：词根词缀拼词 ---------- */
+function buildHeaWordbuild(api,ch){
+  var root=heaRoot(api),stage=ch===2?1:0,wordKey="unbelievable",known=80,
+      explodeT=0,explode=0;
+  var frame=heaFrame(api,11.4,6.7,4.8,0xa63d7a);frame.position.y=0.08;root.add(frame);
+  var benchG=new THREE.Group();root.add(benchG);
+  heaBox(api,10.4,0.34,4.0,0x4a2c44,0,-3.05,0.2,{roughness:0.65},benchG);
+  heaBox(api,10.4,0.1,4.0,0xe8c766,0,-2.86,0.2,
+    {roughness:0.4,metalness:0.5},benchG);
+  /* 三块零件积木 */
+  function partBlock(x,c,bg,label){
+    var g=new THREE.Group();g.position.set(x,0.75,0.1);root.add(g);
+    var blk=heaBlock(api,label,2.75,1.85,1.15,c,bg,"#ffffff");
+    g.add(blk);
+    for(var i=0;i<3;i++)
+      heaCyl(api,0.24,0.24,0.3,c,-0.8+i*0.8,1.05,0,{roughness:0.45},g,22);
+    var meanP=heaPlate(api,"—",2.5,0.58,"#2c1a2c","#ffd9ec");
+    meanP.position.set(0,-1.45,0.55);g.add(meanP);
+    g.userData={blk:blk,meanP:meanP,baseX:x};
+    return g;
+  }
+  var preG=partBlock(-3.55,0xe8734a,"#7a2c14","un-");
+  var rootWordG=partBlock(0,0x2ea88a,"#0e4a3a","believe");
+  var sufG=partBlock(3.55,0x4a7ae8,"#16345e","-able");
+  var plusG=new THREE.Group();root.add(plusG);
+  [-1.78,1.78].forEach(function(x){
+    heaBox(api,0.62,0.2,0.2,0xe8c766,x,0.75,0.75,
+      {emissive:0x8a6a08,emissiveIntensity:0.6,roughness:0.4},plusG);
+    heaBox(api,0.2,0.62,0.2,0xe8c766,x,0.75,0.75,
+      {emissive:0x8a6a08,emissiveIntensity:0.6,roughness:0.4},plusG);
+  });
+  heaArrow(api,[-3.4,-1.15,0.75],[3.4,-1.15,0.75],0xe8c766,0.05,plusG);
+  /* 拼成的单词牌 + 例句 */
+  var wordG=new THREE.Group();wordG.position.set(0,-1.95,0.55);root.add(wordG);
+  heaBox(api,6.6,1.05,0.32,0xf2e3c0,0,0,-0.12,{roughness:0.65},wordG);
+  heaBox(api,6.85,1.28,0.16,0xa63d7a,0,0,-0.3,{roughness:0.55},wordG);
+  var wordP=heaPlate(api,"unbelievable",4.6,0.85,"#f2e3c0","#5a1a44");
+  wordP.position.z=0.22;wordG.add(wordP);
+  var sentP=heaPlate(api,"The view is unbelievable!",4.9,0.62,"#2c1a2c","#ffd9ec");
+  sentP.position.set(0,3.05,0.6);root.add(sentP);
+  /* 词典 + 放大镜 */
+  var dictG=new THREE.Group();dictG.position.set(-4.35,-2.15,1.35);root.add(dictG);
+  var book=heaBook(api,1.55,2.05,0.55,0xb93a2e);
+  book.rotation.y=0.35;dictG.add(book);
+  var dictP=heaPlate(api,"词典 Dictionary",2.15,0.54,"#5a1408","#ffd9c8");
+  dictP.position.set(0,1.55,0.45);dictG.add(dictP);
+  var magG=new THREE.Group();magG.position.set(4.4,-1.85,1.3);root.add(magG);
+  var magRing=api.mesh(new THREE.TorusGeometry(0.72,0.09,14,48),
+    miMat(api,0xc9a24d,{roughness:0.3,metalness:0.8}));
+  magG.add(magRing);
+  var lens=heaCyl(api,0.68,0.68,0.05,0xbfe8ff,0,0,0,
+    {transparent:true,opacity:0.32,roughness:0.08,clearcoat:0.9},magG,40);
+  lens.rotation.x=Math.PI/2;
+  var handle=heaCyl(api,0.09,0.11,1.25,0x6a4a2a,0.62,-0.95,0,
+    {roughness:0.6},magG,14);
+  handle.rotation.z=0.72;
+  var magP=heaPlate(api,"拆词猜义",1.6,0.52,"#3a2c14","#ffe9a8");
+  magP.position.set(0,1.25,0.4);magG.add(magP);
+  /* 零件库小块（背景） */
+  var libG=new THREE.Group();root.add(libG);
+  ["pre-","re-","-er","-ion","port","dict","form","-ness"].forEach(function(t,i){
+    var b=heaBlock(api,t,1.25,0.72,0.6,
+      [0xe8734a,0xe8734a,0x4a7ae8,0x4a7ae8,0x2ea88a,0x2ea88a,0x2ea88a,0x4a7ae8][i],
+      "#2c1a2c","#ffffff");
+    b.position.set(-4.4+i*1.26,2.55,-1.35);
+    b.rotation.y=(prand(i*7)-0.5)*0.3;libG.add(b);
+  });
+  var flow=bioFlow(api,[[-4.4,1.85,1.0],[-2,2.25,1.0],[0.4,1.85,1.0],[2.8,2.25,1.0],[4.5,1.85,1.0]],
+    26,0xf0a8d8,0.06,root);
+  var drift=heaDrift(api,root,257);
+  var WORDS={
+    unbelievable:{pre:"un-",preM:"前缀 un- = 不、相反",root:"believe",
+      rootM:"词根 believe = 相信",suf:"-able",sufM:"后缀 -able = 能够…的（形容词）",
+      word:"unbelievable",cn:"难以置信的",sent:"The view is unbelievable!"},
+    inspector:{pre:"in-",preM:"前缀 in- = 向内、进入",root:"spect",
+      rootM:"词根 spect = 看（拉丁语）",suf:"-or",sufM:"后缀 -or = 做…的人（名词）",
+      word:"inspector",cn:"检查员、视察员",sent:"The inspector checked the school."},
+    transportable:{pre:"trans-",preM:"前缀 trans- = 跨越、转移",root:"port",
+      rootM:"词根 port = 搬运、携带",suf:"-able",sufM:"后缀 -able = 能够…的（形容词）",
+      word:"transportable",cn:"可运输的",sent:"The machine is easily transportable."},
+    unhappiness:{pre:"un-",preM:"前缀 un- = 不、相反",root:"happy",
+      rootM:"词根 happy = 快乐的",suf:"-ness",sufM:"后缀 -ness = 状态（名词）",
+      word:"unhappiness",cn:"不快乐、忧愁",sent:"Money cannot cure unhappiness."}};
+  function apply(){
+    var W=WORDS[wordKey];
+    heaSetPlate(preG.userData.blk.userData.plate,W.pre,2.53,0.85,"#7a2c14","#ffffff");
+    heaSetPlate(rootWordG.userData.blk.userData.plate,W.root,2.53,0.85,"#0e4a3a","#ffffff");
+    heaSetPlate(sufG.userData.blk.userData.plate,W.suf,2.53,0.85,"#16345e","#ffffff");
+    heaSetPlate(preG.userData.meanP,W.preM,2.5,0.58,"#2c1a2c","#ffd9ec");
+    heaSetPlate(rootWordG.userData.meanP,W.rootM,2.5,0.58,"#2c1a2c","#c8f5e2");
+    heaSetPlate(sufG.userData.meanP,W.sufM,2.5,0.58,"#2c1a2c","#c8dcff");
+    heaSetPlate(wordP,W.word+" = "+W.cn,4.6,0.85,"#f2e3c0","#5a1a44");
+    heaSetPlate(sentP,W.sent,4.9,0.62,"#2c1a2c","#ffd9ec");
+    var guess=Math.round(100*(1-Math.exp(-known/45)));
+    return {W:W,guess:guess};
+  }
+  var info=apply();bioApplyCut(api,18);
+  function ro(){
+    return [["单词",info.W.word+"（"+info.W.cn+"）"],
+      ["拆分",info.W.pre+" + "+info.W.root+" + "+info.W.suf],
+      ["例句",info.W.sent],
+      ["掌握零件",known+" 个 → 生词可猜约 "+info.guess+" %（示意）"],
+      ["阶段",["全景","拆零件","拼词义","验语境"][stage]]];
+  }
+  return {
+    pickables:[
+      heaPick("词块拼装外层","拼装外层框包住三块零件与单词牌；点内部前缀或词根时自动隐藏，回全景恢复",
+        frame,14,heaV(0,0.08,0),3.9,3.7),
+      heaPick("前缀","前缀改方向：un- 不、pre- 预先、re- 重新、trans- 跨越",
+        preG,9.5,heaV(-3.55,0.75,0.1),1.9,1.7),
+      heaPick("词根","词根定核心意思：spect 看、port 搬运、dict 说、form 形成",
+        rootWordG,9.5,heaV(0,0.75,0.1),1.9,1.7),
+      heaPick("后缀","后缀定词性：-er/-or 的人、-able 能被…的、-ness/-ion 名词",
+        sufG,9.5,heaV(3.55,0.75,0.1),1.9,1.7),
+      heaPick("拼成的单词","三块零件拼成整词，意思可推导；放回例句验证猜测是否通顺",
+        wordG,11,heaV(0,-1.95,0.55),1.2,2.6),
+      heaPick("词典","查词根义项验证猜测；认熟百来个高频零件，陌生词也能猜个八九不离十",
+        dictG,8.5,null,1.9,1.3),
+      heaPick("零件库","高频前缀、词根、后缀先学，收益递减——背景一排就是零件库",
+        libG,12.5,heaV(0,2.55,-1.35),1.0,3.0)
+    ],
+    initialSel:2,
+    slider:{label:"掌握词根词缀数",min:0,max:200,step:5,val:80,unit:" 个",
+      apply:function(v){known=v;info=apply()},
+      readout:function(){return ro()}},
+    extra:{html:segRow("heaWord","选择单词",
+        [["unbelievable","unbelievable"],["inspector","inspector"],
+         ["transportable","transportable"],["unhappiness","unhappiness"]])
+        +heaExtras("heaWordX",["拆零件","拼词义","验语境"],stage),
+      bind:function(){
+        bindSeg("heaWord",function(v){wordKey=v;info=apply();api.setReadouts(ro())});
+        heaBindExtras(api,"heaWordX",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});}},
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      frame.position.z=explode*1.35;
+      preG.position.x=-3.55-explode*0.85;
+      sufG.position.x=3.55+explode*0.85;
+      rootWordG.position.y=0.75+explode*0.45+(RM?0:Math.sin(t*1.7)*0.05);
+      preG.position.y=0.75+(RM?0:Math.sin(t*1.7+1.2)*0.05);
+      sufG.position.y=0.75+(RM?0:Math.sin(t*1.7+2.4)*0.05);
+      magG.rotation.z=RM?0.15:Math.sin(t*1.2)*0.18;
+      flow.update(t,RM?0:0.08,0.04);
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第七批 英语2：英语时态开关 ---------- */
+function buildHeaTense(api,ch){
+  var root=heaRoot(api),stage=ch===2?1:0,timeKey="present",aspect=2,
+      explodeT=0,explode=0;
+  var frame=heaFrame(api,11.4,6.7,4.8,0xb93a2e);frame.position.y=0.08;root.add(frame);
+  /* 时钟 */
+  var clockG=new THREE.Group();clockG.position.set(-3.85,1.05,0.35);root.add(clockG);
+  heaCyl(api,1.55,1.62,0.34,0x5a2c24,0,0,-0.12,{roughness:0.5},clockG,48)
+    .rotation.x=Math.PI/2;
+  heaCyl(api,1.38,1.38,0.12,0xf5efe0,0,0,0.08,{roughness:0.5},clockG,48)
+    .rotation.x=Math.PI/2;
+  for(var ci=0;ci<12;ci++){
+    var ca=ci/12*Math.PI*2;
+    heaBox(api,ci%3?0.07:0.13,ci%3?0.22:0.34,0.06,0x33455e,
+      Math.sin(ca)*1.13,Math.cos(ca)*1.13,0.17,{roughness:0.55},clockG)
+      .rotation.z=-ca;
+  }
+  var hourHand=heaBox(api,0.14,0.85,0.07,0x2c3444,0,0.32,0.22,{roughness:0.45},clockG);
+  var hourPivot=new THREE.Group();hourPivot.position.z=0.22;clockG.add(hourPivot);
+  hourHand.position.set(0,0.32,0);hourPivot.add(hourHand);
+  var minPivot=new THREE.Group();minPivot.position.z=0.28;clockG.add(minPivot);
+  heaBox(api,0.1,1.2,0.06,0xb93a2e,0,0.48,0,{roughness:0.45},minPivot);
+  heaSph(api,0.14,0xe8c766,0,0,0.32,{roughness:0.3,metalness:0.8},clockG);
+  var clockP=heaPlate(api,"时间开关",1.85,0.56,"#5a1408","#ffd9c8");
+  clockP.position.set(0,-2.05,0.45);clockG.add(clockP);
+  /* 状态开关四块 */
+  var aspectG=new THREE.Group();aspectG.position.set(2.55,1.55,0.1);root.add(aspectG);
+  var ASPECTS=[["一般","习惯/事实",0x2ea88a],["进行","正在发生",0xe8a33d],
+    ["完成","已完成/影响",0x4a7ae8],["完成进行","持续到今",0xa63d7a]];
+  var aspectBlocks=[];
+  ASPECTS.forEach(function(a,i){
+    var g=new THREE.Group();
+    g.position.set(-2.55+i*1.72,0,0);aspectG.add(g);
+    var blk=heaBlock(api,a[0],1.55,1.35,0.95,a[2],"#1d2c42","#ffffff");
+    g.add(blk);
+    var lever=heaBox(api,0.22,0.75,0.22,0xe8c766,0,0.95,0.25,
+      {roughness:0.4,emissive:0x8a6a08,emissiveIntensity:0.35},g);
+    heaSph(api,0.15,0xd64541,0,1.38,0.25,
+      {roughness:0.4,emissive:0x7a1408,emissiveIntensity:0.5},g);
+    var mp=heaPlate(api,a[1],1.45,0.46,"#2c1a2c","#ffd9ec");
+    mp.position.set(0,-1.15,0.5);g.add(mp);
+    aspectBlocks.push({g:g,lever:lever,blk:blk});
+  });
+  var aspectP=heaPlate(api,"状态开关 ×4",2.2,0.58,"#0e3a34","#b8f5e2");
+  aspectP.position.set(0,2.15,0.45);aspectG.add(aspectP);
+  /* 时间轴 */
+  var axisG=new THREE.Group();axisG.position.set(0,-1.55,0.55);root.add(axisG);
+  heaArrow(api,[-4.9,0,0],[4.95,0,0],0xc8d6e6,0.055,axisG);
+  var ZONES=[[-3.4,"过去 PAST",0x5c748c],[0,"现在 NOW",0xb93a2e],[3.4,"将来 FUTURE",0x2ea88a]];
+  var zoneMats=[];
+  ZONES.forEach(function(z){
+    var m=miMat(api,z[2],{transparent:true,opacity:0.4,roughness:0.4,
+      emissive:z[2],emissiveIntensity:0.25,depthWrite:false});
+    zoneMats.push(m);
+    var zone=api.mesh(new THREE.BoxGeometry(3.05,1.05,0.14),m,z[0],0,-0.25);
+    zone.renderOrder=3;axisG.add(zone);
+    var p=heaPlate(api,z[1],2.05,0.52,"#16345e","#e8f2fd");
+    p.position.set(z[0],0.95,0.25);axisG.add(p);
+  });
+  var eventG=new THREE.Group();axisG.add(eventG);
+  var eventBall=heaSph(api,0.34,0xffe94d,0,0,0.25,
+    {emissive:0xffe94d,emissiveIntensity:0.95,roughness:0.3},eventG);
+  var eventWave=heaTube(api,[[-0.85,0,0.25],[-0.45,0.34,0.25],[0,0,0.25],
+    [0.45,-0.34,0.25],[0.85,0,0.25]],0.06,0xe8a33d,
+    {emissive:0xe8a33d,emissiveIntensity:0.8},eventG);
+  var eventCheck=heaTube(api,[[-0.55,0.05,0.25],[-0.15,-0.4,0.25],[0.6,0.5,0.25]],
+    0.09,0x7ee2a8,{emissive:0x2e9a5a,emissiveIntensity:0.8},eventG);
+  /* 例句卡 */
+  var sentG=new THREE.Group();sentG.position.set(0.4,-3.0,0.85);root.add(sentG);
+  heaBox(api,7.0,1.0,0.3,0xf2e3c0,0,0,-0.1,{roughness:0.65},sentG);
+  heaBox(api,7.25,1.22,0.15,0xb93a2e,0,0,-0.28,{roughness:0.55},sentG);
+  var sentP=heaPlate(api,"I have read the book.",5.2,0.8,"#f2e3c0","#5a1408");
+  sentP.position.z=0.2;sentG.add(sentP);
+  var tenseP=heaPlate(api,"现在完成时",2.4,0.6,"#5a1408","#ffd9c8");
+  tenseP.position.set(0,1.05,0.3);sentG.add(tenseP);
+  /* 动词变形 */
+  var verbG=new THREE.Group();verbG.position.set(-4.45,-2.75,1.15);root.add(verbG);
+  [["do",0xe8734a,0.75],["did",0xb93a2e,0],["done",0x7a2c5c,-0.75]].forEach(function(v){
+    var b=heaBlock(api,v[0],1.45,0.62,0.7,v[1],"#2c1a2c","#ffffff");
+    b.position.y=v[2];verbG.add(b);
+  });
+  var verbP=heaPlate(api,"do–did–done",2.0,0.54,"#3a2c14","#ffe9a8");
+  verbP.position.set(0,1.55,0.45);verbG.add(verbP);
+  var flow=bioFlow(api,[[-4.6,2.9,1.0],[-2,3.25,1.0],[0.6,2.9,1.0],[3,3.25,1.0],[4.7,2.9,1.0]],
+    26,0xf0a8a8,0.06,root);
+  var drift=heaDrift(api,root,263);
+  var TENSES={
+    past:{label:"过去",x:-3.4,hour:-2.2,min:0.6,forms:[
+      ["过去一般时","I read the book yesterday."],
+      ["过去进行时","I was reading at eight last night."],
+      ["过去完成时","I had read it before he came."],
+      ["过去完成进行时","I had been reading for two hours."]]},
+    present:{label:"现在",x:0,hour:0.5,min:-0.8,forms:[
+      ["现在一般时","I read English every morning."],
+      ["现在进行时","I am reading now."],
+      ["现在完成时","I have read the book."],
+      ["现在完成进行时","I have been reading since 2020."]]},
+    future:{label:"将来",x:3.4,hour:2.4,min:1.9,forms:[
+      ["将来一般时","I will read it tomorrow."],
+      ["将来进行时","I will be reading at this time tomorrow."],
+      ["将来完成时","I will have read it by Friday."],
+      ["将来完成进行时","I will have been reading for a year."]]}};
+  function apply(){
+    var T=TENSES[timeKey],form=T.forms[aspect];
+    heaSetPlate(sentP,form[1],5.2,0.8,"#f2e3c0","#5a1408");
+    heaSetPlate(tenseP,form[0],2.4,0.6,"#5a1408","#ffd9c8");
+    hourPivot.rotation.z=T.hour;minPivot.rotation.z=T.min;
+    eventG.position.x=T.x;
+    eventBall.visible=aspect===0;
+    eventWave.visible=aspect===1||aspect===3;
+    eventCheck.visible=aspect===2||aspect===3;
+    eventWave.position.x=aspect===3?-0.55:0;
+    eventCheck.position.x=aspect===3?0.62:0;
+    aspectBlocks.forEach(function(b,i){
+      b.lever.rotation.x=i===aspect?-0.55:0.45;
+      b.g.position.y=i===aspect?0.28:0;
+      b.g.scale.setScalar(i===aspect?1.1:0.96);
+    });
+    zoneMats.forEach(function(m,i){
+      var on=["past","present","future"][i]===timeKey;
+      m.opacity=on?0.72:0.3;m.emissiveIntensity=on?0.75:0.15;
+    });
+    return {T:T,form:form};
+  }
+  var info=apply();bioApplyCut(api,18);
+  function ro(){
+    return [["时态",info.form[0]+"（"+info.T.label+" × "+ASPECTS[aspect][0]+"）"],
+      ["例句",info.form[1]],
+      ["公式","3 个时间 × 4 种状态 = 12 种时态"],
+      ["事件形态",["一个点（习惯/事实）","一条波（正在进行）",
+        "一个勾（已完成）","波+勾（持续到今）"][aspect]],
+      ["阶段",["全景","定时间","定状态","拼形式"][stage]]];
+  }
+  return {
+    pickables:[
+      heaPick("时态开关外层","开关外层框包住时钟、状态积木与时间轴；点内部时钟或积木时自动隐藏，回全景恢复",
+        frame,14,heaV(0,0.08,0),3.9,3.7),
+      heaPick("时钟","时间开关：动作发生在过去、现在还是将来，表针随选择转动",
+        clockG,9.5,heaV(-3.85,1.05,0.35),2.1,1.8),
+      heaPick("状态开关","状态开关四档：一般、进行、完成、完成进行；拖动滑杆拨动开关",
+        aspectG,12,heaV(2.55,1.55,0.1),2.6,2.8),
+      heaPick("时间轴","过去—现在—将来三段定位，事件球/波/勾标出动作在时间轴上的形态",
+        axisG,12.5,heaV(0,-1.55,0.55),1.7,3.2),
+      heaPick("例句卡","两个开关拨出的时态落到例句上：be 动词与分词按公式拼装",
+        sentG,11.5,heaV(0.4,-3.0,0.85),1.5,2.8),
+      heaPick("动词变形","do–did–done：不规则动词的过去式与过去分词要背熟",
+        verbG,8.5,null,1.9,1.25)
+    ],
+    initialSel:2,
+    slider:{label:"状态开关（0一般 1进行 2完成 3完成进行）",min:0,max:3,step:1,val:2,unit:"",
+      apply:function(v){aspect=v;info=apply()},
+      readout:function(){return ro()}},
+    extra:{html:segRow("heaTime","时间开关",
+        [["past","过去"],["present","现在"],["future","将来"]])
+        +heaExtras("heaTense",["定时间","定状态","拼形式"],stage),
+      bind:function(){
+        segRowFix("heaTime","present");
+        bindSeg("heaTime",function(v){timeKey=v;info=apply();api.setReadouts(ro())});
+        heaBindExtras(api,"heaTense",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});}},
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      frame.position.z=explode*1.35;
+      clockG.position.x=-3.85-explode*0.5;
+      aspectG.position.x=2.55+explode*0.45;
+      minPivot.rotation.z=info.T.min+(RM?0:Math.sin(t*1.4)*0.06);
+      eventBall.scale.setScalar(RM?1:1+Math.sin(t*3.2)*0.12);
+      flow.update(t,RM?0:0.08,0.04);
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第七批 英语3：发音舌位图 ---------- */
+function buildHeaPhonetic(api,ch){
+  var root=heaRoot(api),stage=ch===2?1:0,vowel="i",air=65,
+      explodeT=0,explode=0;
+  var frame=heaFrame(api,11.4,6.8,5.2,0xd65a6a);frame.position.y=0.08;root.add(frame);
+  /* 头部剖面外层：颅骨轮廓 + 面部 + 颈部 */
+  var headG=new THREE.Group();headG.position.set(-1.0,0.35,-0.75);root.add(headG);
+  var skull=heaSph(api,2.02,0xf0c8a8,-0.55,0.75,0,
+    {roughness:0.55,transparent:true,opacity:0.96},headG);
+  skull.scale.set(1.02,1.12,0.78);
+  var face=heaSph(api,1.12,0xf0c8a8,1.05,0.15,-0.1,{roughness:0.55},headG);
+  face.scale.set(0.72,1.05,0.68);
+  heaBox(api,0.85,0.5,0.85,0xf0c8a8,1.95,0.35,0,{roughness:0.55},headG)
+    .rotation.z=-0.25; /* 鼻子 */
+  heaSph(api,0.17,0x2c3444,1.55,0.95,0.78,{roughness:0.35},headG); /* 眼睛 */
+  heaSph(api,0.42,0xe8b898,-0.75,0.55,0.95,{roughness:0.6},headG)
+    .scale.set(0.55,1,0.35); /* 耳朵 */
+  heaCyl(api,0.78,0.95,1.9,0xf0c8a8,-0.35,-2.15,0,{roughness:0.6},headG,28);
+  for(var hi=0;hi<7;hi++){
+    var hair=heaSph(api,0.62,0x3a2c20,-1.9+hi*0.42,2.55-Math.abs(hi-3)*0.16,-0.25,
+      {roughness:0.85},headG);
+    hair.scale.set(1,0.72,1.15);
+  }
+  /* 口腔：暗腔 + 上颚 + 牙齿 */
+  var mouthG=new THREE.Group();mouthG.position.set(0.95,-0.55,1.85);headG.add(mouthG);
+  var cavity=heaSph(api,1.05,0x6e2430,0,0,0,{roughness:0.7},mouthG);
+  cavity.scale.set(1.25,0.72,0.62);
+  heaTube(api,[[-1.05,0.52,0.25],[-0.4,0.78,0.3],[0.45,0.72,0.3],[1.05,0.42,0.25]],
+    0.17,0xe8a8a0,{roughness:0.6},mouthG); /* 硬腭 */
+  for(var ti=0;ti<5;ti++){
+    heaBox(api,0.2,0.42,0.16,0xffffff,0.95,-0.05,-0.36+ti*0.18,
+      {roughness:0.3},mouthG);
+    heaBox(api,0.18,0.34,0.15,0xf5efe0,0.92,-0.78,-0.32+ti*0.16,
+      {roughness:0.35},mouthG);
+  }
+  /* 舌头（随元音移动） */
+  var tongueG=new THREE.Group();tongueG.position.set(0.1,-0.55,1.95);headG.add(tongueG);
+  var tongue=heaSph(api,0.95,0xd65a6a,0,0,0,
+    {roughness:0.42,clearcoat:0.55,emissive:0x6e1a26,emissiveIntensity:0.3},tongueG);
+  tongue.scale.set(1.35,0.42,0.62);
+  var tongueTip=heaSph(api,0.42,0xe8738a,1.05,0.08,0,
+    {roughness:0.42,clearcoat:0.55},tongueG);
+  tongueTip.scale.set(1.15,0.5,0.72);
+  for(var gi=0;gi<6;gi++)
+    heaSph(api,0.055,0xf0a8b8,-0.7+gi*0.3,0.34,-0.2+prand(gi*3)*0.4,
+      {roughness:0.6},tongueG);
+  var tongueP=heaPlate(api,"舌头",1.35,0.52,"#5a1420","#ffd9de");
+  tongueP.position.set(0,-1.05,0.65);tongueG.add(tongueP);
+  /* 嘴唇（圆展变化） */
+  var lipsG=new THREE.Group();lipsG.position.set(2.05,-0.55,1.95);headG.add(lipsG);
+  var lipRing=api.mesh(new THREE.TorusGeometry(0.52,0.19,16,44),
+    miMat(api,0xc9455c,{roughness:0.42,clearcoat:0.6,
+      emissive:0x6e1426,emissiveIntensity:0.3}));
+  lipRing.rotation.y=Math.PI/2;lipsG.add(lipRing);
+  var lipP=heaPlate(api,"嘴唇",1.35,0.52,"#5a1420","#ffd9de");
+  lipP.position.set(0.25,-1.2,0.55);lipsG.add(lipP);
+  /* 声带 */
+  var cordG=new THREE.Group();cordG.position.set(0.15,-2.15,1.7);headG.add(cordG);
+  heaTube(api,[[0,1.15,0],[0.05,0.45,0],[0,-0.55,0]],0.34,0xe8a8a0,
+    {roughness:0.6},cordG); /* 气管上段 */
+  var cordL=heaBox(api,0.72,0.13,0.3,0xf5efe0,-0.3,0.28,0,{roughness:0.5},cordG);
+  var cordR=heaBox(api,0.72,0.13,0.3,0xf5efe0,0.3,0.28,0,{roughness:0.5},cordG);
+  cordL.rotation.z=0.32;cordR.rotation.z=-0.32;
+  for(var ri=0;ri<4;ri++){
+    var ring=api.mesh(new THREE.TorusGeometry(0.36,0.045,10,32),
+      miMat(api,0xd8b8a8,{roughness:0.6}),0,-0.25-ri*0.3,0);
+    ring.rotation.x=Math.PI/2;cordG.add(ring);
+  }
+  var cordP=heaPlate(api,"声带",1.35,0.52,"#3a2c4a","#e2d8f5");
+  cordP.position.set(0.85,-0.35,0.55);cordG.add(cordP);
+  /* 气流与声波 */
+  var waveG=new THREE.Group();root.add(waveG);
+  var waveRings=[];
+  for(var wi=0;wi<4;wi++){
+    var wr=api.mesh(new THREE.TorusGeometry(0.42+wi*0.3,0.045,10,44),
+      miMat(api,0x7ee2ff,{transparent:true,opacity:0.85-wi*0.16,roughness:0.3,
+        emissive:0x2e7ab8,emissiveIntensity:0.7}),2.1+wi*0.55,-0.2,1.25);
+    wr.rotation.y=Math.PI/2;waveG.add(wr);waveRings.push(wr);
+  }
+  var ipaP=heaPlate(api,"/iː/ sheep",2.5,0.72,"#5a1420","#ffd9de");
+  ipaP.position.set(3.35,1.85,0.75);waveG.add(ipaP);
+  var flow=bioFlow(api,[[-0.55,-3.1,0.1],[-0.45,-1.9,0.15],[0.15,-0.7,0.2],
+    [1.35,-0.2,0.2],[2.9,-0.2,0.2],[4.6,-0.2,0.2]],30,0x9fdcff,0.065,root);
+  /* 耳机跟读 */
+  var earG=new THREE.Group();earG.position.set(-4.5,-2.15,1.15);root.add(earG);
+  var band=api.mesh(new THREE.TorusGeometry(1.02,0.11,14,48,Math.PI),
+    miMat(api,0x33455e,{roughness:0.45}));
+  earG.add(band);
+  [-1,1].forEach(function(s){
+    heaCyl(api,0.44,0.48,0.42,0x4a7ae8,s*1.02,-0.05,0,
+      {roughness:0.45,clearcoat:0.4},earG,30).rotation.z=Math.PI/2;
+    heaCyl(api,0.3,0.3,0.46,0x2c4a7a,s*1.02,-0.05,0,{roughness:0.6},earG,26)
+      .rotation.z=Math.PI/2;
+  });
+  heaTube(api,[[1.02,-0.25,0.15],[0.75,-0.85,0.45],[0.25,-1.0,0.55]],0.045,
+    0x33455e,{roughness:0.55},earG);
+  heaSph(api,0.13,0x2c3444,0.18,-1.02,0.57,{roughness:0.5},earG);
+  var earP=heaPlate(api,"耳机跟读",1.8,0.54,"#16345e","#c8dcff");
+  earP.position.set(0,1.55,0.45);earG.add(earP);
+  /* 舌位四边形图（右上） */
+  var quadG=new THREE.Group();quadG.position.set(4.15,2.15,-0.9);root.add(quadG);
+  heaBox(api,2.15,1.85,0.14,0xf5efe0,0,0,-0.1,{roughness:0.65},quadG);
+  heaLine(api,[[-0.85,0.72,0.05],[0.85,0.72,0.05],[0.55,-0.72,0.05],
+    [-0.55,-0.72,0.05],[-0.85,0.72,0.05]],0x33455e,0.9,quadG);
+  var quadDot=heaSph(api,0.13,0xd64541,-0.7,0.58,0.14,
+    {emissive:0xd64541,emissiveIntensity:0.9},quadG);
+  var quadP=heaPlate(api,"元音舌位图",2.0,0.52,"#16345e","#e8f2fd");
+  quadP.position.set(0,1.35,0.3);quadG.add(quadP);
+  var drift=heaDrift(api,root,271);
+  var VOWELS={
+    i:{ipa:"/iː/",word:"sheep",tx:0.42,ty:0.28,lip:0.62,lipX:1.0,f1:270,
+      desc:"舌位高而前、嘴唇展平，像微笑"},
+    ih:{ipa:"/ɪ/",word:"ship",tx:0.3,ty:0.1,lip:0.78,lipX:0.9,f1:400,
+      desc:"舌位略低略后、放松短促，别拖长"},
+    ae:{ipa:"/æ/",word:"cat",tx:0.34,ty:-0.34,lip:0.95,lipX:0.72,f1:860,
+      desc:"舌位低而前、嘴巴张大，介于「啊」「哎」之间"},
+    a:{ipa:"/ɑː/",word:"father",tx:-0.3,ty:-0.42,lip:0.9,lipX:0.78,f1:800,
+      desc:"舌位低而后、口腔打开，声音靠后"},
+    u:{ipa:"/uː/",word:"food",tx:-0.38,ty:0.3,lip:0.48,lipX:1.3,f1:300,
+      desc:"舌位高而后、嘴唇收圆前突"}};
+  function apply(){
+    var V=VOWELS[vowel];
+    tongueG.position.x=0.1+V.tx;
+    tongueG.position.y=-0.55+V.ty;
+    tongueG.rotation.z=V.ty*0.35;
+    lipRing.scale.set(V.lipX,V.lip,1);
+    heaSetPlate(ipaP,V.ipa+" "+V.word,2.5,0.72,"#5a1420","#ffd9de");
+    quadDot.position.set(-V.tx*1.55,V.ty*1.25+0.12,0.14);
+    return V;
+  }
+  var info=apply();bioApplyCut(api,18);
+  function ro(){
+    return [["元音",info.ipa+"（"+info.word+"）"],
+      ["舌位唇形",info.desc],
+      ["第一共振峰 F1（示意）",info.f1+" Hz（舌位越高 F1 越低）"],
+      ["气流强度",air+" %"],
+      ["阶段",["全景","声带振动","舌位塑形","唇形收尾"][stage]]];
+  }
+  return {
+    pickables:[
+      heaPick("口腔剖面外层","剖面外层框包住头部、舌头、嘴唇与声带；点内部舌头时自动隐藏，回全景恢复",
+        frame,14,heaV(0,0.08,0),4.0,3.7),
+      heaPick("舌头","舌头高低前后决定元音音色：切换元音看舌头移动，ship/sheep 就差在这里",
+        tongueG,8.5,heaV(0.4,-0.2,0.2),1.5,1.5),
+      heaPick("嘴唇","圆唇 /uː/ 与展唇 /iː/ 对比：唇形一变，音色跟着变",
+        lipsG,8,heaV(1.35,-0.2,0.2),1.6,1.0),
+      heaPick("声带","元音与浊辅音声带振动，清辅音不振动；气流先过声带再塑形",
+        cordG,8.5,heaV(-0.55,-1.8,0.2),1.3,1.2),
+      heaPick("气流与声波","气流经声带、口腔塑形后成声，声波一圈圈传出",
+        waveG,11,heaV(3.1,-0.1,0.4),2.4,2.2),
+      heaPick("耳机跟读","听示范词模仿跟读，对照舌位图纠正中式发音",
+        earG,8.5,null,1.9,1.4),
+      heaPick("元音舌位图","语言学家的元音四边形：红点是当前元音的舌位坐标",
+        quadG,9.5,heaV(4.15,2.15,-0.9),1.7,1.5)
+    ],
+    initialSel:1,
+    slider:{label:"气流强度",min:0,max:100,step:1,val:65,unit:" %",
+      apply:function(v){air=v},
+      readout:function(){return ro()}},
+    extra:{html:segRow("heaVowel","选择元音",
+        [["i","/iː/ sheep"],["ih","/ɪ/ ship"],["ae","/æ/ cat"],
+         ["a","/ɑː/ father"],["u","/uː/ food"]])
+        +heaExtras("heaPhon",["声带振动","舌位塑形","唇形收尾"],stage),
+      bind:function(){
+        bindSeg("heaVowel",function(v){vowel=v;info=apply();api.setReadouts(ro())});
+        heaBindExtras(api,"heaPhon",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});}},
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      frame.position.z=explode*1.35;
+      headG.position.z=-0.55-explode*0.4;
+      var vib=RM?0:Math.sin(t*(14+air*0.22))*0.05*(air/100);
+      cordL.rotation.z=0.32+vib;cordR.rotation.z=-0.32-vib;
+      waveRings.forEach(function(w,i){
+        var s=RM?1:1+Math.sin(t*3.4-i*0.9)*0.1*(0.4+air/130);
+        w.scale.set(1,s,s);
+      });
+      flow.update(t,RM?0:0.04+air*0.0016,0.04);
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第七批 英语4：句子成分搭建 ---------- */
+function buildHeaSentence(api,ch){
+  var root=heaRoot(api),stage=ch===2?1:0,sentKey="cat",mods=2,
+      explodeT=0,explode=0;
+  var frame=heaFrame(api,11.6,6.8,5.0,0x2ea88a);frame.position.y=0.08;root.add(frame);
+  var benchG=new THREE.Group();root.add(benchG);
+  heaBox(api,10.6,0.34,4.2,0x2c4a44,0,-3.1,0.15,{roughness:0.65},benchG);
+  heaBox(api,10.6,0.1,4.2,0xe8c766,0,-2.9,0.15,
+    {roughness:0.4,metalness:0.5},benchG);
+  /* 主干三块 */
+  function mainBlock(x,c,role){
+    var g=new THREE.Group();g.position.set(x,0.55,0.15);root.add(g);
+    var blk=heaBlock(api,"—",2.85,1.7,1.2,c,"#1d2c42","#ffffff");
+    g.add(blk);
+    for(var i=0;i<3;i++)
+      heaCyl(api,0.23,0.23,0.3,c,-0.8+i*0.8,0.98,0,{roughness:0.45},g,22);
+    var rp=heaPlate(api,role,1.9,0.56,"#2c1a2c","#ffd9ec");
+    rp.position.set(0,-1.35,0.55);g.add(rp);
+    g.userData={blk:blk,baseX:x};
+    return g;
+  }
+  var subjG=mainBlock(-3.6,0xe8734a,"主语 Subject");
+  var predG=mainBlock(0,0xb93a2e,"谓语 Predicate");
+  var objG=mainBlock(3.6,0x4a7ae8,"宾语 Object");
+  /* 修饰成分小块（挂在主干上） */
+  var modG=new THREE.Group();root.add(modG);
+  var modBlocks=[];
+  [[-3.6,2.15,0xf0a83a,"定语"],[0.9,-1.35,0x2ea88a,"状语"],[3.6,2.15,0xa63d7a,"补语/定语"]]
+  .forEach(function(m,i){
+    var g=new THREE.Group();g.position.set(m[0],m[1],0.35);modG.add(g);
+    var blk=heaBlock(api,"—",2.3,1.0,0.85,m[2],"#1d2c42","#ffffff");
+    g.add(blk);
+    var rp=heaPlate(api,m[3],1.75,0.5,"#2c1a2c","#ffd9ec");
+    rp.position.set(0,m[1]>0?0.95:-0.95,0.5);g.add(rp);
+    heaTube(api,[[0,m[1]>0?-0.55:0.55,-0.1],[0,m[1]>0?-1.05:1.05,-0.15]],
+      0.04,0xe8c766,{emissive:0x8a6a08,emissiveIntensity:0.55},g);
+    modBlocks.push({g:g,blk:blk});
+  });
+  /* 树状结构线（背景） */
+  var treeG=new THREE.Group();treeG.position.z=-1.5;root.add(treeG);
+  heaBox(api,9.6,4.9,0.14,0x173a34,0,0.45,-0.25,{roughness:0.7},treeG);
+  heaLine(api,[[0,2.6,0],[-3.6,1.55,0]],0x7ee2c8,0.85,treeG);
+  heaLine(api,[[0,2.6,0],[0,1.55,0]],0xf0857a,0.85,treeG);
+  heaLine(api,[[0,2.6,0],[3.6,1.55,0]],0x8fb8dd,0.85,treeG);
+  heaLine(api,[[-3.6,1.55,0],[-3.6,2.15,0]],0xf0a83a,0.7,treeG);
+  heaLine(api,[[3.6,1.55,0],[3.6,2.15,0]],0xd88ad8,0.7,treeG);
+  var treeP=heaPlate(api,"S 句子 = 主语 + 谓语 + 宾语",3.9,0.6,"#0e2c28","#b8f5e2");
+  treeP.position.set(0,3.25,0.25);treeG.add(treeP);
+  /* 完整句子牌 */
+  var sentG=new THREE.Group();sentG.position.set(0,-2.25,0.95);root.add(sentG);
+  heaBox(api,8.2,1.0,0.3,0xf2e3c0,0,0,-0.1,{roughness:0.65},sentG);
+  heaBox(api,8.45,1.22,0.15,0x2ea88a,0,0,-0.28,{roughness:0.55},sentG);
+  var sentP=heaPlate(api,"The cat chases the mouse.",5.6,0.8,"#f2e3c0","#123a2a");
+  sentP.position.z=0.2;sentG.add(sentP);
+  var cnP=heaPlate(api,"猫追老鼠。",2.6,0.58,"#123a2a","#c8f5d2");
+  cnP.position.set(0,1.0,0.3);sentG.add(cnP);
+  /* 语序规则牌 */
+  var ruleG=new THREE.Group();ruleG.position.set(-4.55,2.35,0.85);root.add(ruleG);
+  heaBox(api,2.15,1.5,0.22,0xf5efe0,0,0,-0.08,{roughness:0.65},ruleG);
+  var ruleP=heaPlate(api,"SVO 语序",1.85,0.58,"#16345e","#ffe9a8");
+  ruleP.position.set(0,0.32,0.18);ruleG.add(ruleP);
+  var ruleP2=heaPlate(api,"谁 + 做 + 什么",1.95,0.54,"#2c1a2c","#ffd9ec");
+  ruleP2.position.set(0,-0.38,0.18);ruleG.add(ruleP2);
+  var flow=bioFlow(api,[[-4.6,3.15,1.0],[-2,3.45,1.0],[0.6,3.15,1.0],[3,3.45,1.0],[4.7,3.15,1.0]],
+    26,0x9fe8c8,0.06,root);
+  var drift=heaDrift(api,root,277);
+  var SENTS={
+    cat:{s:"The cat",v:"chases",o:"the mouse",
+      mods:["little（定语）","quickly（状语）","in the garden（状语）"],
+      full:["The cat chases the mouse.",
+        "The little cat chases the mouse.",
+        "The little cat chases the mouse quickly.",
+        "The little cat chases the mouse quickly in the garden."],
+      cn:"猫追老鼠。"},
+    sister:{s:"My sister",v:"reads",o:"English books",
+      mods:["elder（定语）","every morning（状语）","in the library（状语）"],
+      full:["My sister reads English books.",
+        "My elder sister reads English books.",
+        "My elder sister reads English books every morning.",
+        "My elder sister reads English books every morning in the library."],
+      cn:"我姐姐每天早上读英语书。"},
+    boy:{s:"The boy",v:"gave",o:"me a gift",
+      mods:["little（定语）","yesterday（状语）","with a smile（状语）"],
+      full:["The boy gave me a gift.",
+        "The little boy gave me a gift.",
+        "The little boy gave me a gift yesterday.",
+        "The little boy gave me a gift yesterday with a smile."],
+      cn:"小男孩昨天给了我一份礼物。"}};
+  function apply(){
+    var S=SENTS[sentKey];
+    heaSetPlate(subjG.userData.blk.userData.plate,S.s,2.62,0.8,"#7a2c14","#ffffff");
+    heaSetPlate(predG.userData.blk.userData.plate,S.v,2.62,0.8,"#5a1408","#ffffff");
+    heaSetPlate(objG.userData.blk.userData.plate,S.o,2.62,0.8,"#16345e","#ffffff");
+    modBlocks.forEach(function(m,i){
+      m.g.visible=i<mods;
+      heaSetPlate(m.blk.userData.plate,S.mods[i],2.12,0.62,"#1d2c42","#ffffff");
+    });
+    heaSetPlate(sentP,S.full[mods],5.6,0.8,"#f2e3c0","#123a2a");
+    heaSetPlate(cnP,S.cn,2.6,0.58,"#123a2a","#c8f5d2");
+    return S;
+  }
+  var info=apply();bioApplyCut(api,18);
+  function ro(){
+    return [["主干",info.s+"（主）+ "+info.v+"（谓）+ "+info.o+"（宾）"],
+      ["修饰成分",mods+" 个"+(mods?"："+info.mods.slice(0,mods).join("、"):"（只有主干）")],
+      ["完整句子",info.full[mods]],
+      ["中文",info.cn],
+      ["阶段",["全景","找主干","加修饰","查语序"][stage]]];
+  }
+  return {
+    pickables:[
+      heaPick("句子搭建外层","搭建外层框包住主干积木与修饰块；点内部主语或谓语时自动隐藏，回全景恢复",
+        frame,14,heaV(0,0.08,0),4.0,3.7),
+      heaPick("主语积木","动作的发出者：谁在做。英语主语一般不能省略",
+        subjG,9.5,heaV(-3.6,0.55,0.15),1.9,1.7),
+      heaPick("谓语积木","动作本身：做什么。谓语动词随时态变形，是句子的心脏",
+        predG,9.5,heaV(0,0.55,0.15),1.9,1.7),
+      heaPick("宾语积木","动作的承受者：对谁做。及物动词后面必须跟宾语",
+        objG,9.5,heaV(3.6,0.55,0.15),1.9,1.7),
+      heaPick("修饰成分","定语修饰名词、状语交代时间地点方式，挂在主干上；拖滑杆增减",
+        modG,12,heaV(0,1.2,0.35),2.6,2.8),
+      heaPick("完整句子","主干加修饰拼成整句；长难句再长，先抓主谓宾就立起来了",
+        sentG,12.5,heaV(0,-2.25,0.95),1.5,3.0),
+      heaPick("语序规则","英语 SVO 语序固定，汉语常可省略主语——疑问句还要倒装",
+        ruleG,8.5,null,1.3,1.3)
+    ],
+    initialSel:2,
+    slider:{label:"修饰成分数量",min:0,max:3,step:1,val:2,unit:" 个",
+      apply:function(v){mods=v;info=apply()},
+      readout:function(){return ro()}},
+    extra:{html:segRow("heaSent","选择例句",
+        [["cat","猫追老鼠"],["sister","姐姐读书"],["boy","男孩送礼"]])
+        +heaExtras("heaSentX",["找主干","加修饰","查语序"],stage),
+      bind:function(){
+        bindSeg("heaSent",function(v){sentKey=v;info=apply();api.setReadouts(ro())});
+        heaBindExtras(api,"heaSentX",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});}},
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      frame.position.z=explode*1.35;
+      subjG.position.x=-3.6-explode*0.7;
+      objG.position.x=3.6+explode*0.7;
+      predG.position.y=0.55+explode*0.4+(RM?0:Math.sin(t*1.8)*0.045);
+      subjG.position.y=0.55+(RM?0:Math.sin(t*1.8+1.1)*0.045);
+      objG.position.y=0.55+(RM?0:Math.sin(t*1.8+2.2)*0.045);
+      flow.update(t,RM?0:0.08,0.04);
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第七批 美术1：色彩混合与配色 ---------- */
+function buildHeaColor(api,ch){
+  var root=heaRoot(api),stage=ch===2?1:0,R=235,G=110,B=70,scheme="comp",
+      explodeT=0,explode=0;
+  var frame=heaFrame(api,11.6,6.8,5.2,0xb84a12);frame.position.y=0.08;root.add(frame);
+  var benchG=new THREE.Group();root.add(benchG);
+  heaBox(api,10.6,0.34,4.4,0x3a2c34,0,-3.1,0.1,{roughness:0.65},benchG);
+  heaBox(api,10.6,0.1,4.4,0xe8c766,0,-2.9,0.1,
+    {roughness:0.4,metalness:0.5},benchG);
+  /* 三原色光球 + 光束 */
+  var lightsG=new THREE.Group();root.add(lightsG);
+  var lampDefs=[["R 红光",0xff3b30,-3.7,2.15],["G 绿光",0x2ee66b,0,2.85],
+    ["B 蓝光",0x3b7bff,3.7,2.15]];
+  var lampMats=[],beamMats=[];
+  lampDefs.forEach(function(d){
+    var g=new THREE.Group();g.position.set(d[2],d[3],-0.35);lightsG.add(g);
+    heaCyl(api,0.34,0.48,0.55,0x2c3444,0,0.62,-0.25,{roughness:0.45,metalness:0.4},g,26);
+    var m=miMat(api,d[1],{roughness:0.22,clearcoat:0.7,
+      emissive:d[1],emissiveIntensity:0.85,transparent:true,opacity:0.96});
+    lampMats.push(m);
+    var ball=api.mesh(new THREE.SphereGeometry(0.62,36,26),m,0,0,0);
+    g.add(ball);
+    var glow=api.glowSprite(d[1],2.6,0.5);g.add(glow);
+    g.userData.glow=glow;
+    var p=heaPlate(api,d[0],1.55,0.54,"#1d2c42","#ffffff");
+    p.position.set(0,-1.05,0.5);g.add(p);
+    var beamMat=api.phys(d[1],{transparent:true,opacity:0.34,roughness:0.1,
+      depthWrite:false,emissive:d[1],emissiveIntensity:0.7,
+      blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
+    beamMats.push(beamMat);
+    var beam=api.mesh(new THREE.ConeGeometry(1.05,3.1,36,1,true),beamMat,
+      d[2]*0.55,0.75,0.15);
+    beam.rotation.z=d[2]===0?Math.PI:(d[2]<0?Math.PI-0.62:Math.PI+0.62);
+    beam.renderOrder=5;lightsG.add(beam);
+  });
+  /* 混合色屏 */
+  var screenG=new THREE.Group();screenG.position.set(0,-0.75,0.55);root.add(screenG);
+  heaBox(api,3.5,2.6,0.22,0x2c3444,0,0,-0.18,{roughness:0.5},screenG);
+  var mixMat=miMat(api,0xeb6e46,{roughness:0.32,clearcoat:0.55,
+    emissive:0xeb6e46,emissiveIntensity:0.55});
+  var mixDisc=api.mesh(new THREE.CircleGeometry(1.02,52),mixMat,0,0.12,0.02);
+  screenG.add(mixDisc);
+  var mixRing=api.mesh(new THREE.TorusGeometry(1.06,0.055,12,60),
+    miMat(api,0xe8c766,{roughness:0.35,metalness:0.7}),0,0.12,0.04);
+  screenG.add(mixRing);
+  var hexP=heaPlate(api,"#EB6E46",2.0,0.6,"#1d2c42","#ffffff");
+  hexP.position.set(0,-1.62,0.4);screenG.add(hexP);
+  var screenP=heaPlate(api,"混合色（加法）",2.3,0.56,"#3a2c14","#ffe9a8");
+  screenP.position.set(0,1.75,0.4);screenG.add(screenP);
+  /* 调色盘颜料（减法） */
+  var paletteG=new THREE.Group();paletteG.position.set(-3.95,-2.0,1.25);root.add(paletteG);
+  var pal=heaCyl(api,1.25,1.32,0.16,0xc9a86a,0,0,0,{roughness:0.7},paletteG,44);
+  pal.scale.z=0.82;
+  heaSph(api,0.2,0x8a6a42,0.75,0.1,0.45,{roughness:0.8},paletteG).scale.y=0.4;
+  var paintCols=[0xd64541,0xf5a83a,0xf5d13d,0x3f9a4a,0x2e6ed8,0x7a4fa3,0xf5efe0,0x2c2c34];
+  paintCols.forEach(function(c,i){
+    var a=i/paintCols.length*Math.PI*2;
+    var blob=heaSph(api,0.27,c,Math.cos(a)*0.82,0.14,Math.sin(a)*0.66,
+      {roughness:0.28,clearcoat:0.7},paletteG);
+    blob.scale.y=0.5;
+  });
+  var brush=new THREE.Group();brush.position.set(0.35,0.5,0.35);
+  brush.rotation.z=0.85;paletteG.add(brush);
+  heaCyl(api,0.055,0.07,1.7,0x8a5a34,0,0.65,0,{roughness:0.6},brush,12);
+  var btip=api.mesh(new THREE.ConeGeometry(0.13,0.5,18),
+    miMat(api,0xd64541,{roughness:0.6}),0,-0.42,0);
+  btip.rotation.x=Math.PI;brush.add(btip);
+  var palP=heaPlate(api,"调色盘 · 减法混色",2.5,0.56,"#3a2c14","#ffe9a8");
+  palP.position.set(0,1.35,0.5);paletteG.add(palP);
+  /* 色轮 */
+  var wheelG=new THREE.Group();wheelG.position.set(4.15,0.55,-0.75);root.add(wheelG);
+  var wheelSpin=new THREE.Group();wheelG.add(wheelSpin);
+  for(var wi=0;wi<24;wi++){
+    var wa=wi/24*Math.PI*2;
+    var col=new THREE.Color().setHSL(wi/24,0.82,0.55);
+    var seg=heaBox(api,0.42,0.78,0.3,col.getHex(),
+      Math.cos(wa)*1.28,Math.sin(wa)*1.28,0,
+      {roughness:0.42,emissive:col.getHex(),emissiveIntensity:0.22},wheelSpin);
+    seg.rotation.z=wa+Math.PI/2;
+  }
+  heaCyl(api,0.34,0.34,0.42,0xf5efe0,0,0,0,{roughness:0.5},wheelSpin,28)
+    .rotation.x=Math.PI/2;
+  var wheelP=heaPlate(api,"色轮",1.45,0.54,"#3a2c14","#ffe9a8");
+  wheelP.position.set(0,-2.05,0.45);wheelG.add(wheelP);
+  /* 配色方案色卡 */
+  var schemeG=new THREE.Group();schemeG.position.set(3.55,-2.35,1.15);root.add(schemeG);
+  var swatchMats=[],swatchPlates=[];
+  for(var si=0;si<4;si++){
+    var sm=miMat(api,0xeb6e46,{roughness:0.4,clearcoat:0.5,
+      emissive:0xeb6e46,emissiveIntensity:0.3});
+    swatchMats.push(sm);
+    var sw=api.mesh(new THREE.BoxGeometry(0.82,1.15,0.32),sm,-1.35+si*0.9,0,0);
+    schemeG.add(sw);
+    var sp=heaPlate(api,"#000000",1.0,0.42,"#1d2c42","#ffffff");
+    sp.position.set(-1.35+si*0.9,-0.92,0.35);schemeG.add(sp);
+    swatchPlates.push(sp);
+  }
+  var schemeP=heaPlate(api,"互补配色",2.0,0.56,"#3a2c14","#ffe9a8");
+  schemeP.position.set(0,1.15,0.45);schemeG.add(schemeP);
+  var flow=bioFlow(api,[[-4.6,3.35,0.9],[-2,3.65,0.9],[0.6,3.35,0.9],[3,3.65,0.9],[4.7,3.35,0.9]],
+    26,0xffd9a8,0.06,root);
+  var drift=heaDrift(api,root,283);
+  function hexOf(r,g,b){
+    function h(v){return ("0"+Math.round(v).toString(16)).slice(-2).toUpperCase()}
+    return "#"+h(r)+h(g)+h(b);
+  }
+  function apply(){
+    var c=new THREE.Color(R/255,G/255,B/255);
+    mixMat.color.copy(c);mixMat.emissive.copy(c);
+    heaSetPlate(hexP,hexOf(R,G,B)+"  R"+R+" G"+G+" B"+B,2.6,0.6,"#1d2c42","#ffffff");
+    [R,G,B].forEach(function(v,i){
+      lampMats[i].emissiveIntensity=0.12+v/255*1.15;
+      lampMats[i].opacity=0.45+v/255*0.55;
+      beamMats[i].opacity=0.05+v/255*0.4;
+    });
+    var hsl={};c.getHSL(hsl);
+    var offsets=scheme==="comp"?[0,0.5,0.5,0]:
+      scheme==="analog"?[0,0.06,0.12,-0.06]:[0,1/3,2/3,0.5];
+    var lights=[hsl.l,Math.min(0.82,hsl.l+0.14),Math.max(0.2,hsl.l-0.14),
+      Math.min(0.75,hsl.l+0.06)];
+    offsets.forEach(function(off,i){
+      var sc=new THREE.Color().setHSL((hsl.h+off+1)%1,
+        Math.max(0.35,hsl.s),lights[i]);
+      swatchMats[i].color.copy(sc);swatchMats[i].emissive.copy(sc);
+      heaSetPlate(swatchPlates[i],hexOf(sc.r*255,sc.g*255,sc.b*255),
+        1.0,0.42,"#1d2c42","#ffffff");
+    });
+    heaSetPlate(schemeP,{comp:"互补配色",analog:"类似配色",triad:"三角配色"}[scheme],
+      2.0,0.56,"#3a2c14","#ffe9a8");
+    return {hex:hexOf(R,G,B),hsl:hsl};
+  }
+  var info=apply();bioApplyCut(api,18);
+  function ro(){
+    return [["混合色",info.hex+"（R"+R+" G"+G+" B"+B+"）"],
+      ["色相",Math.round(info.hsl.h*360)+"° · 饱和度 "+Math.round(info.hsl.s*100)+
+        "% · 明度 "+Math.round(info.hsl.l*100)+"%"],
+      ["配色法则",{comp:"互补色在色轮上相对，对比最强烈",
+        analog:"类似色在色轮上相邻，和谐统一",
+        triad:"三角配色三点等距，活泼平衡"}[scheme]],
+      ["加法 vs 减法","色光越混越亮（→白），颜料越混越暗（→黑）"],
+      ["阶段",["全景","加法混色","减法混色","配色法则"][stage]]];
+  }
+  return {
+    pickables:[
+      heaPick("配色工作室外层","工作室外层框包住三原色光、色轮与调色盘；点内部光球或色轮时自动隐藏，回全景恢复",
+        frame,14,heaV(0,0.08,0),4.0,3.7),
+      heaPick("三原色光","红绿蓝是色光三原色：红+绿=黄、三光叠加成白；拖 R/G/B 滑杆调强度",
+        lightsG,13,heaV(0,2.1,-0.35),2.2,3.2),
+      heaPick("混合色屏","三束光叠加出的颜色实时显示，十六进制色值同步更新",
+        screenG,10,heaV(0,-0.75,0.55),2.3,2.0),
+      heaPick("调色盘颜料","颜料是减法混色：吸收光线，越混越暗；红黄蓝是颜料三原色",
+        paletteG,9.5,null,1.8,1.6),
+      heaPick("色轮","24 色相环：互补色相对、类似色相邻，配色先看色轮位置",
+        wheelG,10,heaV(4.15,0.55,-0.75),2.5,1.9),
+      heaPick("配色方案","按互补/类似/三角法则从当前色生成一组色卡，带色值可直接用",
+        schemeG,10.5,heaV(3.55,-2.35,1.15),1.7,2.2)
+    ],
+    initialSel:2,
+    slider:{label:"红光 R",min:0,max:255,step:1,val:235,unit:"",
+      apply:function(v){R=v;info=apply()},
+      readout:function(){return ro()}},
+    extra:{html:rangeRow("heaColG","绿光 G",0,255,1,110,"")
+        +rangeRow("heaColB","蓝光 B",0,255,1,70,"")
+        +segRow("heaScheme","配色法则",
+          [["comp","互补"],["analog","类似"],["triad","三角"]])
+        +heaExtras("heaColor",["加法混色","减法混色","配色法则"],stage),
+      bind:function(){
+        bindRange("heaColG","",function(v){G=v;info=apply();api.setReadouts(ro())});
+        bindRange("heaColB","",function(v){B=v;info=apply();api.setReadouts(ro())});
+        bindSeg("heaScheme",function(v){scheme=v;info=apply();api.setReadouts(ro())});
+        heaBindExtras(api,"heaColor",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});}},
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      frame.position.z=explode*1.35;
+      wheelSpin.rotation.z=RM?0.2:t*0.28;
+      mixDisc.scale.setScalar(RM?1:1+Math.sin(t*2.2)*0.025);
+      brush.rotation.z=0.85+(RM?0:Math.sin(t*1.5)*0.1);
+      flow.update(t,RM?0:0.08,0.04);
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第七批 美术2：美术透视原理 ---------- */
+function buildHeaPerspective(api,ch){
+  var root=heaRoot(api,-3.55),stage=ch===2?1:0,mode="one",horizon=55,
+      explodeT=0,explode=0;
+  var frame=heaFrame(api,13.6,7.8,8.6,0xc9a24d);frame.position.y=0.12;root.add(frame);
+  /* 街道：地面 + 两侧建筑（近大远小） */
+  var streetG=new THREE.Group();root.add(streetG);
+  heaBox(api,10.8,0.34,7.6,0x5c6a7e,0,-3.3,0,{roughness:0.8},streetG);
+  heaBox(api,3.4,0.12,7.6,0x3a4658,0,-3.08,0,{roughness:0.75},streetG);
+  for(var di=0;di<7;di++)
+    heaBox(api,0.18,0.05,0.62,0xf5d13d,0,-2.99,-3.1+di*1.05,
+      {roughness:0.6,emissive:0x6a5a08,emissiveIntensity:0.35},streetG);
+  [-1,1].forEach(function(s){
+    heaBox(api,2.6,0.14,7.6,0x8a94a4,s*3.1,-3.05,0,{roughness:0.8},streetG);
+  });
+  var buildingCols=[0xc9a86a,0xa8763e,0x8fa6bd,0xb87a5c,0x7a9a8e,0xc9b490];
+  [-1,1].forEach(function(s){
+    for(var bi=0;bi<4;bi++){
+      var bz=2.55-bi*1.85,bh=3.6-bi*0.42,bw=2.15-bi*0.16;
+      var bld=new THREE.Group();
+      bld.position.set(s*(3.55-bi*0.34),-3.0,bz);streetG.add(bld);
+      heaBox(api,bw,bh,1.55,buildingCols[(bi+(s>0?3:0))%6],0,bh/2,0,
+        {roughness:0.68},bld);
+      var roof=api.mesh(new THREE.ConeGeometry(bw*0.72,0.75,4),
+        miMat(api,0x5c4a3a,{roughness:0.7}),0,bh+0.36,0);
+      roof.rotation.y=Math.PI/4;roof.scale.set(1,1,0.78);bld.add(roof);
+      for(var wy=0;wy<3;wy++)for(var wx=0;wx<2;wx++)
+        heaBox(api,0.42,0.58,0.07,0xffe9a8,
+          -bw*0.24+wx*bw*0.48,0.75+wy*(bh-1.2)/2.4,0.8,
+          {roughness:0.3,emissive:0x8a6a08,emissiveIntensity:0.5},bld);
+      heaBox(api,0.55,0.95,0.08,0x4a2c14,0,0.48,0.8,{roughness:0.65},bld);
+    }
+  });
+  for(var ti=0;ti<6;ti++){
+    var tr=heaTree(api,0.78-(ti%3)*0.13,0x3f8a4a);
+    tr.position.set((ti%2?1:-1)*(2.15-(ti%3)*0.22),-3.0,2.7-Math.floor(ti/2)*2.3);
+    streetG.add(tr);
+    var lamp=heaCyl(api,0.045,0.06,1.7,0x33455e,
+      (ti%2?-1:1)*(1.95-(ti%3)*0.2),-2.15,1.9-Math.floor(ti/2)*2.3,
+      {roughness:0.55},streetG,10);
+    heaSph(api,0.15,0xffe9a8,(ti%2?-1:1)*(1.95-(ti%3)*0.2),
+      -1.22,1.9-Math.floor(ti/2)*2.3,
+      {emissive:0xffe9a8,emissiveIntensity:0.95},streetG);
+  }
+  /* 视平线 + 消失点 + 视线（重建组） */
+  var horizonG=new THREE.Group();root.add(horizonG);
+  var vpG=new THREE.Group();root.add(vpG);
+  var sightG=new THREE.Group();root.add(sightG);
+  function horizonY(){return -1.9+horizon/100*3.4}
+  function vpPoints(){
+    var y=horizonY();
+    if(mode==="one")return [[0,y,-3.55]];
+    if(mode==="two")return [[-4.6,y,-2.6],[4.6,y,-2.6]];
+    return [[-4.6,y,-2.6],[4.6,y,-2.6],[0,y+3.1,-2.9]];
+  }
+  function rebuildSight(){
+    heaClear(horizonG);heaClear(vpG);heaClear(sightG);
+    var y=horizonY();
+    heaTube(api,[[-5.4,y,-3.55],[5.4,y,-3.55]],0.045,0x7ee2ff,
+      {emissive:0x2e7ab8,emissiveIntensity:0.85,roughness:0.35},horizonG);
+    var hp=heaPlate(api,"视平线",1.7,0.54,"#0e3a4f","#c9f2ff");
+    hp.position.set(-4.55,y+0.55,-3.2);horizonG.add(hp);
+    vpPoints().forEach(function(p,i){
+      heaSph(api,0.2,0xffe94d,p[0],p[1],p[2],
+        {emissive:0xffe94d,emissiveIntensity:1.15,roughness:0.3},vpG);
+      var glow=api.glowSprite(0xffe94d,1.5,0.6);
+      glow.position.set(p[0],p[1],p[2]+0.15);vpG.add(glow);
+      var vp=heaPlate(api,"消失点"+(vpPoints().length>1?(i+1):""),1.75,0.54,
+        "#5a4a08","#fff3cf");
+      vp.position.set(p[0],p[1]+0.62,p[2]+0.4);vpG.add(vp);
+    });
+    /* 建筑棱线奔向消失点 */
+    var corners=[];
+    [-1,1].forEach(function(s){
+      for(var bi=0;bi<4;bi++){
+        var bz=2.55-bi*1.85,bh=3.6-bi*0.42;
+        corners.push([s*(2.55-bi*0.34),-3.0+bh,bz+0.78]);
+        corners.push([s*(2.55-bi*0.34),-3.0,bz+0.78]);
+      }
+    });
+    corners.forEach(function(c){
+      vpPoints().forEach(function(p,pi){
+        if(mode==="three"&&pi===2)return;
+        if(mode==="two"&&((c[0]<0&&pi===1)||(c[0]>0&&pi===0)))return;
+        heaLine(api,[c,p],[0xf0857a,0x7ee2a8,0xffe94d][pi],0.55,sightG);
+      });
+    });
+    if(mode==="three"){
+      [[-3.4,0.8,3.3],[3.4,0.8,3.3],[-1.8,-2.9,3.3],[1.8,-2.9,3.3]].forEach(function(c){
+        heaLine(api,[c,vpPoints()[2]],0xffe94d,0.5,sightG);
+      });
+    }
+    heaLine(api,[[-1.7,-3.0,3.8],[vpPoints()[0][0],vpPoints()[0][1],vpPoints()[0][2]]],
+      0xe8c766,0.8,sightG);
+    heaLine(api,[[1.7,-3.0,3.8],
+      [vpPoints()[mode==="one"?0:1][0],vpPoints()[0][1],vpPoints()[0][2]]],
+      0xe8c766,0.8,sightG);
+  }
+  /* 观察者眼睛 */
+  var eyeG=new THREE.Group();eyeG.position.set(-4.55,1.55,2.55);root.add(eyeG);
+  var eyeball=heaSph(api,0.78,0xf5f8fc,0,0,0,{roughness:0.22,clearcoat:0.8},eyeG);
+  eyeball.scale.z=0.9;
+  heaSph(api,0.36,0x2e6ed8,0.32,0.05,0.58,{roughness:0.25,clearcoat:0.8},eyeG)
+    .scale.z=0.55;
+  heaSph(api,0.18,0x14181f,0.4,0.05,0.82,{roughness:0.3},eyeG).scale.z=0.5;
+  heaSph(api,0.07,0xffffff,0.52,0.2,0.92,{emissive:0xffffff,emissiveIntensity:0.9},eyeG);
+  var lid=api.mesh(new THREE.TorusGeometry(0.8,0.13,12,44,Math.PI),
+    miMat(api,0xf0c8a8,{roughness:0.6}),0,0.08,0.35);
+  lid.rotation.z=0.15;eyeG.add(lid);
+  var eyeP=heaPlate(api,"观察者眼睛 · 视点",2.5,0.58,"#3a2c14","#ffe9a8");
+  eyeP.position.set(0,1.45,0.45);eyeG.add(eyeP);
+  heaTube(api,[[-3.95,1.55,2.4],[-2.2,1.1,0.6],[-0.6,0.75,-1.6],[0,horizonY(),-3.5]],
+    0.04,0xffe94d,{transparent:true,opacity:0.75,emissive:0xffe94d,
+      emissiveIntensity:0.6},root);
+  /* 画框（画面平面） */
+  var canvasG=new THREE.Group();canvasG.position.set(4.65,-0.9,2.35);
+  canvasG.rotation.y=-0.42;root.add(canvasG);
+  heaBox(api,2.5,3.1,0.14,0xf5efe0,0,0,0,{roughness:0.7},canvasG);
+  heaBox(api,2.72,3.32,0.09,0x8a6a3a,0,0,-0.09,{roughness:0.6},canvasG);
+  heaLine(api,[[-1.05,-1.25,0.1],[0,0.15,0.1]],0xb93a2e,0.9,canvasG);
+  heaLine(api,[[1.05,-1.25,0.1],[0,0.15,0.1]],0xb93a2e,0.9,canvasG);
+  heaLine(api,[[-1.1,0.15,0.1],[1.1,0.15,0.1]],0x2e7ab8,0.9,canvasG);
+  heaBox(api,0.72,1.0,0.06,0xc9a86a,-0.72,-0.72,0.1,{roughness:0.65},canvasG);
+  heaBox(api,0.58,0.8,0.06,0x8fa6bd,0.78,-0.82,0.1,{roughness:0.65},canvasG);
+  heaSph(api,0.11,0xffe94d,0,0.15,0.14,{emissive:0xffe94d,emissiveIntensity:0.95},canvasG);
+  var canvasP=heaPlate(api,"画面 · 二维投影",2.35,0.56,"#3a2c14","#ffe9a8");
+  canvasP.position.set(0,2.05,0.4);canvasG.add(canvasP);
+  var flow=bioFlow(api,[[-4.4,3.2,1.4],[-2,3.5,1.0],[0.6,3.2,1.4],[3,3.5,1.0],[4.6,3.2,1.4]],
+    24,0xffe9a8,0.06,root);
+  var drift=heaDrift(api,root,293);
+  function apply(){
+    rebuildSight();
+    return {vp:vpPoints().length,y:horizonY()};
+  }
+  var info=apply();bioApplyCut(api,18);
+  function ro(){
+    return [["透视类型",{one:"一点透视（平行透视）",two:"两点透视（成角透视）",
+        three:"三点透视（俯仰透视）"}[mode]],
+      ["消失点",info.vp+" 个"],
+      ["视平线高度",horizon+" %（眼睛多高，视平线多高）"],
+      ["规律","近大远小、平行线汇聚于消失点，表观大小与距离成反比"],
+      ["阶段",["全景","近大远小","平行汇聚","视平线定高"][stage]]];
+  }
+  return {
+    pickables:[
+      heaPick("透视画框外层","画框外层包住街道、消失点与视线；点内部建筑或消失点时自动隐藏，回全景恢复",
+        frame,14.5,heaV(0,0.12,0),4.2,3.9),
+      heaPick("街道建筑","近处楼高大、远处楼矮小——同一条街，距离决定表观大小",
+        streetG,13.5,heaV(0,-1.4,0),2.6,3.4),
+      heaPick("消失点","平行线在远方汇聚的点：一点透视一个、两点两个、三点三个",
+        vpG,11,heaV(0,horizonY(),-3.2),1.3,2.6),
+      heaPick("视平线","与眼睛等高的水平线，拖动滑杆升降——俯视时它在画面上方",
+        horizonG,12.5,heaV(0,horizonY(),-3.55),1.2,3.2),
+      heaPick("视线","建筑棱线与路缘线延长后奔向消失点，红绿黄三色分属三个方向",
+        sightG,13,heaV(0,-0.4,-0.6),2.2,3.2),
+      heaPick("观察者眼睛","视点位置决定透视强弱：离得越近，近大远小越夸张",
+        eyeG,9,heaV(-4.55,1.55,2.55),1.9,1.35),
+      heaPick("画面投影","三维街道投影到二维画布，消失点与视平线先定，楼再往上盖",
+        canvasG,9.5,null,2.5,1.7)
+    ],
+    initialSel:2,
+    slider:{label:"视平线高度",min:0,max:100,step:1,val:55,unit:" %",
+      apply:function(v){horizon=v;info=apply()},
+      readout:function(){return ro()}},
+    extra:{html:segRow("heaPersp","透视类型",
+        [["one","一点"],["two","两点"],["three","三点"]])
+        +heaExtras("heaPerspX",["近大远小","平行汇聚","视平线定高"],stage),
+      bind:function(){
+        bindSeg("heaPersp",function(v){mode=v;info=apply();api.setReadouts(ro())});
+        heaBindExtras(api,"heaPerspX",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});}},
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      frame.position.z=explode*1.45;
+      canvasG.position.x=4.65+explode*0.45;
+      eyeG.position.y=1.55+(RM?0:Math.sin(t*1.6)*0.06);
+      flow.update(t,RM?0:0.07,0.04);
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第七批 美术3：三大面五大调子 ---------- */
+function buildHeaShading(api,ch){
+  var root=heaRoot(api,-3.45),stage=ch===2?1:0,angle=45,
+      explodeT=0,explode=0;
+  var frame=heaFrame(api,11.4,6.8,5.6,0x8fa2bc);frame.position.y=0.08;root.add(frame);
+  /* 画室：桌面 + 背景布 */
+  var studioG=new THREE.Group();root.add(studioG);
+  heaBox(api,10.6,0.36,5.2,0x6a5a48,0,-3.25,0.1,{roughness:0.75},studioG);
+  heaBox(api,10.6,0.1,5.2,0xe8dcc0,0,-3.04,0.1,{roughness:0.8},studioG);
+  heaBox(api,10.6,6.4,0.18,0x46586e,0,0.15,-2.45,{roughness:0.85},studioG);
+  for(var ci=0;ci<8;ci++)
+    heaBox(api,0.34,6.4,0.1,ci%2?0x3d4e62:0x506278,-4.6+ci*1.32,0.15,-2.32,
+      {roughness:0.9},studioG);
+  /* 石膏体：球 + 立方体 + 圆锥 + 圆柱 */
+  var plasterG=new THREE.Group();root.add(plasterG);
+  var plasterMat=miMat(api,0xeef1f6,{roughness:0.62,clearcoat:0.12});
+  var ball=api.mesh(new THREE.SphereGeometry(1.55,52,38),plasterMat,-0.85,-1.42,0.35);
+  plasterG.add(ball);
+  heaCyl(api,1.05,1.2,0.34,0xd8dee8,-0.85,-3.0,0.35,{roughness:0.65},plasterG,40);
+  var cube=api.mesh(new THREE.BoxGeometry(1.7,1.7,1.7),plasterMat.clone(),2.15,-2.12,0.75);
+  cube.rotation.y=0.5;plasterG.add(cube);
+  var cone=api.mesh(new THREE.ConeGeometry(0.92,2.3,44),plasterMat.clone(),3.95,-1.82,-0.55);
+  plasterG.add(cone);
+  var cyl=api.mesh(new THREE.CylinderGeometry(0.72,0.72,2.5,44),
+    plasterMat.clone(),-3.35,-1.72,-0.45);
+  plasterG.add(cyl);
+  var plasterP=heaPlate(api,"石膏几何体",2.1,0.58,"#33455e","#e8f2fd");
+  plasterP.position.set(-0.85,0.75,0.95);plasterG.add(plasterP);
+  /* 高光点 + 明暗交界线环 + 反光 */
+  var highlightG=new THREE.Group();root.add(highlightG);
+  var hiSpot=heaSph(api,0.3,0xffffff,0,0,0,
+    {emissive:0xffffff,emissiveIntensity:1.2,roughness:0.15,transparent:true,opacity:0.95},
+    highlightG);
+  hiSpot.scale.z=0.4;
+  var hiGlow=api.glowSprite(0xfff6da,1.7,0.65);highlightG.add(hiGlow);
+  var hiP=heaPlate(api,"高光",1.35,0.52,"#5a4a08","#fff3cf");
+  highlightG.add(hiP);
+  var terminatorG=new THREE.Group();root.add(terminatorG);
+  var termRing=api.mesh(new THREE.TorusGeometry(1.56,0.055,12,72),
+    miMat(api,0x33455e,{roughness:0.5,emissive:0x141e2c,emissiveIntensity:0.5}));
+  termRing.position.set(-0.85,-1.42,0.35);terminatorG.add(termRing);
+  var termP=heaPlate(api,"明暗交界线",2.1,0.56,"#1d2c42","#cfe0f2");
+  terminatorG.add(termP);
+  /* 投影 */
+  var shadowG=new THREE.Group();root.add(shadowG);
+  var shadowMat=api.phys(0x1c2733,{transparent:true,opacity:0.62,roughness:0.9,
+    depthWrite:false});
+  var shadow=api.mesh(new THREE.CircleGeometry(1.55,48),shadowMat,0,-2.96,0.35);
+  shadow.rotation.x=-Math.PI/2;shadow.renderOrder=2;shadowG.add(shadow);
+  var shadowCube=api.mesh(new THREE.CircleGeometry(1.15,40),shadowMat.clone(),
+    2.15,-2.96,0.75);
+  shadowCube.rotation.x=-Math.PI/2;shadowCube.renderOrder=2;shadowG.add(shadowCube);
+  var shadowP=heaPlate(api,"投影",1.35,0.52,"#1d2c42","#cfe0f2");
+  shadowP.position.set(0.9,-2.35,1.65);shadowG.add(shadowP);
+  /* 光源灯（沿弧移动）+ 真实点光源 */
+  var lampG=new THREE.Group();root.add(lampG);
+  heaCyl(api,0.09,0.13,2.6,0x33455e,0,-1.7,0,{roughness:0.5,metalness:0.4},lampG,14);
+  heaCyl(api,0.55,0.68,0.18,0x33455e,0,-2.98,0,{roughness:0.55},lampG,28);
+  var shade=api.mesh(new THREE.ConeGeometry(0.78,0.95,40,1,true),
+    miMat(api,0xf5a83a,{roughness:0.45,metalness:0.35,side:THREE.DoubleSide,
+      emissive:0x7a4a08,emissiveIntensity:0.4}),0,0,0);
+  lampG.add(shade);
+  var bulb=heaSph(api,0.34,0xfff3cf,0,-0.32,0,
+    {emissive:0xffe9a8,emissiveIntensity:1.5,roughness:0.2},lampG);
+  var lampGlow=api.glowSprite(0xffe9a8,3.2,0.7);
+  lampGlow.position.y=-0.32;lampG.add(lampGlow);
+  var lampP=heaPlate(api,"光源",1.35,0.52,"#5a3d08","#ffe9a8");
+  lampP.position.set(0,1.0,0.45);lampG.add(lampP);
+  var pointLight=new THREE.PointLight(0xffe2ae,55,26,1.7);
+  root.add(pointLight);
+  var arcG=new THREE.Group();root.add(arcG);
+  var arcPts=[];
+  for(var ai=0;ai<=24;ai++){
+    var aa=ai/24*Math.PI;
+    arcPts.push([-0.85+Math.cos(aa)*4.6,0.9+Math.sin(aa)*1.15,1.55]);
+  }
+  heaTube(api,arcPts,0.035,0xe8c766,
+    {transparent:true,opacity:0.65,emissive:0x8a6a08,emissiveIntensity:0.5},arcG);
+  /* 五大调子色阶 */
+  var tonesG=new THREE.Group();tonesG.position.set(4.85,0.55,1.05);root.add(tonesG);
+  var TONES=[["高光",0xffffff],["亮面",0xdfe6f0],["灰面",0x9aa8bc],
+    ["交界线",0x46586e],["反光",0x74849c]];
+  TONES.forEach(function(t,i){
+    heaBox(api,1.15,0.72,0.34,t[1],0,1.55-i*0.78,0,{roughness:0.6},tonesG);
+    var p=heaPlate(api,t[0],1.35,0.48,"#1d2c42","#e8f2fd");
+    p.position.set(0,1.55-i*0.78,0.42);tonesG.add(p);
+  });
+  var tonesP=heaPlate(api,"五大调子",1.8,0.56,"#33455e","#e8f2fd");
+  tonesP.position.set(0,2.55,0.4);tonesG.add(tonesP);
+  /* 画板速写 */
+  var sketchG=new THREE.Group();sketchG.position.set(-4.6,-1.15,1.35);
+  sketchG.rotation.y=0.38;root.add(sketchG);
+  heaBox(api,1.9,2.5,0.12,0xf5efe0,0,0,0,{roughness:0.75},sketchG);
+  heaBox(api,2.08,2.68,0.08,0x8a6a42,0,0,-0.08,{roughness:0.65},sketchG);
+  var sketchBall=heaSph(api,0.62,0xb8c2d2,0,0.25,0.12,{roughness:0.8},sketchG);
+  sketchBall.scale.z=0.28;
+  heaSph(api,0.2,0xffffff,-0.28,0.55,0.3,{roughness:0.6},sketchG).scale.z=0.3;
+  var sketchShadow=heaSph(api,0.55,0x8a94a4,0.45,-0.85,0.1,{roughness:0.85},sketchG);
+  sketchShadow.scale.set(1.3,0.35,0.25);
+  [-1,1].forEach(function(s){
+    var leg=heaBox(api,0.11,1.9,0.11,0x7a5a34,s*0.7,-2.0,-0.15,{roughness:0.7},sketchG);
+    leg.rotation.z=s*0.18;
+  });
+  var sketchP=heaPlate(api,"素描速写",1.7,0.54,"#33455e","#e8f2fd");
+  sketchP.position.set(0,1.8,0.4);sketchG.add(sketchP);
+  var flow=bioFlow(api,[[-4.6,3.25,1.2],[-2,3.55,0.9],[0.6,3.25,1.2],[3,3.55,0.9],[4.6,3.25,1.2]],
+    22,0xfff0c8,0.055,root);
+  var drift=heaDrift(api,root,307);
+  function apply(){
+    var rad=angle*Math.PI/180;
+    var lx=-0.85+Math.cos(rad)*4.6,ly=0.9+Math.sin(rad)*1.15+0.55;
+    lampG.position.set(lx,ly,1.55);
+    pointLight.position.set(lx,ly-0.3,2.1);
+    /* 高光在球面朝光一侧 */
+    var dir=new THREE.Vector3(Math.cos(rad)*0.72,0.55,0.72).normalize();
+    var hp=new THREE.Vector3(-0.85,-1.42,0.35).addScaledVector(dir,1.52);
+    hiSpot.position.copy(hp);hiGlow.position.copy(hp);
+    hiP.position.set(hp.x,hp.y+0.85,hp.z+0.45);
+    /* 交界线环面垂直于光向 */
+    termRing.rotation.set(0,0,0);
+    termRing.rotateY(-rad+Math.PI/2);
+    termRing.rotateX(0.32);
+    termP.position.set(-0.85+Math.cos(rad+2.2)*1.75,-0.15,1.55);
+    /* 投影在光的反侧拉长 */
+    shadow.position.x=-0.85-Math.cos(rad)*1.15;
+    shadow.scale.set(1+Math.abs(Math.cos(rad))*0.85,1,1);
+    shadowCube.position.x=2.15-Math.cos(rad)*0.85;
+    shadowCube.scale.set(1+Math.abs(Math.cos(rad))*0.6,1,1);
+    var lit=Math.round(50+Math.cos(rad)*50);
+    return {lit:lit};
+  }
+  var info=apply();bioApplyCut(api,18);
+  function ro(){
+    return [["光源角度",angle+"°（0=右侧光 90=顶光 180=左侧光）"],
+      ["可见亮面（示意）",info.lit+" %"],
+      ["三大面","亮面、灰面、暗面——先分大面，再找五调子"],
+      ["五大调子","高光 → 亮面 → 灰面 → 明暗交界线 → 反光（+投影）"],
+      ["阶段",["全景","亮面灰面","交界线最暗","反光与投影"][stage]]];
+  }
+  return {
+    pickables:[
+      heaPick("画室外层","画室外层框包住石膏体、光源与调子色阶；点内部石膏球时自动隐藏，回全景恢复",
+        frame,14,heaV(0,0.08,0),4.0,3.7),
+      heaPick("石膏几何体","球、立方体、圆锥、圆柱：素描入门先练几何体，曲面调子最完整",
+        plasterG,12,heaV(0.2,-1.5,0.3),2.3,2.8),
+      heaPick("光源","拖动角度滑杆，灯沿弧线移动，球面明暗、交界线与投影同步变化",
+        lampG,10,heaV(2.4,1.6,1.55),1.7,1.6),
+      heaPick("高光","光源在光滑面上的反射亮点，位置随光源走",
+        highlightG,8.5,heaV(-0.2,-0.5,1.2),1.4,1.1),
+      heaPick("明暗交界线","亮暗分界处反光最少、调子最深——不是暗面最暗，是交界线最暗",
+        terminatorG,10,heaV(-0.85,-1.42,0.35),2.2,1.9),
+      heaPick("投影","物体挡光投在桌面，方向与光源相反，落地生根靠它",
+        shadowG,11,heaV(-0.4,-2.9,0.5),1.0,2.4),
+      heaPick("五大调子","高光、亮面、灰面、交界线、反光五级色阶，素描排线按此组织",
+        tonesG,10,heaV(4.85,0.55,1.05),2.9,1.4)
+    ],
+    initialSel:1,
+    slider:{label:"光源角度",min:0,max:180,step:1,val:45,unit:" °",
+      apply:function(v){angle=v;info=apply()},
+      readout:function(){return ro()}},
+    extra:{html:heaExtras("heaShade",["亮面灰面","交界线最暗","反光与投影"],stage),
+      bind:function(){heaBindExtras(api,"heaShade",{
+        stage:function(v){stage=v;api.setReadouts(ro())},
+        explode:function(v){explodeT=v}});}},
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      frame.position.z=explode*1.35;
+      tonesG.position.x=4.85+explode*0.4;
+      bulb.material.emissiveIntensity=RM?1.5:1.5+Math.sin(t*5.2)*0.12;
+      flow.update(t,RM?0:0.06,0.04);
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第七批 美术4：传统纹样生成 ---------- */
+function buildHeaPattern(api,ch){
+  var root=heaRoot(api),stage=ch===2?1:0,mode="hui",repeat=16,
+      explodeT=0,explode=0;
+  var frame=heaFrame(api,11.6,6.8,5.2,0x2e5e8e);frame.position.y=0.08;root.add(frame);
+  /* 纹样母题墙 */
+  var wallG=new THREE.Group();wallG.position.set(0.65,0.45,-1.15);root.add(wallG);
+  heaBox(api,6.9,4.7,0.24,0xeef2f8,0,0,-0.22,{roughness:0.6},wallG);
+  heaBox(api,7.15,4.95,0.14,0x2e5e8e,0,0,-0.38,{roughness:0.55},wallG);
+  var motifsG=new THREE.Group();motifsG.position.z=0.05;wallG.add(motifsG);
+  var wallP=heaPlate(api,"纹样母题墙",2.2,0.58,"#16345e","#c8dcff");
+  wallP.position.set(0,2.95,0.4);wallG.add(wallP);
+  /* 对称轴 */
+  var axisG=new THREE.Group();root.add(axisG);
+  heaTube(api,[[0.65,3.15,-0.75],[0.65,-2.25,-0.75]],0.045,0xe8c766,
+    {emissive:0xe8c766,emissiveIntensity:0.85,roughness:0.35},axisG);
+  for(var ai=0;ai<7;ai++)
+    heaBox(api,0.34,0.07,0.07,0xe8c766,0.65,2.75-ai*0.82,-0.72,
+      {emissive:0x8a6a08,emissiveIntensity:0.55},axisG);
+  var axisP=heaPlate(api,"对称轴",1.6,0.54,"#5a4a08","#fff3cf");
+  axisP.position.set(0.65,-2.75,-0.35);axisG.add(axisP);
+  /* 青花瓷瓶 */
+  var vaseG=new THREE.Group();vaseG.position.set(-4.15,-2.85,0.85);root.add(vaseG);
+  var vasePts=[[0.05,0],[0.78,0.06],[1.12,0.55],[1.22,1.35],[0.95,2.35],
+    [0.58,2.95],[0.52,3.45],[0.72,3.72]];
+  var vase=api.mesh(new THREE.LatheGeometry(
+    vasePts.map(function(p){return new THREE.Vector2(p[0],p[1])}),52),
+    miMat(api,0xf4f8fc,{roughness:0.18,clearcoat:0.9}));
+  vaseG.add(vase);
+  var vaseMotifMats=[];
+  [0.75,1.55,2.35].forEach(function(y,i){
+    var r=[1.16,1.2,0.92][i];
+    var m=miMat(api,0x2e5e8e,{roughness:0.3,clearcoat:0.7,
+      emissive:0x16345e,emissiveIntensity:0.35});
+    vaseMotifMats.push(m);
+    var band=api.mesh(new THREE.TorusGeometry(r,0.075,12,60),m,0,y,0);
+    band.rotation.x=Math.PI/2;vaseG.add(band);
+    for(var di=0;di<10;di++){
+      var da=di/10*Math.PI*2;
+      heaSph(api,0.11,0x2e5e8e,Math.cos(da)*r,y+0.32,Math.sin(da)*r,
+        {roughness:0.3,clearcoat:0.7},vaseG).scale.y=1.35;
+    }
+  });
+  var vaseP=heaPlate(api,"青花瓷",1.65,0.56,"#16345e","#c8dcff");
+  vaseP.position.set(0,4.35,0.5);vaseG.add(vaseP);
+  /* 描金织锦卷 */
+  var brocadeG=new THREE.Group();brocadeG.position.set(4.55,-2.15,0.95);root.add(brocadeG);
+  var roll=heaCyl(api,0.72,0.72,3.1,0x8e2e3a,0,0,0,
+    {roughness:0.55,clearcoat:0.4},brocadeG,40);
+  roll.rotation.z=0.12;
+  for(var bi=0;bi<6;bi++){
+    var ba=bi/6*Math.PI*2;
+    heaTube(api,[[Math.cos(ba)*0.74,-1.45,Math.sin(ba)*0.74],
+      [Math.cos(ba+0.7)*0.74,0,Math.sin(ba+0.7)*0.74],
+      [Math.cos(ba+1.4)*0.74,1.45,Math.sin(ba+1.4)*0.74]],0.045,0xe8c766,
+      {roughness:0.32,metalness:0.75,emissive:0x8a6a08,emissiveIntensity:0.45},
+      brocadeG);
+  }
+  heaCyl(api,0.16,0.16,3.55,0x6a4a2a,0,0,0,{roughness:0.6},brocadeG,16)
+    .rotation.z=0.12;
+  heaBox(api,1.9,2.5,0.1,0xa63d4a,-1.35,-0.35,0.35,{roughness:0.6},brocadeG)
+    .rotation.y=0.35;
+  for(var gi=0;gi<4;gi++)
+    heaTube(api,[[-2.05,-1.3+gi*0.62,0.55],[-1.35,-1.05+gi*0.62,0.62],
+      [-0.68,-1.3+gi*0.62,0.42]],0.04,0xe8c766,
+      {roughness:0.32,metalness:0.75,emissive:0x8a6a08,emissiveIntensity:0.45},
+      brocadeG);
+  var brocP=heaPlate(api,"描金织锦",1.85,0.56,"#5a1420","#ffd9de");
+  brocP.position.set(0,2.15,0.55);brocadeG.add(brocP);
+  /* 单个母题放大 */
+  var singleG=new THREE.Group();singleG.position.set(-4.35,2.15,0.65);root.add(singleG);
+  heaBox(api,2.15,2.15,0.2,0xeef2f8,0,0,-0.16,{roughness:0.6},singleG);
+  heaBox(api,2.35,2.35,0.12,0xc9a24d,0,0,-0.3,{roughness:0.5,metalness:0.4},singleG);
+  var singleMotif=new THREE.Group();singleG.add(singleMotif);
+  var singleP=heaPlate(api,"单个母题",1.85,0.56,"#16345e","#c8dcff");
+  singleP.position.set(0,-1.65,0.45);singleG.add(singleP);
+  var flow=bioFlow(api,[[-4.6,3.55,1.1],[-2,3.85,0.9],[0.6,3.55,1.1],[3,3.85,0.9],[4.7,3.55,1.1]],
+    24,0x9fc4e8,0.06,root);
+  var drift=heaDrift(api,root,311);
+  function motifUnit(scale,c){
+    var g=new THREE.Group();g.scale.setScalar(scale);
+    if(mode==="hui"){
+      /* 回纹：方回螺旋 */
+      heaTube(api,[[-0.42,-0.42,0],[0.42,-0.42,0],[0.42,0.42,0],[-0.42,0.42,0],
+        [-0.42,-0.14,0],[0.14,-0.14,0],[0.14,0.16,0],[-0.14,0.16,0]],
+        0.075,c,{roughness:0.42,emissive:c,emissiveIntensity:0.22},g);
+      heaSph(api,0.09,0xe8c766,0,0,0.05,
+        {roughness:0.35,metalness:0.7},g);
+    }else if(mode==="yun"){
+      /* 云纹：卷云头 + 云尾 */
+      var arc=api.mesh(new THREE.TorusGeometry(0.34,0.09,12,40,Math.PI*1.55),
+        miMat(api,c,{roughness:0.42,emissive:c,emissiveIntensity:0.22}),-0.12,0.12,0);
+      arc.rotation.z=0.5;g.add(arc);
+      heaTube(api,[[0.18,-0.05,0],[0.5,-0.22,0],[0.42,-0.48,0],[0.05,-0.42,0]],
+        0.075,c,{roughness:0.42,emissive:c,emissiveIntensity:0.22},g);
+      heaSph(api,0.1,0xe8c766,-0.12,0.12,0.06,
+        {roughness:0.35,metalness:0.7},g);
+    }else{
+      /* 缠枝纹：藤蔓 + 叶 + 花 */
+      heaTube(api,[[-0.5,-0.45,0],[-0.15,0.05,0],[0.2,-0.25,0],[0.5,0.35,0]],
+        0.055,0x2e8a4a,{roughness:0.5,emissive:0x14532d,emissiveIntensity:0.3},g);
+      [[-0.28,0.18,0.7],[0.05,-0.42,-0.6],[0.38,0.05,0.9]].forEach(function(l){
+        var leaf=heaSph(api,0.17,0x3f9a4a,l[0],l[1],0.03,{roughness:0.55},g);
+        leaf.scale.set(1.35,0.55,0.4);leaf.rotation.z=l[2];
+      });
+      for(var pi2=0;pi2<5;pi2++){
+        var pa=pi2/5*Math.PI*2;
+        heaSph(api,0.13,c,0.42+Math.cos(pa)*0.17,0.42+Math.sin(pa)*0.17,0.05,
+          {roughness:0.45,emissive:c,emissiveIntensity:0.25},g).scale.z=0.55;
+      }
+      heaSph(api,0.1,0xe8c766,0.42,0.42,0.1,
+        {roughness:0.35,metalness:0.7},g);
+    }
+    return g;
+  }
+  var MODE_INFO={hui:["回纹","方回连绵，寓意富贵不断头",0x2e5e8e],
+    yun:["云纹","卷云舒展，寓意祥瑞高升",0x3a7ab8],
+    chan:["缠枝纹","藤蔓缠绕生花，寓意生生不息",0xb84a6e]};
+  function apply(){
+    heaClear(motifsG);heaClear(singleMotif);
+    var info2=MODE_INFO[mode];
+    var cols=Math.max(2,Math.round(Math.sqrt(repeat*1.45)));
+    var rows=Math.ceil(repeat/cols);
+    var cw=6.3/cols,chh=4.15/rows,sc=Math.min(cw,chh)*0.92;
+    var n=0;
+    for(var r2=0;r2<rows&&n<repeat;r2++)for(var c2=0;c2<cols&&n<repeat;c2++){
+      var u=motifUnit(sc,info2[2]);
+      u.position.set(-3.15+cw*(c2+0.5),2.05-chh*(r2+0.5),0.08);
+      if(c2%2===1)u.scale.x*=-1; /* 镜像对称重复 */
+      motifsG.add(u);n++;
+    }
+    var big=motifUnit(1.65,info2[2]);singleMotif.add(big);
+    heaSetPlate(singleP,"母题 · "+info2[0],1.85,0.56,"#16345e","#c8dcff");
+    heaSetPlate(wallP,info2[0]+" · 重复 "+repeat+" 次",2.7,0.58,"#16345e","#c8dcff");
+    vaseMotifMats.forEach(function(m){
+      m.color.setHex(info2[2]);m.emissive.setHex(info2[2]);
+    });
+    var cover=Math.round(100*(1-Math.exp(-repeat/18)));
+    return {name:info2[0],mean:info2[1],cover:cover};
+  }
+  var info=apply();bioApplyCut(api,18);
+  function ro(){
+    return [["纹样",info.name+" —— "+info.mean],
+      ["重复次数",repeat+" 次（镜像对称铺满）"],
+      ["画面覆盖率（示意）",info.cover+" %"],
+      ["构成","二方连续（带状）/ 四方连续（满幅）"],
+      ["阶段",["全景","提炼母题","对称变换","铺满应用"][stage]]];
+  }
+  return {
+    pickables:[
+      heaPick("纹样展柜外层","展柜外层框包住母题墙、青花瓷与织锦；点内部母题或瓷瓶时自动隐藏，回全景恢复",
+        frame,14,heaV(0,0.08,0),4.0,3.7),
+      heaPick("纹样母题墙","一个母题镜像对称重复铺满整幅，拖动次数看疏密变化",
+        wallG,12.5,heaV(0.65,0.45,-1.15),3.2,3.0),
+      heaPick("单个母题","从自然与器物中概括出的基本形，放大看它的骨架",
+        singleG,9,heaV(-4.35,2.15,0.65),1.7,1.5),
+      heaPick("青花瓷","蓝白纹样铺满器身，釉下青花千年不褪，纹样随器型弯曲",
+        vaseG,10,heaV(-4.15,-1.0,0.85),2.6,1.7),
+      heaPick("对称轴","左右镜像、庄重稳定，纹样秩序的骨架",
+        axisG,11,heaV(0.65,0.45,-0.75),2.9,2.2),
+      heaPick("描金织锦","金线织纹、华贵繁复，纹样在织物上连续不断",
+        brocadeG,10,heaV(4.55,-2.15,0.95),2.5,1.7)
+    ],
+    initialSel:1,
+    slider:{label:"母题重复次数",min:1,max:48,step:1,val:16,unit:" 次",
+      apply:function(v){repeat=v;info=apply()},
+      readout:function(){return ro()}},
+    extra:{html:segRow("heaPattern","纹样类型",
+        [["hui","回纹"],["yun","云纹"],["chan","缠枝纹"]])
+        +heaExtras("heaPatternX",["提炼母题","对称变换","铺满应用"],stage),
+      bind:function(){
+        bindSeg("heaPattern",function(v){mode=v;info=apply();api.setReadouts(ro())});
+        heaBindExtras(api,"heaPatternX",{
+          stage:function(v){stage=v;api.setReadouts(ro())},
+          explode:function(v){explodeT=v}});}},
+    tick:function(t,dt){
+      explode+=(explodeT-explode)*Math.min(1,dt*5);
+      frame.position.z=explode*1.35;
+      motifsG.position.z=0.05+explode*0.5+(RM?0:Math.sin(t*1.6)*0.02);
+      vaseG.rotation.y=RM?0.3:t*0.3;
+      brocadeG.rotation.y=RM?-0.2:Math.sin(t*0.8)*0.2;
+      singleMotif.rotation.z=RM?0:Math.sin(t*1.1)*0.05;
+      flow.update(t,RM?0:0.07,0.04);
+      drift.update(t,0.07);
+    }
+  };
+}
+
+/* ---------- 精修第七批调度：历史 7 + 英语 4 + 美术 4 第 1/2 章真 3D ---------- */
+var HEA3D={
+timeline:{builder:buildHeaTimeline,camPos:new THREE.Vector3(6.6,3.8,11.6),target:new THREE.Vector3(0,-0.2,0),minD:3.8,maxD:30,
+p1:"<b>第 1 章 · 模型全景（精修第七批真 3D）：</b>历史长卷、朝代色带、大事件旗、年份游标、疆域柱与青铜鼎俱全。拖年份，游标沿长卷移动、当前朝代亮起。<b>点朝代带或事件旗</b>外层长卷自动隐藏，点任意结构名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 机制原理（真 3D）：</b>分封割据走向大一统，再经近代冲击转型——<b>统一与分裂、传承与变革</b>是主线；把事件放回时代背景才记得住。"},
+battle:{builder:buildHeaBattle,camPos:new THREE.Vector3(7.0,4.6,11.8),target:new THREE.Vector3(0,-1.0,0),minD:4,maxD:30,
+p1:"<b>第 1 章 · 模型全景（精修第七批真 3D）：</b>沙盘山川河流、关隘城池、两军军阵、粮道辎重与战术奇兵俱全。切换长平/赤壁/淝水，拖战局推进看两军相向、敌阵崩乱。<b>点军阵</b>外层沙盘自动隐藏，点任意结构名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 机制原理（真 3D）：</b>长平断粮、赤壁火攻、淝水乱阵——胜负手常在<b>后勤、天气与士气</b>，兵力占优并非决定因素。"},
+oracle:{builder:buildHeaOracle,camPos:new THREE.Vector3(6.4,3.6,11.4),target:new THREE.Vector3(0,-0.2,0),minD:3.8,maxD:28,
+p1:"<b>第 1 章 · 模型全景（精修第七批真 3D）：</b>中央字碑、甲骨片、青铜鼎、竹简、毛笔印章与五阶段小碑俱全。选日月山水人马，拖演变阶段看字形由象形变规整。<b>点甲骨或竹简</b>外层文物柜自动隐藏，点任意结构名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 机制原理（真 3D）：</b>从图画到线条、从繁复到简省，汉字演变遵循<b>规范化与便捷化</b>；汉字是唯一沿用至今的古文字体系。"},
+silkroad:{builder:buildHeaSilkroad,camPos:new THREE.Vector3(7.2,4.8,11.8),target:new THREE.Vector3(0,-1.0,0),minD:4,maxD:30,
+p1:"<b>第 1 章 · 模型全景（精修第七批真 3D）：</b>沙漠绿洲、长安城楼、敦煌莫高窟、撒马尔罕穹顶、君士坦丁堡与驼队俱全。拖距离看驼队西行、丝绸价格倍增。<b>点驼队</b>外层商路地图自动隐藏，点任意结构名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 机制原理（真 3D）：</b>货物靠<b>接力转手</b>西行，少有人走完全程；文明也随货物一起流动，价格随距离指数上涨。"},
+waterworks:{builder:buildHeaWaterworks,camPos:new THREE.Vector3(7.2,4.8,11.8),target:new THREE.Vector3(0,-1.0,0),minD:4,maxD:30,
+p1:"<b>第 1 章 · 模型全景（精修第七批真 3D）：</b>岷江、鱼嘴分水堤、飞沙堰、宝瓶口、灌区稻田、大运河水车俱全。拖水位看分流比自动反向调节、飞沙堰溢洪。<b>点鱼嘴</b>外层水利沙盘自动隐藏，点任意结构名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 机制原理（真 3D）：</b>李冰父子<b>乘势利导</b>：分水、溢洪、排沙全靠地形与水流自身完成，无坝引水两千多年。"},
+sail:{builder:buildHeaSail,camPos:new THREE.Vector3(6.8,4.0,11.6),target:new THREE.Vector3(0,-0.2,0),minD:3.8,maxD:30,
+p1:"<b>第 1 章 · 模型全景（精修第七批真 3D）：</b>地球四条航线、远洋帆船、罗盘、星盘与香料群岛俱全。切换四位航海家看航线亮起，拖天数看淡水耗尽。<b>点航线或罗盘</b>外层航海图自动隐藏，点任意结构名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 机制原理（真 3D）：</b>寻金热与香料贸易驱动航海，<b>罗盘星盘</b>让远洋定位成为可能；新航路开辟，世界连成一体。"},
+industrial:{builder:buildHeaIndustrial,camPos:new THREE.Vector3(7.2,4.4,11.8),target:new THREE.Vector3(0,-0.7,0),minD:4,maxD:30,
+p1:"<b>第 1 章 · 模型全景（精修第七批真 3D）：</b>珍妮纺纱机、瓦特蒸汽机、蒸汽机车、流水线与煤炭矿山俱全。拖年份，机器转速与效率同步攀升。<b>点蒸汽机</b>外层工厂自动隐藏，点任意结构名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 机制原理（真 3D）：</b>动力从人力畜力转向<b>化石能源</b>，生产组织随之革命；效率百年涨百倍是技术复利。"},
+wordbuild:{builder:buildHeaWordbuild,camPos:new THREE.Vector3(6.4,3.6,11.4),target:new THREE.Vector3(0,-0.3,0),minD:3.8,maxD:28,
+p1:"<b>第 1 章 · 模型全景（精修第七批真 3D）：</b>前缀、词根、后缀三块积木、拼成的单词、例句、词典与零件库俱全。切换单词看零件拆分，拖掌握数看猜词率。<b>点词根</b>外层拼装框自动隐藏，点任意结构名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 机制原理（真 3D）：</b>英语单词是<b>零件拼装</b>的：前缀改方向、词根定核心、后缀定词性，认零件就能批量认词。"},
+tense:{builder:buildHeaTense,camPos:new THREE.Vector3(6.4,3.6,11.4),target:new THREE.Vector3(0,-0.3,0),minD:3.8,maxD:28,
+p1:"<b>第 1 章 · 模型全景（精修第七批真 3D）：</b>时钟、状态开关四块、时间轴、例句卡与动词变形俱全。拨时间与状态两个开关，12 种时态例句同步变化。<b>点状态开关</b>外层开关框自动隐藏，点任意结构名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 机制原理（真 3D）：</b>12 种时态 = <b>3 个时间 × 4 种状态</b>，一张表全搞定；事件形态是点、波还是勾。"},
+phonetic:{builder:buildHeaPhonetic,camPos:new THREE.Vector3(6.2,3.4,11.2),target:new THREE.Vector3(0.2,-0.2,0),minD:3.8,maxD:28,
+p1:"<b>第 1 章 · 模型全景（精修第七批真 3D）：</b>头部口腔剖面、舌头、嘴唇、声带、气流声波、耳机与舌位图俱全。切换元音看舌头移动、唇形圆展。<b>点舌头</b>外层剖面框自动隐藏，点任意结构名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 机制原理（真 3D）：</b>发音是<b>气流加口腔塑形</b>：舌位唇形一变，音就变；共振峰把舌位量化。"},
+sentence:{builder:buildHeaSentence,camPos:new THREE.Vector3(6.6,3.8,11.6),target:new THREE.Vector3(0,-0.3,0),minD:3.8,maxD:28,
+p1:"<b>第 1 章 · 模型全景（精修第七批真 3D）：</b>主谓宾三块积木、修饰成分、树状结构、完整句子与语序牌俱全。拖修饰数量看句子变长、主干不变。<b>点谓语</b>外层搭建框自动隐藏，点任意结构名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 机制原理（真 3D）：</b>英语句子是<b>主干加修饰</b>的树状结构，抓主干解一切长句。"},
+color:{builder:buildHeaColor,camPos:new THREE.Vector3(6.6,3.8,11.6),target:new THREE.Vector3(0,-0.3,0),minD:3.8,maxD:28,
+p1:"<b>第 1 章 · 模型全景（精修第七批真 3D）：</b>三原色光球与光束、混合色屏、调色盘、色轮与配色色卡俱全。拖 R/G/B 混出任意颜色，再按互补/类似/三角生成配色。<b>点光球</b>外层工作室自动隐藏，点任意结构名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 机制原理（真 3D）：</b>色光<b>加法</b>越混越亮，颜料<b>减法</b>越混越暗，别搞反；配色先看色轮位置。"},
+perspective:{builder:buildHeaPerspective,camPos:new THREE.Vector3(6.8,4.2,12.0),target:new THREE.Vector3(0,-0.6,-0.6),minD:3.8,maxD:30,
+p1:"<b>第 1 章 · 模型全景（精修第七批真 3D）：</b>透视街道、消失点、视平线、视线、观察者眼睛与画布俱全。切换一点/两点/三点透视，拖视平线升降。<b>点消失点</b>外层画框自动隐藏，点任意结构名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 机制原理（真 3D）：</b>透视是<b>三维到二维的投影</b>规律，消失点是平行线的视觉归宿，表观大小与距离成反比。"},
+shading:{builder:buildHeaShading,camPos:new THREE.Vector3(6.6,3.8,11.6),target:new THREE.Vector3(0,-0.7,0),minD:3.8,maxD:28,
+p1:"<b>第 1 章 · 模型全景（精修第七批真 3D）：</b>石膏几何体、移动光源、高光、明暗交界线、投影与五大调子色阶俱全。拖光源角度，明暗同步变化。<b>点石膏球</b>外层画室自动隐藏，点任意结构名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 机制原理（真 3D）：</b>曲面受光角度渐变，形成<b>高光亮面灰面交界线反光</b>五大调子；交界线最暗。"},
+pattern:{builder:buildHeaPattern,camPos:new THREE.Vector3(6.6,3.8,11.6),target:new THREE.Vector3(0,-0.3,0),minD:3.8,maxD:28,
+p1:"<b>第 1 章 · 模型全景（精修第七批真 3D）：</b>纹样母题墙、单个母题、青花瓷、对称轴与描金织锦俱全。切换回纹/云纹/缠枝纹，拖重复次数铺满整幅。<b>点母题</b>外层展柜自动隐藏，点任意结构名称标注并加重、其余淡化。",
+p2:"<b>第 2 章 · 机制原理（真 3D）：</b>纹样之美在<b>对称与重复的秩序</b>，一个母题生万象，疏密有致最美。"}
+};
+var HEA_IDS=Object.keys(HEA3D);
+HEA_IDS.forEach(function(id){
+var x=EXP.filter(function(e){return e.id===id})[0];
+if(x&&x.desc.indexOf("精修第七批")<0){
+x.desc=x.desc
++" 第 1/2 章精细真 3D（精修第七批收尾）：教材写实模型、名称标注、点选颜色加重其余淡化、进内部隐藏外层、回全景全部恢复、粒子动画与参数联动。";
+x.time="约 10 分钟";
+}
+});
+var _openChapterHea=openChapter;
+openChapter=function(id,ch){
+if(HEA3D[id]&&(ch===1||ch===2)){
+var D=CHAPTERED[id],cfg=HEA3D[id];
+if(chState.id!==id){
+chState={id:id,ch:ch,sel:0,cut:58,yaw:0,pitch:0,zoom:1,zoomT:1,
+focus:{x:360,y:250},focusT:{x:360,y:250},stage:1,speed:5,
+x:D.chart.xVal,app:0,roCache:""};
+}
+chState.ch=ch;chState.roCache="";
+renderChapterBar(id);
+var no=$("#benchNo");
+if(no&&no.textContent.indexOf("精修第七批")<0)
+no.textContent+=" · 精修第七批真 3D";
+var stageEl=$("#stage");
+if(stageEl)stageEl.innerHTML='<div class="glWrap"><div class="glLoading">'
++'<div class="spin"></div><div>正在搭建 3D 模型…</div>'
++'<div style="font-size:12.5px;color:#9db8d4;font-weight:600">长卷沙盘、词块口腔、色轮透视与粒子动画准备中</div></div></div>';
+var buildToken=(window.__bioBuildToken=(window.__bioBuildToken||0)+1);
+setTimeout(function(){
+if(window.__bioBuildToken!==buildToken)return;
+var ok=false;
+try{
+ok=open3D({
+title:D.title+" · 第 "+ch+" 章 "+(ch===1?"模型全景":"机制原理"),
+principle:ch===1?cfg.p1:cfg.p2,
+builder:function(api){
+api.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
+return cfg.builder(api,ch);
+},
+camPos:cfg.camPos,target:cfg.target,minD:cfg.minD,maxD:cfg.maxD,
+summary:function(p){
+return "读数：第"+ch+"章"+(ch===1?"模型全景":"机制原理")
++"（精修第七批真3D）「"+D.title+"」"
++(p?"，选中「"+p.name+"」："+p.desc:"");
+}
+});
+}catch(e){ok=false;if(window.console)console.error("hea3d chapter failed",id,ch,e)}
+if(ok){stageAnim();return}
+_openChapterHea(id,ch);stageAnim();
+},40);
+return;
+}
+_openChapterHea(id,ch);
 };
 
 
