@@ -218,7 +218,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 <div class="hero"><div class="orbit"></div><div class="dot"></div>
 <span class="kicker">✦ 动手调参数 · 立刻看变化</span>
 <h1>把课本里的实验<br><span class="g">搬到屏幕上做</span></h1>
-<p class="lede">十大学科、78 个实验目录：电路接一接、元素点一点、DNA 转一转、逻辑门拨一拨、台风转起来——78 个实验已全部上线。其中细胞、地球、太阳系、分子、立体几何、台风、DNA、电路、月相、电子云 10 个旗舰实验已升级为真 3D 模型：拖动旋转带惯性、滚轮双指缩放、点结构镜头聚焦。做完把结论记进下面的实验记录本。</p>
+<p class="lede">十大学科、78 个实验目录：电路接一接、元素点一点、DNA 转一转、逻辑门拨一拨、台风转起来——78 个实验已全部上线。其中 30 个实验已升级为真 3D 模型：细胞、地球、太阳系、分子、立体几何、台风、DNA、电路、月相、电子云 10 个旗舰，加上第二批杠杆、单摆、浮力、凸透镜、电场、滴定、晶体、光谱、光合、免疫、食物网、山体、河流、溶洞、板块、圆锥曲线、分形、逻辑门、CPU、数据包 20 个——拖动旋转带惯性、滚轮双指缩放、点结构镜头聚焦、标签与光影统一。做完把结论记进下面的实验记录本。</p>
 <div class="stats">
 <div class="stat"><b id="statTotal">78</b><span>实验目录</span></div>
 <div class="stat"><b>10</b><span>学科分类</span></div>
@@ -9338,8 +9338,1772 @@ function buildOrbital(api){
   };
 }
 
+
 /* ============================================================
-调度：旗舰实验第 1 章 → 真 3D；细胞第 1 章 → 真 3D（8 章保留）
+   真 3D 第二批（原创构造模型，20 个）
+   物理：杠杆/单摆/浮力/凸透镜/电场；化学：滴定/晶体/光谱；
+   生物：光合/免疫/食物网；地理：山体/河流/溶洞/板块；
+   数学：圆锥曲线/分形；信息：逻辑门/CPU/数据包。
+   与 10 个旗舰共用同一 3D 核心：OrbitControls 惯性阻尼、
+   滚轮/双指缩放、射线点选聚焦、标签、统一光影。
+   ============================================================ */
+function b2root(api,gy){api.ground.position.y=gy==null?-2.9:gy;
+  var r=new THREE.Group();api.scene.add(r);return r}
+function b2m(api,c,rough,metal,extra){return api.mat(c,rough==null?0.45:rough,metal==null?0.08:metal,extra)}
+function b2box(api,w,h,d,c,x,y,z,extra){var m=api.mesh(new THREE.BoxGeometry(w,h,d),b2m(api,c,0.5,0.08,extra),x||0,y||0,z||0);return m}
+function b2sph(api,r,c,x,y,z,extra){return api.mesh(new THREE.SphereGeometry(r,36,26),b2m(api,c,0.38,0.05,extra),x||0,y||0,z||0)}
+function b2cyl(api,rt,rb,h,c,x,y,z,extra){return api.mesh(new THREE.CylinderGeometry(rt,rb,h,36),b2m(api,c,0.45,0.1,extra),x||0,y||0,z||0)}
+function b2cone(api,r,h,c,x,y,z,extra){return api.mesh(new THREE.ConeGeometry(r,h,36),b2m(api,c,0.5,0.05,extra),x||0,y||0,z||0)}
+function b2glass(api,c,op){return api.phys(c,{transparent:true,opacity:op==null?0.22:op,roughness:0.08,side:THREE.DoubleSide,depthWrite:false})}
+function b2arrow(api,from,to,c,r){
+  var g=new THREE.Group(),dir=new THREE.Vector3().subVectors(to,from),len=dir.length();
+  var mat=b2m(api,c,0.35,0.05,{emissive:c,emissiveIntensity:0.35});
+  var shaft=api.mesh(new THREE.CylinderGeometry(r||0.045,r||0.045,len*0.82,14),mat,0,len*0.41,0);
+  var head=api.mesh(new THREE.ConeGeometry((r||0.045)*2.6,len*0.2,18),mat,0,len*0.91,0);
+  g.add(shaft);g.add(head);g.position.copy(from);
+  g.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());return g;
+}
+function b2pick(name,desc,obj,dist,labelDy,center){
+  var p={name:name,desc:desc,obj:obj,dist:dist||7,hlR:0.95,labelDy:labelDy==null?0.8:labelDy};
+  if(center)p.center=center;return p;
+}
+function b2particles(api,n,gen,c,size,op){
+  var pos=new Float32Array(n*3);
+  for(var i=0;i<n;i++){var p=gen(i);pos[i*3]=p[0];pos[i*3+1]=p[1];pos[i*3+2]=p[2]}
+  var g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(pos,3));
+  return new THREE.Points(g,new THREE.PointsMaterial({size:size||0.09,map:api.sprite,color:c,
+    transparent:true,opacity:op==null?0.85:op,depthWrite:false,sizeAttenuation:true}));
+}
+function b2curveTube(api,pts,r,c,extra){
+  return api.tube(pts.map(function(p){return new THREE.Vector3(p[0],p[1],p[2])}),r,
+    b2m(api,c,0.4,0.05,extra));
+}
+
+/* ---------- 第二批 1：杠杆平衡 ---------- */
+function buildLever(api){
+  var root=b2root(api,-2.75),pos=3,angle=0,target=0;
+  /* 支点：三角棱柱 */
+  var tri=new THREE.Shape();tri.moveTo(-0.85,-1.5);tri.lineTo(0.85,-1.5);tri.lineTo(0,0);tri.closePath();
+  var fulGeo=new THREE.ExtrudeGeometry(tri,{depth:0.9,bevelEnabled:true,bevelThickness:0.05,bevelSize:0.05,bevelSegments:2});
+  fulGeo.translate(0,0,-0.45);
+  var fulcrum=api.mesh(fulGeo,b2m(api,0x8a6a3a,0.55,0.25),0,0.2,0);root.add(fulcrum);
+  var base=b2box(api,3.4,0.22,1.7,0x33455e,0,-1.42,0);root.add(base);
+  var beamG=new THREE.Group();beamG.position.set(0,0.28,0);root.add(beamG);
+  var beam=b2box(api,8.4,0.24,0.55,0xc9a24d,0,0,0);beamG.add(beam);
+  for(var i=-4;i<=4;i++){if(!i)continue;
+    beamG.add(b2box(api,0.05,0.3,0.6,0x5a4310,i*0.92,0.02,0));}
+  function weights(n,c){
+    var g=new THREE.Group();
+    for(var k=0;k<n;k++){
+      var w=b2cyl(api,0.42-k*0.045,0.46-k*0.045,0.3,c,0,-0.55-k*0.32,0);
+      g.add(w);
+      var knob=b2sph(api,0.11,0xe8c766,0,-0.36-k*0.32,0);g.add(knob);
+    }
+    g.add(api.cylBetween(new THREE.Vector3(0,0,0),new THREE.Vector3(0,-0.42,0),0.03,b2m(api,0xd8dee8,0.3,0.7)));
+    return g;
+  }
+  var leftW=weights(3,0x2e7fb8);leftW.position.set(-2.76,0,0);beamG.add(leftW);
+  var rightW=weights(2,0xd95f4b);beamG.add(rightW);
+  function apply(){
+    rightW.position.set(pos*0.92,0,0);
+    var ml=3*3,mr=2*pos;
+    target=clamp((ml-mr)*0.028,-0.24,0.24); /* 左重则左沉：绕 z 正转左端下沉 */
+    return [ml,mr];
+  }
+  apply();
+  return {
+    pickables:[
+      b2pick("支点","杠杆绕着转动的固定点，力臂从这里量起",fulcrum,7,0.6,new THREE.Vector3(0,-0.4,0)),
+      b2pick("横梁","刻度每格 1 个力臂单位，左右力矩相等时水平",beam,9,0.7,new THREE.Vector3(0,0.4,0)),
+      b2pick("左侧砝码","3 个砝码挂在第 3 格，力矩 = 3×3 = 9",leftW,6.5,0.5),
+      b2pick("右侧砝码","2 个砝码，挪动位置改变力臂，找平衡点",rightW,6.5,0.5)
+    ],
+    slider:{label:"右侧砝码位置（格）",min:1,max:4.5,step:0.5,val:3,unit:" 格",
+      apply:function(v){pos=v;apply()},
+      readout:function(v){var m=apply();return [["左力矩","3×3 = "+m[0]],
+        ["右力矩","2×"+v+" = "+m[1]],
+        ["状态",Math.abs(m[0]-m[1])<0.01?"恰好平衡":(m[0]>m[1]?"左端下沉":"右端下沉")]]}},
+    tick:function(t,dt){if(RM){beamG.rotation.z=target;return}
+      angle+=(target-angle)*Math.min(1,dt*5);
+      beamG.rotation.z=angle+Math.sin(t*2.2)*0.004*(1-Math.abs(angle)*3);}
+  };
+}
+
+/* ---------- 第二批 2：单摆与重力 ---------- */
+function buildPendulum(api){
+  var root=b2root(api,-3.1),L=100,g=9.8,gName="地球";
+  var frame=new THREE.Group();root.add(frame);
+  [-2.5,2.5].forEach(function(x){
+    frame.add(b2cyl(api,0.11,0.13,5.6,0x54677f,x,0.1,0));
+    frame.add(b2box(api,1.1,0.18,1.1,0x33455e,x,-2.62,0));
+  });
+  var topBar=b2cyl(api,0.1,0.1,5.4,0x54677f,0,2.9,0);topBar.rotation.z=Math.PI/2;frame.add(topBar);
+  var pivot=new THREE.Group();pivot.position.set(0,2.9,0);root.add(pivot);
+  var rod=b2cyl(api,0.028,0.028,1,0xd8dee8,0,-0.5,0);pivot.add(rod);
+  var bob=b2sph(api,0.52,0xd9a441,0,-3.4,0,{metalness:0.75,roughness:0.25});pivot.add(bob);
+  var bobGlow=api.glowSprite(0xffd98a,1.7,0.35);bob.add(bobGlow);
+  /* 摆动轨迹弧 */
+  var arcPts=[];for(var i=0;i<=40;i++){var a=-0.62+i/40*1.24;
+    arcPts.push([Math.sin(a)*3.4,2.9-Math.cos(a)*3.4,0])}
+  var arc=b2curveTube(api,arcPts,0.02,0x7ab8ff,{transparent:true,opacity:0.55,emissive:0x2a5a9a,emissiveIntensity:0.5});
+  root.add(arc);
+  function period(){return 2*Math.PI*Math.sqrt((L/100)/g)}
+  function applyLen(){
+    var len=1.9+(L-40)/120*2.6; /* 40cm→1.9, 160cm→4.5（视觉缩放） */
+    rod.scale.y=len;rod.position.y=-len/2;bob.position.y=-len;
+    arc.scale.set(len/3.4,len/3.4,1);arc.position.y=2.9-2.9*len/3.4;
+  }
+  applyLen();
+  return {
+    pickables:[
+      b2pick("支架","摆的悬点固定不动，摆长从悬点量到摆球球心",frame,9,1.2,new THREE.Vector3(0,1.4,0)),
+      b2pick("摆线","不可伸长的细线，摆长 L 决定周期",rod,7,0.4),
+      b2pick("摆球","质量大小不影响周期，只跟摆长和重力有关",bob,6,0.9),
+      b2pick("摆动轨迹","摆球沿圆弧往复，最高点动能为零、势能最大",arc,9,0.5,new THREE.Vector3(0,-0.6,0))
+    ],
+    slider:{label:"摆长 L",min:40,max:160,step:5,val:100,unit:" cm",
+      apply:function(v){L=v;applyLen()},
+      readout:function(){return [["所在星球",gName+" g="+g+" m/s²"],
+        ["周期 T=2π√(L/g)",period().toFixed(2)+" s"],
+        ["每分钟摆动",Math.round(60/period())+" 次"]]}},
+    extra:{html:segRow("gl2Planet","换个星球",[["earth","地球"],["moon","月球"],["mars","火星"]]),
+      bind:function(){bindSeg("gl2Planet",function(v){
+        if(v==="moon"){g=1.6;gName="月球"}else if(v==="mars"){g=3.7;gName="火星"}
+        else{g=9.8;gName="地球"}
+        api.setReadouts([["所在星球",gName+" g="+g+" m/s²"],
+          ["周期 T=2π√(L/g)",period().toFixed(2)+" s"]]);
+      })}},
+    tick:function(t){pivot.rotation.z=RM?0.35:0.62*Math.sin(2*Math.PI*t/period())}
+  };
+}
+
+/* ---------- 第二批 3：浮力 ---------- */
+function buildBuoyancy(api){
+  var root=b2root(api,-2.9),rho=0.6;
+  var tank=new THREE.Group();root.add(tank);
+  var glass=b2glass(api,0x9fd4e8,0.16);
+  var walls=api.mesh(new THREE.BoxGeometry(4.6,3.6,3.2),glass,0,-0.5,0);
+  walls.castShadow=false;walls.renderOrder=5;tank.add(walls);
+  var edges=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(4.6,3.6,3.2)),
+    new THREE.LineBasicMaterial({color:0xbfe6f5,transparent:true,opacity:0.8}));
+  edges.position.copy(walls.position);tank.add(edges);
+  var water=api.mesh(new THREE.BoxGeometry(4.45,2.2,3.05),
+    api.phys(0x1e7fc4,{transparent:true,opacity:0.42,roughness:0.15,depthWrite:false}),0,-1.15,0);
+  water.castShadow=false;water.renderOrder=2;tank.add(water);
+  var surface=api.mesh(new THREE.PlaneGeometry(4.45,3.05),
+    b2m(api,0x7fd0f0,0.15,0,{transparent:true,opacity:0.55,emissive:0x1a5a8a,emissiveIntensity:0.4}),0,-0.04,0);
+  surface.rotation.x=-Math.PI/2;surface.renderOrder=3;tank.add(surface);
+  var block=b2box(api,1.5,1.5,1.5,0xd98a3a,0,0,0);root.add(block);
+  var blockEdge=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.52,1.52,1.52)),
+    new THREE.LineBasicMaterial({color:0xffe0b0}));block.add(blockEdge);
+  var fArrow=b2arrow(api,new THREE.Vector3(-1.6,-1.6,0),new THREE.Vector3(-1.6,0.2,0),0x3aa0e8,0.07);
+  var gArrow=b2arrow(api,new THREE.Vector3(1.6,1.4,0),new THREE.Vector3(1.6,-0.4,0),0xe85a4b,0.07);
+  root.add(fArrow);root.add(gArrow);
+  var bubbles=b2particles(api,90,function(i){
+    return [-2+prand(i*3+1)*4,-2.2+prand(i*3+2)*2.1,-1.3+prand(i*3+3)*2.6]},0xcfeeff,0.09,0.7);
+  root.add(bubbles);
+  var blockY=0,blockYT=0;
+  function apply(){
+    var frac=Math.min(rho,1);
+    blockYT=rho>=1?-1.45:(-0.04-0.75+1.5*(1-frac)); /* 水面 y=-0.04 */
+    fArrow.scale.y=0.45+frac*0.75;gArrow.scale.y=0.45+Math.min(rho,1.6)/1.6*0.85;
+    return frac;
+  }
+  apply();blockY=blockYT;
+  return {
+    pickables:[
+      b2pick("水槽","液体密度取 1.0 g/cm³，物块密度与它比大小",tank,8.5,1.4,new THREE.Vector3(0,0.4,0)),
+      b2pick("物块","密度小于液体漂浮，等于悬浮，大于沉底",block,6.5,1.1),
+      b2pick("浮力 F浮","方向竖直向上，大小等于排开液体的重力",fArrow,6.5,0.6,new THREE.Vector3(-1.6,-0.5,0)),
+      b2pick("重力 G","方向竖直向下，漂浮时与浮力大小相等",gArrow,6.5,0.6,new THREE.Vector3(1.6,0.6,0))
+    ],
+    slider:{label:"物块密度",min:0.2,max:1.8,step:0.05,val:0.6,unit:" g/cm³",
+      apply:function(v){rho=v;apply()},
+      readout:function(){var f=apply();return [
+        ["状态",rho<0.98?"漂浮":(rho<=1.02?"悬浮":"沉底")],
+        ["浸入体积",Math.round(f*100)+" %"],
+        ["浮力与重力",rho<0.98?"F浮 = G":(rho<=1.02?"F浮 = G":"F浮 < G")]]}},
+    tick:function(t,dt){
+      blockY+=(blockYT-blockY)*Math.min(1,dt*4);
+      block.position.y=blockY+(RM?0:Math.sin(t*1.6)*0.035);
+      block.rotation.y=RM?0.3:Math.sin(t*0.5)*0.06;
+      if(!RM)bubbles.rotation.y=t*0.05;
+      surface.position.y=-0.04+(RM?0:Math.sin(t*2.1)*0.02);
+    }
+  };
+}
+
+/* ---------- 第二批 4：凸透镜成像 ---------- */
+function buildOptics(api){
+  var root=b2root(api,-2.6),u=30,f=10;
+  var bench=b2box(api,9.6,0.22,1.1,0x33455e,0,-1.85,0);root.add(bench);
+  for(var i=0;i<=16;i++)root.add(b2box(api,0.04,0.3,1.14,0xe8c766,-4.4+i*0.55,-1.82,0));
+  /* 蜡烛 */
+  var candle=new THREE.Group();root.add(candle);
+  candle.add(b2cyl(api,0.3,0.34,1.15,0xf2e3c2,0,-1.15,0));
+  candle.add(b2cyl(api,0.42,0.48,0.16,0x8a6a3a,0,-1.78,0));
+  var flame=b2cone(api,0.17,0.55,0xffb03a,0,-0.28,0,{emissive:0xff8a1a,emissiveIntensity:1.4,transparent:true,opacity:0.92});
+  candle.add(flame);
+  var flameGlow=api.glowSprite(0xffc46a,1.6,0.8);flameGlow.position.y=-0.28;candle.add(flameGlow);
+  /* 凸透镜 */
+  var lensG=new THREE.Group();root.add(lensG);
+  var lens=api.mesh(new THREE.SphereGeometry(1.55,48,36),b2glass(api,0xa8dcf0,0.3),0,0,0);
+  lens.scale.set(0.22,1,1);lens.castShadow=false;lens.renderOrder=4;lensG.add(lens);
+  var rim=new THREE.Mesh(new THREE.TorusGeometry(1.55,0.07,14,64),b2m(api,0xc9a24d,0.35,0.6));
+  rim.rotation.y=Math.PI/2;rim.castShadow=true;lensG.add(rim);
+  lensG.add(b2cyl(api,0.07,0.07,0.9,0x54677f,0,-1.95,0));
+  /* 焦点标记 */
+  [-1,1].forEach(function(s){
+    var fp=b2sph(api,0.09,0xf0857a,s*1.65,-0.05,0,{emissive:0xa03024,emissiveIntensity:0.7});
+    root.add(fp);
+  });
+  /* 光屏 */
+  var screenG=new THREE.Group();root.add(screenG);
+  var screen=b2box(api,0.12,3.1,2.5,0xf5efe0,0,0,0);screenG.add(screen);
+  var imgArrow=b2arrow(api,new THREE.Vector3(-0.14,0,0),new THREE.Vector3(-0.14,-1,0),0xff9a3a,0.06);
+  screenG.add(imgArrow);
+  screenG.add(b2cyl(api,0.07,0.07,0.6,0x54677f,0,-1.8,0));
+  var rays=new THREE.Group();root.add(rays);
+  var rayMat=b2m(api,0xffd98a,0.3,0,{emissive:0xcc8a1a,emissiveIntensity:0.9,transparent:true,opacity:0.9});
+  function img(){var v=1/(1/f-1/u);return{v:v,m:v/u}}
+  function apply(){
+    var cx=-(u-10)/30*3.6-1.2; /* 物距 10→-1.2, 40→-4.8 */
+    candle.position.x=clamp(cx,-4.5,-1.1);
+    var im=img(),sx=clamp(0.6+im.v/60*3.6,1.0,4.5);
+    screenG.position.x=sx;
+    var h=clamp(1.35*im.m,0.35,1.45);
+    imgArrow.scale.y=h;imgArrow.position.y=0.05;
+    while(rays.children.length){var c=rays.children.pop();
+      if(c.geometry)c.geometry.dispose();rays.remove(c)}
+    var tip=new THREE.Vector3(candle.position.x,-0.05,0);
+    [[0,1.35,0],[0,0,0],[0,-1.35,0]].forEach(function(p){
+      var mid=new THREE.Vector3(0,p[1],0);
+      var end=new THREE.Vector3(sx,0.05-h,0);
+      rays.add(api.cylBetween(tip,mid,0.025,rayMat));
+      rays.add(api.cylBetween(mid,end,0.025,rayMat));
+    });
+    return im;
+  }
+  apply();
+  return {
+    pickables:[
+      b2pick("蜡烛（物体）","物距 u：蜡烛到透镜光心的距离",candle,7,1.1),
+      b2pick("凸透镜","焦距 f = 10 cm，对光线起会聚作用",lensG,7,1.9,new THREE.Vector3(0,0.4,0)),
+      b2pick("光屏上的像","倒立实像能在光屏上承接，u>2f 缩小、f<u<2f 放大",screenG,7,1.8),
+      b2pick("三条特殊光线","平行主轴过焦点、过光心不偏折、过焦点变平行",rays,10,1.2,new THREE.Vector3(0,0.6,0))
+    ],
+    slider:{label:"物距 u",min:12,max:40,step:1,val:30,unit:" cm",
+      apply:function(v){u=v;apply()},
+      readout:function(){var im=img();return [["像距 v",im.v.toFixed(1)+" cm"],
+        ["放大率",im.m.toFixed(2)+" 倍"],
+        ["像的性质","倒立 · "+(im.m>1.02?"放大":(im.m<0.98?"缩小":"等大"))+" · 实像"]]}},
+    tick:function(t){flame.scale.set(1,RM?1:1+Math.sin(t*9)*0.12,1);
+      flameGlow.material.opacity=RM?0.8:0.7+Math.sin(t*7.3)*0.15}
+  };
+}
+
+/* ---------- 第二批 5：电场与磁场 ---------- */
+function buildField(api){
+  var root=b2root(api,-2.7),mode="elec",ang=40;
+  var posG=new THREE.Group();posG.position.set(-2.4,0.2,0);root.add(posG);
+  var negG=new THREE.Group();negG.position.set(2.4,0.2,0);root.add(negG);
+  var posBall=b2sph(api,0.62,0xe85a4b,0,0,0,{emissive:0x8a2418,emissiveIntensity:0.45});posG.add(posBall);
+  var negBall=b2sph(api,0.62,0x3a7bd5,0,0,0,{emissive:0x1a3a7a,emissiveIntensity:0.45});negG.add(negBall);
+  var signMat=b2m(api,0xffffff,0.3,0,{emissive:0xffffff,emissiveIntensity:0.55});
+  posG.add(api.mesh(new THREE.BoxGeometry(0.62,0.16,0.16),signMat,0,0,0.58));
+  posG.add(api.mesh(new THREE.BoxGeometry(0.16,0.62,0.16),signMat,0,0,0.58));
+  negG.add(api.mesh(new THREE.BoxGeometry(0.62,0.16,0.16),signMat,0,0,0.58));
+  var posGlow=api.glowSprite(0xff8a6a,2.6,0.5);posG.add(posGlow);
+  var negGlow=api.glowSprite(0x6ab0ff,2.6,0.5);negG.add(negGlow);
+  /* 场线：从正到负的多平面弧线 + 箭头 */
+  var lines=new THREE.Group();root.add(lines);
+  var lineMat=b2m(api,0xffd98a,0.35,0,{emissive:0x9a6a12,emissiveIntensity:0.65,transparent:true,opacity:0.9});
+  var arrowMat=b2m(api,0xffe9a8,0.35,0,{emissive:0x9a6a12,emissiveIntensity:0.7});
+  for(var k=0;k<10;k++){
+    var phi=k/10*Math.PI*2,bulge=1.15+(k%3)*0.55,pts=[];
+    for(var i=0;i<=24;i++){
+      var tt=i/24,x=-2.4+tt*4.8,s=Math.sin(tt*Math.PI)*bulge;
+      pts.push([x,0.2+Math.cos(phi)*s,Math.sin(phi)*s]);
+    }
+    lines.add(b2curveTube(api,pts,0.028,0xffd98a,{emissive:0x9a6a12,emissiveIntensity:0.65,transparent:true,opacity:0.9}));
+    var mid=pts[12],nxt=pts[13];
+    var cone=api.mesh(new THREE.ConeGeometry(0.11,0.34,14),arrowMat,mid[0],mid[1],mid[2]);
+    cone.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),
+      new THREE.Vector3(nxt[0]-mid[0],nxt[1]-mid[1],nxt[2]-mid[2]).normalize());
+    lines.add(cone);
+  }
+  var probe=new THREE.Group();root.add(probe);
+  var probeBall=b2sph(api,0.3,0x7fe6a8,0,0,0,{emissive:0x1a7a4a,emissiveIntensity:0.6});probe.add(probeBall);
+  var forceArrow=b2arrow(api,new THREE.Vector3(0,0,0),new THREE.Vector3(1.15,0,0),0x7fe6a8,0.055);
+  probe.add(forceArrow);
+  function apply(){
+    var a=ang*Math.PI/180;
+    probe.position.set(Math.cos(a)*3.1,0.2+Math.sin(a)*2.0,Math.sin(a*0.7)*0.9);
+    var toNeg=new THREE.Vector3(2.4,0.2,0).sub(probe.position).normalize();
+    forceArrow.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),toNeg);
+  }
+  apply();
+  function names(){
+    return mode==="elec"
+      ?[["正电荷","电场线从正电荷出发，指向负电荷"],["负电荷","电场线终止于负电荷，越密场强越大"],
+        ["电场线","切线方向是场强方向，疏密表示场强大小"],["探针（试探电荷）","受力方向沿场线切线，F = qE"]]
+      :[["N 极","磁感线从 N 极出发，回到 S 极"],["S 极","磁体外部磁感线由 N 指向 S"],
+        ["磁感线","闭合曲线，疏密表示磁场强弱"],["探针（小磁针）","N 极指向即该点磁场方向"]];
+  }
+  function setPicks(){
+    var n=names();
+    api.setPickables([
+      b2pick(n[0][0],n[0][1],posG,6.5,1.0),
+      b2pick(n[1][0],n[1][1],negG,6.5,1.0),
+      b2pick(n[2][0],n[2][1],lines,10,1.6,new THREE.Vector3(0,1.2,0)),
+      b2pick(n[3][0],n[3][1],probe,6,0.8)
+    ]);
+  }
+  setPicks();
+  return {
+    pickables:[],
+    slider:{label:"探针位置（角度）",min:0,max:360,step:5,val:40,unit:" °",
+      apply:function(v){ang=v;apply()},
+      readout:function(){return [["场类型",mode==="elec"?"电场":"磁场"],
+        ["探针受力","沿场线切线方向"],["场强大小","场线越密处越大"]]}},
+    extra:{html:segRow("gl2Field","场类型",[["elec","电场（正负电荷）"],["mag","磁场（N/S 极）"]]),
+      bind:function(){bindSeg("gl2Field",function(v){mode=v;setPicks();api.select(2,true)})}},
+    tick:function(t){if(RM)return;
+      posGlow.material.opacity=0.42+Math.sin(t*2.6)*0.12;
+      negGlow.material.opacity=0.42+Math.cos(t*2.6)*0.12;
+      probeBall.position.y=Math.sin(t*2)*0.05;}
+  };
+}
+
+/* ---------- 第二批 6：酸碱中和滴定 ---------- */
+function buildAcid(api){
+  var root=b2root(api,-2.9),vol=8;
+  var stand=new THREE.Group();root.add(stand);
+  stand.add(b2box(api,2.6,0.18,1.8,0x33455e,-1.9,-2.35,0));
+  stand.add(b2cyl(api,0.07,0.07,5.6,0x8a97a8,-2.9,0.4,0));
+  var clampArm=b2box(api,2.1,0.14,0.3,0x54677f,-1.95,2.35,0);stand.add(clampArm);
+  /* 滴定管 */
+  var burette=new THREE.Group();burette.position.set(-0.95,0,0);root.add(burette);
+  var tube=api.mesh(new THREE.CylinderGeometry(0.3,0.3,4.3,32,1,true),b2glass(api,0xcfe8f5,0.25),0,0.75,0);
+  tube.castShadow=false;tube.renderOrder=5;burette.add(tube);
+  var alkali=api.mesh(new THREE.CylinderGeometry(0.25,0.25,1,28),
+    api.phys(0x9adcf5,{transparent:true,opacity:0.75,roughness:0.15}),0,0,0);
+  alkali.renderOrder=3;burette.add(alkali);
+  for(var i=0;i<9;i++)burette.add(b2box(api,0.34,0.035,0.05,0x33455e,0.18,-1+i*0.48,0.28));
+  var tip=b2cone(api,0.16,0.65,0xcfe8f5,0,-1.72,0,{transparent:true,opacity:0.5});
+  tip.rotation.x=Math.PI;burette.add(tip);
+  var valve=b2sph(api,0.2,0xd95f4b,0.34,-1.28,0);burette.add(valve);
+  /* 锥形瓶 */
+  var flask=new THREE.Group();flask.position.set(-0.95,-2.26,0);root.add(flask);
+  var flaskBody=api.mesh(new THREE.CylinderGeometry(0.42,1.25,1.85,40,1,true),b2glass(api,0xcfe8f5,0.2),0,0.93,0);
+  flaskBody.castShadow=false;flaskBody.renderOrder=5;flask.add(flaskBody);
+  var flaskBase=api.mesh(new THREE.CircleGeometry(1.25,40),b2glass(api,0xcfe8f5,0.3),0,0.02,0);
+  flaskBase.rotation.x=-Math.PI/2;flask.add(flaskBase);
+  var neck=api.mesh(new THREE.CylinderGeometry(0.42,0.42,0.55,32,1,true),b2glass(api,0xcfe8f5,0.25),0,2.1,0);
+  neck.castShadow=false;neck.renderOrder=5;flask.add(neck);
+  var liquidMat=api.phys(0xf5f0e0,{transparent:true,opacity:0.88,roughness:0.2});
+  var liquid=api.mesh(new THREE.CylinderGeometry(0.78,1.16,0.85,40),liquidMat,0,0.44,0);
+  liquid.renderOrder=2;flask.add(liquid);
+  /* 白瓷板 + 滴落液滴 */
+  root.add(b2box(api,3.1,0.12,2.7,0xf5efe0,-0.95,-2.5,0));
+  var drops=[];
+  for(var d=0;d<3;d++){
+    var drop=b2sph(api,0.09,0x9adcf5,-0.95,-2,0,{transparent:true,opacity:0.9,emissive:0x2a7ab5,emissiveIntensity:0.4});
+    drop.scale.y=1.5;root.add(drop);drops.push(drop);
+  }
+  /* pH 试纸比色卡 */
+  var card=new THREE.Group();card.position.set(2.3,-1.1,0.4);card.rotation.y=-0.35;root.add(card);
+  card.add(b2box(api,1.7,2.9,0.1,0xf5efe0,0,0,0));
+  var phCols=[0xe84b3a,0xf08a3a,0xf5d13a,0x8ac44a,0x3aa88a,0x3a7bd5,0x7a4ab5];
+  phCols.forEach(function(c,i){card.add(b2box(api,1.3,0.32,0.06,c,0,1.15-i*0.38,0.08))});
+  function ph(){return 1+12/(1+Math.exp(-(vol-20)*0.85))}
+  var cAcid=new THREE.Color(0xf7f2df),cMid=new THREE.Color(0xf9c8d8),cBase=new THREE.Color(0xe84b8a);
+  function apply(){
+    var h=3.6-vol/30*2.4;
+    alkali.scale.y=h;alkali.position.y=2.85-h/2;
+    var p=ph();
+    if(p<6.8)liquidMat.color.copy(cAcid).lerp(cMid,clamp((p-5)/1.8,0,1));
+    else liquidMat.color.copy(cMid).lerp(cBase,clamp((p-6.8)/2.2,0,1));
+    liquid.scale.y=0.85+vol/30*0.35;
+    return p;
+  }
+  apply();
+  return {
+    pickables:[
+      b2pick("滴定管","装 NaOH 标准液，逐滴加入，读数精确到 0.01 mL",burette,7.5,1.6,new THREE.Vector3(-0.95,1.2,0)),
+      b2pick("锥形瓶","装待测盐酸 + 酚酞指示剂，边滴边摇匀",flask,7,1.6),
+      b2pick("指示剂变色","酚酞：酸性无色，恰好中和时变浅粉且半分钟不褪",liquid,6,1.0),
+      b2pick("铁架台","固定滴定管，管尖伸入锥形瓶口",stand,8,1.2,new THREE.Vector3(-2.2,0.6,0))
+    ],
+    slider:{label:"加入 NaOH 体积",min:0,max:30,step:0.5,val:8,unit:" mL",
+      apply:function(v){vol=v;apply()},
+      readout:function(){var p=ph();return [["pH",p.toFixed(1)],
+        ["溶液状态",p<6.8?"酸性 · 无色":(p<8.2?"恰好中和 · 浅粉":"碱性 · 深粉")],
+        ["终点体积","约 20.0 mL"]]}},
+    tick:function(t){
+      drops.forEach(function(drop,i){
+        var ph2=RM?0.4:((t*0.55+i/3)%1);
+        drop.position.y=-2.05-ph2*0.55;
+        drop.material.opacity=ph2>0.92?0:0.9;
+      });
+      flask.rotation.z=RM?0:Math.sin(t*1.8)*0.02;
+    }
+  };
+}
+
+/* ---------- 第二批 7：溶液晶体（气体实验室与溶液晶体） ---------- */
+function buildCrystal(api){
+  var root=b2root(api,-2.9),cool=35;
+  var beaker=new THREE.Group();root.add(beaker);
+  var cup=api.mesh(new THREE.CylinderGeometry(1.95,1.8,3.3,48,1,true),b2glass(api,0xcfe8f5,0.18),0,-0.55,0);
+  cup.castShadow=false;cup.renderOrder=5;beaker.add(cup);
+  var cupBase=api.mesh(new THREE.CircleGeometry(1.8,48),b2glass(api,0xcfe8f5,0.32),0,-2.18,0);
+  cupBase.rotation.x=-Math.PI/2;beaker.add(cupBase);
+  var spout=b2cone(api,0.32,0.5,0xcfe8f5,1.95,1.15,0,{transparent:true,opacity:0.4});
+  spout.rotation.z=-1.1;beaker.add(spout);
+  var solution=api.mesh(new THREE.CylinderGeometry(1.85,1.72,2.35,48),
+    api.phys(0x1e6fd9,{transparent:true,opacity:0.55,roughness:0.15,depthWrite:false}),0,-1.0,0);
+  solution.castShadow=false;solution.renderOrder=2;beaker.add(solution);
+  var rod=b2cyl(api,0.06,0.06,4.4,0xd8dee8,0.9,0.6,0.4);rod.rotation.z=0.32;beaker.add(rod);
+  /* 晶体簇：八面体 */
+  var crystals=new THREE.Group();crystals.position.y=-2.15;root.add(crystals);
+  var crysMat=api.phys(0x3a9be8,{roughness:0.12,clearcoat:0.9,transparent:true,opacity:0.94,
+    emissive:0x0a3a7a,emissiveIntensity:0.35});
+  var crysList=[];
+  for(var i=0;i<26;i++){
+    var a=prand(i*3+1)*Math.PI*2,rr=Math.sqrt(prand(i*3+2))*1.35;
+    var c=api.mesh(new THREE.OctahedronGeometry(0.34,0),crysMat,
+      Math.cos(a)*rr,0.1+prand(i*3+3)*0.5,Math.sin(a)*rr);
+    c.scale.set(0.8,1.5+prand(i)*1.1,0.8);
+    c.rotation.set(prand(i+9)*0.5-0.25,prand(i+19)*3,prand(i+29)*0.5-0.25);
+    c.userData.s=0.35+prand(i*7)*0.95;
+    crystals.add(c);crysList.push(c);
+  }
+  var ions=b2particles(api,160,function(i){
+    var a=prand(i*3+1)*Math.PI*2,rr=Math.sqrt(prand(i*3+2))*1.6;
+    return [Math.cos(a)*rr,-2.1+prand(i*3+3)*2.2,Math.sin(a)*rr]},0x9adcf5,0.085,0.8);
+  root.add(ions);
+  /* 温度计 */
+  var thermo=new THREE.Group();thermo.position.set(-2.7,-0.4,0.6);thermo.rotation.z=0.18;root.add(thermo);
+  thermo.add(api.mesh(new THREE.CylinderGeometry(0.16,0.16,3.6,20),b2glass(api,0xf5efe0,0.45),0,0.6,0));
+  var mercury=b2cyl(api,0.07,0.07,1,0xe84b3a,0,0,0,{emissive:0x8a1a10,emissiveIntensity:0.5});
+  thermo.add(mercury);
+  thermo.add(b2sph(api,0.24,0xe84b3a,0,-1.25,0));
+  function apply(){
+    var f=cool/60;
+    crysList.forEach(function(c,i){
+      var s=c.userData.s*(0.25+f*1.15)*(i<4+f*22?1:0.001);
+      c.scale.set(0.8*s,(1.5+ (i%5)*0.22)*s,0.8*s);
+    });
+    mercury.scale.y=0.5+(60-cool)/60*2.2;
+    mercury.position.y=-1.05+mercury.scale.y/2;
+    solution.material.opacity=0.62-f*0.22;
+    return f;
+  }
+  apply();
+  return {
+    pickables:[
+      b2pick("烧杯","盛放热饱和硫酸铜溶液，降温时溶解度减小",beaker,8.5,1.8,new THREE.Vector3(0,0.2,0)),
+      b2pick("析出晶体","降温越多析出越多，晶体有规则的几何外形",crystals,7,1.2,new THREE.Vector3(0,-1.7,0)),
+      b2pick("饱和溶液","溶质粒子在溶液中不断运动，析出后颜色变浅",solution,7.5,1.4,new THREE.Vector3(0,-0.6,0)),
+      b2pick("温度计","温度越低，多数固体溶解度越小",thermo,7,1.6)
+    ],
+    slider:{label:"降温幅度",min:0,max:60,step:2,val:35,unit:" ℃",
+      apply:function(v){cool=v;apply()},
+      readout:function(){return [["当前温度",(80-cool)+" ℃"],
+        ["析出晶体",Math.round(cool*0.42)+" g（约）"],
+        ["溶液状态",cool<8?"接近饱和":(cool<45?"正在析出":"大量结晶")]]}},
+    tick:function(t){if(RM)return;ions.rotation.y=t*0.14;
+      crystals.rotation.y=Math.sin(t*0.3)*0.05}
+  };
+}
+
+/* ---------- 第二批 8：原子结构与光谱 ---------- */
+function buildSpectrum(api){
+  var root=b2root(api,-2.8),energy=55,elem="H";
+  api.stars(220,17);
+  var atom=new THREE.Group();atom.position.set(-2.1,0.5,0);root.add(atom);
+  var nucleus=b2sph(api,0.55,0xe85a4b,0,0,0,{emissive:0x8a2418,emissiveIntensity:0.55});atom.add(nucleus);
+  for(var i=0;i<7;i++){
+    var a=prand(i*3+1)*6.28,b=prand(i*3+2)*3.14;
+    atom.add(b2sph(api,0.2,i%2?0xf0f0f0:0xd95f4b,
+      Math.sin(b)*Math.cos(a)*0.42,Math.cos(b)*0.42,Math.sin(b)*Math.sin(a)*0.42));
+  }
+  var orbits=new THREE.Group();atom.add(orbits);
+  var orbitR=[1.05,1.65,2.3],orbitTilt=[0.4,1.15,2.0];
+  orbitR.forEach(function(r,i){
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(r,0.022,10,90),
+      b2m(api,0x7ab8ff,0.35,0,{emissive:0x2a5a9a,emissiveIntensity:0.7,transparent:true,opacity:0.85}));
+    ring.rotation.x=Math.PI/2+orbitTilt[i]*0.28;ring.rotation.y=orbitTilt[i]*0.35;
+    orbits.add(ring);
+  });
+  var electron=b2sph(api,0.17,0x7fe6ff,1.65,0,0,{emissive:0x1a7ab5,emissiveIntensity:1});
+  atom.add(electron);
+  var eGlow=api.glowSprite(0x7fe6ff,1.1,0.85);electron.add(eGlow);
+  /* 棱镜 */
+  var prismShape=new THREE.Shape();
+  prismShape.moveTo(-0.95,-0.85);prismShape.lineTo(0.95,-0.85);prismShape.lineTo(0,0.95);prismShape.closePath();
+  var prismGeo=new THREE.ExtrudeGeometry(prismShape,{depth:1.1,bevelEnabled:true,bevelThickness:0.04,bevelSize:0.04,bevelSegments:2});
+  prismGeo.translate(0,0,-0.55);
+  var prism=api.mesh(prismGeo,b2glass(api,0xd8f0ff,0.42),1.5,0.35,0);
+  prism.castShadow=false;prism.renderOrder=4;root.add(prism);
+  root.add(b2cyl(api,0.07,0.09,1.7,0x54677f,1.5,-1.55,0));
+  /* 谱线屏 */
+  var screenG=new THREE.Group();screenG.position.set(3.9,0.3,0);screenG.rotation.y=-0.5;root.add(screenG);
+  screenG.add(b2box(api,0.14,3.3,2.2,0x141c2a,0,0,0));
+  var lineSets={
+    H:[0xe84b3a,0x3aa88a,0x3a7bd5,0x7a4ab5],
+    He:[0xf5d13a,0x8ac44a,0x3aa8d5,0xe84b8a,0x7a4ab5],
+    Na:[0xf5a83a,0xf5a83a]
+  };
+  var lineMeshes=[];
+  function rebuildLines(){
+    lineMeshes.forEach(function(m){screenG.remove(m);m.geometry.dispose();m.material.dispose()});
+    lineMeshes=[];
+    var cols=lineSets[elem],n=cols.length;
+    cols.forEach(function(c,i){
+      var z=n===1?0:-0.8+i*(1.6/Math.max(1,n-1));
+      if(elem==="Na")z=-0.16+i*0.32;
+      var m=b2box(api,0.06,2.7,0.13,c,-0.12,0,z,
+        {emissive:c,emissiveIntensity:0.9});
+      screenG.add(m);lineMeshes.push(m);
+    });
+  }
+  rebuildLines();
+  /* 光束 */
+  var beamMat=b2m(api,0xffffff,0.3,0,{emissive:0xffffff,emissiveIntensity:0.8,transparent:true,opacity:0.75});
+  var beam=api.cylBetween(new THREE.Vector3(-0.6,0.6,0),new THREE.Vector3(1.15,0.45,0),0.045,beamMat);
+  root.add(beam);
+  var fan=new THREE.Group();root.add(fan);
+  [0xe84b3a,0xf5d13a,0x3aa88a,0x3a7bd5].forEach(function(c,i){
+    fan.add(api.cylBetween(new THREE.Vector3(1.95,0.4,0),
+      new THREE.Vector3(3.75,0.25,-0.75+i*0.5),0.03,
+      b2m(api,c,0.3,0,{emissive:c,emissiveIntensity:0.85,transparent:true,opacity:0.85})));
+  });
+  function apply(){
+    var f=energy/100;
+    beamMat.opacity=0.25+f*0.65;
+    lineMeshes.forEach(function(m){m.material.emissiveIntensity=0.25+f*1.5});
+    return f;
+  }
+  apply();
+  var eAng=0;
+  return {
+    pickables:[
+      b2pick("原子核","质子与中子组成，几乎集中了原子全部质量",atom,7.5,2.2,new THREE.Vector3(-2.1,0.9,0)),
+      b2pick("电子轨道","电子在确定能级上运动，跃迁时吸收或放出光子",orbits,8.5,2.4,new THREE.Vector3(-2.1,0.5,0)),
+      b2pick("三棱镜","把不同波长的光分开，像给元素拍指纹",prism,7,1.4),
+      b2pick("特征谱线","每种元素谱线位置独一无二，可鉴别元素",screenG,7.5,2.0)
+    ],
+    slider:{label:"激发能量",min:5,max:100,step:5,val:55,unit:" %",
+      apply:function(v){energy=v;apply()},
+      readout:function(){return [["元素",{H:"氢 H",He:"氦 He",Na:"钠 Na"}[elem]],
+        ["谱线条数",lineSets[elem].length+" 条"],
+        ["发光强度",energy<35?"微弱":(energy<75?"明亮":"耀眼")]]}},
+    extra:{html:segRow("gl2Elem","选择元素",[["H","氢 H"],["He","氦 He"],["Na","钠 Na（双黄线）"]]),
+      bind:function(){bindSeg("gl2Elem",function(v){elem=v;rebuildLines();apply();api.select(3,true)})}},
+    tick:function(t,dt){
+      if(!RM)eAng+=dt*(1.2+energy/100*2.2);
+      var r=orbitR[1];
+      electron.position.set(Math.cos(eAng)*r,Math.sin(eAng)*r*0.42,Math.sin(eAng)*r*0.9);
+      orbits.rotation.y=RM?0.4:t*0.22;
+      nucleus.scale.setScalar(1+(RM?0:Math.sin(t*2.4)*0.04));
+    }
+  };
+}
+
+/* ---------- 第二批 9：光合作用（植物） ---------- */
+function buildPhotosynthesis(api){
+  var root=b2root(api,-2.9),light=60;
+  var plant=new THREE.Group();plant.position.set(-0.6,-2.2,0);root.add(plant);
+  var pot=b2cyl(api,1.05,0.78,1.25,0xb85a3a,0,0.62,0);plant.add(pot);
+  plant.add(b2cyl(api,1.12,1.12,0.22,0x9a4a30,0,1.28,0));
+  plant.add(b2cyl(api,0.98,0.98,0.14,0x4a3421,0,1.4,0));
+  var stem=b2cyl(api,0.09,0.13,2.6,0x3a7a3a,0,2.6,0);plant.add(stem);
+  var leaves=new THREE.Group();plant.add(leaves);
+  var leafMat=api.phys(0x3aa84a,{roughness:0.45,clearcoat:0.35,emissive:0x0a4a1a,emissiveIntensity:0.3});
+  var leafMat2=api.phys(0x57c46a,{roughness:0.45,clearcoat:0.35,emissive:0x0a4a1a,emissiveIntensity:0.3});
+  for(var i=0;i<11;i++){
+    var a=i/11*Math.PI*2,hh=2.1+(i%4)*0.55;
+    var leaf=api.mesh(new THREE.SphereGeometry(0.85,28,20),i%2?leafMat:leafMat2,
+      Math.cos(a)*0.95,hh,Math.sin(a)*0.95);
+    leaf.scale.set(1.25,0.16,0.55);
+    leaf.rotation.set(Math.sin(a)*0.5,-a,Math.cos(a)*0.5-0.35);
+    leaves.add(leaf);
+    plant.add(api.cylBetween(new THREE.Vector3(0,hh-0.25,0),
+      new THREE.Vector3(Math.cos(a)*0.7,hh,Math.sin(a)*0.7),0.035,b2m(api,0x3a7a3a,0.6,0)));
+  }
+  var bud=b2sph(api,0.34,0xf5a8c4,0,4.35,0,{emissive:0x8a3a5a,emissiveIntensity:0.35});plant.add(bud);
+  /* 太阳 */
+  var sun=new THREE.Group();sun.position.set(3.6,2.7,-1.2);root.add(sun);
+  var sunBall=b2sph(api,0.72,0xffc93a,0,0,0,{emissive:0xcc8a00,emissiveIntensity:1.1});sun.add(sunBall);
+  var sunGlow=api.glowSprite(0xffd98a,4.2,0.85);sun.add(sunGlow);
+  for(var r2=0;r2<8;r2++){
+    var ra=r2/8*Math.PI*2;
+    sun.add(b2arrow(api,new THREE.Vector3(Math.cos(ra)*0.95,Math.sin(ra)*0.95,0),
+      new THREE.Vector3(Math.cos(ra)*1.45,Math.sin(ra)*1.45,0),0xffc93a,0.05));
+  }
+  var rays=new THREE.Group();root.add(rays);
+  [[2.9,2.2,-0.9,-0.2,1.6,0],[3.1,1.8,-0.6,0.3,0.9,0.5],[2.7,2.5,-1.4,-1.2,2.0,-0.4]].forEach(function(p){
+    rays.add(api.cylBetween(new THREE.Vector3(p[0],p[1],p[2]),new THREE.Vector3(p[3],p[4],p[5]),
+      0.035,b2m(api,0xffd98a,0.3,0,{emissive:0xcc8a1a,emissiveIntensity:0.9,transparent:true,opacity:0.8})));
+  });
+  /* 叶绿体放大模型 */
+  var chloro=new THREE.Group();chloro.position.set(2.5,-1.55,1.3);root.add(chloro);
+  var chloroBody=api.mesh(new THREE.SphereGeometry(1.0,40,30),
+    api.phys(0x2e9e4f,{transparent:true,opacity:0.5,roughness:0.25,depthWrite:false}),0,0,0);
+  chloroBody.scale.set(1.35,0.8,0.8);chloroBody.renderOrder=3;chloro.add(chloroBody);
+  for(var s2=0;s2<5;s2++){
+    for(var d2=0;d2<4;d2++){
+      var disc=b2cyl(api,0.3,0.3,0.07,0x57e68a,-0.75+s2*0.38,-0.24+d2*0.16,(s2%2?0.22:-0.22),
+        {emissive:0x1a7a3a,emissiveIntensity:0.5});
+      chloro.add(disc);
+    }
+  }
+  /* 氧气泡 */
+  var bubbles=b2particles(api,110,function(i){
+    return [-1.9+prand(i*3+1)*2.8,-1.4+prand(i*3+2)*3.4,-1.2+prand(i*3+3)*2.4]},0xcfffe0,0.11,0.85);
+  root.add(bubbles);
+  function rate(){return Math.round(100*(1-Math.exp(-light/38)))}
+  function apply(){
+    var f=light/100;
+    sunGlow.material.opacity=0.3+f*0.65;
+    sunBall.material.emissiveIntensity=0.5+f*1.1;
+    bubbles.material.opacity=0.15+f*0.8;
+    return f;
+  }
+  apply();
+  return {
+    pickables:[
+      b2pick("叶片","光合作用的主要器官，叶绿体分布在叶肉细胞里",leaves,8,1.6,new THREE.Vector3(-0.6,1.1,0)),
+      b2pick("叶绿体（放大）","类囊体薄膜上进行光反应，基质中固定 CO₂",chloro,6.5,1.2),
+      b2pick("太阳（光照）","光是光合作用的能量来源，太强后速率不再增加",sun,7.5,1.5),
+      b2pick("氧气泡","光合作用释放 O₂，冒泡快慢反映速率大小",bubbles,8.5,1.8,new THREE.Vector3(-0.6,0.6,0))
+    ],
+    slider:{label:"光照强度",min:0,max:100,step:5,val:60,unit:" %",
+      apply:function(v){light=v;apply()},
+      readout:function(){return [["光合速率（相对）",rate()+" %"],
+        ["限制因素",light<55?"光照不足":"CO₂ / 温度"],
+        ["产物","有机物 + O₂"]]}},
+    tick:function(t,dt){
+      leaves.rotation.y=RM?0.3:Math.sin(t*0.6)*0.07;
+      plant.rotation.z=RM?0:Math.sin(t*0.9)*0.012;
+      if(!RM){bubbles.rotation.y=t*0.1;
+        bubbles.position.y=Math.sin(t*(0.4+light/100))*0.22;}
+      chloro.rotation.y=RM?0.5:t*0.35;
+    }
+  };
+}
+
+/* ---------- 第二批 10：体液免疫 ---------- */
+function buildImmune(api){
+  var root=b2root(api,-2.8),day=12;
+  /* 病原体：刺突球 */
+  var pathogen=new THREE.Group();pathogen.position.set(-1.7,0.5,0);root.add(pathogen);
+  var core=b2sph(api,1.05,0x8a4ab5,0,0,0,{emissive:0x3a1a6a,emissiveIntensity:0.45});pathogen.add(core);
+  var spikeMat=b2m(api,0xd95f8a,0.45,0.05,{emissive:0x7a1a3a,emissiveIntensity:0.5});
+  for(var i=0;i<42;i++){
+    var th=prand(i*3+1)*Math.PI*2,ph=Math.acos(2*prand(i*3+2)-1);
+    var dir=new THREE.Vector3(Math.sin(ph)*Math.cos(th),Math.cos(ph),Math.sin(ph)*Math.sin(th));
+    var spike=api.mesh(new THREE.ConeGeometry(0.13,0.55,12),spikeMat);
+    spike.position.copy(dir).multiplyScalar(1.22);
+    spike.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir);
+    pathogen.add(spike);
+    var tipS=b2sph(api,0.11,0xf5a8c4,0,0,0);tipS.position.copy(dir).multiplyScalar(1.52);
+    pathogen.add(tipS);
+  }
+  /* 抗体 Y 形 */
+  function antibody(){
+    var g=new THREE.Group(),m=b2m(api,0x3aa8d5,0.35,0.05,{emissive:0x0a4a7a,emissiveIntensity:0.55});
+    g.add(api.cylBetween(new THREE.Vector3(0,-0.42,0),new THREE.Vector3(0,0.05,0),0.09,m));
+    g.add(api.cylBetween(new THREE.Vector3(0,0.05,0),new THREE.Vector3(-0.3,0.45,0),0.08,m));
+    g.add(api.cylBetween(new THREE.Vector3(0,0.05,0),new THREE.Vector3(0.3,0.45,0),0.08,m));
+    g.add(b2sph(api,0.13,0x9adcf5,-0.32,0.5,0));
+    g.add(b2sph(api,0.13,0x9adcf5,0.32,0.5,0));
+    return g;
+  }
+  var antibodies=new THREE.Group();root.add(antibodies);
+  var abList=[];
+  for(var k=0;k<14;k++){
+    var ab=antibody();
+    ab.userData={a:k/14*Math.PI*2,r:2.15+(k%3)*0.4,h:Math.sin(k*2.3)*1.1,s:0.5+prand(k)*0.5};
+    antibodies.add(ab);abList.push(ab);
+  }
+  /* 巨噬细胞 */
+  var macro=new THREE.Group();macro.position.set(2.6,-1.15,0.7);root.add(macro);
+  var macroBody=api.mesh(new THREE.SphereGeometry(1.25,44,32),
+    api.phys(0xf0b46a,{transparent:true,opacity:0.62,roughness:0.35,depthWrite:false}),0,0,0);
+  macroBody.scale.set(1.15,0.9,1);macroBody.renderOrder=3;macro.add(macroBody);
+  macro.add(b2sph(api,0.52,0x8a4a7a,-0.2,0.05,0.25,{emissive:0x3a1a3a,emissiveIntensity:0.4}));
+  for(var f2=0;f2<9;f2++){
+    var fa=f2/9*Math.PI*2;
+    var foot=b2sph(api,0.34,0xf0b46a,Math.cos(fa)*1.3,Math.sin(fa)*0.95,Math.sin(fa*2)*0.5,
+      {transparent:true,opacity:0.75});
+    macro.add(foot);
+  }
+  /* B 细胞 */
+  var bcell=new THREE.Group();bcell.position.set(2.9,1.7,-0.8);root.add(bcell);
+  bcell.add(b2sph(api,0.85,0x57c46a,0,0,0,{transparent:true,opacity:0.85,emissive:0x1a5a2a,emissiveIntensity:0.4}));
+  bcell.add(b2sph(api,0.5,0x2e7a3a,0.1,0.05,0.3));
+  for(var r3=0;r3<16;r3++){
+    var rt=prand(r3*3+5)*6.28,rp=Math.acos(2*prand(r3*3+6)-1);
+    var rec=b2sph(api,0.09,0x3aa8d5,
+      Math.sin(rp)*Math.cos(rt)*0.9,Math.cos(rp)*0.9,Math.sin(rp)*Math.sin(rt)*0.9);
+    bcell.add(rec);
+  }
+  var bg=b2particles(api,180,function(i){
+    return [-4.5+prand(i*3+1)*9,-2.6+prand(i*3+2)*5.4,-2.6+prand(i*3+3)*5.2]},0xf5c8d8,0.08,0.5);
+  root.add(bg);
+  function apply(){
+    var n=Math.round(2+day/30*12);
+    abList.forEach(function(ab,i){ab.visible=i<n});
+    var shrink=day<10?1:Math.max(0.45,1-(day-10)*0.028);
+    pathogen.scale.setScalar(shrink);
+    return n;
+  }
+  apply();
+  return {
+    pickables:[
+      b2pick("病原体","表面抗原是免疫系统识别的「身份证」",pathogen,7.5,1.9),
+      b2pick("抗体（Y 形）","B 细胞分泌，特异性结合抗原使病原体失活",antibodies,9,2.0,new THREE.Vector3(-1.7,1.6,0)),
+      b2pick("巨噬细胞","吞噬病原体并呈递抗原，拉响免疫警报",macro,7,1.6),
+      b2pick("B 细胞","受刺激后增殖分化为浆细胞，大量分泌抗体",bcell,6.5,1.3)
+    ],
+    slider:{label:"感染后天数",min:0,max:30,step:1,val:12,unit:" 天",
+      apply:function(v){day=v;apply()},
+      readout:function(){return [["抗体数量",apply()+"（相对）"],
+        ["病原体状态",day<7?"大量增殖":(day<16?"被抗体包围":"基本清除")],
+        ["二次免疫","记忆细胞使反应更快更强"]]}},
+    tick:function(t){
+      pathogen.rotation.y=RM?0.4:t*0.3;
+      pathogen.position.y=0.5+(RM?0:Math.sin(t*1.3)*0.12);
+      abList.forEach(function(ab){
+        if(!ab.visible)return;
+        var u=ab.userData,a=u.a+(RM?0:t*0.25*u.s);
+        ab.position.set(-1.7+Math.cos(a)*u.r,0.5+u.h+ (RM?0:Math.sin(t*1.6+u.a*3)*0.12),Math.sin(a)*u.r*0.72);
+        ab.rotation.set(RM?0.4:t*0.7*u.s,a,RM?0.2:t*0.5*u.s);
+      });
+      macro.position.y=-1.15+(RM?0:Math.sin(t*1.1+2)*0.1);
+      bcell.rotation.y=RM?0.3:t*0.4;
+    }
+  };
+}
+
+/* ---------- 第二批 11：生态系统食物网 ---------- */
+function buildFoodweb(api){
+  var root=b2root(api,-2.85),mode="full",years=5;
+  var groundDisc=b2cyl(api,5.4,5.7,0.5,0x3a7a3a,0,-2.55,0);root.add(groundDisc);
+  var grass=new THREE.Group();root.add(grass);
+  var bladeGeo=new THREE.ConeGeometry(0.09,0.85,7);
+  var bladeMat=b2m(api,0x57c46a,0.6,0,{emissive:0x1a5a2a,emissiveIntensity:0.3});
+  var blades=new THREE.InstancedMesh(bladeGeo,bladeMat,260);
+  var dummy=new THREE.Object3D();
+  for(var i=0;i<260;i++){
+    var a=prand(i*3+1)*6.28,rr=Math.sqrt(prand(i*3+2))*4.9;
+    dummy.position.set(Math.cos(a)*rr,-1.95+prand(i)*0.15,Math.sin(a)*rr);
+    dummy.rotation.set(prand(i+4)*0.4-0.2,0,prand(i+8)*0.4-0.2);
+    dummy.scale.setScalar(0.7+prand(i+12)*0.9);dummy.updateMatrix();
+    blades.setMatrixAt(i,dummy.matrix);
+  }
+  blades.castShadow=true;grass.add(blades);
+  [[-3.6,-2.2],[3.9,-1.6],[-1.2,-3.6]].forEach(function(p){
+    var tree=new THREE.Group();tree.position.set(p[0],-2.3,p[1]);grass.add(tree);
+    tree.add(b2cyl(api,0.16,0.24,1.7,0x6a4a2a,0,0.85,0));
+    tree.add(b2sph(api,1.05,0x2e8a3a,0,2.2,0));
+    tree.add(b2sph(api,0.75,0x3aa84a,0.7,1.75,0.3));
+    tree.add(b2sph(api,0.7,0x57c46a,-0.65,1.85,-0.25));
+  });
+  function rabbit(){
+    var g=new THREE.Group(),fur=b2m(api,0xe8e2d5,0.8,0);
+    var body=api.mesh(new THREE.SphereGeometry(0.55,32,24),fur,0,0.5,0);
+    body.scale.set(1.25,0.9,0.85);g.add(body);
+    g.add(b2sph(api,0.34,0xe8e2d5,0.62,0.78,0));
+    [-0.13,0.13].forEach(function(z){
+      var ear=b2cyl(api,0.07,0.1,0.62,0xe8e2d5,0.55,1.32,z);ear.rotation.z=0.18;g.add(ear);
+      var inner=b2cyl(api,0.035,0.05,0.5,0xf5a8c4,0.58,1.32,z);inner.rotation.z=0.18;g.add(inner);
+    });
+    g.add(b2sph(api,0.2,0xffffff,-0.68,0.62,0));
+    [-0.3,0.35].forEach(function(x){[-0.28,0.28].forEach(function(z){
+      g.add(b2cyl(api,0.11,0.13,0.42,0xd8d2c5,x,0.2,z))})});
+    g.add(b2sph(api,0.055,0x222222,0.86,0.88,0.2));
+    g.add(b2sph(api,0.055,0x222222,0.86,0.88,-0.2));
+    return g;
+  }
+  var rabbits=new THREE.Group();root.add(rabbits);
+  [[-1.7,0.9,0.6],[0.4,1.9,-0.7],[-2.6,-0.6,2.4]].forEach(function(p){
+    var rb=rabbit();rb.position.set(p[0],-2.3,p[1]);rb.rotation.y=p[2];rabbits.add(rb);
+  });
+  function fox(){
+    var g=new THREE.Group(),fur=b2m(api,0xd97a2e,0.75,0);
+    var body=api.mesh(new THREE.SphereGeometry(0.62,32,24),fur,0,0.68,0);
+    body.scale.set(1.45,0.85,0.8);g.add(body);
+    var head=b2cone(api,0.36,0.85,0xd97a2e,1.05,0.92,0);head.rotation.z=-Math.PI/2+0.25;g.add(head);
+    [-0.2,0.2].forEach(function(z){
+      var ear=b2cone(api,0.14,0.42,0xb85a1e,0.82,1.32,z);g.add(ear);
+    });
+    var tail=b2cone(api,0.34,1.35,0xd97a2e,-1.15,0.85,0);
+    tail.rotation.z=1.15;g.add(tail);
+    var tailTip=b2sph(api,0.24,0xffffff,-1.68,1.18,0);g.add(tailTip);
+    [-0.55,0.55].forEach(function(x){[-0.3,0.3].forEach(function(z){
+      g.add(b2cyl(api,0.1,0.12,0.68,0x8a4a1e,x,0.34,z))})});
+    return g;
+  }
+  var foxG=fox();foxG.position.set(2.5,-2.3,1.5);foxG.rotation.y=-2.2;root.add(foxG);
+  function eagle(){
+    var g=new THREE.Group();
+    var body=api.mesh(new THREE.SphereGeometry(0.42,28,20),b2m(api,0x5a4632,0.7,0),0,0,0);
+    body.scale.set(1.5,0.8,0.8);g.add(body);
+    g.add(b2sph(api,0.3,0xffffff,0.62,0.14,0));
+    var beak=b2cone(api,0.13,0.4,0xf5a83a,0.98,0.08,0);beak.rotation.z=-Math.PI/2;g.add(beak);
+    [-1,1].forEach(function(s){
+      var wing=b2box(api,0.85,0.07,1.9,0x6a5540,-0.05,0.12,s*1.15);
+      wing.rotation.x=s*0.28;wing.name="wing"+s;g.add(wing);
+    });
+    var tailF=b2box(api,0.55,0.06,0.7,0xffffff,-0.75,0,0);g.add(tailF);
+    return g;
+  }
+  var eagleG=eagle();root.add(eagleG);
+  /* 能量流动箭头 */
+  var arrows=new THREE.Group();root.add(arrows);
+  arrows.add(b2arrow(api,new THREE.Vector3(-2.4,-1.5,0.6),new THREE.Vector3(-1.9,-0.9,0.9),0x8ae68a,0.06));
+  arrows.add(b2arrow(api,new THREE.Vector3(0.2,-0.8,1.6),new THREE.Vector3(1.7,-0.9,1.5),0xf5c46a,0.06));
+  arrows.add(b2arrow(api,new THREE.Vector3(2.6,-0.6,1.2),new THREE.Vector3(2.2,1.6,0.4),0xf0857a,0.06));
+  function apply(){
+    var rabbitN=mode==="noRabbit"?0.15:1,foxN=mode==="noFox"?0.12:1;
+    rabbits.scale.setScalar(0.75+rabbitN*0.35+(mode==="noFox"?years*0.03:0));
+    rabbits.visible=mode!=="noRabbit"||years<2;
+    foxG.visible=mode!=="noFox";
+    foxG.scale.setScalar(mode==="noRabbit"?Math.max(0.55,1-years*0.05):1);
+    grass.scale.y=mode==="noRabbit"?1+years*0.05:(mode==="noFox"?Math.max(0.55,1-years*0.05):1);
+    eagleG.visible=mode!=="noRabbit"||years<4;
+  }
+  apply();
+  return {
+    pickables:[
+      b2pick("草（生产者）","光合作用固定太阳能，是食物网的能量源头",grass,10,2.2,new THREE.Vector3(0,-1.2,0)),
+      b2pick("兔（初级消费者）","吃草，也被狐和鹰捕食，数量牵动上下两级",rabbits,8,1.4,new THREE.Vector3(-1.2,-1.2,0.6)),
+      b2pick("狐（次级消费者）","捕食兔，控制兔的数量，保护草原",foxG,7,1.5),
+      b2pick("鹰（顶级消费者）","站在食物链顶端，对环境变化最敏感",eagleG,8,1.0)
+    ],
+    slider:{label:"推演时间",min:0,max:10,step:1,val:5,unit:" 年",
+      apply:function(v){years=v;apply()},
+      readout:function(){return [["情景",{full:"食物网完整",noRabbit:"兔被移除",noFox:"狐被移除"}[mode]],
+        ["草势",mode==="noFox"&&years>3?"被兔啃光":(mode==="noRabbit"?"疯长":"基本稳定")],
+        ["结论","任一环节缺席，整个系统都会震荡"]]}},
+    extra:{html:segRow("gl2Web","移除一个物种",[["full","完整食物网"],["noRabbit","移除兔"],["noFox","移除狐"]]),
+      bind:function(){bindSeg("gl2Web",function(v){mode=v;apply();
+        api.setReadouts([["情景",{full:"食物网完整",noRabbit:"兔被移除",noFox:"狐被移除"}[mode]],
+          ["推演","拖动时间滑杆看连锁反应"]])})}},
+    tick:function(t){
+      var a=RM?0.8:t*0.32;
+      eagleG.position.set(Math.cos(a)*3.1,2.35+Math.sin(t*0.9)*0.25,Math.sin(a)*3.1);
+      eagleG.rotation.y=-a;
+      eagleG.children.forEach(function(c){
+        if(c.name.indexOf("wing")===0)c.rotation.x=(c.name==="wing1"?1:-1)*(0.28+(RM?0:Math.sin(t*3.2)*0.16));
+      });
+      rabbits.children.forEach(function(rb,i){
+        rb.position.y=-2.3+(RM?0:Math.abs(Math.sin(t*2.4+i*2.1))*0.16);
+      });
+      foxG.rotation.y=-2.2+(RM?0:Math.sin(t*0.7)*0.14);
+    }
+  };
+}
+
+/* ---------- 第二批 12：等高线地形（山体） ---------- */
+function b2terrain(api,w,d,seg,heightFn,colorFn){
+  var geo=new THREE.PlaneGeometry(w,d,seg,seg);
+  geo.rotateX(-Math.PI/2);
+  var pos=geo.attributes.position,cols=[];
+  var cTmp=new THREE.Color();
+  for(var i=0;i<pos.count;i++){
+    var x=pos.getX(i),z=pos.getZ(i),h=heightFn(x,z);
+    pos.setY(i,h);
+    colorFn(h,x,z,cTmp);cols.push(cTmp.r,cTmp.g,cTmp.b);
+  }
+  geo.setAttribute("color",new THREE.Float32BufferAttribute(cols,3));
+  geo.computeVertexNormals();
+  var mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,
+    roughness:0.85,metalness:0.02,envMapIntensity:0.35,flatShading:false}));
+  mesh.castShadow=true;mesh.receiveShadow=true;
+  return mesh;
+}
+function buildContour(api){
+  var root=b2root(api,-3.0),water=0;
+  function height(x,z){
+    var h=2.9*Math.exp(-((x+1.9)*(x+1.9)+(z+0.6)*(z+0.6))/3.4)
+      +2.1*Math.exp(-((x-2.3)*(x-2.3)+(z-1.1)*(z-1.1))/2.4)
+      +0.55*Math.exp(-((x-0.2)*(x-0.2)+(z+2.6)*(z+2.6))/4.5)
+      -0.5*Math.exp(-Math.pow(z-0.55*Math.sin(x*0.8),2)/0.55);
+    return h-1.15;
+  }
+  var cLow=new THREE.Color(0x3a8a4a),cMid=new THREE.Color(0x8aa85a),
+      cHigh=new THREE.Color(0xb08a5a),cPeak=new THREE.Color(0xf2ede2);
+  var terrain=b2terrain(api,11,8.4,110,height,function(h,x,z,c){
+    if(h<0.15)c.copy(cLow).lerp(cMid,clamp((h+1.2)/1.35,0,1));
+    else if(h<1.05)c.copy(cMid).lerp(cHigh,(h-0.15)/0.9);
+    else c.copy(cHigh).lerp(cPeak,clamp((h-1.05)/0.85,0,1));
+  });
+  terrain.position.y=-0.9;root.add(terrain);
+  var skirt=b2box(api,11,0.7,8.4,0x5a4632,0,-2.35,0);root.add(skirt);
+  /* 等高线环（贴合山体近似） */
+  var contours=new THREE.Group();root.add(contours);
+  var lineMat=new THREE.LineBasicMaterial({color:0xffe9a8,transparent:true,opacity:0.85});
+  [[-1.9,-0.6,2.9,3.4],[2.3,1.1,2.1,2.4]].forEach(function(pk){
+    for(var lv=1;lv<=5;lv++){
+      var targetH=-1.15+pk[2]*(1-lv*0.16)+0.35;
+      var rr=Math.sqrt(Math.max(0.05,-pk[3]*Math.log(clamp(1-lv*0.16,0.05,0.95))));
+      var pts=[];
+      for(var i=0;i<=64;i++){
+        var a=i/64*Math.PI*2,x=pk[0]+Math.cos(a)*rr,z=pk[1]+Math.sin(a)*rr*0.92;
+        pts.push(new THREE.Vector3(x,height(x,z)-0.86,z));
+      }
+      var lg=new THREE.BufferGeometry().setFromPoints(pts);
+      contours.add(new THREE.Line(lg,lineMat));
+    }
+  });
+  /* 山峰标记 + 河流谷地 */
+  var peakFlag=new THREE.Group();peakFlag.position.set(-1.9,height(-1.9,-0.6)-0.9,-0.6);root.add(peakFlag);
+  peakFlag.add(b2cyl(api,0.035,0.035,1.1,0xd8dee8,0,0.55,0));
+  var flag=b2box(api,0.62,0.36,0.04,0xe84b3a,0.33,0.92,0,{emissive:0x8a1a10,emissiveIntensity:0.4});
+  peakFlag.add(flag);
+  var riverPts=[];
+  for(var ri=0;ri<=30;ri++){var rx=-5+ri/30*10,rz=0.55*Math.sin(rx*0.8);
+    riverPts.push([rx,height(rx,rz)-0.82,rz])}
+  var river=b2curveTube(api,riverPts,0.11,0x3aa8d5,
+    {emissive:0x0a4a7a,emissiveIntensity:0.55,transparent:true,opacity:0.92});
+  river.scale.y=0.45;root.add(river);
+  var saddle=b2sph(api,0.2,0xe8c766,0.25,height(0.25,0.25)-0.75,0.25,
+    {emissive:0x8a6a12,emissiveIntensity:0.7});
+  root.add(saddle);
+  var waterPlane=api.mesh(new THREE.PlaneGeometry(11,8.4),
+    api.phys(0x1e7fc4,{transparent:true,opacity:0.55,roughness:0.15,depthWrite:false}),0,-2.2,0);
+  waterPlane.rotation.x=-Math.PI/2;waterPlane.renderOrder=3;root.add(waterPlane);
+  function apply(){waterPlane.position.y=-2.2+water/100*2.5}
+  apply();
+  return {
+    pickables:[
+      b2pick("主峰","等高线闭合、中心高四周低，海拔最高处",peakFlag,8,1.3),
+      b2pick("鞍部","两山峰之间的低洼处，像马鞍的中间",saddle,7.5,0.8),
+      b2pick("山谷（河流）","等高线向高处凸出，河流沿谷地流淌",river,10,1.0,new THREE.Vector3(0,-1.3,0.3)),
+      b2pick("等高线","同一条线上各点海拔相等，密陡疏缓",contours,11,2.2,new THREE.Vector3(0,0.2,0))
+    ],
+    slider:{label:"水位上升（淹没模拟）",min:0,max:100,step:2,val:0,unit:" %",
+      apply:function(v){water=v;apply()},
+      readout:function(){return [["水位海拔",Math.round(water*9)+" m（相对）"],
+        ["被淹区域",water<25?"谷地低洼处":(water<65?"山腰以下":"只剩两座山峰")],
+        ["读图口诀","密陡疏缓，凸高为谷"]]}},
+    tick:function(t){flag.rotation.y=RM?0.2:Math.sin(t*3)*0.25;
+      river.material.emissiveIntensity=0.45+(RM?0:Math.sin(t*2.2)*0.15)}
+  };
+}
+
+/* ---------- 第二批 13：流水地貌（河流） ---------- */
+function buildFluvial(api){
+  var root=b2root(api,-3.0),flow=55;
+  function riverZ(x){return Math.sin((x+2)*0.55)*1.5*(0.35+ (x+5.5)/11*0.85)}
+  function height(x,z){
+    var base=1.9-(x+5.5)/11*2.6; /* 西高东低 */
+    var dz=z-riverZ(x);
+    var valley=-1.15*Math.exp(-dz*dz/0.85);
+    var hills=0.55*Math.sin(x*0.9+2)*Math.cos(z*0.8)+0.4*Math.exp(-((x+4)*(x+4)+(z-2.6)*(z-2.6))/3);
+    var delta=(x>3.4)?-0.35*Math.exp(-Math.pow(z-riverZ(3.4),2)/2.2):0;
+    return base+valley+hills*(x<3?1:0.3)+delta;
+  }
+  var cRock=new THREE.Color(0x9a7a55),cGreen=new THREE.Color(0x4a9a4f),
+      cSand=new THREE.Color(0xe0c88f),cLow=new THREE.Color(0x6ab86a);
+  var terrain=b2terrain(api,11.5,7.6,110,height,function(h,x,z,c){
+    if(x>3.6)c.copy(cSand).lerp(cLow,clamp(Math.abs(z-riverZ(x))/2.4,0,1));
+    else if(h>0.85)c.copy(cGreen).lerp(cRock,clamp((h-0.85)/1.1,0,1));
+    else c.copy(cLow).lerp(cGreen,clamp((h+0.9)/1.7,0,1));
+  });
+  terrain.position.y=-1.15;root.add(terrain);
+  root.add(b2box(api,11.5,0.65,7.6,0x5a4632,0,-2.6,0));
+  var riverPts=[];
+  for(var i=0;i<=44;i++){var x=-5.4+i/44*9.6;
+    riverPts.push([x,height(x,riverZ(x))-1.08,riverZ(x)])}
+  var riverMat=api.phys(0x2a9ad5,{transparent:true,opacity:0.92,roughness:0.12,
+    emissive:0x0a4a7a,emissiveIntensity:0.5});
+  var river=api.tube(riverPts.map(function(p){return new THREE.Vector3(p[0],p[1],p[2])}),0.24,riverMat);
+  river.scale.y=0.5;root.add(river);
+  /* 三角洲扇 + 海 */
+  var delta=b2cone(api,2.1,0.5,0xe0c88f,4.75,-2.02,riverZ(4.2));
+  delta.scale.set(1.25,1,0.95);root.add(delta);
+  var sea=api.mesh(new THREE.PlaneGeometry(3.4,7.6),
+    api.phys(0x1e7fc4,{transparent:true,opacity:0.7,roughness:0.15,depthWrite:false}),5.9,-1.95,0);
+  sea.rotation.x=-Math.PI/2;sea.renderOrder=2;root.add(sea);
+  /* 上游岩石 + 瀑布 */
+  var rocks=new THREE.Group();root.add(rocks);
+  for(var k=0;k<9;k++){
+    var rk=api.mesh(new THREE.DodecahedronGeometry(0.34+prand(k)*0.3,0),
+      b2m(api,0x8a7a68,0.9,0.02),-4.9+prand(k*3)*1.7,0.15+prand(k*7)*0.5,-2.4+prand(k*11)*4.6);
+    rk.rotation.set(prand(k)*3,prand(k+2)*3,prand(k+4)*3);rocks.add(rk);
+  }
+  var fall=api.mesh(new THREE.PlaneGeometry(0.75,1.5),
+    api.phys(0x9adcf5,{transparent:true,opacity:0.75,roughness:0.1,side:THREE.DoubleSide,depthWrite:false}),
+    -3.55,0.05,riverZ(-3.55));
+  fall.rotation.y=0.5;fall.renderOrder=3;root.add(fall);
+  /* 泥沙粒子沿河流动 */
+  var sediment=b2particles(api,130,function(i){
+    var x=-5.4+prand(i*3+1)*9.6;
+    return [x,height(x,riverZ(x))-0.92,riverZ(x)+(prand(i*3+2)-0.5)*0.35]},0xffe0a8,0.1,0.9);
+  root.add(sediment);
+  var sedPos=sediment.geometry.attributes.position;
+  var sedSeed=[];for(var si=0;si<130;si++)sedSeed.push(prand(si*13+1));
+  function apply(){
+    var f=flow/100;
+    river.scale.set(1,0.5,0.65+f*0.8);
+    riverMat.opacity=0.75+f*0.25;
+    fall.material.opacity=0.35+f*0.6;
+    sediment.material.opacity=0.35+f*0.65;
+  }
+  apply();
+  return {
+    pickables:[
+      b2pick("上游 V 形谷","落差大、流速快，以下切侵蚀为主",rocks,8.5,1.4,new THREE.Vector3(-4.2,0.5,0)),
+      b2pick("曲流（中游）","凹岸侵蚀、凸岸堆积，河道越来越弯",river,11,1.6,new THREE.Vector3(0.4,-0.9,0)),
+      b2pick("三角洲","河口流速骤减，泥沙沉积成扇形平原",delta,8,1.1),
+      b2pick("泥沙搬运","河流把上游侵蚀的物质一路带到下游",sediment,10,1.8,new THREE.Vector3(0,-0.4,0))
+    ],
+    slider:{label:"河流流量",min:10,max:100,step:5,val:55,unit:" %",
+      apply:function(v){flow=v;apply()},
+      readout:function(){return [["侵蚀作用",flow<40?"较弱":(flow<75?"中等":"强烈下切")],
+        ["搬运能力","与流速正相关"],
+        ["地貌口诀","上游侵蚀 · 中游搬运 · 下游沉积"]]}},
+    tick:function(t,dt){
+      if(RM)return;
+      var speed=dt*(0.25+flow/100*0.85);
+      for(var i=0;i<130;i++){
+        sedSeed[i]+=speed*(0.7+ (i%5)*0.12);
+        if(sedSeed[i]>1)sedSeed[i]-=1;
+        var x=-5.4+sedSeed[i]*9.6;
+        sedPos.setXYZ(i,x,height(x,riverZ(x))-0.92,riverZ(x)+Math.sin(i*7.3)*0.17);
+      }
+      sedPos.needsUpdate=true;
+      sea.position.y=-1.95+Math.sin(t*1.8)*0.03;
+    }
+  };
+}
+
+/* ---------- 第二批 14：喀斯特溶洞 ---------- */
+function buildKarst(api){
+  var root=b2root(api,-3.05),years=40;
+  /* 石灰岩层：带拱形洞口的岩墙 */
+  var wallShape=new THREE.Shape();
+  wallShape.moveTo(-5.2,-2.3);wallShape.lineTo(5.2,-2.3);wallShape.lineTo(5.2,2.5);wallShape.lineTo(-5.2,2.5);wallShape.closePath();
+  var hole=new THREE.Path();
+  hole.moveTo(-3.1,-2.3);hole.lineTo(-3.1,0.1);
+  hole.absarc(0,0.1,3.1,Math.PI,0,true);
+  hole.lineTo(3.1,-2.3);hole.closePath();
+  wallShape.holes.push(hole);
+  var strata=[0x9a8a72,0x8a7a62,0xa89880,0x7d6e58];
+  var rock=new THREE.Group();root.add(rock);
+  for(var li=0;li<4;li++){
+    var geo=new THREE.ExtrudeGeometry(wallShape,{depth:0.62,bevelEnabled:false});
+    var layer=api.mesh(geo,b2m(api,strata[li],0.92,0.02),0,0,-1.55+li*0.64);
+    rock.add(layer);
+  }
+  var backWall=b2box(api,10.4,4.9,0.5,0x6a5c48,0,0.1,-2.05);rock.add(backWall);
+  var caveFloor=b2box(api,10.4,0.45,4.6,0x7d6e58,0,-2.5,0);rock.add(caveFloor);
+  /* 石钟乳 / 石笋 */
+  var stalactites=new THREE.Group();root.add(stalactites);
+  var stalagmites=new THREE.Group();root.add(stalagmites);
+  var calcite=b2m(api,0xe8dcc2,0.55,0.05,{emissive:0x6a5a3a,emissiveIntensity:0.22});
+  var calcite2=b2m(api,0xd8c8a8,0.6,0.05,{emissive:0x6a5a3a,emissiveIntensity:0.18});
+  var stList=[];
+  for(var i=0;i<13;i++){
+    var x=-2.7+i*0.45+(prand(i*3)-0.5)*0.2;
+    var topY=0.1+Math.sqrt(Math.max(0.2,9.61-x*x))-0.15;
+    var cone=api.mesh(new THREE.ConeGeometry(0.2+prand(i)*0.16,1,20),i%2?calcite:calcite2,x,topY,-0.9+prand(i*7)*1.7);
+    cone.rotation.x=Math.PI;cone.userData={top:topY,s:0.55+prand(i*11)*1.25};
+    stalactites.add(cone);stList.push(cone);
+    if(i%2===0){
+      var sg=api.mesh(new THREE.ConeGeometry(0.3+prand(i+3)*0.18,1,20),i%4?calcite2:calcite,
+        x+0.22,-2.28,-0.8+prand(i*13)*1.6);
+      sg.userData={s:0.45+prand(i*17)*0.95};
+      stalagmites.add(sg);stList.push(sg);
+    }
+  }
+  var column=api.mesh(new THREE.CylinderGeometry(0.3,0.42,3.6,20),calcite,1.85,-0.5,0.55);
+  root.add(column);
+  /* 地下河 + 水滴 */
+  var river=api.mesh(new THREE.PlaneGeometry(6.4,1.7),
+    api.phys(0x1e9ad5,{transparent:true,opacity:0.78,roughness:0.12,depthWrite:false}),-0.5,-2.24,0.75);
+  river.rotation.x=-Math.PI/2;river.renderOrder=2;root.add(river);
+  var drops=[];
+  for(var d=0;d<6;d++){
+    var drop=b2sph(api,0.075,0x9adcf5,-2.2+d*0.85,0,0.2+(d%3)*0.4,
+      {transparent:true,opacity:0.92,emissive:0x2a7ab5,emissiveIntensity:0.6});
+    drop.scale.y=1.6;drop.userData={x:-2.2+d*0.85,z:0.2+(d%3)*0.4,off:d/6};
+    root.add(drop);drops.push(drop);
+  }
+  var glow=api.glowSprite(0xffe2ae,5.5,0.32);glow.position.set(0,0.4,1.6);root.add(glow);
+  function apply(){
+    var f=years/100;
+    stList.forEach(function(c){
+      var len=c.userData.s*(0.3+f*1.5);
+      c.scale.y=len;
+      if(c.userData.top!=null)c.position.y=c.userData.top-len/2;
+      else c.position.y=-2.28+len/2;
+    });
+    column.scale.y=0.35+f*0.75;
+    column.position.y=-2.28+3.6*column.scale.y/2;
+  }
+  apply();
+  return {
+    pickables:[
+      b2pick("石灰岩层","可溶性岩石，含 CO₂ 的水沿裂隙溶蚀出洞穴",rock,11,2.6,new THREE.Vector3(0,1.6,0)),
+      b2pick("石钟乳","洞顶水滴蒸发沉积 CaCO₃，向下生长",stalactites,9,1.8,new THREE.Vector3(0,1.9,0)),
+      b2pick("石笋","滴水落在洞底沉积，向上生长，与钟乳相对",stalagmites,9,1.2,new THREE.Vector3(0,-1.5,0)),
+      b2pick("地下河","溶洞中的流水继续溶蚀、搬运碳酸钙",river,9,0.9,new THREE.Vector3(-0.5,-1.9,0.75))
+    ],
+    slider:{label:"溶蚀时间",min:0,max:100,step:5,val:40,unit:" 万年",
+      apply:function(v){years=v;apply()},
+      readout:function(){return [["洞穴阶段",years<25?"裂隙溶蚀":(years<70?"洞穴扩大":"钟乳林立")],
+        ["化学反应","CaCO₃+CO₂+H₂O ⇌ Ca(HCO₃)₂"],
+        ["生长速度","钟乳约百年长 1 cm"]]}},
+    tick:function(t){
+      drops.forEach(function(drop){
+        var p=RM?0.45:((t*0.32+drop.userData.off)%1);
+        drop.position.y=1.9-p*4.0;
+        drop.material.opacity=p>0.96?0:0.92;
+      });
+      river.position.y=-2.24+(RM?0:Math.sin(t*2)*0.015);
+    }
+  };
+}
+
+/* ---------- 第二批 15：板块运动 ---------- */
+function buildPlate(api){
+  var root=b2root(api,-3.1),mode="collide",time=45;
+  var mantle=b2box(api,10.6,1.5,5.2,0xd95a1e,0,-2.15,0,{emissive:0x8a2a00,emissiveIntensity:0.55});
+  root.add(mantle);
+  var magma=b2particles(api,170,function(i){
+    return [-5+prand(i*3+1)*10,-2.8+prand(i*3+2)*1.25,-2.4+prand(i*3+3)*4.8]},
+    0xffb03a,0.13,0.9);
+  root.add(magma);
+  function slab(cMain,cTop){
+    var g=new THREE.Group();
+    g.add(b2box(api,4.9,1.05,5.0,cMain,0,0,0));
+    g.add(b2box(api,4.9,0.3,5.0,cTop,0,0.66,0));
+    g.add(b2box(api,4.9,0.22,5.0,0x6a4a2a,0,-0.62,0));
+    return g;
+  }
+  var slabA=slab(0x8a7a62,0x4a9a4f);root.add(slabA);
+  var slabB=slab(0x7a8aa8,0x3a7ab5);root.add(slabB);
+  /* 山脉 / 海沟 / 裂谷指示物 */
+  var feature=new THREE.Group();root.add(feature);
+  var peaks=[];
+  for(var i=0;i<6;i++){
+    var pk=b2cone(api,0.85,1.9,0x9a8a72,-0.3+ (i%3)*0.75,0,-1.8+Math.floor(i/3)*1.9+(i%2)*0.7);
+    var cap=b2cone(api,0.34,0.75,0xf2ede2,0,0.72,0);pk.add(cap);
+    feature.add(pk);peaks.push(pk);
+  }
+  var arrowsG=new THREE.Group();root.add(arrowsG);
+  var arrowL=b2arrow(api,new THREE.Vector3(-4.3,1.35,0),new THREE.Vector3(-2.5,1.35,0),0xf0857a,0.09);
+  var arrowR=b2arrow(api,new THREE.Vector3(4.3,1.35,0),new THREE.Vector3(2.5,1.35,0),0xf0857a,0.09);
+  arrowsG.add(arrowL);arrowsG.add(arrowR);
+  var volcano=new THREE.Group();volcano.position.set(-1.4,0.2,-1.2);root.add(volcano);
+  volcano.add(b2cone(api,1.0,1.6,0x6a5548,0,0.8,0));
+  var lava=b2sph(api,0.34,0xff6a1e,0,1.62,0,{emissive:0xcc3a00,emissiveIntensity:1.2});
+  volcano.add(lava);
+  var lavaGlow=api.glowSprite(0xff8a3a,2.4,0.8);lavaGlow.position.y=1.7;volcano.add(lavaGlow);
+  function apply(){
+    var f=time/100;
+    volcano.visible=(mode==="subduct");
+    if(mode==="collide"){
+      slabA.position.set(-2.55+f*0.85,-0.55,0);slabA.rotation.z=f*0.05;
+      slabB.position.set(2.55-f*0.85,-0.55,0);slabB.rotation.z=-f*0.05;
+      feature.visible=true;feature.position.set(0,-0.1+f*0.5,0);
+      feature.scale.set(0.7+f*0.6,0.35+f*1.05,1);
+      arrowL.rotation.z=0;arrowR.rotation.z=0;
+      arrowL.position.x=f*0.7;arrowR.position.x=-f*0.7;
+    }else if(mode==="subduct"){
+      slabA.position.set(-2.7+f*0.5,-0.5,0);slabA.rotation.z=0.03;
+      slabB.position.set(2.9-f*1.5,-0.75-f*0.85,0);slabB.rotation.z=-0.34*f-0.06;
+      feature.visible=true;feature.position.set(-0.9,0.05+f*0.35,0.9);
+      feature.scale.set(0.8,0.3+f*0.8,0.8);
+      arrowL.position.x=f*0.4;arrowR.position.x=-f*0.9;
+    }else if(mode==="rift"){
+      slabA.position.set(-2.55-f*1.25,-0.55-f*0.18,0);slabA.rotation.z=-f*0.07;
+      slabB.position.set(2.55+f*1.25,-0.55-f*0.18,0);slabB.rotation.z=f*0.07;
+      feature.visible=false;
+      arrowL.rotation.z=Math.PI;arrowR.rotation.z=Math.PI;
+      arrowL.position.x=-f*0.9;arrowR.position.x=f*0.9;
+    }else{ /* transform */
+      slabA.position.set(-2.55,-0.55,-f*1.5);slabA.rotation.z=0;
+      slabB.position.set(2.55,-0.55,f*1.5);slabB.rotation.z=0;
+      feature.visible=true;feature.position.set(0,-0.25,0);
+      feature.scale.set(0.55,0.3+f*0.45,1.15);
+      arrowL.rotation.y=Math.PI/2;arrowR.rotation.y=-Math.PI/2;
+      arrowL.position.set(0,0,-f*1.2);arrowR.position.set(0,0,f*1.2);
+    }
+    if(mode!=="transform"){arrowL.rotation.y=0;arrowR.rotation.y=0;
+      if(mode!=="rift"){arrowL.rotation.z=0;arrowR.rotation.z=0}}
+  }
+  apply();
+  var modeInfo={
+    collide:["碰撞挤压","两大陆板块相撞，岩层褶皱隆起成高大山脉","喜马拉雅山脉"],
+    subduct:["俯冲消亡","大洋板块俯冲到大陆板块之下，形成海沟与火山岛弧","马里亚纳海沟"],
+    rift:["张裂扩张","板块彼此分离，裂谷张开，岩浆上涌形成新洋壳","东非大裂谷"],
+    transform:["平移错动","板块沿断层水平滑动，应力积累释放引发地震","圣安德烈斯断层"]
+  };
+  return {
+    pickables:[
+      b2pick("板块 A（大陆）","岩石圈板块漂浮在软流圈之上缓慢移动",slabA,9,1.6),
+      b2pick("板块 B","板块边界是地壳最活跃的地带",slabB,9,1.6),
+      b2pick("地幔（软流圈）","高温熔融物质对流，拖动板块运动",mantle,10,1.2,new THREE.Vector3(0,-1.9,0)),
+      b2pick("边界地貌","山脉、海沟、裂谷都诞生在板块边界",feature,8.5,1.8,new THREE.Vector3(0,0.7,0))
+    ],
+    slider:{label:"运动时间",min:0,max:100,step:5,val:45,unit:" 百万年",
+      apply:function(v){time=v;apply()},
+      readout:function(){var m=modeInfo[mode];return [["边界类型",m[0]],
+        ["形成地貌",m[2]],["移动距离","约 "+Math.round(time*0.5)+" km（示意）"]]}},
+    extra:{html:segRow("gl2Plate","边界类型",[["collide","碰撞"],["subduct","俯冲"],["rift","张裂"],["transform","平移"]]),
+      bind:function(){bindSeg("gl2Plate",function(v){mode=v;apply();
+        api.setReadouts([["边界类型",modeInfo[mode][0]],["说明",modeInfo[mode][1]]])})}},
+    tick:function(t){if(RM)return;magma.rotation.y=Math.sin(t*0.24)*0.02;
+      lavaGlow.material.opacity=0.65+Math.sin(t*3.1)*0.2}
+  };
+}
+
+/* ---------- 第二批 16：圆锥曲线 ---------- */
+function buildConic(api){
+  var root=b2root(api,-3.0),ang=18;
+  var coneMat=api.phys(0x3a7bd5,{transparent:true,opacity:0.34,roughness:0.25,
+    side:THREE.DoubleSide,depthWrite:false,emissive:0x0a2a6a,emissiveIntensity:0.3});
+  var cones=new THREE.Group();root.add(cones);
+  var up=api.mesh(new THREE.ConeGeometry(2.05,3.1,56,1,true),coneMat,0,1.55,0);
+  up.castShadow=false;up.renderOrder=3;cones.add(up);
+  var down=api.mesh(new THREE.ConeGeometry(2.05,3.1,56,1,true),coneMat,0,-1.55,0);
+  down.rotation.x=Math.PI;down.castShadow=false;down.renderOrder=3;cones.add(down);
+  var axis=api.cylBetween(new THREE.Vector3(0,-3.3,0),new THREE.Vector3(0,3.3,0),0.03,
+    b2m(api,0xe8c766,0.35,0.3,{emissive:0x8a6a12,emissiveIntensity:0.6}));
+  cones.add(axis);
+  var apex=b2sph(api,0.14,0xf0857a,0,0,0,{emissive:0xa03024,emissiveIntensity:0.8});cones.add(apex);
+  /* 截平面 */
+  var planeG=new THREE.Group();planeG.position.set(0,0.95,0);root.add(planeG);
+  var plane=api.mesh(new THREE.PlaneGeometry(5.6,4.4),
+    api.phys(0xf5c46a,{transparent:true,opacity:0.3,roughness:0.2,side:THREE.DoubleSide,depthWrite:false}),
+    0,0,0);
+  plane.rotation.x=-Math.PI/2;plane.renderOrder=4;planeG.add(plane);
+  var planeEdge=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(5.6,4.4)),
+    new THREE.LineBasicMaterial({color:0xffe9a8,transparent:true,opacity:0.9}));
+  planeEdge.rotation.x=-Math.PI/2;planeG.add(planeEdge);
+  var curveG=new THREE.Group();root.add(curveG);
+  var focus1=b2sph(api,0.13,0xe84b3a,0,0,0,{emissive:0x8a1a10,emissiveIntensity:0.9});
+  var focus2=b2sph(api,0.13,0xe84b3a,0,0,0,{emissive:0x8a1a10,emissiveIntensity:0.9});
+  root.add(focus1);root.add(focus2);
+  function kind(){
+    if(ang<4)return["圆","截面垂直于轴，e = 0"];
+    if(ang<33)return["椭圆","截面只切一侧圆锥，0 < e < 1"];
+    if(ang<40)return["抛物线","截面平行于母线，e = 1"];
+    return["双曲线","截面切上下两圆锥，e > 1"];
+  }
+  function apply(){
+    var rad=ang*Math.PI/180;
+    planeG.rotation.z=rad;
+    while(curveG.children.length){var c=curveG.children.pop();
+      c.traverse(function(o){if(o.geometry)o.geometry.dispose()});curveG.remove(c)}
+    var pts=[],closed=ang<40;
+    if(ang<4){
+      for(var i=0;i<=60;i++){var a=i/60*Math.PI*2;
+        pts.push([Math.cos(a)*0.63,0.95,Math.sin(a)*0.63])}
+    }else if(ang<40){
+      var stretch=1+Math.tan(rad)*1.15,rr=0.63+Math.tan(rad)*0.55;
+      for(var j=0;j<=72;j++){var a2=j/72*Math.PI*2;
+        var lx=Math.cos(a2)*rr*stretch,lz=Math.sin(a2)*rr;
+        pts.push([lx,0.95+Math.tan(rad)*lx*0.92,lz])}
+      if(ang>=33){ /* 抛物线：开口曲线 */
+        pts=[];
+        for(var k2=-30;k2<=30;k2++){var tt=k2/30;
+          var lx2=tt*tt*1.7-0.75,lz2=tt*1.55;
+          pts.push([lx2,0.95+Math.tan(rad)*lx2*0.92,lz2])}
+      }
+    }else{
+      for(var s=-1;s<=1;s+=2){
+        var branch=[];
+        for(var k3=-30;k3<=30;k3++){var t3=k3/30;
+          var lx3=s*(0.55+Math.abs(t3)*1.5),lz3=t3*1.45;
+          branch.push([lx3,0.95+Math.tan(rad)*lx3*0.92,lz3])}
+        curveG.add(b2curveTube(api,branch,0.055,0xffd98a,
+          {emissive:0xcc8a1a,emissiveIntensity:0.95}));
+      }
+      pts=null;
+    }
+    if(pts)curveG.add(b2curveTube(api,pts,0.055,0xffd98a,
+      {emissive:0xcc8a1a,emissiveIntensity:0.95},closed));
+    var fd=ang<4?0:(ang<40?0.45+Math.tan(rad)*0.8:1.25);
+    focus1.position.set(-fd,0.95-Math.tan(rad)*fd*0.92,0);
+    focus2.position.set(fd,0.95+Math.tan(rad)*fd*0.92,0);
+    focus2.visible=ang>=4;
+    return kind();
+  }
+  apply();
+  return {
+    pickables:[
+      b2pick("双圆锥","两圆锥顶点相对，母线与轴夹角约 33°",cones,10,2.6,new THREE.Vector3(0,1.2,0)),
+      b2pick("截平面","平面倾角不同，切出的曲线完全不同",planeG,10,1.6,new THREE.Vector3(0,1.4,0)),
+      b2pick("截线（圆锥曲线）","圆、椭圆、抛物线、双曲线是同一家人",curveG,9,1.5,new THREE.Vector3(0,1.2,0)),
+      b2pick("焦点","椭圆上点到两焦点距离之和为定值",focus1,7,0.8)
+    ],
+    slider:{label:"截平面倾角",min:0,max:72,step:2,val:18,unit:" °",
+      apply:function(v){ang=v;apply()},
+      readout:function(){var k=kind();return [["截得曲线",k[0]],
+        ["判定",k[1]],["分界角","与母线平行时约 33°"]]}},
+    tick:function(t){cones.rotation.y=RM?0.4:t*0.22;
+      curveG.rotation.y=cones.rotation.y;
+      planeG.rotation.y=cones.rotation.y}
+  };
+}
+
+/* ---------- 第二批 17：分形几何 ---------- */
+function buildFractal(api){
+  var root=b2root(api,-2.95),mode="sierp",level=3;
+  var base=b2cyl(api,3.6,3.9,0.4,0x22344e,0,-2.55,0);root.add(base);
+  var ring=new THREE.Mesh(new THREE.RingGeometry(3.55,3.68,72),
+    new THREE.MeshBasicMaterial({color:0xe8c766,transparent:true,opacity:0.7,side:THREE.DoubleSide}));
+  ring.rotation.x=-Math.PI/2;ring.position.y=-2.33;root.add(ring);
+  var holder=new THREE.Group();root.add(holder);
+  var marker=b2sph(api,0.2,0xf0857a,1.6,0.6,1.2,{emissive:0xa03024,emissiveIntensity:0.8});
+  root.add(marker);
+  var count=0;
+  function sierpinski(lv){
+    var positions=[new THREE.Vector3(0,0.4,0)],size=3.4;
+    var dirs=[new THREE.Vector3(0,1,0),new THREE.Vector3(-0.94,-0.33,0.33),
+      new THREE.Vector3(0.94,-0.33,0.33),new THREE.Vector3(0,-0.33,-1.0)];
+    for(var l=0;l<lv;l++){
+      var next=[],off=size/2;
+      positions.forEach(function(p){
+        dirs.forEach(function(d){next.push(p.clone().addScaledVector(d,off*0.58))});
+      });
+      positions=next;size/=2;
+    }
+    var geo=new THREE.TetrahedronGeometry(size*0.95,0);
+    var mat=api.phys(0x7a5ad5,{roughness:0.32,clearcoat:0.5,emissive:0x2a1a6a,emissiveIntensity:0.4});
+    var inst=new THREE.InstancedMesh(geo,mat,positions.length);
+    var dummy=new THREE.Object3D(),col=new THREE.Color();
+    positions.forEach(function(p,i){
+      dummy.position.copy(p);dummy.rotation.y=0.6;dummy.updateMatrix();
+      inst.setMatrixAt(i,dummy.matrix);
+      col.setHSL(0.72-(i%9)*0.022,0.62,0.55+(i%5)*0.05);
+      inst.setColorAt(i,col);
+    });
+    inst.castShadow=true;count=positions.length;
+    return inst;
+  }
+  function fractalTree(lv){
+    var segs=[];
+    function branch(p,dir,len,depth){
+      var end=p.clone().addScaledVector(dir,len);
+      segs.push([p.clone(),end.clone(),depth]);
+      if(depth>=lv)return;
+      var axis=new THREE.Vector3(0,0,1);
+      var d1=dir.clone().applyAxisAngle(axis,0.52);
+      var d2=dir.clone().applyAxisAngle(axis,-0.52);
+      var axis2=new THREE.Vector3(1,0,0);
+      var d3=dir.clone().applyAxisAngle(axis2,0.44);
+      branch(end,d1,len*0.74,depth+1);
+      branch(end,d2,len*0.74,depth+1);
+      if(depth<lv-1)branch(end,d3,len*0.7,depth+1);
+    }
+    branch(new THREE.Vector3(0,-2.3,0),new THREE.Vector3(0,1,0),1.85,0);
+    var g=new THREE.Group();
+    var trunkMat=b2m(api,0x6a4a2a,0.8,0);
+    var leafMat=b2m(api,0x3aa84a,0.55,0,{emissive:0x1a5a2a,emissiveIntensity:0.45});
+    segs.forEach(function(s){
+      var r=0.16*Math.pow(0.72,s[2])+0.02;
+      g.add(api.cylBetween(s[0],s[1],r,s[2]>=lv-1?leafMat:trunkMat));
+      if(s[2]>=lv-1)g.add(b2sph(api,0.17,0x57e68a,s[1].x,s[1].y,s[1].z,
+        {emissive:0x1a7a3a,emissiveIntensity:0.55}));
+    });
+    count=segs.length;
+    return g;
+  }
+  function koch(lv){
+    var pts=[new THREE.Vector2(-2.9,-1.1),new THREE.Vector2(2.9,-1.1),
+      new THREE.Vector2(0,3.1),new THREE.Vector2(-2.9,-1.1)];
+    for(var l=0;l<lv;l++){
+      var next=[];
+      for(var i=0;i<pts.length-1;i++){
+        var a=pts[i],b=pts[i+1];
+        var p1=a.clone().lerp(b,1/3),p2=a.clone().lerp(b,2/3);
+        var dir=b.clone().sub(a);
+        var peak=p1.clone().add(new THREE.Vector2(
+          dir.x*0.5-dir.y*0.2887,dir.y*0.5+dir.x*0.2887).multiplyScalar(1/3*1.732));
+        next.push(a,p1,peak,p2);
+      }
+      next.push(pts[pts.length-1]);pts=next;
+    }
+    var shape=new THREE.Shape(pts);
+    var geo=new THREE.ExtrudeGeometry(shape,{depth:0.55,bevelEnabled:true,
+      bevelThickness:0.04,bevelSize:0.04,bevelSegments:1});
+    geo.translate(0,0,-0.28);
+    var m=api.mesh(geo,api.phys(0x3aa8d5,{roughness:0.3,clearcoat:0.6,
+      emissive:0x0a3a6a,emissiveIntensity:0.4}));
+    m.position.y=-0.5;count=pts.length-1;
+    return m;
+  }
+  function rebuild(){
+    while(holder.children.length){var c=holder.children.pop();
+      c.traverse(function(o){if(o.geometry)o.geometry.dispose()});holder.remove(c)}
+    var obj=mode==="sierp"?sierpinski(level):(mode==="tree"?fractalTree(level):koch(level));
+    holder.add(obj);
+    marker.position.set(mode==="tree"?1.7:1.55,mode==="koch"?0.9:0.75,1.15);
+    api.setPickables([
+      b2pick({sierp:"谢尔宾斯基四面体",tree:"分形树",koch:"科赫雪花"}[mode],
+        "局部与整体形状相似，放大多少倍都看到同样的结构",holder,10,2.4,new THREE.Vector3(0,0.5,0)),
+      b2pick("自相似单元","每一个小块都是整体的缩小复制品",marker,7,0.8),
+      b2pick("迭代基座","每迭代一次，细节数量成倍增长",base,9,1.0,new THREE.Vector3(0,-2.2,0))
+    ]);
+  }
+  rebuild();
+  return {
+    pickables:[],
+    slider:{label:"迭代层数",min:1,max:5,step:1,val:3,unit:" 层",
+      apply:function(v){level=v;rebuild()},
+      readout:function(){return [["图形",{sierp:"谢尔宾斯基四面体",tree:"分形树",koch:"科赫雪花"}[mode]],
+        ["单元数量",count+" 个"],["特征","自相似 · 无限细节"]]}},
+    extra:{html:segRow("gl2Frac","分形类型",[["sierp","谢尔宾斯基"],["tree","分形树"],["koch","科赫雪花"]]),
+      bind:function(){bindSeg("gl2Frac",function(v){mode=v;rebuild();api.select(0,true)})}},
+    tick:function(t){holder.rotation.y=RM?0.45:t*0.3;
+      marker.position.y=(mode==="koch"?0.9:0.75)+(RM?0:Math.sin(t*2.4)*0.12)}
+  };
+}
+
+/* ---------- 第二批 18：逻辑门电路（芯片） ---------- */
+function buildLogic(api){
+  var root=b2root(api,-2.9),gate="and",inA=1,inB=0,freq=2;
+  var board=b2box(api,8.6,0.3,4.9,0x1e6a3e,0,-2.05,0);root.add(board);
+  var traceMat=b2m(api,0xe8c766,0.35,0.65,{emissive:0x8a6a12,emissiveIntensity:0.45});
+  [[-3.4,-1.85,-0.9,-1.85,1.1],[ -3.4,-1.85,0.1,-1.85,-1.1],
+   [1.1,-1.85,0.55,3.3,-1.85,0.55]].forEach(function(p){
+    root.add(api.cylBetween(new THREE.Vector3(p[0],p[1],p[2]),
+      new THREE.Vector3(p[3],p[4],p[5]),0.045,traceMat));
+  });
+  for(var i=0;i<26;i++){
+    root.add(b2cyl(api,0.07,0.07,0.08,0xe8c766,-4+prand(i*3)*8,-1.88,-2.1+prand(i*7)*4.2));
+  }
+  /* 输入开关 */
+  function switchUnit(z){
+    var g=new THREE.Group();g.position.set(-3.55,-1.9,z);root.add(g);
+    g.add(b2box(api,1.15,0.5,0.95,0x2a3444,0,0.25,0));
+    var lever=new THREE.Group();lever.position.set(0,0.5,0);g.add(lever);
+    var stick=b2cyl(api,0.07,0.09,0.95,0xd8dee8,0,0.45,0);lever.add(stick);
+    lever.add(b2sph(api,0.2,0xe84b3a,0,0.95,0,{emissive:0x8a1a10,emissiveIntensity:0.5}));
+    g.userData.lever=lever;
+    return g;
+  }
+  var swA=switchUnit(1.1),swB=switchUnit(-1.1);
+  /* 逻辑门芯片 */
+  var chip=new THREE.Group();chip.position.set(0.1,-1.72,0);root.add(chip);
+  chip.add(b2box(api,2.9,0.55,2.3,0x1c2432,0,0.28,0));
+  for(var p2=0;p2<6;p2++){
+    chip.add(b2box(api,0.34,0.1,0.16,0xc8ccd4,-1.6,0.1,-0.95+p2*0.38));
+    chip.add(b2box(api,0.34,0.1,0.16,0xc8ccd4,1.6,0.1,-0.95+p2*0.38));
+  }
+  var gatePlate=b2box(api,1.7,0.18,1.35,0x3a7bd5,0,0.66,0,{emissive:0x0a2a6a,emissiveIntensity:0.55});
+  chip.add(gatePlate);
+  var gateSymbol=new THREE.Group();gateSymbol.position.y=0.82;chip.add(gateSymbol);
+  var symMat=b2m(api,0xffffff,0.3,0,{emissive:0xffffff,emissiveIntensity:0.65});
+  function rebuildSymbol(){
+    while(gateSymbol.children.length){var c=gateSymbol.children.pop();
+      c.traverse(function(o){if(o.geometry)o.geometry.dispose()});gateSymbol.remove(c)}
+    if(gate==="and"||gate==="nand"){
+      var s=new THREE.Shape();
+      s.moveTo(-0.55,-0.5);s.lineTo(0.05,-0.5);
+      s.absarc(0.05,0,0.5,-Math.PI/2,Math.PI/2,false);
+      s.lineTo(-0.55,0.5);s.closePath();
+      var g1=new THREE.ExtrudeGeometry(s,{depth:0.16,bevelEnabled:false});
+      var m1=api.mesh(g1,symMat);m1.rotation.x=-Math.PI/2;gateSymbol.add(m1);
+    }else if(gate==="or"||gate==="xor"){
+      var s2=new THREE.Shape();
+      s2.moveTo(-0.55,-0.5);s2.quadraticCurveTo(-0.15,0,-0.55,0.5);
+      s2.quadraticCurveTo(0.25,0.42,0.68,0);
+      s2.quadraticCurveTo(0.25,-0.42,-0.55,-0.5);
+      var g2=new THREE.ExtrudeGeometry(s2,{depth:0.16,bevelEnabled:false});
+      var m2=api.mesh(g2,symMat);m2.rotation.x=-Math.PI/2;gateSymbol.add(m2);
+      if(gate==="xor"){
+        var bar=b2box(api,0.09,0.16,1.05,0xffffff,-0.72,0.08,0,
+          {emissive:0xffffff,emissiveIntensity:0.65});
+        gateSymbol.add(bar);
+      }
+    }else{ /* not */
+      var s3=new THREE.Shape();
+      s3.moveTo(-0.55,-0.5);s3.lineTo(0.45,0);s3.lineTo(-0.55,0.5);s3.closePath();
+      var g3=new THREE.ExtrudeGeometry(s3,{depth:0.16,bevelEnabled:false});
+      var m3=api.mesh(g3,symMat);m3.rotation.x=-Math.PI/2;gateSymbol.add(m3);
+    }
+    if(gate==="nand"||gate==="not"){
+      var bubble=new THREE.Mesh(new THREE.TorusGeometry(0.15,0.055,10,24),symMat);
+      bubble.rotation.x=Math.PI/2;bubble.position.set(0.78,0.08,0);
+      bubble.castShadow=true;gateSymbol.add(bubble);
+    }
+  }
+  rebuildSymbol();
+  /* 输出 LED */
+  var ledG=new THREE.Group();ledG.position.set(3.55,-1.9,0.55);root.add(ledG);
+  ledG.add(b2cyl(api,0.42,0.5,0.35,0x2a3444,0,0.18,0));
+  var ledMat=api.phys(0x57e68a,{transparent:true,opacity:0.9,roughness:0.2,
+    emissive:0x1a9a3a,emissiveIntensity:1.2});
+  var led=api.mesh(new THREE.SphereGeometry(0.46,36,26),ledMat,0,0.78,0);
+  led.scale.y=1.25;ledG.add(led);
+  var ledGlow=api.glowSprite(0x7fe6a8,2.6,0.85);ledGlow.position.y=0.85;ledG.add(ledGlow);
+  var pulses=[];
+  for(var pu=0;pu<5;pu++){
+    var pulse=api.glowSprite(0xffe9a8,0.75,0.95);root.add(pulse);pulses.push(pulse);
+  }
+  function output(){
+    if(gate==="and")return inA&inB;
+    if(gate==="or")return inA|inB;
+    if(gate==="xor")return inA^inB;
+    if(gate==="nand")return (inA&inB)?0:1;
+    return inA?0:1;
+  }
+  var gateName={and:"与门 AND",or:"或门 OR",xor:"异或门 XOR",nand:"与非门 NAND",not:"非门 NOT"};
+  function apply(){
+    swA.userData.lever.rotation.z=inA?-0.5:0.5;
+    swB.userData.lever.rotation.z=inB?-0.5:0.5;
+    swB.visible=gate!=="not";
+    var out=output();
+    ledMat.color.setHex(out?0x57e68a:0x4a5a52);
+    ledMat.emissive.setHex(out?0x1a9a3a:0x111111);
+    ledMat.emissiveIntensity=out?1.35:0.1;
+    ledGlow.material.opacity=out?0.9:0.05;
+    return out;
+  }
+  apply();
+  function readout(){
+    return [["逻辑门",gateName[gate]],["输入 A / B",inA+" / "+(gate==="not"?"—":inB)],
+      ["输出 Y",output()+"（"+(output()?"LED 亮":"LED 灭")+"）"]];
+  }
+  return {
+    pickables:[
+      b2pick("输入开关 A","拨动开关给出 0 或 1，高电平为 1",swA,7,1.5),
+      b2pick("输入开关 B","双输入门需要两个输入共同决定输出",swB,7,1.5),
+      b2pick("逻辑门芯片","芯片顶面是门的符号：与、或、非、异或、与非",chip,8,1.6),
+      b2pick("输出 LED","输出为 1 时点亮，0 时熄灭",ledG,7,1.6),
+      b2pick("电路板","铜箔走线把开关、芯片、LED 连成电路",board,10,1.2,new THREE.Vector3(0,-1.6,0))
+    ],
+    slider:{label:"信号频率",min:1,max:8,step:1,val:2,unit:" Hz",
+      apply:function(v){freq=v},
+      readout:function(){return readout()}},
+    extra:{html:segRow("gl2Gate","选择逻辑门",[["and","与 AND"],["or","或 OR"],["xor","异或 XOR"],["nand","与非 NAND"],["not","非 NOT"]])
+        +segRow("gl2InA","输入 A",[["1","A = 1"],["0","A = 0"]])
+        +segRow("gl2InB","输入 B",[["0","B = 0"],["1","B = 1"]]),
+      bind:function(){
+        bindSeg("gl2Gate",function(v){gate=v;rebuildSymbol();apply();api.setReadouts(readout())});
+        bindSeg("gl2InA",function(v){inA=+v;apply();api.setReadouts(readout())});
+        bindSeg("gl2InB",function(v){inB=+v;apply();api.setReadouts(readout())});
+      }},
+    tick:function(t){
+      pulses.forEach(function(pulse,i){
+        var p=RM?i/5:((t*freq*0.22+i/5)%1);
+        if(p<0.55)pulse.position.set(-3.4+p/0.55*2.6,-1.55,(i%2?1.1:-1.1)*(1-p/0.55*0.85));
+        else pulse.position.set(-0.8+(p-0.55)/0.45*4.1,-1.55,0.55*(p-0.55)/0.45);
+        pulse.material.opacity=output()?0.95:0.3;
+      });
+      ledGlow.material.opacity=output()?(RM?0.9:0.75+Math.sin(t*freq*3)*0.2):0.05;
+    }
+  };
+}
+
+/* ---------- 第二批 19：从开关到 CPU（芯片） ---------- */
+function buildCpu(api){
+  var root=b2root(api,-3.0),ghz=3.2,phase="fetch";
+  var board=b2box(api,9.2,0.3,6.4,0x1e4a6a,0,-2.3,0);root.add(board);
+  var chip=new THREE.Group();chip.position.y=-1.95;root.add(chip);
+  chip.add(b2box(api,5.6,0.5,5.6,0x1c2432,0,0.25,0));
+  for(var i=0;i<11;i++){
+    var off=-2.5+i*0.5;
+    chip.add(b2box(api,0.55,0.12,0.22,0xc8ccd4,-3.05,0.08,off));
+    chip.add(b2box(api,0.55,0.12,0.22,0xc8ccd4,3.05,0.08,off));
+    chip.add(b2box(api,0.22,0.12,0.55,0xc8ccd4,off,0.08,-3.05));
+    chip.add(b2box(api,0.22,0.12,0.55,0xc8ccd4,off,0.08,3.05));
+  }
+  var die=b2box(api,4.5,0.34,4.5,0x2a3a52,0,0.66,0,{metalness:0.45,roughness:0.3});
+  chip.add(die);
+  var blocks={};
+  function block(key,w,d,c,x,z){
+    var m=b2box(api,w,0.42,d,c,x,1.04,z,{emissive:c,emissiveIntensity:0.32,metalness:0.3,roughness:0.35});
+    chip.add(m);blocks[key]=m;return m;
+  }
+  var alu=block("alu",1.9,1.7,0xe85a4b,-1.15,-1.2);
+  var reg=block("reg",1.7,1.7,0xf5a83a,1.25,-1.2);
+  var cache=block("cache",3.9,1.15,0x3aa8d5,0,1.45);
+  var ctrl=block("ctrl",1.7,1.05,0x57c46a,1.25,0.28);
+  var clockBlock=block("clock",1.9,1.05,0x8a5ad5,-1.15,0.28);
+  /* 内部总线 */
+  var busMat=b2m(api,0xe8c766,0.35,0.6,{emissive:0x8a6a12,emissiveIntensity:0.6});
+  [[-1.15,-0.3,1.25,-0.3],[0,0.28,0,1.45],[-1.15,-0.3,-1.15,0.28],[1.25,-0.3,1.25,0.28]].forEach(function(p){
+    var seg=api.cylBetween(new THREE.Vector3(p[0],1.02,p[1]),new THREE.Vector3(p[2],1.02,p[3]),0.05,busMat);
+    chip.add(seg);
+  });
+  /* 散热片 */
+  var sink=new THREE.Group();sink.position.set(-3.55,-1.5,-1.9);root.add(sink);
+  for(var f=0;f<7;f++)sink.add(b2box(api,0.14,1.5,2.0,0xb8c2cc,-0.75+f*0.25,0.75,0,{metalness:0.8,roughness:0.3}));
+  sink.add(b2box(api,1.9,0.22,2.1,0x8a97a8,0,0.05,0,{metalness:0.8,roughness:0.35}));
+  var pulses=[];
+  for(var pu=0;pu<7;pu++){
+    var pulse=api.glowSprite(0xffe9a8,0.85,0.95);chip.add(pulse);pulses.push(pulse);
+  }
+  var path=[[-1.15,-1.2],[1.25,-1.2],[1.25,0.28],[0,1.45],[-1.15,0.28],[-1.15,-1.2]];
+  function apply(){
+    Object.keys(blocks).forEach(function(k){
+      var active=(phase==="fetch"&&k==="cache")||(phase==="decode"&&k==="ctrl")
+        ||(phase==="execute"&&(k==="alu"||k==="reg"));
+      blocks[k].material.emissiveIntensity=active?1.05:0.3;
+      blocks[k].position.y=active?1.18:1.04;
+    });
+  }
+  apply();
+  var phaseInfo={fetch:["取指 Fetch","从缓存/内存取出下一条指令"],
+    decode:["译码 Decode","控制单元分析指令要做什么"],
+    execute:["执行 Execute","ALU 运算，结果写回寄存器"]};
+  return {
+    pickables:[
+      b2pick("ALU 运算器","执行加减乘除与逻辑运算，CPU 的计算核心",alu,7.5,1.3),
+      b2pick("寄存器","最快的临时存储，存放正在用的数据",reg,7.5,1.3),
+      b2pick("缓存 Cache","离核心最近的高速存储，减少等内存的时间",cache,8.5,1.3),
+      b2pick("控制单元","指挥取指—译码—执行的节拍",ctrl,7.5,1.3),
+      b2pick("时钟","每秒振荡数十亿次，协调所有部件同步工作",clockBlock,7.5,1.3)
+    ],
+    slider:{label:"主频",min:1,max:5.5,step:0.1,val:3.2,unit:" GHz",
+      apply:function(v){ghz=v},
+      readout:function(){return [["当前阶段",phaseInfo[phase][0]],
+        ["每秒周期",ghz.toFixed(1)+" ×10⁹ 次"],
+        ["说明",phaseInfo[phase][1]]]}},
+    extra:{html:segRow("gl2Phase","指令周期",[["fetch","① 取指"],["decode","② 译码"],["execute","③ 执行"]]),
+      bind:function(){bindSeg("gl2Phase",function(v){phase=v;apply();
+        api.setReadouts([["当前阶段",phaseInfo[phase][0]],["说明",phaseInfo[phase][1]]])})}},
+    tick:function(t){
+      pulses.forEach(function(pulse,i){
+        var p=RM?(i/7):((t*(0.12+ghz*0.09)+i/7)%1);
+        var segF=p*(path.length-1),seg=Math.min(path.length-2,Math.floor(segF)),fr=segF-seg;
+        pulse.position.set(
+          path[seg][0]+(path[seg+1][0]-path[seg][0])*fr,1.38,
+          path[seg][1]+(path[seg+1][1]-path[seg][1])*fr);
+      });
+      chip.rotation.y=RM?0.35:Math.sin(t*0.32)*0.16;
+    }
+  };
+}
+
+/* ---------- 第二批 20：数据包的旅程（网络） ---------- */
+function buildPacket(api){
+  var root=b2root(api,-3.0),loss=18,proto="tcp";
+  api.stars(160,18);
+  /* 客户端笔记本 */
+  var client=new THREE.Group();client.position.set(-4.1,-1.55,0.9);client.rotation.y=0.55;root.add(client);
+  client.add(b2box(api,1.9,0.14,1.35,0x3a4658,0,0,0,{metalness:0.5,roughness:0.35}));
+  var screen=b2box(api,1.9,1.3,0.1,0x222c3c,0,0.68,-0.66,{metalness:0.5,roughness:0.35});
+  screen.rotation.x=-0.22;client.add(screen);
+  var display=b2box(api,1.66,1.06,0.04,0x3aa8d5,0,0.7,-0.6,
+    {emissive:0x0a5a8a,emissiveIntensity:0.85});
+  display.rotation.x=-0.22;client.add(display);
+  client.add(b2box(api,1.5,0.05,0.85,0x54677f,0,0.1,0.05));
+  /* 路由器 */
+  function router(x,y,z){
+    var g=new THREE.Group();g.position.set(x,y,z);root.add(g);
+    g.add(b2cyl(api,0.72,0.82,0.5,0x2a5a8a,0,0,0,{emissive:0x0a2a4a,emissiveIntensity:0.5}));
+    g.add(b2cyl(api,0.55,0.55,0.16,0x3aa8d5,0,0.32,0,{emissive:0x0a5a8a,emissiveIntensity:0.7}));
+    [-0.4,0,0.4].forEach(function(dx){
+      var ant=b2cyl(api,0.035,0.045,1.05,0xd8dee8,dx,0.85,-0.25);
+      ant.rotation.z=dx*0.5;g.add(ant);
+      g.add(b2sph(api,0.08,0x7fe6a8,dx*1.55,1.38,-0.25,{emissive:0x1a9a3a,emissiveIntensity:0.9}));
+    });
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(1.05,0.03,10,56),
+      new THREE.MeshBasicMaterial({color:0x7ab8ff,transparent:true,opacity:0.55}));
+    ring.rotation.x=Math.PI/2;ring.position.y=0.55;ring.name="wifi";g.add(ring);
+    return g;
+  }
+  var r1=router(-1.55,0.35,-0.7),r2=router(0.85,1.05,0.75),r3=router(2.9,0.25,-0.85);
+  /* 服务器 */
+  var server=new THREE.Group();server.position.set(4.45,-1.35,0.75);server.rotation.y=-0.5;root.add(server);
+  server.add(b2box(api,1.35,2.9,1.5,0x22344e,0,0.85,0,{metalness:0.45,roughness:0.35}));
+  var leds=[];
+  for(var i=0;i<6;i++){
+    server.add(b2box(api,1.12,0.34,0.06,0x2e4562,0,1.95-i*0.44,0.78));
+    var led=b2sph(api,0.065,i%3?0x57e68a:0xf5a83a,-0.42,1.95-i*0.44,0.84,
+      {emissive:i%3?0x1a9a3a:0x9a5a00,emissiveIntensity:1});
+    server.add(led);leds.push(led);
+  }
+  /* 链路 */
+  var nodes=[new THREE.Vector3(-4.1,-0.75,0.9),new THREE.Vector3(-1.55,0.55,-0.7),
+    new THREE.Vector3(0.85,1.25,0.75),new THREE.Vector3(2.9,0.45,-0.85),
+    new THREE.Vector3(4.45,0.4,0.75)];
+  var links=new THREE.Group();root.add(links);
+  for(var li=0;li<nodes.length-1;li++){
+    var mid=nodes[li].clone().lerp(nodes[li+1],0.5);mid.y+=0.55;
+    links.add(b2curveTube(api,[
+      [nodes[li].x,nodes[li].y,nodes[li].z],[mid.x,mid.y,mid.z],
+      [nodes[li+1].x,nodes[li+1].y,nodes[li+1].z]],0.045,0x7ab8ff,
+      {emissive:0x2a5a9a,emissiveIntensity:0.75,transparent:true,opacity:0.9}));
+  }
+  var curve=new THREE.CatmullRomCurve3(nodes);
+  /* 数据包 */
+  var packets=new THREE.Group();root.add(packets);
+  var packetList=[];
+  for(var k=0;k<9;k++){
+    var pkt=b2box(api,0.34,0.26,0.26,k%3?0xf5c46a:0x7fe6a8,0,0,0,
+      {emissive:k%3?0x9a6a12:0x1a7a3a,emissiveIntensity:0.75});
+    pkt.userData={off:k/9,lost:prand(k*17+3)};
+    packets.add(pkt);packetList.push(pkt);
+  }
+  function apply(){}
+  return {
+    pickables:[
+      b2pick("客户端","文件被切成许多小数据包，编号后发出",client,7.5,1.6),
+      b2pick("路由器","看包头地址，为每个包选择下一跳路径",r2,7.5,1.7),
+      b2pick("服务器","收齐数据包后按编号拼回完整文件",server,8,2.2),
+      b2pick("数据包","每个包独立选路，到达顺序可能不同",packets,11,2.2,new THREE.Vector3(0,1.1,0)),
+      b2pick("网络链路","光纤与无线链路，包在节点间跳跃前进",links,11,2.4,new THREE.Vector3(0,1.0,0))
+    ],
+    slider:{label:"丢包率",min:0,max:60,step:2,val:18,unit:" %",
+      apply:function(v){loss=v},
+      readout:function(){return [["协议",proto==="tcp"?"TCP 可靠传输":"UDP 尽力而为"],
+        ["丢包处理",proto==="tcp"?"超时重传，不丢数据":"丢了就丢，速度优先"],
+        ["典型应用",proto==="tcp"?"网页 / 文件 / 邮件":"直播 / 语音 / 游戏"]]}},
+    extra:{html:segRow("gl2Proto","传输协议",[["tcp","TCP（重传）"],["udp","UDP（不重传）"]]),
+      bind:function(){bindSeg("gl2Proto",function(v){proto=v;
+        api.setReadouts([["协议",proto==="tcp"?"TCP 可靠传输":"UDP 尽力而为"],
+          ["丢包处理",proto==="tcp"?"发现丢包自动重发":"丢包不补，画面可能花屏"]])})}},
+    tick:function(t,dt){
+      packetList.forEach(function(pkt,i){
+        var p=RM?pkt.userData.off:((t*0.085+pkt.userData.off)%1);
+        var pos=curve.getPoint(p);
+        var isLost=pkt.userData.lost<loss/100;
+        if(isLost&&p>0.45&&p<0.72){
+          var fall=(p-0.45)/0.27;
+          pkt.position.set(pos.x,pos.y-fall*1.7,pos.z);
+          pkt.rotation.set(fall*4,fall*3,0);
+          pkt.material.opacity=1-fall*0.85;pkt.material.transparent=true;
+          if(proto==="tcp"&&p>0.62){ /* 重传包从左侧重新出现 */
+            pkt.material.color.setHex(0xf0857a);
+          }
+        }else{
+          pkt.position.copy(pos);
+          pkt.rotation.set(0,t*1.4+i,0);
+          pkt.material.opacity=1;
+          pkt.material.color.setHex(i%3?0xf5c46a:0x7fe6a8);
+        }
+      });
+      [r1,r2,r3].forEach(function(r,ri){
+        r.children.forEach(function(c){
+          if(c.name==="wifi"){
+            var s=1+(RM?0.15:((t*0.7+ri*0.33)%1)*0.85);
+            c.scale.set(s,s,1);c.material.opacity=0.6-(s-1)*0.55;
+          }
+        });
+      });
+      leds.forEach(function(led,i){
+        led.material.emissiveIntensity=RM?1:(Math.sin(t*5+i*1.7)>0?1.3:0.25);
+      });
+    }
+  };
+}
+
+/* ============================================================
+调度：旗舰 10 + 第二批 20 实验第 1 章 → 真 3D；细胞第 1 章 → 真 3D（8 章保留）
 ============================================================ */
 var FLAG3D={
 earth:{builder:buildEarth,camPos:new THREE.Vector3(6.8,3.4,9.2),minD:4,maxD:26},
@@ -9352,11 +11116,36 @@ circuit:{builder:buildCircuit,camPos:new THREE.Vector3(4.2,3.1,10.4),target:new 
 moonphase:{builder:buildMoon,camPos:new THREE.Vector3(5.4,4.2,10.6),minD:3.4,maxD:28},
 orbital:{builder:buildOrbital,camPos:new THREE.Vector3(5.4,3.0,7.8),minD:3.2,maxD:20}
 };
+var FLAG_IDS_ORIG=Object.keys(FLAG3D).concat(["cell"]);
+/* 第二批 20 个：第 1 章同样换真三维原创模型，其余章节保留 */
+Object.assign(FLAG3D,{
+lever:{builder:buildLever,camPos:new THREE.Vector3(5.2,3.0,8.8),minD:3.6,maxD:22},
+pendulum:{builder:buildPendulum,camPos:new THREE.Vector3(5.6,2.2,9.2),minD:3.6,maxD:22},
+buoyancy:{builder:buildBuoyancy,camPos:new THREE.Vector3(5.8,3.0,8.6),minD:3.4,maxD:22},
+optics:{builder:buildOptics,camPos:new THREE.Vector3(4.6,3.4,10.6),target:new THREE.Vector3(0,-0.4,0),minD:3.8,maxD:24},
+field:{builder:buildField,camPos:new THREE.Vector3(5.4,3.2,9.0),minD:3.4,maxD:22},
+acid:{builder:buildAcid,camPos:new THREE.Vector3(5.4,2.8,9.0),target:new THREE.Vector3(-0.4,-0.2,0),minD:3.6,maxD:22},
+gaslab:{builder:buildCrystal,camPos:new THREE.Vector3(5.6,3.0,8.8),minD:3.4,maxD:22},
+spectrum:{builder:buildSpectrum,camPos:new THREE.Vector3(5.8,3.2,9.6),target:new THREE.Vector3(0.4,0.2,0),minD:3.6,maxD:24},
+photosynthesis:{builder:buildPhotosynthesis,camPos:new THREE.Vector3(6.2,3.0,9.4),target:new THREE.Vector3(0.2,0.2,0),minD:3.6,maxD:24},
+immune:{builder:buildImmune,camPos:new THREE.Vector3(6.0,3.2,9.2),minD:3.6,maxD:24},
+foodweb:{builder:buildFoodweb,camPos:new THREE.Vector3(7.4,5.0,10.2),target:new THREE.Vector3(0,-0.6,0),minD:4,maxD:26},
+contour:{builder:buildContour,camPos:new THREE.Vector3(7.8,6.0,10.4),target:new THREE.Vector3(0,-0.7,0),minD:4.2,maxD:28},
+fluvial:{builder:buildFluvial,camPos:new THREE.Vector3(7.8,5.6,10.6),target:new THREE.Vector3(0,-0.8,0),minD:4.2,maxD:28},
+karst:{builder:buildKarst,camPos:new THREE.Vector3(6.4,2.6,10.8),target:new THREE.Vector3(0,-0.2,0),minD:4,maxD:26},
+plate:{builder:buildPlate,camPos:new THREE.Vector3(7.6,5.2,10.4),target:new THREE.Vector3(0,-0.7,0),minD:4.2,maxD:28},
+conic:{builder:buildConic,camPos:new THREE.Vector3(6.0,3.6,9.4),minD:3.6,maxD:24},
+fractal:{builder:buildFractal,camPos:new THREE.Vector3(6.2,3.4,9.2),minD:3.6,maxD:24},
+logic:{builder:buildLogic,camPos:new THREE.Vector3(6.0,5.4,9.4),target:new THREE.Vector3(0,-0.9,0),minD:3.8,maxD:24},
+cpu:{builder:buildCpu,camPos:new THREE.Vector3(6.4,5.8,9.2),target:new THREE.Vector3(0,-0.8,0),minD:3.8,maxD:24},
+packet:{builder:buildPacket,camPos:new THREE.Vector3(6.8,4.2,10.8),target:new THREE.Vector3(0.2,-0.2,0),minD:4,maxD:28}
+});
 var CELL3D={builder:buildCell,camPos:new THREE.Vector3(6.2,3.2,8.8),minD:3.4,maxD:22};
 
-function markBench3D(){
+function markBench3D(id){
 var no=$("#benchNo");
-if(no&&no.textContent.indexOf("真 3D")<0)no.textContent+=" · 真 3D 旗舰";
+if(no&&no.textContent.indexOf("真 3D")<0)
+no.textContent+=" · 真 3D"+(id&&FLAG_IDS_ORIG.indexOf(id)<0?"（第二批）":"旗舰");
 }
 var _openChapter=openChapter;
 openChapter=function(id,ch){
@@ -9368,7 +11157,7 @@ focus:{x:360,y:250},focusT:{x:360,y:250},stage:1,speed:5,
 x:D.chart.xVal,app:0,roCache:""};
 }
 chState.ch=1;chState.roCache="";
-renderChapterBar(id);markBench3D();
+renderChapterBar(id);markBench3D(id);
 var ok=false;
 try{
 ok=open3D({
@@ -9403,7 +11192,7 @@ $("#benchDesc").textContent=x.desc;
 $("#noteInput").value="";
 $("#doneBtn").textContent=doneSet[x.id]?"✓ 已盖章完成（点此取消）":"✓ 完成这个实验，盖个章";
 var cb=$("#chapterBar");if(cb)cb.style.display="none";
-markBench3D();
+markBench3D("cell");
 var prefix='<div class="ctl"><label>章节（共 8 章）</label><div class="seg" id="cellCh3">'
 +CELL_CH.map(function(n,i){
 return '<button type="button" data-v="'+(i+1)+'" class="'+(i===0?"on":"")+'">'
@@ -9457,7 +11246,7 @@ var _openExp=openExp;
 openExp=function(id){
 if(id==="cell"){openCell3D();return}
 _openExp(id);
-if(FLAG3D[id])markBench3D();
+if(FLAG3D[id])markBench3D(id);
 stageAnim();
 };
 /* 返回列表时释放 3D */
@@ -9469,7 +11258,7 @@ if(glDispose){try{glDispose()}catch(e){}glDispose=null}
 var FLAG_IDS=Object.keys(FLAG3D).concat(["cell"]);
 EXP.forEach(function(x){
 if(FLAG_IDS.indexOf(x.id)>-1&&x.desc.indexOf("真 3D")<0){
-x.desc="\u3010\u771f 3D \u65d7\u8230\u3011"+x.desc;
+x.desc=(FLAG_IDS_ORIG.indexOf(x.id)>-1?"\u3010\u771f 3D \u65d7\u8230\u3011":"\u3010\u771f 3D \u7b2c\u4e8c\u6279\u3011")+x.desc;
 }
 });
 var _renderGrid=renderGrid;
