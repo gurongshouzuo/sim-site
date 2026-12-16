@@ -114,6 +114,13 @@ input[type=range]{width:100%;accent-color:var(--gold);min-height:32px;margin:0}
 .ro{background:#fffaf0;border:1px solid #e4d29c;border-radius:12px;padding:10px 12px}
 .ro b{font-family:"JetBrains Mono",monospace;font-size:16.5px;color:var(--deep3);display:block;line-height:1.25;overflow-wrap:anywhere}
 .ro span{font-size:12px;color:#7a6a3f;font-weight:700}
+.visualGuide{background:linear-gradient(135deg,#eff6ff,#fff7ed);border:1px solid #bfdbfe;border-radius:14px;padding:14px 16px;margin:14px 0;color:#1e3a5f}
+.visualGuide h3{margin:0 0 6px;font-size:16px}.visualGuide p{margin:0 0 10px;line-height:1.7;font-size:14px}
+.vgSteps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.vgStep{background:#fff;border:1px solid #dbeafe;border-radius:11px;padding:11px;line-height:1.65;font-size:13.5px}
+.vgStep b{display:flex;align-items:center;gap:7px;margin-bottom:4px}
+.vgNum{display:inline-flex;width:24px;height:24px;border-radius:50%;background:#2563eb;color:#fff;align-items:center;justify-content:center;font-size:13px;flex:none}
+@media(max-width:640px){.vgSteps{grid-template-columns:1fr}}
 .principle{margin-top:18px;background:rgba(18,48,92,.06);border-radius:14px;padding:16px 18px;line-height:1.85;font-size:14.5px;color:#33465e}
 .principle b{color:#7c5f14}
 .noteRow{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
@@ -375,7 +382,7 @@ body{background:#0b1c36;color:#f2f7ff}
 <div class="sheet"><div class="holes"></div>
 <div class="no" id="benchNo" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--gold);font-weight:700;letter-spacing:.14em"></div>
 <h2 id="benchTitle"></h2><p class="sub" id="benchDesc"></p>
-<div id="trailGuide" hidden></div><div class="chapterBar" id="chapterBar"></div>
+<div id="trailGuide" hidden></div><div class="chapterBar" id="chapterBar"></div><div class="visualGuide" id="visualGuide" hidden></div>
 <div class="benchGrid">
 <div class="stage" id="stage"></div>
 <div>
@@ -659,10 +666,28 @@ $("#listTitle").textContent=curSubj==="全部"?"全部实验":curSubj+"实验";$
 $("#grid").innerHTML=list.length?list.map(function(x){var i=EXP.indexOf(x);return '<button type="button" class="card" data-id="'+x.id+'" aria-label="'+x.title+'，已上线"><span class="no">EXP-'+String(i+1).padStart(2,"0")+'</span><span class="status live">已上线</span>'+(x.isNew?'<span class="newTag">本批新增</span>':"")+'<span class="subj s-'+x.subj+'">'+x.subj+'</span><span class="ico">'+icon(x.icon)+'</span><h3>'+x.title+'</h3><p>'+x.desc+'</p><span class="meta"><span>难度 · '+x.diff+'</span><span>'+x.time+'</span></span><span class="go">开始实验 →</span>'+(doneSet[x.id]?'<span class="stamp">已完成</span>':"")+'</button>'}).join(""):'<div class="empty">没有匹配的实验。 <button class="tab" type="button" id="resetCatalog">清除筛选</button></div>'}
 $("#grid").addEventListener("click",function(e){if(e.target.id==="resetCatalog"){curSubj="全部";$("#searchInput").value="";renderTabs();renderGrid();$("#searchInput").focus();return}var c=e.target.closest(".card");if(!c)return;var x=EXP.filter(function(v){return v.id===c.dataset.id})[0];
 openExp(c.dataset.id)});
+
+function renderVisualGuide(x){
+  var box=document.getElementById("visualGuide");if(!box||!x)return;
+  var t=x.title+" "+x.desc,look,move,think;
+  if(/电路|电流|电压|电阻|磁|电磁/.test(t)){look="先看电路图里电流的路径，标出串联还是并联。";move="一次只改一个量：电压或某个电阻，盯住电流与亮度读数。";think="用欧姆定律和串并联规律解释：谁的电压变了，谁的电流变了？";}
+  else if(/浮力|杠杆|单摆|平抛|斜抛|运动|力|压强|摩擦|能量|功/.test(t)){look="先看受力/运动方向箭头和初始读数，猜结果会变大还是变小。";move="拖动滑杆或挪动部件，每次只改一个变量，记录读数变化。";think="把现象对到公式上：哪个量在分子、哪个在分母，变化是否成比例？";}
+  else if(/酸|碱|溶液|反应|化学|滴定|溶解/.test(t)){look="先看颜色、pH 或浓度读数的起点。";move="少量多次加入或调节，盯住曲线拐点和颜色突变的那一刻。";think="解释突变点对应的物质关系：谁过量了，终点为什么在这里？";}
+  else if(/细胞|光合|呼吸|遗传|生物|生态|器官/.test(t)){look="先点选各结构看名称，理清谁包着谁、谁连着谁。";move="进入内部或播放过程动画，观察物质/信号的流动方向。";think="用结构—功能对应来总结：这个结构长这样，为什么适合它的功能？";}
+  else if(/函数|抛物线|概率|几何|数学|图像/.test(t)){look="先看图像的形状、交点和关键点位置。";move="拖动参数滑杆，观察图像平移、开口或频率怎样连续变化。";think="把参数和图像特征一一对应：改这个数，图上哪一处跟着动？";}
+  else if(/等高线|大气|地理|地球|气候|地图/.test(t)){look="先看图例和整体格局，分清高低、冷暖或干湿分布。";move="切换地形/纬度或调参数，对比剖面与读数。";think="用成因解释分布：地形、纬度或环流怎样决定了这里的样子？";}
+  else{look="先通读实验说明，找出要观察的现象和关键读数。";move="一次只改变一个变量，观察模型与读数怎样同步变化。";think="把观察写成一句话结论：什么变了，导致什么变了，为什么？";}
+  function esc2(v){return String(v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  box.innerHTML='<h3>可视化讲解 · 看 → 调 → 想</h3><p>'+esc2(x.desc)+'</p><div class="vgSteps">'+
+    '<div class="vgStep"><b><span class="vgNum">1</span>先看</b>'+look+'</div>'+
+    '<div class="vgStep"><b><span class="vgNum">2</span>再调</b>'+move+'</div>'+
+    '<div class="vgStep"><b><span class="vgNum">3</span>后想</b>'+think+'</div></div>';
+  box.hidden=false;
+}
 function openExp(id){var x=EXP.filter(function(e){return e.id===id})[0];if(!x)return;curExp=x;curSummary="";stopAnim();
 $("#homeView").style.display="none";$("#benchView").classList.add("show");
 $("#benchNo").textContent="EXP-"+String(EXP.indexOf(x)+1).padStart(2,"0")+" · "+x.subj+" · "+x.diff+" · "+x.time;
-$("#benchTitle").textContent=x.title;$("#benchDesc").textContent=x.desc;$("#noteInput").value=noteDrafts[x.id]||"";
+$("#benchTitle").textContent=x.title;$("#benchDesc").textContent=x.desc;renderVisualGuide(x);$("#noteInput").value=noteDrafts[x.id]||"";
 $("#doneBtn").textContent=doneSet[x.id]?"✓ 已盖章完成（点此取消）":"✓ 完成这个实验，盖个章";
 if(typeof CHAPTERED!=="undefined"&&CHAPTERED[x.id]){openChapter(x.id,1)}
 else{var cb=$("#chapterBar");if(cb)cb.style.display="none";SIMS[x.id]()}
