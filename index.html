@@ -224,7 +224,47 @@ input[type=range]::-moz-range-thumb{width:27px;height:27px}
 @media(max-width:640px){.glLabel{font-size:10.5px;padding:2px 7px}.glInfo{bottom:40px;max-width:calc(100% - 20px)}.glWrap{height:clamp(340px,96vw,470px)}.glTitle{font-size:12.5px;padding:6px 10px}.glBtns button{min-height:36px;padding:6px 10px;font-size:12.5px}.glHint{font-size:11.5px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
-</head>
+
+<style>
+@media screen{
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #2580ed!important;outline-offset:3px;box-shadow:0 0 0 3px white!important}
+:where(button,a,label,select){touch-action:manipulation}
+:where(h2,h3,[id]):target{scroll-margin-top:88px}
+@media(max-width:680px){
+body input:not([type=range],[type=checkbox],[type=radio],[type=file],[type=color]),body textarea,body select{font-size:16px!important}
+:where(button,select,input[type=search]){min-height:40px}
+}
+@media(prefers-reduced-motion:reduce){
+html,body{scroll-behavior:auto!important}
+*,*::before,*::after{transition-duration:0s!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
+}
+</style>
+<script>
+function catalogMatch(query,text){
+ const norm=value=>String(value).normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+ const source=norm(text);
+ return query.trim().split(/\s+/).every(term=>source.includes(norm(term)));
+}
+</script>
+<style>
+@media(max-width:700px){
+#homeView .hero{padding:20px 14px}#homeView .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:14px}
+#homeView .stat{display:flex;align-items:center;gap:7px;min-width:0;padding:7px 9px}#homeView .stat b{font-size:20px}
+#homeView .stat span{font-size:12px;margin:0}
+#homeView .tabs{gap:5px}#homeView .tab{padding:6px 9px;min-height:36px}
+.glHud .glTitle{display:none}.glHud .glBtns{width:100%;justify-content:center;gap:5px}
+.glHud .glBtns button{padding:5px 9px}
+.glWrap .glHint{font-size:11px;max-width:95%;overflow:hidden;text-overflow:ellipsis}
+}
+</style><style>
+.glWrap .glLabel{pointer-events:auto;cursor:pointer;min-height:24px;font-family:inherit;line-height:1.35}
+.glWrap .glLabel:focus-visible{outline-color:#ffdc8d!important}
+#stage>.glInfo{position:relative;inset:auto;display:none;width:100%;max-width:none;margin-top:8px;box-shadow:none;padding-right:52px}
+#stage>.glInfo.show{display:block}
+#stage>.glInfo button{width:38px;height:38px}
+#stage>.glInfo span{font-size:14px}
+</style></head>
 <body>
 <header><div class="wrap hbar">
 <a class="logo" href="https://dxsczsys.com/" aria-label="大学生成长实验室主站">
@@ -240,11 +280,11 @@ input[type=range]::-moz-range-thumb{width:27px;height:27px}
 <div class="hero"><div class="orbit"></div><div class="dot"></div>
 <span class="kicker">✦ 动手调参数 · 立刻看变化</span>
 <h1>把课本里的实验<br><span class="g">搬到屏幕上做</span></h1>
-<p class="lede">十大学科、78 个实验，全部精修真 3D：<b>点任意结构看名称</b>，拖动旋转、双指缩放，调参数立刻看变化。选下面的学科，挑一个实验开始做。</p>
+<p class="lede">选一门学科，搜一个感兴趣的问题。拖动模型旋转，点标注看结构，再调参数验证猜想。</p>
 <div class="stats">
 <div class="stat"><b id="statTotal">78</b><span>实验目录</span></div>
 <div class="stat"><b>10</b><span>学科分类</span></div>
-<div class="stat"><b id="statLive">78</b><span>已上线可交互</span></div>
+<div class="stat" style="display:none"><b id="statLive">78</b><span>已上线可交互</span></div>
 <div class="stat"><b id="statDone">0</b><span>已完成盖章</span></div>
 <div class="stat"><b id="statLog">0</b><span>记录本条目</span></div>
 </div></div>
@@ -253,7 +293,7 @@ input[type=range]::-moz-range-thumb{width:27px;height:27px}
 <div class="tabs" id="tabs" role="tablist"></div>
 <label class="search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="searchInput" type="search" placeholder="搜实验，如：浮力、抛物线" aria-label="搜索实验"></label>
 </div>
-<div class="secTitle"><h2 id="listTitle">全部实验</h2><span id="listCount"></span></div>
+<div class="secTitle"><h2 id="listTitle">全部实验</h2><span id="listCount" role="status"></span></div>
 <div class="grid" id="grid"></div>
 </section>
 
@@ -418,7 +458,7 @@ var EXP=[
 {id:"circuit",subj:"物理",icon:"circuit",title:"电路实验：串联与并联",desc:"接通开关，调电源电压和两个灯泡的电阻，看串并联时电压、电流怎么分，灯泡谁更亮。",diff:"入门",time:"约 5 分钟"},
 {id:"buoyancy",subj:"物理",icon:"buoy",title:"浮力：沉浮之间",desc:"改变物块和液体的密度，看它漂浮、悬浮还是沉底，浮力与重力谁大谁小一目了然。",diff:"入门",time:"约 4 分钟"},
 {id:"lever",subj:"物理",icon:"lever",title:"杠杆平衡",desc:"挪动支点、增减砝码，让杠杆重新平衡，验证「动力×动力臂＝阻力×阻力臂」。",diff:"入门",time:"约 4 分钟"},
-{id:"pendulum",subj:"物理",icon:"pendulum",title:"单摆与重力",desc:"改摆长、换星球，看摆动周期怎么变——周期只跟摆长和重力有关，和摆幅无关。",diff:"进阶",time:"约 5 分钟"},
+{id:"pendulum",subj:"物理",icon:"pendulum",title:"单摆与重力",desc:"改摆长、换星球，看摆动周期怎么变——小角度下，周期主要由摆长和重力加速度决定。",diff:"进阶",time:"约 5 分钟"},
 {id:"acid",subj:"化学",icon:"acid",title:"酸碱中和滴定",desc:"往盐酸里一滴滴加氢氧化钠，盯着 pH 曲线和指示剂变色，找到恰好中和的那一刻。",diff:"进阶",time:"约 6 分钟"},
 {id:"solution",subj:"化学",icon:"solution",title:"溶液浓度与溶解",desc:"加溶质、加水、升温，看溶液浓度、饱和与析出晶体之间的关系。",diff:"入门",time:"约 4 分钟"},
 {id:"parabola",subj:"数学",icon:"parabola",title:"抛物线函数图像",desc:"拖动 a、b、c，抛物线开口、顶点、对称轴和根实时变化，二次函数不再抽象。",diff:"入门",time:"约 5 分钟"},
@@ -495,16 +535,18 @@ var EXP=[
 {id:"pattern",subj:"美术",icon:"pattern",isNew:1,title:"传统纹样生成",desc:"回纹、云纹、缠枝纹一个母题对称重复，铺满整幅青花与描金。",diff:"进阶",time:"约 5 分钟"}];
 /* 第四批收尾：78 个实验全部上线 */
 var SUBJ_ORDER=["物理","化学","生物","地理","数学","信息技术","历史","英语","天文","美术"];
-EXP.forEach(function(x){x.live=1});
+EXP.forEach(function(x){x.live=1;x.summary=x.id==="cell"?"旋转细胞模型，找到细胞核、线粒体和细胞膜。隐藏外层，观察它们的相对位置。":x.desc.replace(/^【[^】]*】/,"")});
 EXP.sort(function(a,b){var d=SUBJ_ORDER.indexOf(a.subj)-SUBJ_ORDER.indexOf(b.subj);if(d)return d;return (b.live-a.live)||0});
+var savedCatalogY=0;
+$("#grid").addEventListener("click",()=>{savedCatalogY=window.scrollY},true);
 var curSubj="全部",doneSet={},logs=[],curExp=null,curSummary="";
 function renderTabs(){var subs=["全部"].concat(SUBJ_ORDER);$("#tabs").innerHTML=subs.map(function(s){var n=s==="全部"?EXP.length:EXP.filter(function(x){return x.subj===s}).length;return '<button type="button" class="tab'+(s===curSubj?" on":"")+'" data-s="'+s+'">'+s+'<span class="cnt">'+n+'</span></button>'}).join("")}
 $("#tabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(!b)return;curSubj=b.dataset.s;renderTabs();renderGrid()});
 $("#searchInput").addEventListener("input",renderGrid);
-function renderGrid(){var q=$("#searchInput").value.trim();var list=EXP.filter(function(x){return (curSubj==="全部"||x.subj===curSubj)&&(!q||x.title.indexOf(q)>-1||x.desc.indexOf(q)>-1||x.subj.indexOf(q)>-1)});
-$("#listTitle").textContent=curSubj==="全部"?"全部实验":curSubj+"实验";$("#listCount").textContent="共 "+list.length+" 个 · 全部已上线可交互";
-$("#grid").innerHTML=list.length?list.map(function(x){var i=EXP.indexOf(x);return '<button type="button" class="card" data-id="'+x.id+'" aria-label="'+x.title+'，已上线"><span class="no">EXP-'+String(i+1).padStart(2,"0")+'</span><span class="status live">已上线</span>'+(x.isNew?'<span class="newTag">本批新增</span>':"")+'<span class="subj s-'+x.subj+'">'+x.subj+'</span><span class="ico">'+icon(x.icon)+'</span><h3>'+x.title+'</h3><p>'+x.desc+'</p><span class="meta"><span>难度 · '+x.diff+'</span><span>'+x.time+'</span></span><span class="go">开始实验 →</span>'+(doneSet[x.id]?'<span class="stamp">已完成</span>':"")+'</button>'}).join(""):'<div class="empty">没有找到匹配的实验，换个关键词或筛选试试。</div>'}
-$("#grid").addEventListener("click",function(e){var c=e.target.closest(".card");if(!c)return;var x=EXP.filter(function(v){return v.id===c.dataset.id})[0];
+function renderGrid(){var q=$("#searchInput").value.trim();var list=EXP.filter(function(x){return (curSubj==="全部"||x.subj===curSubj)&&(catalogMatch(q,[x.title,x.desc,x.subj,x.id,x.diff].join(" ")))});
+$("#listTitle").textContent=curSubj==="全部"?"全部实验":curSubj+"实验";$("#listCount").textContent="共 "+list.length+" 个实验";
+$("#grid").innerHTML=list.length?list.map(function(x){var i=EXP.indexOf(x);return '<button type="button" class="card" data-id="'+x.id+'" aria-label="'+x.title+'，已上线"><span class="no">EXP-'+String(i+1).padStart(2,"0")+'</span><span class="status live">已上线</span>'+(x.isNew?'<span class="newTag">本批新增</span>':"")+'<span class="subj s-'+x.subj+'">'+x.subj+'</span><span class="ico">'+icon(x.icon)+'</span><h3>'+x.title+'</h3><p>'+x.desc+'</p><span class="meta"><span>难度 · '+x.diff+'</span><span>'+x.time+'</span></span><span class="go">开始实验 →</span>'+(doneSet[x.id]?'<span class="stamp">已完成</span>':"")+'</button>'}).join(""):'<div class="empty">没有匹配的实验。 <button class="tab" type="button" id="resetCatalog">清除筛选</button></div>'}
+$("#grid").addEventListener("click",function(e){if(e.target.id==="resetCatalog"){curSubj="全部";$("#searchInput").value="";renderTabs();renderGrid();$("#searchInput").focus();return}var c=e.target.closest(".card");if(!c)return;var x=EXP.filter(function(v){return v.id===c.dataset.id})[0];
 openExp(c.dataset.id)});
 function openExp(id){var x=EXP.filter(function(e){return e.id===id})[0];if(!x)return;curExp=x;curSummary="";stopAnim();
 $("#homeView").style.display="none";$("#benchView").classList.add("show");
@@ -514,7 +556,7 @@ $("#doneBtn").textContent=doneSet[x.id]?"✓ 已盖章完成（点此取消）":
 if(typeof CHAPTERED!=="undefined"&&CHAPTERED[x.id]){openChapter(x.id,1)}
 else{var cb=$("#chapterBar");if(cb)cb.style.display="none";SIMS[x.id]()}
 window.scrollTo({top:0,behavior:"smooth"})}
-$("#backBtn").addEventListener("click",function(){stopAnim();var cb=$("#chapterBar");if(cb)cb.style.display="none";$("#benchView").classList.remove("show");$("#homeView").style.display="";renderGrid()});
+$("#backBtn").addEventListener("click",function(){stopAnim();var cb=$("#chapterBar");if(cb)cb.style.display="none";$("#benchView").classList.remove("show");$("#homeView").style.display="";renderGrid();window.scrollTo({top:savedCatalogY,behavior:"instant"})});
 $("#doneBtn").addEventListener("click",function(){if(!curExp)return;if(doneSet[curExp.id])delete doneSet[curExp.id];else{doneSet[curExp.id]=1;toast("「"+curExp.title+"」已盖章完成")}this.textContent=doneSet[curExp.id]?"✓ 已盖章完成（点此取消）":"✓ 完成这个实验，盖个章";$("#statDone").textContent=Object.keys(doneSet).length});
 function renderLogs(){$("#statLog").textContent=logs.length;$("#logList").innerHTML=logs.length?logs.map(function(l,i){return '<div class="logitem"><span class="t">'+l.time+'</span><span><b>'+esc(l.title)+'</b><br>'+esc(l.text)+'</span><button type="button" data-i="'+i+'" aria-label="删除这条记录">✕</button></div>'}).join(""):'<div class="logempty">还没有记录。先去上面挑一个实验动手做吧。</div>'}
 $("#logList").addEventListener("click",function(e){var b=e.target.closest("button[data-i]");if(!b)return;logs.splice(+b.dataset.i,1);renderLogs()});
@@ -7691,15 +7733,15 @@ function open3D(opts){
     +'<div class="glInfo" id="glInfo"><button type="button" id="glInfoX" aria-label="关闭说明">×</button>'
     +'<b id="glInfoName"></b><span id="glInfoDesc"></span></div>'
     +'<div class="glGuide" id="glGuide">点结构看名称并突出 · 点空白恢复全景</div>'
-    +'<div class="glHint">点结构：名称标注 + 颜色加重，其余淡化 · 点空白恢复 · 拖动旋转 · 双指缩放</div></div>';
+    +'<div class="glHint">拖动旋转 · 双指缩放 · 点空白恢复全景</div></div>';
   stageAnim();
   var wrap=$("#glWrap");
   var renderer;
   try{
-    renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:"high-performance"});
+    renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:"default"});
   }catch(e){return false}
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
-  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.enabled=innerWidth>=700;
   renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.localClippingEnabled=true;
   renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -7710,8 +7752,9 @@ function open3D(opts){
   var scene=new THREE.Scene();
   scene.fog=new THREE.Fog(0x0a2144,21,50);
   try{
-    var pm=new THREE.PMREMGenerator(renderer);
-    scene.environment=pm.fromScene(new THREE.RoomEnvironment(),0.04).texture;
+    var pm=new THREE.PMREMGenerator(renderer),room=new THREE.RoomEnvironment();
+    var envTarget=pm.fromScene(room,0.04);scene.environment=envTarget.texture;
+    pm.dispose();room.dispose?.();
     if("environmentIntensity" in scene)scene.environmentIntensity=0.5;
   }catch(e){}
   var camera=new THREE.PerspectiveCamera(42,1.5,0.1,200);
@@ -7723,7 +7766,7 @@ function open3D(opts){
   scene.add(new THREE.HemisphereLight(0xd8e8f8,0x24344a,0.52));
   var key=new THREE.DirectionalLight(0xfff0da,2.65);
   key.position.set(7,11,6);key.castShadow=true;
-  key.shadow.mapSize.set(1536,1536);
+  var shadowSize=innerWidth<700?768:1536;key.shadow.mapSize.set(shadowSize,shadowSize);
   key.shadow.camera.left=-9;key.shadow.camera.right=9;
   key.shadow.camera.top=9;key.shadow.camera.bottom=-9;
   key.shadow.camera.far=40;key.shadow.bias=-0.00035;
@@ -7885,7 +7928,7 @@ function open3D(opts){
         if(m.emissiveIntensity!=null&&m.emissiveIntensity>1.15)
           m.emissiveIntensity=1.15;
         m.envMapIntensity=metal>0.45?0.95:(m.transparent?0.85:0.62);
-        if(!m.bumpMap&&!m.transparent&&metal<0.55){
+        if(innerWidth>=700&&!m.bumpMap&&!m.transparent&&metal<0.55){
           m.bumpMap=grainTex;
           m.bumpScale=0.012+(m.roughness||0.5)*0.028;
         }
@@ -7943,12 +7986,20 @@ function open3D(opts){
     });
   }
   var linesSvg=$("#glLines"),tipEl=$("#glTip"),infoEl=$("#glInfo");
+  if(wrap.clientWidth<620)stage.appendChild(infoEl);
+  infoEl.setAttribute("aria-live","polite");
   var SVGNS="http://www.w3.org/2000/svg";
   function renderLabels(){
     labels.forEach(function(l){l.el.remove();if(l.line)l.line.remove();if(l.dot)l.dot.remove()});
     labels=[];
     pickables.forEach(function(p,i){
-      var el=document.createElement("div");
+      var el=document.createElement("button");el.type="button";
+      el.setAttribute("aria-label","查看"+p.name);
+      el.addEventListener("click",function(e){
+        select(i,true,true);
+        if(e.detail===0)renderer.domElement.focus({preventScroll:true});
+      });
+      if(!labelsOn)el.style.visibility="hidden";
       el.className="glLabel"+(i===sel?" on":"")+(i===hoverIdx?" hover":"");
       el.textContent=p.name;
       wrap.appendChild(el);
@@ -7964,6 +8015,7 @@ function open3D(opts){
       linesSvg.appendChild(dot);
       labels.push({el:el,p:p,line:line,dot:dot,
         w:el.offsetWidth||80,h:el.offsetHeight||24});
+      if(!labelsOn){el.style.visibility="";el.style.display="none"}
     });
   }
   function showInfo(p){
@@ -8227,7 +8279,7 @@ function open3D(opts){
     }
   });
   var autoBtn=$("#glAuto");
-  function syncAuto(){autoBtn.classList.toggle("on",controls.autoRotate&&autoWanted)}
+  function syncAuto(){autoBtn.classList.toggle("on",autoWanted);autoBtn.setAttribute("aria-pressed",String(autoWanted))}
   var autoWanted=!RM;
   autoBtn.addEventListener("click",function(){
     autoWanted=!autoWanted;controls.autoRotate=autoWanted;syncAuto();
@@ -8340,17 +8392,22 @@ function open3D(opts){
   function resize(){
     var w=wrap.clientWidth,h=wrap.clientHeight;
     if(!w||!h)return;
+    var ratio=Math.min(window.devicePixelRatio||1,w<600?1.3:1.5,Math.sqrt(1800000/(w*h)));
+    if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
     renderer.setSize(w,h,false);
     camera.aspect=w/h;camera.fov=camera.aspect<0.9?57:42;camera.updateProjectionMatrix();
   }
   resize();
   var ro=new ResizeObserver(resize);ro.observe(wrap);
+  var inView=true,observer=window.IntersectionObserver&&new IntersectionObserver(entries=>{inView=entries[0].isIntersecting});
+  if(observer)observer.observe(wrap);
 
   var clock=new THREE.Clock(),elapsed=0,alive=true,frameCount=0;
-  var v3=new THREE.Vector3();
+  var v3=new THREE.Vector3(),lastProjection=-100;
   function frame(){
     if(!alive)return;
     rafId=requestAnimationFrame(frame);
+    if(!inView||document.hidden)return;
     var dt=Math.min(clock.getDelta(),0.05);
     elapsed+=RM?0:dt;
     if(tween){
@@ -8382,6 +8439,11 @@ function open3D(opts){
     enforceDim();
     renderer.render(scene,camera);
     /* 标签投影：钳制防裁切 + 互相避让防重叠 + 引线指向结构锚点 */
+    if(hoverBox.visible&&hoverIdx>-1)hoverBox.update();
+    if(!labelsOn)return;
+    const stamp=performance.now();
+    if(stamp-lastProjection<30)return;
+    lastProjection=stamp;
     var w=wrap.clientWidth,h=wrap.clientHeight;
     if(linesSvg.getAttribute("viewBox")!=="0 0 "+w+" "+h)
       linesSvg.setAttribute("viewBox","0 0 "+w+" "+h);
@@ -8426,7 +8488,11 @@ function open3D(opts){
         }
       }
     }
+    var occupied=[];
     placed.forEach(function(A){
+      const crowded=occupied.some(B=>Math.abs(A.x-B.x)<(A.w+B.w)/2+3&&Math.abs(A.y-B.y)<Math.max(A.h,B.h)+2);
+      if(crowded&&!A.sel&&!A.hover){A.el.style.display=A.line.style.display=A.dot.style.display="none";return}
+      occupied.push(A);
       A.el.style.transform="translate("+A.x+"px,"+A.y+"px) translate(-50%,-130%)";
       A.el.style.opacity=A.op;
       A.line.setAttribute("x1",A.x);A.line.setAttribute("y1",A.y-A.h*0.55);
@@ -8435,14 +8501,14 @@ function open3D(opts){
       A.dot.setAttribute("cx",A.ax);A.dot.setAttribute("cy",A.ay);
       A.dot.setAttribute("opacity",A.op);
     });
-    if(hoverBox.visible&&hoverIdx>-1)hoverBox.update();
-  }
+    }
   frame();
   if(pickables.length)select(built.initialSel||0,false);
   else api.setReadouts(null);
 
   glDispose=function(){
-    alive=false;ro.disconnect();clearTimeout(idleTimer);
+    alive=false;ro.disconnect();if(observer)observer.disconnect();clearTimeout(idleTimer);
+    if(envTarget)envTarget.dispose();grainTex.dispose();key.shadow.dispose();
     controls.dispose();
     scene.traverse(function(o){
       if(o.geometry)o.geometry.dispose();
@@ -9195,7 +9261,7 @@ function cParticles(api,n,color,size,opacity){
 }
 
 /* ============================================================
-   细胞 8 章场景（全部真 3D）
+   细胞 8 章场景（3D 观察）
    ============================================================ */
 var CELL_ORG_INFO={
   mito:["线粒体","双层膜","长约 1–3 µm"],chloro:["叶绿体","双层膜","长约 4–10 µm"],
@@ -17544,7 +17610,7 @@ $("#doneBtn").textContent=doneSet[x.id]?"✓ 已盖章完成（点此取消）":
 var cb=$("#chapterBar");if(cb)cb.style.display="none";
 markBench3D("cell");
 var cfg=CELL_CH3D[ch-1];
-var prefix='<div class="ctl"><label>章节（共 8 章 · 全部真 3D）</label>'
+var prefix='<div class="ctl"><label>章节（共 8 章 · 3D 观察）</label>'
 +'<div class="seg" id="cellCh3">'
 +CELL_CH.map(function(n,i){
 return '<button type="button" data-v="'+(i+1)+'" class="'
@@ -33269,6 +33335,7 @@ x.desc=(FLAG_IDS_ORIG.indexOf(x.id)>-1?"\u3010\u771f 3D \u65d7\u8230\u3011":
 (BATCH3_IDS.indexOf(x.id)>-1?"\u3010\u771f 3D \u7b2c\u4e09\u6279\u3011":"\u3010\u771f 3D \u7b2c\u4e8c\u6279\u3011")))+x.desc;
 }
 });
+EXP.forEach(x=>{x.desc=x.summary});
 var _renderGrid=renderGrid;
 renderGrid=function(){
 _renderGrid();
