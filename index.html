@@ -384,14 +384,15 @@ body{background:#0b1c36;color:#f2f7ff}
 </div></div>
 <div class="principle" id="principle"></div>
 <div class="noteRow"><input id="noteInput" type="text" placeholder="写一句你的观察结论（可留空，自动记录读数）" aria-label="观察结论"><button id="recordBtn" type="button">记入记录本</button></div>
+<p style="margin:10px 0 0;color:#5c6b7d;font-size:13px;line-height:1.7">保存范围：观察草稿、记录本条目和完成盖章只保存在当前浏览器（本机 localStorage），刷新或重新打开页面还在；不会同步到登录账号、其他浏览器或其他设备。可在下方记录本一键清除。</p>
 <button class="ghostbtn" id="doneBtn" type="button" style="margin-top:14px">✓ 完成这个实验，盖个章</button>
 </div>
 </section>
 
 <section class="notebook" id="notebook"><div class="holes"></div>
-<h2>实验记录本</h2><p>每个实验里点「记入记录本」，观察和读数会出现在这里。可以复制或下载成文本，贴到作业和笔记里。</p>
+<h2>实验记录本</h2><p>每个实验里点「记入记录本」，观察和读数会出现在这里。可以复制或下载成文本，贴到作业和笔记里。记录、未记入的观察草稿与已完成盖章（含完成计数）只保存在当前这台设备上的这个浏览器里（localStorage），刷新不丢；换浏览器、换设备或清除浏览器数据后不会保留，也不会同步到账号或云端。</p>
 <div id="logList"><div class="logempty">还没有记录。先去上面挑一个实验动手做吧。</div></div>
-<div class="nbBtns"><button id="copyLog" type="button">复制全部记录</button><button id="dlLog" type="button">下载记录 .txt</button><button id="clearLog" type="button">清空</button></div>
+<div class="nbBtns"><button id="copyLog" type="button">复制全部记录</button><button id="dlLog" type="button">下载记录 .txt</button><button id="clearLog" type="button">清除本机保存的记录与进度</button></div>
 </section>
 
 <footer>
@@ -623,7 +624,6 @@ function updateTrail(id){
  if(i<0)return;
  guide.innerHTML='<strong>'+trail[0]+'　'+(i+1)+' / '+trail[2].length+'</strong><span>'+trail[3][i]+'</span><button type="button">'+(i===trail[2].length-1?'返回目录':'下一站 · '+EXP.find(x=>x.id===trail[2][i+1]).title)+' →</button>';
  guide.querySelector('button').onclick=()=>{
-  if($("#noteInput").value.trim()&&!confirm("切换前可先把观察结论记入记录本。确定放弃未保存的内容吗？"))return;
   if(i===trail[2].length-1)$("#backBtn").click();else launchTrail(i+1);
  };
 }
@@ -640,7 +640,17 @@ $("#backBtn").addEventListener("click",()=>{trail=null;$("#trailGuide").hidden=t
 
 var savedCatalogY=0;
 $("#grid").addEventListener("click",()=>{savedCatalogY=window.scrollY},true);
-var curSubj="全部",doneSet={},logs=[],curExp=null,curSummary="";
+var curSubj="全部",doneSet={},logs=[],noteDrafts={},curExp=null,curSummary="";
+var SIM_PROGRESS_KEY="dxsczsys-sim-progress-v1";
+function saveSimProgress(){try{localStorage.setItem(SIM_PROGRESS_KEY,JSON.stringify({v:1,done:Object.keys(doneSet),logs:logs,drafts:noteDrafts}));return true}catch(e){return false}}
+function loadSimProgress(){try{var raw=localStorage.getItem(SIM_PROGRESS_KEY);if(!raw)return;var data=JSON.parse(raw);if(!data||typeof data!=="object")return;var valid={};EXP.forEach(function(x){valid[x.id]=1});
+if(Array.isArray(data.done))data.done.forEach(function(id){if(valid[id])doneSet[id]=1});
+if(Array.isArray(data.logs))logs=data.logs.filter(function(l){return l&&typeof l==="object"&&typeof l.title==="string"&&typeof l.text==="string"}).slice(0,500).map(function(l){return{time:String(l.time||"").slice(0,20),title:l.title.slice(0,200),text:l.text.slice(0,4000)}});
+if(data.drafts&&typeof data.drafts==="object"&&!Array.isArray(data.drafts))Object.keys(data.drafts).forEach(function(id){if(valid[id]&&typeof data.drafts[id]==="string"&&data.drafts[id])noteDrafts[id]=data.drafts[id].slice(0,2000)});
+}catch(e){doneSet={};logs=[];noteDrafts={}}}
+loadSimProgress();
+function syncDoneUI(){$("#statDone").textContent=Object.keys(doneSet).length;if(curExp)$("#doneBtn").textContent=doneSet[curExp.id]?"✓ 已盖章完成（点此取消）":"✓ 完成这个实验，盖个章"}
+syncDoneUI();
 function renderTabs(){var subs=["全部"].concat(SUBJ_ORDER);$("#tabs").innerHTML=subs.map(function(s){var n=s==="全部"?EXP.length:EXP.filter(function(x){return x.subj===s}).length;return '<button type="button" aria-pressed="'+(s===curSubj)+'" class="tab'+(s===curSubj?" on":"")+'" data-s="'+s+'">'+s+'<span class="cnt">'+n+'</span></button>'}).join("")}
 $("#tabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(!b)return;curSubj=b.dataset.s;renderTabs();renderGrid()});
 $("#searchInput").addEventListener("input",renderGrid);
@@ -652,21 +662,22 @@ openExp(c.dataset.id)});
 function openExp(id){var x=EXP.filter(function(e){return e.id===id})[0];if(!x)return;curExp=x;curSummary="";stopAnim();
 $("#homeView").style.display="none";$("#benchView").classList.add("show");
 $("#benchNo").textContent="EXP-"+String(EXP.indexOf(x)+1).padStart(2,"0")+" · "+x.subj+" · "+x.diff+" · "+x.time;
-$("#benchTitle").textContent=x.title;$("#benchDesc").textContent=x.desc;$("#noteInput").value="";
+$("#benchTitle").textContent=x.title;$("#benchDesc").textContent=x.desc;$("#noteInput").value=noteDrafts[x.id]||"";
 $("#doneBtn").textContent=doneSet[x.id]?"✓ 已盖章完成（点此取消）":"✓ 完成这个实验，盖个章";
 if(typeof CHAPTERED!=="undefined"&&CHAPTERED[x.id]){openChapter(x.id,1)}
 else{var cb=$("#chapterBar");if(cb)cb.style.display="none";SIMS[x.id]()}
 window.scrollTo({top:0,behavior:"smooth"})}
 $("#backBtn").addEventListener("click",function(){stopAnim();var cb=$("#chapterBar");if(cb)cb.style.display="none";$("#benchView").classList.remove("show");$("#homeView").style.display="";renderGrid();window.scrollTo({top:savedCatalogY,behavior:"instant"})});
-$("#doneBtn").addEventListener("click",function(){if(!curExp)return;if(doneSet[curExp.id])delete doneSet[curExp.id];else{doneSet[curExp.id]=1;toast("「"+curExp.title+"」已盖章完成")}this.textContent=doneSet[curExp.id]?"✓ 已盖章完成（点此取消）":"✓ 完成这个实验，盖个章";$("#statDone").textContent=Object.keys(doneSet).length});
-function renderLogs(){$("#statLog").textContent=logs.length;$("#logList").innerHTML=logs.length?logs.map(function(l,i){return '<div class="logitem"><span class="t">'+l.time+'</span><span><b>'+esc(l.title)+'</b><br>'+esc(l.text)+'</span><button type="button" data-i="'+i+'" aria-label="删除这条记录">✕</button></div>'}).join(""):'<div class="logempty">还没有记录。先去上面挑一个实验动手做吧。</div>'}
-$("#logList").addEventListener("click",function(e){var b=e.target.closest("button[data-i]");if(!b)return;logs.splice(+b.dataset.i,1);renderLogs()});
+$("#doneBtn").addEventListener("click",function(){if(!curExp)return;var added=!doneSet[curExp.id];if(added)doneSet[curExp.id]=1;else delete doneSet[curExp.id];var saved=saveSimProgress();syncDoneUI();if(!saved)toast("当前浏览器未能保存进度（可能处于无痕模式或存储空间不足），刷新后可能丢失");else if(added)toast("「"+curExp.title+"」已盖章完成，已保存在当前浏览器")});
+function renderLogs(){$("#statLog").textContent=logs.length;$("#logList").innerHTML=logs.length?logs.map(function(l,i){return '<div class="logitem"><span class="t">'+esc(l.time)+'</span><span><b>'+esc(l.title)+'</b><br>'+esc(l.text)+'</span><button type="button" data-i="'+i+'" aria-label="删除这条记录">✕</button></div>'}).join(""):'<div class="logempty">还没有记录。先去上面挑一个实验动手做吧。</div>'}
+$("#logList").addEventListener("click",function(e){var b=e.target.closest("button[data-i]");if(!b)return;logs.splice(+b.dataset.i,1);saveSimProgress();renderLogs()});
 $("#recordBtn").addEventListener("click",function(){if(!curExp)return;var note=$("#noteInput").value.trim();var text=(note?note+" ":"")+(curSummary||"");if(!text){toast("先调一调参数，或写一句观察再记录");return}
-var d=new Date();logs.unshift({time:String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"),title:curExp.title,text:text});renderLogs();$("#noteInput").value="";toast("已记入实验记录本");document.getElementById("notebook").scrollIntoView({behavior:"smooth"})});
+var d=new Date();logs.unshift({time:String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"),title:curExp.title,text:text});delete noteDrafts[curExp.id];var saved=saveSimProgress();renderLogs();$("#noteInput").value="";toast(saved?"已记入实验记录本，已保存在当前浏览器":"已记入记录本，但当前浏览器未能保存（可能处于无痕模式或存储空间不足），刷新后可能丢失");document.getElementById("notebook").scrollIntoView({behavior:"smooth"})});
+$("#noteInput").addEventListener("input",function(){if(!curExp)return;if(this.value)noteDrafts[curExp.id]=this.value.slice(0,2000);else delete noteDrafts[curExp.id];saveSimProgress()});
 function logsText(){return "虚拟实验室 · 实验记录本\n"+logs.map(function(l){return "["+l.time+"] "+l.title+"\n"+l.text}).join("\n\n")}
 $("#copyLog").addEventListener("click",function(){if(!logs.length){toast("记录本还是空的");return}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(logsText()).then(function(){toast("记录已复制")},function(){toast("复制失败，可用下载")})}else toast("当前环境不支持复制，请下载")});
 $("#dlLog").addEventListener("click",function(){if(!logs.length){toast("记录本还是空的");return}var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([logsText()],{type:"text/plain;charset=utf-8"}));a.download="实验记录本.txt";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)});
-$("#clearLog").addEventListener("click",function(){logs=[];renderLogs();toast("记录本已清空")});
+$("#clearLog").addEventListener("click",function(){var nLogs=logs.length,nDone=Object.keys(doneSet).length,nDrafts=Object.keys(noteDrafts).length;if(!nLogs&&!nDone&&!nDrafts){toast("当前浏览器里没有已保存的记录与进度");return}if(!confirm("清除当前浏览器保存的全部实验记录与进度？\n\n记录本 "+nLogs+" 条、已完成盖章 "+nDone+" 个、未记入的观察草稿 "+nDrafts+" 份，清除后无法恢复。其他浏览器或设备上的数据不受影响。"))return;logs=[];doneSet={};noteDrafts={};try{localStorage.removeItem(SIM_PROGRESS_KEY)}catch(e){}renderLogs();syncDoneUI();renderGrid();$("#noteInput").value="";toast("已清除当前浏览器保存的记录与进度")});
 /* ---------- 模拟 ---------- */
 var SIMS={};
 function bulbSVG(cx,cy,p,label){var glow=Math.min(1,p/6);return '<circle cx="'+cx+'" cy="'+cy+'" r="'+(30+34*glow)+'" fill="rgba(255,205,80,'+(0.5*glow)+')"/><circle cx="'+cx+'" cy="'+cy+'" r="27" fill="rgba(255,240,200,'+(0.12+0.75*glow)+')" stroke="#e8c766" stroke-width="2.5"/><path d="M'+(cx-11)+' '+(cy+11)+' L'+(cx+11)+' '+(cy-11)+' M'+(cx-11)+' '+(cy-11)+' L'+(cx+11)+' '+(cy+11)+'" stroke="#8a6a12" stroke-width="2"/><text x="'+cx+'" y="'+(cy+52)+'" fill="#fdf3d8" font-size="15" font-weight="700" text-anchor="middle">'+label+'</text>'}
@@ -17706,7 +17717,7 @@ $("#benchNo").textContent="EXP-"+String(EXP.indexOf(x)+1).padStart(2,"0")
 +" · "+x.subj+" · "+x.diff+" · "+x.time;
 $("#benchTitle").textContent=x.title;
 $("#benchDesc").textContent=x.desc;
-if(scrollTop)$("#noteInput").value="";
+if(scrollTop)$("#noteInput").value=noteDrafts[x.id]||"";
 $("#doneBtn").textContent=doneSet[x.id]?"✓ 已盖章完成（点此取消）":"✓ 完成这个实验，盖个章";
 var cb=$("#chapterBar");if(cb)cb.style.display="none";
 markBench3D("cell");
