@@ -1182,7 +1182,7 @@ html body.glass.unified[data-site="shijuan"][data-site] > header:first-of-type n
 <main class="wrap">
 <section id="homeView">
 <div class="hero uniHero"><svg class="labArt" viewBox="0 0 440 280" aria-hidden="true"><defs><radialGradient id="planet" cx=".24" cy=".17" r=".88"><stop stop-color="#abfff5"/><stop offset=".52" stop-color="#5398ff"/><stop offset="1" stop-color="#17389d"/></radialGradient><radialGradient id="sun" cx=".3" cy=".25" r=".8"><stop stop-color="#fffde1"/><stop offset="1" stop-color="#ffb333"/></radialGradient></defs><circle cx="12" cy="5" r="0.5" fill="#a9e5ff" opacity=".7"/><circle cx="125" cy="72" r="1.15" fill="#a9e5ff" opacity=".7"/><circle cx="238" cy="139" r="1.8" fill="#a9e5ff" opacity=".7"/><circle cx="351" cy="206" r="0.5" fill="#a9e5ff" opacity=".7"/><circle cx="47" cy="22" r="1.15" fill="#a9e5ff" opacity=".7"/><circle cx="160" cy="89" r="1.8" fill="#a9e5ff" opacity=".7"/><circle cx="273" cy="156" r="0.5" fill="#a9e5ff" opacity=".7"/><circle cx="386" cy="223" r="1.15" fill="#a9e5ff" opacity=".7"/><circle cx="82" cy="39" r="1.8" fill="#a9e5ff" opacity=".7"/><circle cx="195" cy="106" r="0.5" fill="#a9e5ff" opacity=".7"/><circle cx="308" cy="173" r="1.15" fill="#a9e5ff" opacity=".7"/><circle cx="421" cy="240" r="1.8" fill="#a9e5ff" opacity=".7"/><circle cx="117" cy="56" r="0.5" fill="#a9e5ff" opacity=".7"/><circle cx="230" cy="123" r="1.15" fill="#a9e5ff" opacity=".7"/><circle cx="343" cy="190" r="1.8" fill="#a9e5ff" opacity=".7"/><circle cx="39" cy="6" r="0.5" fill="#a9e5ff" opacity=".7"/><circle cx="152" cy="73" r="1.15" fill="#a9e5ff" opacity=".7"/><circle cx="265" cy="140" r="1.8" fill="#a9e5ff" opacity=".7"/><circle cx="378" cy="207" r="0.5" fill="#a9e5ff" opacity=".7"/><circle cx="74" cy="23" r="1.15" fill="#a9e5ff" opacity=".7"/><circle cx="187" cy="90" r="1.8" fill="#a9e5ff" opacity=".7"/><circle cx="300" cy="157" r="0.5" fill="#a9e5ff" opacity=".7"/><circle cx="413" cy="224" r="1.15" fill="#a9e5ff" opacity=".7"/><circle cx="109" cy="40" r="1.8" fill="#a9e5ff" opacity=".7"/><circle cx="222" cy="107" r="0.5" fill="#a9e5ff" opacity=".7"/><circle cx="335" cy="174" r="1.15" fill="#a9e5ff" opacity=".7"/><circle cx="31" cy="241" r="1.8" fill="#a9e5ff" opacity=".7"/><circle cx="144" cy="57" r="0.5" fill="#a9e5ff" opacity=".7"/><circle cx="257" cy="124" r="1.15" fill="#a9e5ff" opacity=".7"/><circle cx="370" cy="191" r="1.8" fill="#a9e5ff" opacity=".7"/><circle cx="66" cy="7" r="0.5" fill="#a9e5ff" opacity=".7"/><g transform="translate(220 140) rotate(-16)"><g fill="none" stroke="#b1e3ff" stroke-opacity=".28"><ellipse rx="194" ry="108" stroke-dasharray="4 7"/><ellipse rx="163" ry="32"/><circle r="126"/></g><circle r="53" fill="url(#planet)"/><g transform="rotate(0)"><ellipse rx="142" ry="48" fill="none" stroke="#92e3ff" stroke-width="2"/><circle cx="142" r="12" fill="url(#sun)"/></g><g transform="rotate(60)"><ellipse rx="142" ry="48" fill="none" stroke="#92e3ff" stroke-width="2"/><circle cx="142" r="12" fill="url(#sun)"/></g><g transform="rotate(120)"><ellipse rx="142" ry="48" fill="none" stroke="#92e3ff" stroke-width="2"/><circle cx="142" r="12" fill="url(#sun)"/></g></g></svg><p class="labEyebrow">VIRTUAL LAB　 /　虚拟实验室</p><button type="button" id="uniToggle" aria-haspopup="dialog" aria-label="切换站点，当前虚拟实验室"><b>03</b>虚拟实验室<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 6l5 5 5-5"/></svg></button><h1>今天，做个实验。</h1>
-<p class="lede">选实验，调参数，记录观察。<a class="au-start au-start-dark" href="#tabs">挑选实验 <span>→</span></a></p>
+<p class="lede"><a class="au-start au-start-dark" href="#tabs">挑选实验 <span>→</span></a></p>
 <div class="stats">
 <div class="stat"><b id="statTotal">78</b><span>实验目录</span></div>
 <div class="stat"><b>10</b><span>学科分类</span></div>
@@ -1204,7 +1204,7 @@ html body.glass.unified[data-site="shijuan"][data-site] > header:first-of-type n
 <div class="sheet"><div class="holes"></div>
 <div class="no" id="benchNo" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--gold);font-weight:700;letter-spacing:.14em"></div>
 <h2 id="benchTitle"></h2><p class="sub" id="benchDesc"></p>
-<div id="trailGuide" hidden></div><div class="chapterBar" id="chapterBar"></div><div class="visualGuide" id="visualGuide" hidden></div>
+<div id="trailGuide" hidden></div><div class="chapterBar" id="chapterBar"></div><details class="experimentHelp"><summary>实验提示</summary><div class="visualGuide" id="visualGuide" hidden></div></details>
 <div class="benchGrid">
 <div class="stage" id="stage"></div>
 <div>
@@ -1272,7 +1272,16 @@ function bindRange(id,unit,fn){var r=$("#r-"+id),o=$("#o-"+id);function go(){o.t
 function segRow(id,label,opts){return '<div class="ctl"><label>'+label+'</label><div class="seg" id="seg-'+id+'">'+opts.map(function(o,i){return '<button type="button" data-v="'+o[0]+'" class="'+(i===0?"on":"")+'">'+o[1]+'</button>'}).join("")+'</div></div>'}
 function bindSeg(id,fn){var box=$("#seg-"+id);box.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;$$("button",box).forEach(function(x){x.classList.toggle("on",x===b)});fn(b.dataset.v)});return box.querySelector("button").dataset.v}
 function setRO(list){$("#readouts").innerHTML=list.map(function(x){return '<div class="ro"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>'}).join("")}
-function canvasStage(w,h){$("#stage").innerHTML='<canvas id="cv" width="'+w+'" height="'+h+'" aria-label="实验画面"></canvas>';return $("#cv")}
+// Finite amplitude period via AGM. Third harmonic correction for the angular path.
+function pendulumT(length,gravity,angle){
+ let a=1,b=Math.cos(angle/2);
+ for(let j=0;j<5;j++){const g=Math.sqrt(a*b);a=(a+b)/2;b=g}
+ return 2*Math.PI*Math.sqrt(length/gravity)/a
+}
+function swingAngle(A,u){return A*Math.cos(u)+A**3/192*(Math.cos(u)-Math.cos(3*u))}
+function canvasStage(w,h){$("#stage").innerHTML='<canvas id="cv" width="'+w+'" height="'+h+'" aria-label="实验画面"></canvas>';const cv=$("#cv"),scale=Math.min(2,Math.max(1,window.devicePixelRatio||1));
+ if(scale>1){cv.width=Math.round(w*scale);cv.height=Math.round(h*scale);cv.getContext("2d").scale(cv.width/w,cv.height/h)}
+ return cv}
 var rafId=null,intId=null,audioStop=null;
 function stopAnim(){if(rafId)cancelAnimationFrame(rafId);if(intId)clearInterval(intId);rafId=intId=null;if(audioStop){try{audioStop()}catch(e){}audioStop=null}}
 function loop(fn){stopAnim();var t0=performance.now();function f(t){fn((t-t0)/1000);rafId=requestAnimationFrame(f)}rafId=requestAnimationFrame(f)}
@@ -1597,9 +1606,9 @@ SIMS.pendulum=function(){
 $("#principle").innerHTML="<b>原理：</b>单摆周期 T＝2π√(L/g)。摆长越长摆得越慢；重力越大摆得越快。把地点换到月球（g 只有地球的约 1/6），周期会变成约 2.45 倍——这就是为什么月球上的摆钟走不准。";
 $("#controls").innerHTML=rangeRow("len","摆长 L",0.25,2,0.05,1," m")+segRow("planet","所在星球",[["9.8","地球 g=9.8"],["1.62","月球 g=1.62"],["3.71","火星 g=3.71"]])+rangeRow("amp","释放角度",5,45,1,25,"°");
 var st={len:1,g:9.8,amp:25};var cv=canvasStage(720,440),ctx=cv.getContext("2d");
-function draw(t){var T=2*Math.PI*Math.sqrt(st.len/st.g);var th=st.amp*Math.PI/180*Math.cos(2*Math.PI*t/T);
+function draw(t){var A=st.amp*Math.PI/180,T=pendulumT(st.len,st.g,A),th=swingAngle(A,2*Math.PI*t/T);
 ctx.clearRect(0,0,720,440);ctx.strokeStyle="rgba(232,199,102,.3)";ctx.setLineDash([4,6]);ctx.beginPath();ctx.moveTo(360,60);ctx.lineTo(360,400);ctx.stroke();ctx.setLineDash([]);
-var L=120+st.len*130;ctx.strokeStyle="rgba(159,194,234,.35)";ctx.lineWidth=2;ctx.beginPath();ctx.arc(360,60,L,Math.PI/2-st.amp*Math.PI/180,Math.PI/2+st.amp*Math.PI/180);ctx.stroke();
+var L=90+st.len*123;ctx.strokeStyle="rgba(159,194,234,.35)";ctx.lineWidth=2;ctx.beginPath();ctx.arc(360,60,L,Math.PI/2-st.amp*Math.PI/180,Math.PI/2+st.amp*Math.PI/180);ctx.stroke();
 var bx=360+L*Math.sin(th),by=60+L*Math.cos(th);
 ctx.fillStyle="#e8c766";ctx.fillRect(300,44,120,14);ctx.beginPath();ctx.arc(360,60,7,0,7);ctx.fill();
 ctx.strokeStyle="#fdf3d8";ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(360,60);ctx.lineTo(bx,by);ctx.stroke();
@@ -8712,6 +8721,11 @@ function open3D(opts){
   scene.fog=new THREE.Fog(0x0a2144,21,50);
   try{
     var pm=new THREE.PMREMGenerator(renderer),room=new THREE.RoomEnvironment();
+    for(const [x,y,z,w,h,power,tint] of [[-3,1,2,0.55,3,4,0xfff6ec],[3,2,-2,1.6,2.8,2.5,0xe1f0ff]]){
+      const panel=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+        new THREE.MeshBasicMaterial({color:new THREE.Color(tint).multiplyScalar(power),side:THREE.DoubleSide}));
+      panel.position.set(x,y,z);panel.lookAt(0,0,0);room.add(panel);
+    }
     var envTarget=pm.fromScene(room,0.04);scene.environment=envTarget.texture;
     pm.dispose();room.dispose?.();
     if("environmentIntensity" in scene)scene.environmentIntensity=0.5;
@@ -8887,7 +8901,7 @@ function open3D(opts){
         if(m.emissiveIntensity!=null&&m.emissiveIntensity>1.15)
           m.emissiveIntensity=1.15;
         m.envMapIntensity=metal>0.45?0.95:(m.transparent?0.85:0.62);
-        if(innerWidth>=700&&!m.bumpMap&&!m.transparent&&metal<0.55){
+        if(innerWidth>=700&&!m.bumpMap&&!m.normalMap&&!m.map&&!m.transparent&&metal<0.55&&m.roughness>0.38){
           m.bumpMap=grainTex;
           m.bumpScale=0.012+(m.roughness||0.5)*0.028;
         }
@@ -9396,7 +9410,20 @@ function open3D(opts){
     controls.update();
     if(dimActive&&frameCount%24===0)dimScan();
     enforceDim();
-    renderer.render(scene,camera);
+    {
+    const r=renderer,now=performance.now(),q=r.dxQuality||(r.dxQuality={last:now,ms:0,n:0,fast:0});
+    const dtFrame=now-q.last;q.last=now;
+    if(dtFrame>0&&dtFrame<250){q.ms+=dtFrame;q.n++}
+    if(q.n>=50){
+      const avg=q.ms/q.n,ratio=r.getPixelRatio();
+      q.fast=avg<19?q.fast+1:0;
+      const limit=Math.min(devicePixelRatio||1,2,Math.sqrt(2200000/Math.max(1,r.domElement.clientWidth*r.domElement.clientHeight)));
+      const target=Math.min(limit,avg>32?Math.max(0.85,ratio-0.2):q.fast>=2?ratio+0.15:ratio);
+      if(Math.abs(target-ratio)>0.04){r.setPixelRatio(target);q.fast=0}
+      q.ms=q.n=0;
+    }
+  }
+  renderer.render(scene,camera);
     /* 标签投影：钳制防裁切 + 互相避让防重叠 + 引线指向结构锚点 */
     if(hoverBox.visible&&hoverIdx>-1)hoverBox.update();
     if(!labelsOn)return;
@@ -12482,7 +12509,7 @@ function buildPendulum(api){
     arcPts.push([Math.sin(a)*3.4,2.9-Math.cos(a)*3.4,0])}
   var arc=b2curveTube(api,arcPts,0.02,0x7ab8ff,{transparent:true,opacity:0.55,emissive:0x2a5a9a,emissiveIntensity:0.5});
   root.add(arc);
-  function period(){return 2*Math.PI*Math.sqrt((L/100)/g)}
+  function period(){return pendulumT(L/100,g,0.62)}
   function applyLen(){
     var len=1.9+(L-40)/120*2.6; /* 40cm→1.9, 160cm→4.5（视觉缩放） */
     rod.scale.y=len;rod.position.y=-len/2;bob.position.y=-len;
@@ -12493,22 +12520,22 @@ function buildPendulum(api){
     pickables:[
       b2pick("支架","摆的悬点固定不动，摆长从悬点量到摆球球心",frame,9,1.2,new THREE.Vector3(0,1.4,0)),
       b2pick("摆线","不可伸长的细线，摆长 L 决定周期",rod,7,0.4),
-      b2pick("摆球","质量大小不影响周期，只跟摆长和重力有关",bob,6,0.9),
+      b2pick("摆球","理想单摆的周期与质量无关，受摆长、重力和摆幅影响",bob,6,0.9),
       b2pick("摆动轨迹","摆球沿圆弧往复，最高点动能为零、势能最大",arc,9,0.5,new THREE.Vector3(0,-0.6,0))
     ],
     slider:{label:"摆长 L",min:40,max:160,step:5,val:100,unit:" cm",
       apply:function(v){L=v;applyLen()},
       readout:function(){return [["所在星球",gName+" g="+g+" m/s²"],
-        ["周期 T=2π√(L/g)",period().toFixed(2)+" s"],
+        ["周期 T（含摆幅修正）",period().toFixed(2)+" s"],
         ["每分钟摆动",Math.round(60/period())+" 次"]]}},
     extra:{html:segRow("gl2Planet","换个星球",[["earth","地球"],["moon","月球"],["mars","火星"]]),
       bind:function(){bindSeg("gl2Planet",function(v){
         if(v==="moon"){g=1.6;gName="月球"}else if(v==="mars"){g=3.7;gName="火星"}
         else{g=9.8;gName="地球"}
         api.setReadouts([["所在星球",gName+" g="+g+" m/s²"],
-          ["周期 T=2π√(L/g)",period().toFixed(2)+" s"]]);
+          ["周期 T（含摆幅修正）",period().toFixed(2)+" s"]]);
       })}},
-    tick:function(t){pivot.rotation.z=RM?0.35:0.62*Math.sin(2*Math.PI*t/period())}
+    tick:function(t){pivot.rotation.z=RM?0.35:swingAngle(0.62,2*Math.PI*t/period()-Math.PI/2)}
   };
 }
 
@@ -24638,7 +24665,7 @@ function buildPhysPendulum(api,ch){
   var kePlate=physPlate(api,"动能",0.8,0.4,"#5a3d00","#ffe9a8");
   kePlate.position.set(0.45,-1.45,0.15);energy.add(kePlate);
   var drift=bioDrift(api,80,[-4.8,-2.6,-2.2,9.6,6,4.4],0xb8c8ff,0.055,root,73);
-  function period(){return 2*Math.PI*Math.sqrt(len/g)}
+  function period(){return pendulumT(len,g,0.42)}
   function apply(){
     var L=2.1+len*1.55;
     stringMesh.scale.y=L;stringMesh.position.y=-L/2;
@@ -24649,7 +24676,7 @@ function buildPhysPendulum(api,ch){
   function ro(){
     return [["摆长 L",fmt(len,2)+" m（悬点到球心）"],
       ["重力加速度 g",fmt(g,1)+" m/s² · "+({earth:"地球",moon:"月球",mars:"火星"}[planet])],
-      ["周期 T",fmt(period(),2)+" s = 2π√(L/g)"],
+      ["周期 T",fmt(period(),2)+" s（含摆幅修正）"],
       ["30 次全振动",fmt(period()*30,1)+" s（累积法测周期）"],
       ["阶段",["全景","势能最大","动能最大","周期往复"][stage]]];
   }
@@ -24689,12 +24716,12 @@ function buildPhysPendulum(api,ch){
     tick:function(t,dt){
       explode+=(explodeT-explode)*Math.min(1,dt*5);
       phase+=RM?0:dt*(2*Math.PI/period());
-      var amp=0.42,theta=RM?0.3:amp*Math.cos(phase);
+      var amp=0.42,theta=RM?0.3:swingAngle(amp,phase);
       swing.rotation.z=theta;
       swing.position.y=pivot.y+explode*0.45;
       protractor.position.y=pivot.y+explode*0.45;
-      var pe=Math.pow(Math.cos(phase),2),ke=1-pe;
-      if(RM){pe=0.55;ke=0.45}
+      var pe=(1-Math.cos(theta))/(1-Math.cos(amp)),ke=1-pe;
+      
       peBar.scale.y=0.15+pe*1.7;peBar.position.y=-0.9+peBar.scale.y/2-0.5;
       keBar.scale.y=0.15+ke*1.7;keBar.position.y=-0.9+keBar.scale.y/2-0.5;
       swHand.rotation.z=RM?-0.7:-(t%period())/period()*Math.PI*2;
@@ -26084,7 +26111,7 @@ p1:"<b>第 1 章 · 模型全景（精修第四批真 3D）：</b>带刻度挂�
 p2:"<b>第 2 章 · 微观机制（真 3D）：</b>转动效果由<b>力矩（力×力臂）</b>决定，两侧力矩相等时平衡：F₁L₁=F₂L₂。省力的杠杆动力移动距离更长，省力一定费距离。"},
 pendulum:{builder:buildPhysPendulum,camPos:new THREE.Vector3(6.0,3.0,10.8),target:new THREE.Vector3(0,-0.2,0),minD:3.6,maxD:26,
 p1:"<b>第 1 章 · 模型全景（精修第四批真 3D）：</b>铁架台、摆线摆球、量角器弧、秒表、势能动能柱逐件建模。拖摆长、换星球，摆动快慢与周期读数同步变化，能量柱此消彼长。<b>点任意结构</b>名称标注并加重、其余淡化。",
-p2:"<b>第 2 章 · 微观机制（真 3D）：</b>摆动是<b>重力势能与动能</b>相互转化，回复力来自重力分力。周期 T=2π√(L/g)，只与摆长和重力有关，与质量、摆幅（小角度）无关。"},
+p2:"<b>第 2 章 · 微观机制（真 3D）：</b>摆动是<b>重力势能与动能</b>相互转化，回复力来自重力分力。周期 T（含摆幅修正），只与摆长和重力有关，与质量、摆幅（小角度）无关。"},
 optics:{builder:buildPhysOptics,camPos:new THREE.Vector3(4.8,2.6,10.4),target:new THREE.Vector3(0,-0.7,0),minD:3.8,maxD:27,
 p1:"<b>第 1 章 · 模型全景（精修第四批真 3D）：</b>光具座标尺、蜡烛火焰、双凸透镜金属圈、光屏、焦点 2F 标记、三条特殊光线俱全。拖物距，蜡烛移动、光线重排、像在光屏上变大变小，u&lt;f 时光屏消失只剩正立虚像。<b>点任意结构</b>名称标注并加重、其余淡化。",
 p2:"<b>第 2 章 · 微观机制（真 3D）：</b>光通过透镜发生<b>折射</b>，凸透镜中间厚边缘薄使光线会聚。u=2f 是放大缩小分界点，u=f 是实像虚像分界点，成像规律 1/f=1/u+1/v。"},
@@ -34966,5 +34993,32 @@ if(s==='net')fold(document.querySelector('.layer-card'),'TCP/IP 四层速查');
 if(s==='onebox'){const why=document.querySelector('.why');if(why){const section=why.closest('section');fold(section,'关于工具箱与本地文件隐私')}}
 if(s==='sim'){const trails=document.getElementById('trails');const title=document.querySelector('.trailTitle');if(trails&&title){const d=document.createElement('details');d.className='au-fold';const sum=document.createElement('summary');sum.textContent='按主题连续探索';title.before(d);d.append(sum,title,trails);title.style.display='none';}}
 if(s==='word'){const nav=document.getElementById('cats');if(nav){let label=document.createElement('span');label.className='au-work-label';label.textContent='01  选择词书';nav.before(label)}const modes=document.getElementById('modes');if(modes){let label=document.createElement('span');label.className='au-work-label';label.textContent='02  选择练习方式';modes.before(label)}}
-})();</script></body>
+})();</script><style id="dx-layout">.experimentHelp:has(#visualGuide[hidden]){display:none}.experimentHelp summary{cursor:pointer;padding:12px 0;font-weight:600}
+html body.glass.unified[data-site] #uniToggle>b:first-child,
+html body.glass.unified[data-site] .uniHero :is(.labcode,.stamp,.kicker,.hero-meta),
+html body.glass.unified[data-site] .s-core-nav,
+html body.glass.unified[data-site] .au-ops-fold,
+html body.glass.unified[data-site] #dx-ops-20261216{display:none!important}
+html body.glass.unified[data-site] #uniToggle{min-height:40px!important}
+html body.glass.unified[data-site] #site-policy{margin:0 auto!important;padding:12px!important}
+html body.glass.unified[data-site] .uniHero.uniHero{margin-block:16px 20px!important;min-height:0!important}
+html body.glass.unified[data-site] .uniHero h1{margin-block:12px!important}
+
+html body.glass.glass{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif!important;-webkit-font-smoothing:antialiased}
+html body.glass :is(a,button,input):focus-visible{outline:3px solid #0071e3!important;outline-offset:3px}
+html body.glass:is(.mainpage,.light,.dark).glass{--paper:#f5f5f7;--panel:#fff;--ink:#1d1d1f;--muted:#595960;--blue:#0066cc}
+html body.glass.dark.dark{--paper:#000;--panel:#1c1c1e;--ink:#f5f5f7;--muted:#c7c7cc;--blue:#79baff}
+html body.glass.glass:is(.mainpage,.unified)[class]{background:var(--paper)!important}
+html body.glass.glass[class] .topbar.topbar,html body.glass.glass[class] .uniHero.uniHero{
+background:var(--panel)!important;border:0!important;box-shadow:none!important;color:var(--ink)!important}
+html body.glass.glass[class] .topbar.topbar{background:color-mix(in srgb,var(--panel) 84%,transparent)!important;backdrop-filter:blur(20px) saturate(160%)!important;box-shadow:0 1px 0 #8882!important}
+html body.glass.glass[class] .uniHero.uniHero{border-radius:24px!important;margin-block:24px 32px!important}
+html body.glass.glass[class] :is(.uniHero,h1,.topbar)::before,html body.glass.glass[class] .uniHero::after{background:none!important}
+html body.glass.glass[class] :is(.uniHero,#homeHero) h1{background:none!important;color:var(--ink)!important;-webkit-text-fill-color:currentColor!important;letter-spacing:-.035em!important;font-weight:700!important;line-height:1.15!important;text-shadow:none!important}
+html body.glass.glass[class] :is(.uniHero .claim,#homeHero p){color:var(--muted)!important;line-height:1.55!important}
+html body.glass.glass[class] :is(.topbar,.uniHero) .btn.btn-gold,html body.mainpage #homeHero #searchBox #findGo{background:#0071e3!important;color:white!important;box-shadow:none!important;border:0!important;border-radius:999px!important}
+@media(max-width:600px){html body.glass.glass[class] .uniHero.uniHero{border-radius:18px!important;margin-block:16px 24px!important}
+html body.glass.glass[class] :is(.uniHero,#homeHero) input{font-size:16px!important}}
+@media(prefers-reduced-motion:reduce){.topbar *,.uniHero *,#deck *{transition:none!important;animation:none!important}}
+</style></body>
 </html>
