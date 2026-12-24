@@ -1,4 +1,4 @@
-const version="dx-417d7fa5a6a1",assets=["index.html","app.js","ui.css","app.webmanifest","icon192.png","icon512.png","engine.js"];
+const version="dx-contrast24e",assets=["index.html","app.js","ui.css","app.webmanifest","icon192.png","icon512.png","engine.js"];
 // Cache only the named public shell. Never intercept auth, API or user data.
 const urlFor = name => new URL(name,self.registration.scope).href;
 self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(c=>c.addAll(assets.map(urlFor)))));
