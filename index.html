@@ -1319,6 +1319,15 @@ body:not(#lg-a):not(#lg-b) *:not(code):not(pre):not(kbd):not(.mono):not(svg):not
     -webkit-backdrop-filter:none;backdrop-filter:none}
   body:not(#lg-a):not(#lg-b) :is(h1,h2,h3,h4,p,li,td,th,label,small,a){color:#000!important;text-shadow:none}
 }
+/* 对比度修复 sim：按主题栏深玻璃底、文字提亮 */
+body:not(#lg-a):not(#lg-b) .au-fold{background:linear-gradient(145deg,rgba(52,34,78,.88),rgba(28,18,46,.88))!important;border:1px solid var(--lg-line)!important;color:#FFF7F9!important}
+body:not(#lg-a):not(#lg-b) .au-fold>summary{color:#FFF7F9!important}
+body:not(#lg-a):not(#lg-b) .au-fold>summary:after{color:#FFC2D4!important}
+body:not(#lg-a):not(#lg-b) #trails,body:not(#lg-a):not(#lg-b) #trails *{color:#FFF0F3!important}
+body:not(#lg-a):not(#lg-b) #trails :is(a,button,.chip){background:linear-gradient(145deg,rgba(255,240,243,.18),rgba(255,240,243,.07))!important;border:1px solid rgba(255,240,243,.28)!important;color:#FFF7F9!important}
+body:not(#lg-a):not(#lg-b) #trails :is(small,.sub,.muted,.hint){color:#E4D6EA!important}body:not(#lg-a):not(#lg-b) .au-fold{background-color:#241735!important}
+
+
 </style>
 </head>
 <body data-site="sim" class="glass unified dark">
