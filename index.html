@@ -35281,5 +35281,22 @@ input::placeholder{color:#555!important;opacity:1}
 /* contrast fix2 */
 .on,.on *, .active,.active *,[aria-selected=true],[aria-selected=true] *{color:#fff!important}
 canvas+*,.overlay,.overlay *{color:#fff!important}
-</style><script>(function(){function lum(c){var m=c.match(/\d+(\.\d+)?/g);if(!m)return 1;return (0.299*m[0]+0.587*m[1]+0.114*m[2])/255}function fix(){document.querySelectorAll('body *').forEach(function(e){if(!e.children.length&&e.textContent.trim()){var s=getComputedStyle(e),bg=s.backgroundColor;if(bg==='rgba(0, 0, 0, 0)'||bg==='transparent'){var p=e.parentElement;while(p&& (getComputedStyle(p).backgroundColor==='rgba(0, 0, 0, 0)'||getComputedStyle(p).backgroundColor==='transparent'))p=p.parentElement;bg=p?getComputedStyle(p).backgroundColor:'rgb(255,255,255)'}var bl=lum(bg),tl=lum(s.color);if(bl<0.35&&tl<0.5)e.style.setProperty('color','#fff','important');else if(bl>0.65&&tl>0.6)e.style.setProperty('color','#1d1d1f','important')}})}setInterval(fix,800);fix()})()</script><style>a,button{}</style><script>setInterval(function(){document.querySelectorAll("a,button").forEach(function(e){if(e.textContent.includes("返回")){e.style.setProperty("color","#fff","important");e.style.setProperty("background","#102a4c","important")}})},500)</script></body>
+</style><script>(function(){function lum(c){var m=c.match(/\d+(\.\d+)?/g);if(!m)return 1;return (0.299*m[0]+0.587*m[1]+0.114*m[2])/255}function fix(){document.querySelectorAll('body *').forEach(function(e){if(!e.children.length&&e.textContent.trim()){var s=getComputedStyle(e),bg=s.backgroundColor;if(bg==='rgba(0, 0, 0, 0)'||bg==='transparent'){var p=e.parentElement;while(p&& (getComputedStyle(p).backgroundColor==='rgba(0, 0, 0, 0)'||getComputedStyle(p).backgroundColor==='transparent'))p=p.parentElement;bg=p?getComputedStyle(p).backgroundColor:'rgb(255,255,255)'}var bl=lum(bg),tl=lum(s.color);if(bl<0.35&&tl<0.5)e.style.setProperty('color','#fff','important');else if(bl>0.65&&tl>0.6)e.style.setProperty('color','#1d1d1f','important')}})}setInterval(fix,800);fix()})()</script><style>a,button{}</style><script>setInterval(function(){document.querySelectorAll("a,button").forEach(function(e){if(e.textContent.includes("返回")){e.style.setProperty("color","#fff","important");e.style.setProperty("background","#102a4c","important")}})},500)</script><script id="sw-auto-update">/* 新版自动更新:查更新+新SW接管后自动刷新一次 */
+if('serviceWorker' in navigator){
+ var hadController=!!navigator.serviceWorker.controller;
+ navigator.serviceWorker.addEventListener('controllerchange',function(){
+  if(!hadController)return;
+  if(sessionStorage.getItem('sw-reloaded'))return;
+  sessionStorage.setItem('sw-reloaded','1');location.reload();
+ });
+ navigator.serviceWorker.getRegistration().then(function(r){
+  if(!r)return;
+  function kick(w){if(w)w.postMessage({type:'SKIP_WAITING'});}
+  kick(r.waiting);
+  r.addEventListener('updatefound',function(){var w=r.installing;if(w)w.addEventListener('statechange',function(){if(w.state==='installed')kick(w);});});
+  r.update();
+ }).catch(function(){});
+}
+</script>
+</body>
 </html>
